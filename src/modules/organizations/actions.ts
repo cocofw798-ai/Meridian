@@ -1,0 +1,67 @@
+"use server";
+
+import { redirect } from "next/navigation";
+import { refresh } from "next/cache";
+import { z } from "zod";
+import { requireUser } from "@/lib/auth";
+import { createClient } from "@/lib/supabase/server";
+import { errorState, formValues, type ActionState } from "@/lib/action-state";
+import { friendlyDbError } from "@/lib/db-errors";
+import { organizationInput } from "./schema";
+
+const FIELDS = ["name", "currencyCode", "timezone"];
+
+export async function createOrganization(_prev: ActionState, formData: FormData): Promise<ActionState> {
+  await requireUser();
+  const values = formValues(formData, FIELDS);
+  const parsed = organizationInput.safeParse(values);
+  if (!parsed.success) {
+    return errorState("Please fix the highlighted fields.", {
+      fieldErrors: z.flattenError(parsed.error).fieldErrors,
+      values,
+    });
+  }
+
+  const supabase = await createClient();
+  const { data: orgId, error } = await supabase.rpc("create_organization", {
+    p_name: parsed.data.name,
+    p_currency_code: parsed.data.currencyCode,
+    p_timezone: parsed.data.timezone,
+  });
+
+  if (error || !orgId) return errorState(friendlyDbError(error), { values });
+
+  redirect(`/o/${orgId}`);
+}
+
+export async function updateOrganization(_prev: ActionState, formData: FormData): Promise<ActionState> {
+  await requireUser();
+  const values = formValues(formData, [...FIELDS, "organizationId"]);
+  const orgId = z.uuid().safeParse(values.organizationId);
+  const parsed = organizationInput.safeParse(values);
+  if (!orgId.success) return errorState("Invalid organization.");
+  if (!parsed.success) {
+    return errorState("Please fix the highlighted fields.", {
+      fieldErrors: z.flattenError(parsed.error).fieldErrors,
+      values,
+    });
+  }
+
+  const supabase = await createClient();
+  // RLS allows this update only for owners; for anyone else zero rows change.
+  const { data, error } = await supabase
+    .from("organizations")
+    .update({
+      name: parsed.data.name,
+      currency_code: parsed.data.currencyCode,
+      timezone: parsed.data.timezone,
+    })
+    .eq("id", orgId.data)
+    .select("id");
+
+  if (error) return errorState(friendlyDbError(error), { values });
+  if (!data || data.length === 0) return errorState("You don't have permission to do that.", { values });
+
+  refresh();
+  return { status: "success", message: "Settings saved." };
+}

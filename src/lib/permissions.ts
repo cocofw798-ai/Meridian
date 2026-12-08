@@ -1,0 +1,27 @@
+import type { OrgRole } from "@/lib/database.types";
+
+/**
+ * What each role may do, used ONLY to decide which controls to show.
+ * The real enforcement lives in the database (RLS policies and functions);
+ * hiding a button here is never relied on for security.
+ */
+export const can = {
+  writeContacts: (role: OrgRole) => role === "owner" || role === "admin" || role === "member",
+  manageMembers: (role: OrgRole) => role === "owner" || role === "admin",
+  editSettings: (role: OrgRole) => role === "owner",
+  /** Roles this person may assign to others or invite with. */
+  assignableRoles: (role: OrgRole): OrgRole[] =>
+    role === "owner" ? ["owner", "admin", "member", "viewer"] : role === "admin" ? ["member", "viewer"] : [],
+  invitableRoles: (role: OrgRole): OrgRole[] =>
+    role === "owner" ? ["admin", "member", "viewer"] : role === "admin" ? ["member", "viewer"] : [],
+  /** Whether `actor` may change or remove someone currently holding `target`. */
+  manage: (actor: OrgRole, target: OrgRole) =>
+    actor === "owner" || (actor === "admin" && (target === "member" || target === "viewer")),
+};
+
+export const ROLE_LABELS: Record<OrgRole, string> = {
+  owner: "Owner",
+  admin: "Admin",
+  member: "Member",
+  viewer: "Viewer",
+};

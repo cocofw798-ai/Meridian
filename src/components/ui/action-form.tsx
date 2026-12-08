@@ -1,0 +1,185 @@
+"use client";
+
+import { createContext, useActionState, useContext, useId, type ComponentProps, type ReactNode } from "react";
+import { useFormStatus } from "react-dom";
+import { idleState, type ActionState } from "@/lib/action-state";
+import { cn } from "@/lib/cn";
+import { Alert } from "./alert";
+import { buttonClasses } from "./button";
+
+type Action = (state: ActionState, formData: FormData) => Promise<ActionState>;
+
+const FormStateContext = createContext<ActionState>(idleState);
+
+/**
+ * A form wired to a Server Action. Child fields read the action's result
+ * (field errors, previous values) from context, so pages stay declarative.
+ */
+export function ActionForm({
+  action,
+  children,
+  className,
+  hideSuccess,
+  successSlot,
+}: {
+  action: Action;
+  children: ReactNode;
+  className?: string;
+  hideSuccess?: boolean;
+  successSlot?: (state: ActionState) => ReactNode;
+}) {
+  const [state, formAction] = useActionState(action, idleState);
+  return (
+    <FormStateContext.Provider value={state}>
+      <form action={formAction} className={cn("space-y-4", className)} noValidate>
+        {state.status === "error" && state.message ? <Alert tone="error">{state.message}</Alert> : null}
+        {state.status === "success" && state.message && !hideSuccess ? (
+          <Alert tone="success">{state.message}</Alert>
+        ) : null}
+        {state.status === "success" && successSlot ? successSlot(state) : null}
+        {children}
+      </form>
+    </FormStateContext.Provider>
+  );
+}
+
+export function useFormResult() {
+  return useContext(FormStateContext);
+}
+
+const inputClasses =
+  "block w-full min-h-11 rounded-lg border border-line bg-surface px-3 text-base text-ink sm:text-sm " +
+  "placeholder:text-ink-faint focus:border-brand-600 focus:outline-2 focus:outline-brand-600/20 " +
+  "aria-invalid:border-red-400 disabled:bg-muted";
+
+function FieldShell({
+  id,
+  label,
+  hint,
+  errors,
+  children,
+}: {
+  id: string;
+  label: string;
+  hint?: string;
+  errors?: string[];
+  children: ReactNode;
+}) {
+  return (
+    <div className="space-y-1.5">
+      <label htmlFor={id} className="block text-sm font-medium text-ink">
+        {label}
+      </label>
+      {children}
+      {errors?.length ? (
+        <p id={`${id}-error`} className="text-sm text-red-700">
+          {errors[0]}
+        </p>
+      ) : hint ? (
+        <p id={`${id}-hint`} className="text-xs text-ink-soft">
+          {hint}
+        </p>
+      ) : null}
+    </div>
+  );
+}
+
+export function TextField({
+  name,
+  label,
+  hint,
+  defaultValue,
+  ...props
+}: Omit<ComponentProps<"input">, "name" | "defaultValue"> & {
+  name: string;
+  label: string;
+  hint?: string;
+  defaultValue?: string | null;
+}) {
+  const state = useFormResult();
+  const id = useId();
+  const errors = state.fieldErrors?.[name];
+  const value = state.values?.[name] ?? defaultValue ?? "";
+  return (
+    <FieldShell id={id} label={label} hint={hint} errors={errors}>
+      <input
+        // Re-key on each result so the input shows the echoed value.
+        key={`${name}-${state.values?.[name] ?? ""}`}
+        id={id}
+        name={name}
+        defaultValue={value}
+        aria-invalid={errors?.length ? true : undefined}
+        aria-describedby={errors?.length ? `${id}-error` : hint ? `${id}-hint` : undefined}
+        className={inputClasses}
+        {...props}
+      />
+    </FieldShell>
+  );
+}
+
+export function SelectField({
+  name,
+  label,
+  hint,
+  defaultValue,
+  options,
+  ...props
+}: Omit<ComponentProps<"select">, "name" | "defaultValue"> & {
+  name: string;
+  label: string;
+  hint?: string;
+  defaultValue?: string;
+  options: Array<{ value: string; label: string }>;
+}) {
+  const state = useFormResult();
+  const id = useId();
+  const errors = state.fieldErrors?.[name];
+  const value = state.values?.[name] ?? defaultValue;
+  return (
+    <FieldShell id={id} label={label} hint={hint} errors={errors}>
+      <select
+        key={`${name}-${state.values?.[name] ?? ""}`}
+        id={id}
+        name={name}
+        defaultValue={value}
+        aria-invalid={errors?.length ? true : undefined}
+        className={cn(inputClasses, "pr-8")}
+        {...props}
+      >
+        {options.map((o) => (
+          <option key={o.value} value={o.value}>
+            {o.label}
+          </option>
+        ))}
+      </select>
+    </FieldShell>
+  );
+}
+
+export function SubmitButton({
+  children,
+  pendingLabel,
+  variant = "primary",
+  size = "md",
+  className,
+}: {
+  children: ReactNode;
+  pendingLabel?: string;
+  variant?: "primary" | "secondary" | "ghost" | "danger";
+  size?: "md" | "sm";
+  className?: string;
+}) {
+  const { pending } = useFormStatus();
+  return (
+    <button type="submit" disabled={pending} aria-busy={pending} className={buttonClasses(variant, size, className)}>
+      {pending ? (pendingLabel ?? "Saving…") : children}
+    </button>
+  );
+}
+
+/** Inline result for small forms (role selects, revoke buttons). */
+export function InlineFormMessage() {
+  const state = useFormResult();
+  if (state.status !== "error" || !state.message) return null;
+  return <p className="text-sm text-red-700">{state.message}</p>;
+}

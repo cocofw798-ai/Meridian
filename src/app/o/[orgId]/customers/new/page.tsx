@@ -1,0 +1,33 @@
+import { notFound } from "next/navigation";
+import { ContactFields } from "@/components/org/contact-fields";
+import { ActionForm, SubmitButton } from "@/components/ui/action-form";
+import { ButtonLink } from "@/components/ui/button";
+import { Card, CardBody } from "@/components/ui/card";
+import { PageHeader } from "@/components/ui/page-header";
+import { can } from "@/lib/permissions";
+import { createContact } from "@/modules/contacts/actions";
+import { getOrganizationContext } from "@/modules/organizations/queries";
+
+export default async function NewCustomerPage({ params }: PageProps<"/o/[orgId]/customers/new">) {
+  const { orgId } = await params;
+  const { role } = await getOrganizationContext(orgId);
+  if (!can.writeContacts(role)) notFound();
+
+  return (
+    <>
+      <PageHeader title="Add customer" />
+      <Card className="max-w-lg">
+        <CardBody>
+          <ActionForm action={createContact}>
+            <input type="hidden" name="organizationId" value={orgId} />
+            <ContactFields />
+            <div className="flex gap-2">
+              <SubmitButton pendingLabel="Saving…">Save customer</SubmitButton>
+              <ButtonLink href={`/o/${orgId}/customers`} variant="ghost">Cancel</ButtonLink>
+            </div>
+          </ActionForm>
+        </CardBody>
+      </Card>
+    </>
+  );
+}
