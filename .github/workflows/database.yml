@@ -1,0 +1,64 @@
+name: Database
+
+# Manual only: GitHub -> Actions -> "Database" -> Run workflow.
+# Needs the repository secret SUPABASE_DB_URL (Supabase -> Connect ->
+# "Session pooler" connection string, with your database password filled in).
+on:
+  workflow_dispatch:
+    inputs:
+      task:
+        description: What to do
+        type: choice
+        default: apply migrations, then run security tests
+        options:
+          - apply migrations, then run security tests
+          - run security tests only
+
+permissions:
+  contents: read
+
+concurrency:
+  group: database
+  cancel-in-progress: false
+
+jobs:
+  database:
+    runs-on: ubuntu-latest
+    env:
+      DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+      SUPABASE_CLI: npx --yes supabase@3.5.0
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Check the secret is set
+        run: |
+          if [ -z "$DB_URL" ]; then
+            echo "::error::Add the SUPABASE_DB_URL secret first (Settings -> Secrets and variables -> Actions)."
+            exit 1
+          fi
+
+      - name: Record migrations that were already run by hand
+        if: startsWith(inputs.task, 'apply')
+        run: |
+          # If the first migration was pasted into the SQL editor, its objects
+          # exist but the CLI has no record of it. Mark it applied instead of
+          # running it twice.
+          exists=$(psql "$DB_URL" -Atc "select to_regtype('public.org_role') is not null")
+          recorded=$(psql "$DB_URL" -Atc "select coalesce((select true from supabase_migrations.schema_migrations where version = '20261208000100'), false)" 2>/dev/null || echo f)
+          if [ "$exists" = "t" ] && [ "$recorded" != "t" ]; then
+            echo "First migration was applied manually; recording it."
+            $SUPABASE_CLI migration repair 20261208000100 --status applied --remote="$DB_URL" --yes
+          fi
+
+      - name: Apply migrations
+        if: startsWith(inputs.task, 'apply')
+        run: $SUPABASE_CLI db push --remote="$DB_URL" --yes
+
+      - name: Run security tests (rolled back, leaves no data)
+        run: |
+          psql "$DB_URL" --no-psqlrc -v ON_ERROR_STOP=1 -f supabase/tests/security_tests.sql | tee out.txt
+          grep -q "ALL SECURITY TESTS PASSED" out.txt

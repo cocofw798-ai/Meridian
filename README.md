@@ -30,23 +30,23 @@ Do everything below in your phone's browser. Desktop mode (browser menu → "Des
 2. **New project**. Name it `meridian-dev`, pick the region closest to you and generate a strong database password (save it in your password manager). Free plan.
 3. Wait until the project is ready.
 
-### 2. Create the database (run the migrations)
+### 2. Give GitHub access to the database
 
-In Supabase: **SQL Editor** → **New query**. Then, **one file at a time, in this order**:
+Pasting long SQL into Supabase's editor tends to crash phone browsers, so a
+GitHub button applies the migrations and runs the security tests for you.
 
-1. `supabase/migrations/20261208000100_foundation.sql`
-2. `supabase/migrations/20261208000200_identity_and_organizations.sql`
-3. `supabase/migrations/20261208000300_invitations.sql`
-4. `supabase/migrations/20261208000400_contacts.sql`
+1. Supabase → **Connect** (top of the project page) → **Connection string** → choose **Session pooler**. Copy the URI. It looks like
+   `postgresql://postgres.abcdefgh:[YOUR-PASSWORD]@aws-0-….pooler.supabase.com:5432/postgres`.
+2. Replace `[YOUR-PASSWORD]` with your database password (the one from step 1). If you've forgotten it, reset it under Project Settings → Database.
+3. GitHub → this repo → **Settings → Secrets and variables → Actions → New repository secret**. Name: `SUPABASE_DB_URL`. Value: the full URI.
 
-For each: open the file on GitHub → **Raw** → select all → copy → paste into the SQL editor → **Run**. You should see "Success. No rows returned".
-If one fails, stop and report the error message. Don't run the later files.
+### 3. Create the database and run the security tests
 
-### 3. Run the security tests against your real database
+GitHub → **Actions** → **Database** (left list) → **Run workflow** → keep "apply migrations, then run security tests" → **Run workflow**.
+Open the run after about a minute. A green tick means the tables were created and the 78 security checks passed against your real database.
+Run it again after every new migration. Already-applied migrations are skipped.
 
-SQL Editor → New query → paste the whole of `supabase/tests/security_tests.sql` → **Run**.
-The last result must say **`ALL SECURITY TESTS PASSED (78 assertions)`**. The script runs inside a transaction that is rolled back, so it leaves no test data behind.
-Only run it on a development project.
+(Alternative on a computer: paste each file in `supabase/migrations/`, then `supabase/tests/security_tests.sql`, into the Supabase SQL Editor.)
 
 ### 4. Configure authentication
 
