@@ -1,12 +1,12 @@
-import { ActionForm, InlineFormMessage, SelectField, SubmitButton, TextField } from "@/components/ui/action-form";
+import { ActionForm, InlineFormMessage, SubmitButton } from "@/components/ui/action-form";
+import { InviteForm } from "@/components/org/invite-form";
 import { RoleSelect } from "@/components/org/member-controls";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardBody, CardHeader } from "@/components/ui/card";
 import { Confirm } from "@/components/ui/confirm";
-import { CopyField } from "@/components/ui/copy-field";
 import { PageHeader } from "@/components/ui/page-header";
 import { can, ROLE_LABELS } from "@/lib/permissions";
-import { createInvitation, revokeInvitation } from "@/modules/invitations/actions";
+import { revokeInvitation } from "@/modules/invitations/actions";
 import { listInvitations } from "@/modules/invitations/queries";
 import { removeMember } from "@/modules/members/actions";
 import { listMembers } from "@/modules/members/queries";
@@ -76,21 +76,7 @@ export default async function MembersPage({ params }: PageProps<"/o/[orgId]/memb
                 description="Creates a one-time link for a specific email address. They must sign in with that address to join."
               />
               <CardBody>
-                <ActionForm
-                  action={createInvitation}
-                  successSlot={(state) => (state.data?.link ? <CopyField label="Invitation link" value={state.data.link} /> : null)}
-                >
-                  <input type="hidden" name="organizationId" value={orgId} />
-                  <TextField name="email" label="Email" type="email" inputMode="email" autoComplete="off" required />
-                  <SelectField
-                    name="role"
-                    label="Role"
-                    defaultValue="member"
-                    options={can.invitableRoles(role).map((r) => ({ value: r, label: ROLE_LABELS[r] }))}
-                    hint="Members can add and edit customers. Viewers can only look."
-                  />
-                  <SubmitButton pendingLabel="Creating…">Create invitation link</SubmitButton>
-                </ActionForm>
+                <InviteForm organizationId={orgId} roles={can.invitableRoles(role)} />
               </CardBody>
             </Card>
 
