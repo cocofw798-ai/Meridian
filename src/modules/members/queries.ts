@@ -1,6 +1,6 @@
 import "server-only";
 import { createClient } from "@/lib/supabase/server";
-import type { OrgRole } from "@/lib/database.types";
+import type { OrgRole } from "@/lib/types";
 
 export type Member = {
   membershipId: string;

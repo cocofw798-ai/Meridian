@@ -1,9 +1,26 @@
 import type { ReactNode } from "react";
 
-export function EmptyState({ title, description, action }: { title: string; description?: ReactNode; action?: ReactNode }) {
+import { Icon, type IconName } from "@/components/icons";
+
+export function EmptyState({
+  title,
+  description,
+  action,
+  icon,
+}: {
+  title: string;
+  description?: ReactNode;
+  action?: ReactNode;
+  icon?: IconName;
+}) {
   return (
-    <div className="flex flex-col items-center px-4 py-10 text-center">
-      <p className="font-medium text-ink">{title}</p>
+    <div className="flex flex-col items-center px-5 py-12 text-center">
+      {icon ? (
+        <span className="mb-3 grid h-12 w-12 place-items-center rounded-2xl bg-muted text-ink-soft">
+          <Icon name={icon} className="h-6 w-6" />
+        </span>
+      ) : null}
+      <p className="font-semibold text-ink">{title}</p>
       {description ? <p className="mt-1 max-w-sm text-sm text-ink-soft">{description}</p> : null}
       {action ? <div className="mt-4">{action}</div> : null}
     </div>

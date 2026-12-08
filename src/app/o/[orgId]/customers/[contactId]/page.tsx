@@ -1,9 +1,10 @@
 import Link from "next/link";
+import { Icon } from "@/components/icons";
+import { Avatar } from "@/components/ui/avatar";
 import { ContactFields } from "@/components/org/contact-fields";
 import { ActionForm, SubmitButton } from "@/components/ui/action-form";
 import { Card, CardBody, CardHeader } from "@/components/ui/card";
 import { Confirm } from "@/components/ui/confirm";
-import { PageHeader } from "@/components/ui/page-header";
 import { can } from "@/lib/permissions";
 import { deleteContact, updateContact } from "@/modules/contacts/actions";
 import { getContact } from "@/modules/contacts/queries";
@@ -19,10 +20,16 @@ export default async function CustomerPage({ params }: PageProps<"/o/[orgId]/cus
 
   return (
     <>
-      <Link href={`/o/${orgId}/customers`} className="mb-3 inline-flex min-h-11 items-center text-sm text-ink-soft hover:text-ink">
-        ← Customers
+      <Link href={`/o/${orgId}/customers`} className="mb-2 inline-flex min-h-11 items-center gap-1 text-sm text-ink-soft hover:text-ink">
+        <Icon name="chevronLeft" className="h-4 w-4" /> Customers
       </Link>
-      <PageHeader title={contact.name} description={`Added ${fmt(contact.createdAt)}`} />
+      <div className="mb-5 flex items-center gap-4">
+        <Avatar name={contact.name} size="lg" />
+        <div className="min-w-0">
+          <h1 className="text-[26px] leading-tight font-semibold tracking-tight break-words sm:text-3xl">{contact.name}</h1>
+          <p className="mt-0.5 text-sm text-ink-soft">Customer since {fmt(contact.createdAt)}</p>
+        </div>
+      </div>
 
       {canWrite ? (
         <div className="max-w-lg space-y-4">

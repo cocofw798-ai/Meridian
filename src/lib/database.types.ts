@@ -1,164 +1,353 @@
-/**
- * TypeScript types for the database, in the format produced by
- * `supabase gen types typescript`. Written by hand to match
- * supabase/migrations; regenerate with the Supabase CLI once it is available
- * and keep the two in sync.
- */
 
-export type Json = string | number | boolean | null | { [key: string]: Json | undefined } | Json[];
-
-export type OrgRole = "owner" | "admin" | "member" | "viewer";
+export type Json = string | number | boolean | null | { [key: string]: Json | undefined } | Json[]
 
 export type Database = {
-  public: {
-    Tables: {
-      profiles: {
-        Row: {
-          id: string;
-          display_name: string | null;
-          created_at: string;
-          updated_at: string;
-        };
-        Insert: { [_ in never]: never };
-        Update: { display_name?: string | null };
-        Relationships: [];
-      };
-      organizations: {
-        Row: {
-          id: string;
-          name: string;
-          currency_code: string;
-          timezone: string;
-          created_at: string;
-          updated_at: string;
-        };
-        Insert: { [_ in never]: never };
-        Update: { name?: string; currency_code?: string; timezone?: string };
-        Relationships: [];
-      };
-      organization_memberships: {
-        Row: {
-          id: string;
-          organization_id: string;
-          user_id: string;
-          role: OrgRole;
-          created_at: string;
-          updated_at: string;
-        };
-        Insert: { [_ in never]: never };
-        Update: { [_ in never]: never };
-        Relationships: [
-          {
-            foreignKeyName: "organization_memberships_organization_id_fkey";
-            columns: ["organization_id"];
-            isOneToOne: false;
-            referencedRelation: "organizations";
-            referencedColumns: ["id"];
-          },
-        ];
-      };
-      organization_invitations: {
-        Row: {
-          id: string;
-          organization_id: string;
-          invited_email: string;
-          role: OrgRole;
-          expires_at: string;
-          accepted_at: string | null;
-          accepted_by: string | null;
-          revoked_at: string | null;
-          created_by: string | null;
-          created_at: string;
-        };
-        Insert: { [_ in never]: never };
-        Update: { [_ in never]: never };
-        Relationships: [];
-      };
-      contacts: {
-        Row: {
-          id: string;
-          organization_id: string;
-          name: string;
-          email: string | null;
-          phone: string | null;
-          created_by: string | null;
-          created_at: string;
-          updated_at: string;
-        };
-        Insert: {
-          organization_id: string;
-          name: string;
-          email?: string | null;
-          phone?: string | null;
-        };
-        Update: { name?: string; email?: string | null; phone?: string | null };
-        Relationships: [];
-      };
-      audit_logs: {
-        Row: {
-          id: string;
-          organization_id: string;
-          actor_id: string | null;
-          action: string;
-          entity_type: string;
-          entity_id: string | null;
-          metadata: Json;
-          created_at: string;
-        };
-        Insert: { [_ in never]: never };
-        Update: { [_ in never]: never };
-        Relationships: [];
-      };
-    };
-    Views: { [_ in never]: never };
-    Functions: {
-      create_organization: {
-        Args: { p_name: string; p_currency_code?: string; p_timezone?: string };
-        Returns: string;
-      };
-      get_organization_members: {
-        Args: { p_organization_id: string };
-        Returns: {
-          membership_id: string;
-          user_id: string;
-          role: OrgRole;
-          display_name: string | null;
-          email: string;
-          joined_at: string;
-        }[];
-      };
-      change_member_role: {
-        Args: { p_membership_id: string; p_role: OrgRole };
-        Returns: undefined;
-      };
-      remove_member: {
-        Args: { p_membership_id: string };
-        Returns: undefined;
-      };
-      create_invitation: {
-        Args: { p_organization_id: string; p_email: string; p_role: OrgRole };
-        Returns: { invitation_id: string; token: string; expires_at: string }[];
-      };
-      revoke_invitation: {
-        Args: { p_invitation_id: string };
-        Returns: undefined;
-      };
-      get_invitation: {
-        Args: { p_token: string };
-        Returns: {
-          organization_name: string;
-          role: OrgRole;
-          expires_at: string;
-          status: "pending" | "accepted" | "revoked" | "expired";
-          email_matches: boolean;
-        }[];
-      };
-      accept_invitation: {
-        Args: { p_token: string };
-        Returns: string;
-      };
-    };
-    Enums: { org_role: OrgRole };
-    CompositeTypes: { [_ in never]: never };
-  };
-};
+  
+  "public": {
+          Tables: {
+            "audit_logs": {
+                  Row: {
+                    "action": string,"actor_id": string | null,"created_at": string,"entity_id": string | null,"entity_type": string,"id": string,"metadata": NonNullable<Json>,"organization_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "action": string,"actor_id"?: string | null,"created_at"?: string,"entity_id"?: string | null,"entity_type": string,"id"?: string,"metadata"?: NonNullable<Json>,"organization_id": string
+                  }
+                  Update: {
+                    "action"?: string,"actor_id"?: string | null,"created_at"?: string,"entity_id"?: string | null,"entity_type"?: string,"id"?: string,"metadata"?: NonNullable<Json>,"organization_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "audit_logs_organization_id_fkey"
+      columns: ["organization_id"]
+isOneToOne: false
+      referencedRelation: "organizations"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"contacts": {
+                  Row: {
+                    "created_at": string,"created_by": string | null,"email": string | null,"id": string,"name": string,"organization_id": string,"phone": string | null,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"created_by"?: string | null,"email"?: string | null,"id"?: string,"name": string,"organization_id": string,"phone"?: string | null,"updated_at"?: string
+                  }
+                  Update: {
+                    "created_at"?: string,"created_by"?: string | null,"email"?: string | null,"id"?: string,"name"?: string,"organization_id"?: string,"phone"?: string | null,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "contacts_organization_id_fkey"
+      columns: ["organization_id"]
+isOneToOne: false
+      referencedRelation: "organizations"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"inquiry_forms": {
+                  Row: {
+                    "created_at": string,"enabled": boolean,"organization_id": string,"public_key": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"enabled"?: boolean,"organization_id": string,"public_key": string,"updated_at"?: string
+                  }
+                  Update: {
+                    "created_at"?: string,"enabled"?: boolean,"organization_id"?: string,"public_key"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "inquiry_forms_organization_id_fkey"
+      columns: ["organization_id"]
+isOneToOne: true
+      referencedRelation: "organizations"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"lead_notes": {
+                  Row: {
+                    "author_id": string | null,"body": string,"created_at": string,"id": string,"lead_id": string,"organization_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "author_id"?: string | null,"body": string,"created_at"?: string,"id"?: string,"lead_id": string,"organization_id": string
+                  }
+                  Update: {
+                    "author_id"?: string | null,"body"?: string,"created_at"?: string,"id"?: string,"lead_id"?: string,"organization_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "lead_notes_lead_same_org"
+      columns: ["lead_id","organization_id"]
+isOneToOne: false
+      referencedRelation: "leads"
+      referencedColumns: ["id","organization_id"]
+    }
+                  ]
+                },"leads": {
+                  Row: {
+                    "company": string | null,"contact_id": string | null,"created_at": string,"created_by": string | null,"email": string | null,"id": string,"message": string | null,"name": string,"organization_id": string,"phone": string | null,"source": Database["public"]['Enums']["lead_source"],"status": Database["public"]['Enums']["lead_status"],"status_changed_at": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "company"?: string | null,"contact_id"?: string | null,"created_at"?: string,"created_by"?: string | null,"email"?: string | null,"id"?: string,"message"?: string | null,"name": string,"organization_id": string,"phone"?: string | null,"source": Database["public"]['Enums']["lead_source"],"status"?: Database["public"]['Enums']["lead_status"],"status_changed_at"?: string,"updated_at"?: string
+                  }
+                  Update: {
+                    "company"?: string | null,"contact_id"?: string | null,"created_at"?: string,"created_by"?: string | null,"email"?: string | null,"id"?: string,"message"?: string | null,"name"?: string,"organization_id"?: string,"phone"?: string | null,"source"?: Database["public"]['Enums']["lead_source"],"status"?: Database["public"]['Enums']["lead_status"],"status_changed_at"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "leads_contact_same_org"
+      columns: ["contact_id","organization_id"]
+isOneToOne: false
+      referencedRelation: "contacts"
+      referencedColumns: ["id","organization_id"]
+    },{
+      foreignKeyName: "leads_organization_id_fkey"
+      columns: ["organization_id"]
+isOneToOne: false
+      referencedRelation: "organizations"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"organization_invitations": {
+                  Row: {
+                    "accepted_at": string | null,"accepted_by": string | null,"created_at": string,"created_by": string | null,"expires_at": string,"id": string,"invited_email": string,"organization_id": string,"revoked_at": string | null,"role": Database["public"]['Enums']["org_role"],"token_hash": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "accepted_at"?: string | null,"accepted_by"?: string | null,"created_at"?: string,"created_by"?: string | null,"expires_at": string,"id"?: string,"invited_email": string,"organization_id": string,"revoked_at"?: string | null,"role": Database["public"]['Enums']["org_role"],"token_hash": string
+                  }
+                  Update: {
+                    "accepted_at"?: string | null,"accepted_by"?: string | null,"created_at"?: string,"created_by"?: string | null,"expires_at"?: string,"id"?: string,"invited_email"?: string,"organization_id"?: string,"revoked_at"?: string | null,"role"?: Database["public"]['Enums']["org_role"],"token_hash"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "organization_invitations_organization_id_fkey"
+      columns: ["organization_id"]
+isOneToOne: false
+      referencedRelation: "organizations"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"organization_memberships": {
+                  Row: {
+                    "created_at": string,"id": string,"organization_id": string,"role": Database["public"]['Enums']["org_role"],"updated_at": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"id"?: string,"organization_id": string,"role": Database["public"]['Enums']["org_role"],"updated_at"?: string,"user_id": string
+                  }
+                  Update: {
+                    "created_at"?: string,"id"?: string,"organization_id"?: string,"role"?: Database["public"]['Enums']["org_role"],"updated_at"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "organization_memberships_organization_id_fkey"
+      columns: ["organization_id"]
+isOneToOne: false
+      referencedRelation: "organizations"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"organizations": {
+                  Row: {
+                    "created_at": string,"currency_code": string,"id": string,"name": string,"timezone": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"currency_code"?: string,"id"?: string,"name": string,"timezone"?: string,"updated_at"?: string
+                  }
+                  Update: {
+                    "created_at"?: string,"currency_code"?: string,"id"?: string,"name"?: string,"timezone"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"profiles": {
+                  Row: {
+                    "created_at": string,"display_name": string | null,"id": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"display_name"?: string | null,"id": string,"updated_at"?: string
+                  }
+                  Update: {
+                    "created_at"?: string,"display_name"?: string | null,"id"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
+                }
+          }
+          Views: {
+            [_ in never]: never
+          }
+          Functions: {
+            "accept_invitation":
+{ Args: { "p_token": string }; Returns: string
+                           },
+"change_member_role":
+{ Args: { "p_membership_id": string,"p_role": Database["public"]['Enums']["org_role"] }; Returns: undefined
+                           },
+"configure_inquiry_form":
+{ Args: { "p_enabled": boolean,"p_organization_id": string,"p_regenerate"?: boolean }; Returns: string
+                           },
+"convert_lead_to_contact":
+{ Args: { "p_lead_id": string }; Returns: string
+                           },
+"create_invitation":
+{ Args: { "p_email": string,"p_organization_id": string,"p_role": Database["public"]['Enums']["org_role"] }; Returns: {
+              "expires_at": string,"invitation_id": string,"token": string
+            }[]
+                           },
+"create_organization":
+{ Args: { "p_currency_code"?: string,"p_name": string,"p_timezone"?: string }; Returns: string
+                           },
+"get_inquiry_form":
+{ Args: { "p_public_key": string }; Returns: {
+              "organization_name": string
+            }[]
+                           },
+"get_invitation":
+{ Args: { "p_token": string }; Returns: {
+              "email_matches": boolean,"expires_at": string,"organization_name": string,"role": Database["public"]['Enums']["org_role"],"status": string
+            }[]
+                           },
+"get_organization_members":
+{ Args: { "p_organization_id": string }; Returns: {
+              "display_name": string,"email": string,"joined_at": string,"membership_id": string,"role": Database["public"]['Enums']["org_role"],"user_id": string
+            }[]
+                           },
+"remove_member":
+{ Args: { "p_membership_id": string }; Returns: undefined
+                           },
+"revoke_invitation":
+{ Args: { "p_invitation_id": string }; Returns: undefined
+                           },
+"submit_inquiry":
+{ Args: { "p_company": string,"p_email": string,"p_message": string,"p_name": string,"p_phone": string,"p_public_key": string }; Returns: undefined
+                           }
+          }
+          Enums: {
+            "lead_source": "form"|"manual","lead_status": "new"|"contacted"|"quoted"|"won"|"lost","org_role": "owner"|"admin"|"member"|"viewer"
+          }
+          CompositeTypes: {
+            [_ in never]: never
+          }
+        }
+}
+
+type DatabaseWithoutInternals = Omit<Database, '__InternalSupabase'>
+
+type DefaultSchema = DatabaseWithoutInternals[Extract<keyof Database, "public">]
+
+export type Tables<
+  DefaultSchemaTableNameOrOptions extends
+    | keyof (DefaultSchema["Tables"] & DefaultSchema["Views"])
+    | { schema: keyof DatabaseWithoutInternals },
+  TableName extends DefaultSchemaTableNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"] &
+        DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Views"])
+    : never = never
+> = DefaultSchemaTableNameOrOptions extends { schema: keyof DatabaseWithoutInternals }
+  ? (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"] &
+      DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Views"])[TableName] extends {
+      Row: infer R
+    }
+    ? R
+    : never
+  : DefaultSchemaTableNameOrOptions extends keyof (DefaultSchema["Tables"] & DefaultSchema["Views"])
+  ? (DefaultSchema["Tables"] & DefaultSchema["Views"])[DefaultSchemaTableNameOrOptions] extends {
+      Row: infer R
+    }
+    ? R
+    : never
+  : never
+
+export type TablesInsert<
+  DefaultSchemaTableNameOrOptions extends
+    | keyof DefaultSchema["Tables"]
+    | { schema: keyof DatabaseWithoutInternals },
+  TableName extends DefaultSchemaTableNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
+    : never = never
+> = DefaultSchemaTableNameOrOptions extends { schema: keyof DatabaseWithoutInternals }
+  ? DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"][TableName] extends {
+      Insert: infer I
+    }
+    ? I
+    : never
+  : DefaultSchemaTableNameOrOptions extends keyof DefaultSchema["Tables"]
+  ? DefaultSchema["Tables"][DefaultSchemaTableNameOrOptions] extends {
+      Insert: infer I
+    }
+    ? I
+    : never
+  : never
+
+export type TablesUpdate<
+  DefaultSchemaTableNameOrOptions extends
+    | keyof DefaultSchema["Tables"]
+    | { schema: keyof DatabaseWithoutInternals },
+  TableName extends DefaultSchemaTableNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
+    : never = never
+> = DefaultSchemaTableNameOrOptions extends { schema: keyof DatabaseWithoutInternals }
+  ? DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"][TableName] extends {
+      Update: infer U
+    }
+    ? U
+    : never
+  : DefaultSchemaTableNameOrOptions extends keyof DefaultSchema["Tables"]
+  ? DefaultSchema["Tables"][DefaultSchemaTableNameOrOptions] extends {
+      Update: infer U
+    }
+    ? U
+    : never
+  : never
+
+export type Enums<
+  DefaultSchemaEnumNameOrOptions extends
+    | keyof DefaultSchema["Enums"]
+    | { schema: keyof DatabaseWithoutInternals },
+  EnumName extends DefaultSchemaEnumNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions["schema"]]["Enums"]
+    : never = never
+> = DefaultSchemaEnumNameOrOptions extends { schema: keyof DatabaseWithoutInternals }
+  ? DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions["schema"]]["Enums"][EnumName]
+  : DefaultSchemaEnumNameOrOptions extends keyof DefaultSchema["Enums"]
+  ? DefaultSchema["Enums"][DefaultSchemaEnumNameOrOptions]
+  : never
+
+export type CompositeTypes<
+  PublicCompositeTypeNameOrOptions extends
+    | keyof DefaultSchema["CompositeTypes"]
+    | { schema: keyof DatabaseWithoutInternals },
+  CompositeTypeName extends PublicCompositeTypeNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions["schema"]]["CompositeTypes"]
+    : never = never
+> = PublicCompositeTypeNameOrOptions extends { schema: keyof DatabaseWithoutInternals }
+  ? DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions["schema"]]["CompositeTypes"][CompositeTypeName]
+  : PublicCompositeTypeNameOrOptions extends keyof DefaultSchema["CompositeTypes"]
+  ? DefaultSchema["CompositeTypes"][PublicCompositeTypeNameOrOptions]
+  : never
+
+export const Constants = {
+  "public": {
+          Enums: {
+            "lead_source": ["form", "manual"],"lead_status": ["new", "contacted", "quoted", "won", "lost"],"org_role": ["owner", "admin", "member", "viewer"]
+          }
+        }
+} as const

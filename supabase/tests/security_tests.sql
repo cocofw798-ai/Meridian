@@ -494,6 +494,166 @@ select pg_temp.throws(
   'Users cannot call the internal audit writer', '%permission denied%');
 
 -- =============================================================================
+-- M1: leads, notes and the public inquiry form
+-- =============================================================================
+-- Owners of each org create a manual lead.
+select pg_temp.login('aaaaaaaa-0000-4000-8000-000000000001');
+insert into public.leads (organization_id, name, email, source)
+values (pg_temp.get('org_a')::uuid, 'Lead of A', 'lead-a@example.com', 'manual');
+select pg_temp.login('bbbbbbbb-0000-4000-8000-000000000002');
+insert into public.leads (organization_id, name, email, source)
+values (pg_temp.get('org_b')::uuid, 'Lead of B', 'lead-b@example.com', 'manual');
+reset role;
+select pg_temp.put('lead_a', (select id::text from public.leads where name = 'Lead of A'));
+select pg_temp.put('lead_b', (select id::text from public.leads where name = 'Lead of B'));
+
+select pg_temp.ok(
+  (select created_by = 'aaaaaaaa-0000-4000-8000-000000000001' from public.leads where id = pg_temp.get('lead_a')::uuid),
+  'M1. created_by is set by the database to the real author');
+
+-- Tenant isolation
+select pg_temp.login('aaaaaaaa-0000-4000-8000-000000000001');
+select pg_temp.ok((select count(*) from public.leads) = 1, 'M1. User A sees only Organization A leads');
+select pg_temp.ok((select count(*) from public.leads where id = pg_temp.get('lead_b')::uuid) = 0,
+  'M1. User A cannot read an Organization B lead by id');
+select pg_temp.throws(
+  format($q$insert into public.leads (organization_id, name, source) values (%L, 'x', 'manual')$q$, pg_temp.get('org_b')),
+  'M1. User A cannot create a lead in Organization B', '%row-level security%');
+select pg_temp.ok(pg_temp.affected(
+  format($q$update public.leads set status = 'lost' where id = %L$q$, pg_temp.get('lead_b'))) = 0,
+  'M1. User A cannot change an Organization B lead');
+select pg_temp.ok(pg_temp.affected(
+  format($q$delete from public.leads where id = %L$q$, pg_temp.get('lead_b'))) = 0,
+  'M1. User A cannot delete an Organization B lead');
+select pg_temp.throws(
+  format($q$update public.leads set organization_id = %L where id = %L$q$, pg_temp.get('org_b'), pg_temp.get('lead_a')),
+  'M1. A lead cannot be moved to another organization', '%permission denied%');
+select pg_temp.throws(
+  format($q$update public.leads set contact_id = %L where id = %L$q$, pg_temp.get('contact_b'), pg_temp.get('lead_a')),
+  'M1. contact_id cannot be set directly', '%permission denied%');
+select pg_temp.throws(
+  format($q$insert into public.leads (organization_id, name, source) values (%L, 'Fake form lead', 'form')$q$, pg_temp.get('org_a')),
+  'M1. Users cannot fake form submissions', '%row-level security%');
+select pg_temp.throws(
+  format($q$insert into public.lead_notes (organization_id, lead_id, body) values (%L, %L, 'x')$q$,
+         pg_temp.get('org_a'), pg_temp.get('lead_b')),
+  'M1. A note cannot attach Org A to an Org B lead', '%violates foreign key%');
+select pg_temp.throws(
+  format($q$insert into public.lead_notes (organization_id, lead_id, body) values (%L, %L, 'x')$q$,
+         pg_temp.get('org_b'), pg_temp.get('lead_b')),
+  'M1. User A cannot add a note to an Organization B lead', '%row-level security%');
+
+-- Notes
+insert into public.lead_notes (organization_id, lead_id, body)
+values (pg_temp.get('org_a')::uuid, pg_temp.get('lead_a')::uuid, 'Owner note');
+select pg_temp.pass('M1. Owner can add a note');
+select pg_temp.throws('update public.lead_notes set body = ''edited''',
+  'M1. Notes cannot be edited (append-only)', '%permission denied%');
+
+select pg_temp.login('dddddddd-0000-4000-8000-000000000004');
+insert into public.lead_notes (organization_id, lead_id, body)
+values (pg_temp.get('org_a')::uuid, pg_temp.get('lead_a')::uuid, 'Member note');
+select pg_temp.pass('M1. Member can add a note');
+select pg_temp.ok(pg_temp.affected('delete from public.lead_notes where body = ''Owner note''') = 0,
+  'M1. Member cannot delete someone else''s note');
+select pg_temp.ok(pg_temp.affected('delete from public.lead_notes where body = ''Member note''') = 1,
+  'M1. Member can delete their own note');
+select pg_temp.ok(pg_temp.affected(
+  format($q$update public.leads set status = 'contacted' where id = %L$q$, pg_temp.get('lead_a'))) = 1,
+  'M1. Member can change a lead''s status');
+select pg_temp.ok(pg_temp.affected(
+  format($q$delete from public.leads where id = %L$q$, pg_temp.get('lead_a'))) = 0,
+  'M1. Member cannot delete leads (owners/admins only)');
+select pg_temp.throws(
+  format($q$select public.configure_inquiry_form(%L, true)$q$, pg_temp.get('org_a')),
+  'M1. Member cannot configure the inquiry form', '%insufficient permissions%');
+
+-- Viewer
+select pg_temp.login('cccccccc-0000-4000-8000-000000000003');
+select pg_temp.ok((select count(*) from public.leads) = 1, 'M1. Viewer can read leads');
+select pg_temp.ok(pg_temp.affected(
+  format($q$update public.leads set status = 'lost' where id = %L$q$, pg_temp.get('lead_a'))) = 0,
+  'M1. Viewer cannot change lead status');
+select pg_temp.throws(
+  format($q$insert into public.lead_notes (organization_id, lead_id, body) values (%L, %L, 'x')$q$,
+         pg_temp.get('org_a'), pg_temp.get('lead_a')),
+  'M1. Viewer cannot add notes', '%row-level security%');
+select pg_temp.throws(
+  format($q$select public.convert_lead_to_contact(%L)$q$, pg_temp.get('lead_a')),
+  'M1. Viewer cannot convert a lead to a customer', '%insufficient permissions%');
+
+-- Conversion
+select pg_temp.login('aaaaaaaa-0000-4000-8000-000000000001');
+select pg_temp.throws(
+  format($q$select public.convert_lead_to_contact(%L)$q$, pg_temp.get('lead_b')),
+  'M1. User A cannot convert an Organization B lead', '%lead not found%');
+select pg_temp.put('converted', public.convert_lead_to_contact(pg_temp.get('lead_a')::uuid)::text);
+select pg_temp.ok(
+  (select l.status = 'won' and l.contact_id = pg_temp.get('converted')::uuid and c.organization_id = pg_temp.get('org_a')::uuid
+   from public.leads l join public.contacts c on c.id = l.contact_id
+   where l.id = pg_temp.get('lead_a')::uuid),
+  'M1. Converting creates a customer in the same organization, links it and marks the lead won');
+select pg_temp.ok(public.convert_lead_to_contact(pg_temp.get('lead_a')::uuid) = pg_temp.get('converted')::uuid,
+  'M1. Converting twice returns the same customer (no duplicates)');
+
+-- Public inquiry form
+select pg_temp.put('form_key', public.configure_inquiry_form(pg_temp.get('org_a')::uuid, true));
+select pg_temp.ok(pg_temp.get('form_key') ~ '^[0-9a-f]{32}$', 'M1. Owner can enable the inquiry form (128-bit random key)');
+select pg_temp.login('bbbbbbbb-0000-4000-8000-000000000002');
+select pg_temp.ok((select count(*) from public.inquiry_forms) = 0, 'M1. Owner of Org B cannot see Org A''s form');
+select pg_temp.throws(
+  format($q$select public.configure_inquiry_form(%L, false, true)$q$, pg_temp.get('org_a')),
+  'M1. Owner of Org B cannot change Org A''s form', '%insufficient permissions%');
+
+select pg_temp.login(null);
+select pg_temp.ok((select organization_name from public.get_inquiry_form(pg_temp.get('form_key'))) = 'Org A',
+  'M1. Anonymous visitor can open an enabled form');
+select public.submit_inquiry(pg_temp.get('form_key'), 'Visitor', 'visitor@example.com', '', '', 'Please quote me');
+select pg_temp.pass('M1. Anonymous visitor can submit an inquiry');
+select pg_temp.throws('select * from public.leads', 'M1. Anonymous visitor cannot read leads', '%permission denied%');
+select pg_temp.throws('select * from public.inquiry_forms', 'M1. Anonymous visitor cannot list forms', '%permission denied%');
+select pg_temp.throws(
+  format($q$select public.convert_lead_to_contact(%L)$q$, pg_temp.get('lead_a')),
+  'M1. Anonymous visitor cannot convert leads', '%permission denied%');
+select pg_temp.throws(
+  format($q$select public.configure_inquiry_form(%L, true)$q$, pg_temp.get('org_a')),
+  'M1. Anonymous visitor cannot configure forms', '%permission denied%');
+select pg_temp.throws($q$select public.submit_inquiry(repeat('0', 32), 'x', 'x@example.com', '', '', '')$q$,
+  'M1. Submitting to an unknown form fails', '%form not found%');
+select pg_temp.throws(format($q$select public.submit_inquiry(%L, 'x', '', '', '', '')$q$, pg_temp.get('form_key')),
+  'M1. A submission needs an email or phone', '%email address or phone%');
+select pg_temp.throws(format($q$select public.submit_inquiry(%L, '', 'x@example.com', '', '', '')$q$, pg_temp.get('form_key')),
+  'M1. A submission needs a name', '%check constraint%');
+
+reset role;
+select pg_temp.ok(
+  (select source = 'form' and status = 'new' and created_by is null and organization_id = pg_temp.get('org_a')::uuid
+   from public.leads where name = 'Visitor'),
+  'M1. A submitted inquiry lands in the right organization as a new form lead');
+select pg_temp.ok(
+  not exists (select 1 from public.audit_logs where metadata::text ilike '%visitor%'),
+  'M1. Audit log does not store the visitor''s details');
+
+-- Rate limit: 30 per form per hour.
+insert into public.leads (organization_id, name, email, source)
+select pg_temp.get('org_a')::uuid, 'Spam ' || g, 'spam@example.com', 'form' from generate_series(1, 29) g;
+select pg_temp.login(null);
+select pg_temp.throws(format($q$select public.submit_inquiry(%L, 'One more', 'x@example.com', '', '', '')$q$, pg_temp.get('form_key')),
+  'M1. A form is rate-limited to 30 submissions per hour', '%too many submissions%');
+
+-- Disabled form
+select pg_temp.login('aaaaaaaa-0000-4000-8000-000000000001');
+select pg_temp.put('old_key', pg_temp.get('form_key'));
+select pg_temp.put('form_key', public.configure_inquiry_form(pg_temp.get('org_a')::uuid, true, true));
+select pg_temp.ok(pg_temp.get('form_key') <> pg_temp.get('old_key'), 'M1. Regenerating gives a new link');
+select public.configure_inquiry_form(pg_temp.get('org_a')::uuid, false);
+select pg_temp.login(null);
+select pg_temp.ok((select count(*) from public.get_inquiry_form(pg_temp.get('form_key'))) = 0,
+  'M1. A disabled form cannot be opened');
+select pg_temp.ok((select count(*) from public.get_inquiry_form(pg_temp.get('old_key'))) = 0,
+  'M1. The old link stops working after regenerating');
+
+-- =============================================================================
 -- Summary
 -- =============================================================================
 reset role;

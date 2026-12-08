@@ -2,7 +2,7 @@
 
 import { ActionForm, SelectField, SubmitButton, TextField } from "@/components/ui/action-form";
 import { CopyField } from "@/components/ui/copy-field";
-import type { OrgRole } from "@/lib/database.types";
+import type { OrgRole } from "@/lib/types";
 import { ROLE_LABELS } from "@/lib/permissions";
 import { createInvitation } from "@/modules/invitations/actions";
 

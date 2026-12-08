@@ -4,8 +4,11 @@ import { NextResponse, type NextRequest } from "next/server";
 /** Routes reachable without signing in. Everything else requires a session. */
 const PUBLIC_PATHS = ["/", "/login", "/register", "/forgot-password", "/check-email", "/auth/confirm"];
 
+/** Path prefixes reachable without signing in (public inquiry forms). */
+const PUBLIC_PREFIXES = ["/f/"];
+
 function isPublic(pathname: string) {
-  return PUBLIC_PATHS.includes(pathname);
+  return PUBLIC_PATHS.includes(pathname) || PUBLIC_PREFIXES.some((p) => pathname.startsWith(p));
 }
 
 /**

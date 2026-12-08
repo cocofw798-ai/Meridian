@@ -1,6 +1,6 @@
 import "server-only";
 import { createClient } from "@/lib/supabase/server";
-import type { OrgRole } from "@/lib/database.types";
+import type { OrgRole } from "@/lib/types";
 
 export type Invitation = {
   id: string;
@@ -53,11 +53,14 @@ export async function getInvitationPreview(token: string): Promise<InvitationPre
   const { data, error } = await supabase.rpc("get_invitation", { p_token: token });
   if (error || !data || data.length === 0) return null;
   const row = data[0];
+  const statuses = ["pending", "accepted", "revoked", "expired"] as const;
+  const status = statuses.find((s) => s === row.status);
+  if (!status) return null;
   return {
     organizationName: row.organization_name,
     role: row.role,
     expiresAt: row.expires_at,
-    status: row.status,
+    status,
     emailMatches: row.email_matches,
   };
 }

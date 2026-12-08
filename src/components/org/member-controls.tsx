@@ -2,7 +2,7 @@
 
 import { useActionState, useRef } from "react";
 import { idleState } from "@/lib/action-state";
-import type { OrgRole } from "@/lib/database.types";
+import type { OrgRole } from "@/lib/types";
 import { ROLE_LABELS } from "@/lib/permissions";
 import { changeMemberRole } from "@/modules/members/actions";
 

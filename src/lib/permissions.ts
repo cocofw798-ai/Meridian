@@ -1,4 +1,4 @@
-import type { OrgRole } from "@/lib/database.types";
+import type { OrgRole } from "@/lib/types";
 
 /**
  * What each role may do, used ONLY to decide which controls to show.
@@ -7,6 +7,9 @@ import type { OrgRole } from "@/lib/database.types";
  */
 export const can = {
   writeContacts: (role: OrgRole) => role === "owner" || role === "admin" || role === "member",
+  writeLeads: (role: OrgRole) => role === "owner" || role === "admin" || role === "member",
+  deleteLeads: (role: OrgRole) => role === "owner" || role === "admin",
+  manageInquiryForm: (role: OrgRole) => role === "owner" || role === "admin",
   manageMembers: (role: OrgRole) => role === "owner" || role === "admin",
   editSettings: (role: OrgRole) => role === "owner",
   /** Roles this person may assign to others or invite with. */

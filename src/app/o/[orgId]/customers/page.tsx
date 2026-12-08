@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { Icon } from "@/components/icons";
+import { Avatar } from "@/components/ui/avatar";
 import { ButtonLink } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { EmptyState } from "@/components/ui/empty-state";
@@ -20,22 +22,20 @@ export default async function CustomersPage({ params, searchParams }: PageProps<
       <PageHeader
         title="Customers"
         description="People and businesses you work with."
-        action={canWrite ? <ButtonLink href={`/o/${orgId}/customers/new`}>Add customer</ButtonLink> : undefined}
+        action={canWrite ? <ButtonLink href={`/o/${orgId}/customers/new`}><Icon name="plus" className="h-4 w-4" /> Add customer</ButtonLink> : undefined}
       />
 
-      <form role="search" className="mb-4 flex gap-2">
+      <form role="search" className="relative mb-4">
         <label htmlFor="q" className="sr-only">Search customers</label>
+        <Icon name="search" className="pointer-events-none absolute top-1/2 left-3.5 h-[18px] w-[18px] -translate-y-1/2 text-ink-faint" />
         <input
           id="q"
           name="q"
           type="search"
           defaultValue={search}
-          placeholder="Search by name, email or phone"
-          className="block min-h-11 w-full min-w-0 rounded-lg border border-line bg-surface px-3 text-base sm:text-sm"
+          placeholder="Search name, email or phone"
+          className="block min-h-12 w-full rounded-xl border border-line bg-surface pr-3 pl-10 text-base shadow-card focus:border-brand-500 focus:outline-4 focus:outline-brand-500/15 sm:text-sm"
         />
-        <button type="submit" className="min-h-11 rounded-lg border border-line bg-surface px-4 text-sm font-medium hover:bg-muted">
-          Search
-        </button>
       </form>
 
       <Card>
@@ -44,20 +44,25 @@ export default async function CustomersPage({ params, searchParams }: PageProps<
             <EmptyState title="No matches" description={`No customers match “${search}”.`} />
           ) : (
             <EmptyState
+              icon="customers"
               title="No customers yet"
               description={canWrite ? "Add the people you do business with to keep their details in one place." : "Nobody has added customers yet."}
-              action={canWrite ? <ButtonLink href={`/o/${orgId}/customers/new`}>Add customer</ButtonLink> : undefined}
+              action={canWrite ? <ButtonLink href={`/o/${orgId}/customers/new`}><Icon name="plus" className="h-4 w-4" /> Add customer</ButtonLink> : undefined}
             />
           )
         ) : (
-          <ul className="divide-y divide-line">
+          <ul className="divide-y divide-line/70">
             {contacts.map((c) => (
               <li key={c.id}>
-                <Link href={`/o/${orgId}/customers/${c.id}`} className="block min-h-14 px-4 py-3 hover:bg-muted sm:px-5">
-                  <span className="block truncate font-medium">{c.name}</span>
-                  <span className="block truncate text-sm text-ink-soft">
-                    {[c.email, c.phone].filter(Boolean).join(" · ") || "No contact details"}
+                <Link href={`/o/${orgId}/customers/${c.id}`} className="flex items-center gap-3 px-4 py-3 hover:bg-muted/60 sm:px-5">
+                  <Avatar name={c.name} />
+                  <span className="min-w-0 flex-1">
+                    <span className="block truncate font-medium">{c.name}</span>
+                    <span className="block truncate text-sm text-ink-soft">
+                      {[c.email, c.phone].filter(Boolean).join(" · ") || "No contact details"}
+                    </span>
                   </span>
+                  <Icon name="chevronRight" className="h-4 w-4 text-ink-faint" />
                 </Link>
               </li>
             ))}

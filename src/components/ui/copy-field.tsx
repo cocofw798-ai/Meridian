@@ -15,7 +15,7 @@ export function CopyField({ label, value }: { label: string; value: string }) {
           value={value}
           aria-label={label}
           onFocus={(e) => e.currentTarget.select()}
-          className="block min-h-11 w-full min-w-0 rounded-lg border border-line bg-muted px-3 font-mono text-xs text-ink"
+          className="block min-h-11 w-full min-w-0 rounded-xl border border-line bg-muted px-3 font-mono text-xs text-ink"
         />
         <Button
           variant="secondary"

@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import { z } from "zod";
 import { requireUser } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
-import type { OrgRole } from "@/lib/database.types";
+import type { OrgRole } from "@/lib/types";
 
 export type OrganizationSummary = {
   id: string;

@@ -1,6 +1,7 @@
 import { ActionForm, InlineFormMessage, SubmitButton } from "@/components/ui/action-form";
 import { InviteForm } from "@/components/org/invite-form";
 import { RoleSelect } from "@/components/org/member-controls";
+import { Avatar } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardBody, CardHeader } from "@/components/ui/card";
 import { Confirm } from "@/components/ui/confirm";
@@ -25,23 +26,26 @@ export default async function MembersPage({ params }: PageProps<"/o/[orgId]/memb
 
   return (
     <>
-      <PageHeader title="Members" description="Who can access this organization, and what they can do." />
+      <PageHeader title="Team" description="Who can access this organization, and what they can do." />
 
       <div className="space-y-4">
         <Card>
           <CardHeader title={`Team (${members.length})`} />
-          <ul className="divide-y divide-line">
+          <ul className="divide-y divide-line/70">
             {members.map((m) => {
               const isMe = m.userId === userId;
               const editable = manage && !isMe && can.manage(role, m.role);
               return (
                 <li key={m.membershipId} className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-5">
-                  <div className="min-w-0">
+                  <div className="flex min-w-0 flex-1 items-center gap-3">
+                    <Avatar name={m.displayName ?? m.email} />
+                    <div className="min-w-0">
                     <p className="truncate font-medium">
                       {m.displayName ?? m.email}
                       {isMe ? <span className="ml-1 text-sm font-normal text-ink-soft">(you)</span> : null}
                     </p>
                     <p className="truncate text-sm text-ink-soft">{m.email}</p>
+                    </div>
                   </div>
                   <div className="flex items-center gap-1">
                     {editable ? (
@@ -85,7 +89,7 @@ export default async function MembersPage({ params }: PageProps<"/o/[orgId]/memb
               {invitations.length === 0 ? (
                 <CardBody><p className="text-sm text-ink-soft">No invitations yet.</p></CardBody>
               ) : (
-                <ul className="divide-y divide-line">
+                <ul className="divide-y divide-line/70">
                   {invitations.map((inv) => (
                     <li key={inv.id} className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-5">
                       <div className="min-w-0">

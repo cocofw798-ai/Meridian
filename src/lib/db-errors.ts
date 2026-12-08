@@ -25,6 +25,7 @@ const SAFE_MESSAGES = [
   "verify your email address before accepting invitations",
   "you are already a member of this organization",
   "organization limit reached",
+  "lead not found",
 ];
 
 export function friendlyDbError(error: PostgrestLikeError, fallback = "Something went wrong. Please try again."): string {

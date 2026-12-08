@@ -48,9 +48,9 @@ export function useFormResult() {
 }
 
 const inputClasses =
-  "block w-full min-h-11 rounded-lg border border-line bg-surface px-3 text-base text-ink sm:text-sm " +
-  "placeholder:text-ink-faint focus:border-brand-600 focus:outline-2 focus:outline-brand-600/20 " +
-  "aria-invalid:border-red-400 disabled:bg-muted";
+  "block w-full min-h-12 rounded-xl border border-line bg-surface px-3.5 text-base text-ink shadow-[inset_0_1px_1px_rgb(16_24_40/0.03)] sm:min-h-11 sm:text-sm " +
+  "placeholder:text-ink-faint focus:border-brand-500 focus:outline-4 focus:outline-brand-500/15 " +
+  "aria-invalid:border-red-400 disabled:bg-muted disabled:text-ink-soft";
 
 function FieldShell({
   id,
@@ -67,7 +67,7 @@ function FieldShell({
 }) {
   return (
     <div className="space-y-1.5">
-      <label htmlFor={id} className="block text-sm font-medium text-ink">
+      <label htmlFor={id} className="block text-[13px] font-medium text-ink">
         {label}
       </label>
       {children}
@@ -81,6 +81,38 @@ function FieldShell({
         </p>
       ) : null}
     </div>
+  );
+}
+
+export function TextAreaField({
+  name,
+  label,
+  hint,
+  defaultValue,
+  ...props
+}: Omit<ComponentProps<"textarea">, "name" | "defaultValue"> & {
+  name: string;
+  label: string;
+  hint?: string;
+  defaultValue?: string | null;
+}) {
+  const state = useFormResult();
+  const id = useId();
+  const errors = state.fieldErrors?.[name];
+  const value = state.values?.[name] ?? defaultValue ?? "";
+  return (
+    <FieldShell id={id} label={label} hint={hint} errors={errors}>
+      <textarea
+        key={`${name}-${state.values?.[name] ?? ""}`}
+        id={id}
+        name={name}
+        defaultValue={value}
+        rows={4}
+        aria-invalid={errors?.length ? true : undefined}
+        className={cn(inputClasses, "py-3 leading-relaxed")}
+        {...props}
+      />
+    </FieldShell>
   );
 }
 
@@ -143,7 +175,7 @@ export function SelectField({
         name={name}
         defaultValue={value}
         aria-invalid={errors?.length ? true : undefined}
-        className={cn(inputClasses, "pr-8")}
+        className={cn(inputClasses, "appearance-none bg-[url('data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%238d939a%22 stroke-width=%222%22><path d=%22m7 10 5 5 5-5%22/></svg>')] bg-[length:18px] bg-[right_12px_center] bg-no-repeat pr-10")}
         {...props}
       >
         {options.map((o) => (
@@ -165,7 +197,7 @@ export function SubmitButton({
 }: {
   children: ReactNode;
   pendingLabel?: string;
-  variant?: "primary" | "secondary" | "ghost" | "danger";
+  variant?: "primary" | "secondary" | "ghost" | "danger" | "accent" | "onDark";
   size?: "md" | "sm";
   className?: string;
 }) {

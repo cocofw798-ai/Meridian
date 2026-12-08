@@ -1,53 +1,92 @@
 import Link from "next/link";
 import { Suspense } from "react";
+import { Icon } from "@/components/icons";
+import { Logo } from "@/components/logo";
 import { BottomNav, SideNav } from "@/components/org/org-nav";
-import { TopBar } from "@/components/top-bar";
+import { SignOutButton } from "@/components/top-bar";
 import { PageSkeleton } from "@/components/ui/skeleton";
+import { ROLE_LABELS } from "@/lib/permissions";
 import { getOrganizationContext } from "@/modules/organizations/queries";
 
-async function OrgSwitcher({ params }: { params: LayoutProps<"/o/[orgId]">["params"] }) {
+type Params = LayoutProps<"/o/[orgId]">["params"];
+
+async function OrgSwitcher({ params, variant }: { params: Params; variant: "side" | "top" }) {
   const { orgId } = await params;
-  const { organization } = await getOrganizationContext(orgId);
+  const { organization, role } = await getOrganizationContext(orgId);
+  if (variant === "top") {
+    return (
+      <Link href="/organizations" className="flex min-h-11 min-w-0 items-center gap-1.5 rounded-xl px-2 text-sm font-medium text-white hover:bg-white/5" title="Switch organization">
+        <span className="truncate">{organization.name}</span>
+        <Icon name="chevronsUpDown" className="h-4 w-4 text-chrome-soft" />
+      </Link>
+    );
+  }
   return (
-    <Link
-      href="/organizations"
-      className="flex min-h-11 max-w-[40vw] items-center gap-1 rounded-lg px-2 text-sm font-medium text-ink hover:bg-muted sm:max-w-xs"
-      title="Switch organization"
-    >
-      <span className="truncate">{organization.name}</span>
-      <svg viewBox="0 0 20 20" aria-hidden className="h-4 w-4 shrink-0 text-ink-faint" fill="currentColor">
-        <path d="M10 3 6 7h8zm0 14 4-4H6z" />
-      </svg>
+    <Link href="/organizations" title="Switch organization" className="flex items-center gap-3 rounded-xl border border-chrome-line bg-chrome-2 px-3 py-2.5 hover:border-white/20">
+      <span className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-brand-500 text-sm font-bold text-chrome">
+        {organization.name.trim().charAt(0).toUpperCase()}
+      </span>
+      <span className="min-w-0 flex-1">
+        <span className="block truncate text-sm font-medium text-white">{organization.name}</span>
+        <span className="block text-xs text-chrome-soft">{ROLE_LABELS[role]}</span>
+      </span>
+      <Icon name="chevronsUpDown" className="h-4 w-4 text-chrome-soft" />
     </Link>
   );
 }
 
-async function Navigation({ params, variant }: { params: LayoutProps<"/o/[orgId]">["params"]; variant: "side" | "bottom" }) {
+async function Navigation({ params, variant }: { params: Params; variant: "side" | "bottom" }) {
   const { orgId } = await params;
-  // Throws notFound() for anyone who is not a member of this organization.
+  // notFound() for anyone who is not a member of this organization.
   await getOrganizationContext(orgId);
   return variant === "side" ? <SideNav orgId={orgId} /> : <BottomNav orgId={orgId} />;
 }
 
 export default function OrganizationLayout({ children, params }: LayoutProps<"/o/[orgId]">) {
   return (
-    <>
-      <TopBar>
-        <Suspense>
-          <OrgSwitcher params={params} />
+    <div className="min-h-dvh">
+      {/* Desktop sidebar */}
+      <aside className="fixed inset-y-0 left-0 z-30 hidden w-64 flex-col bg-chrome px-3 py-4 md:flex">
+        <Link href="/organizations" className="mb-5 px-2">
+          <Logo tone="light" />
+        </Link>
+        <Suspense fallback={<div className="h-[58px] rounded-xl bg-chrome-2" />}>
+          <OrgSwitcher params={params} variant="side" />
         </Suspense>
-      </TopBar>
-      <div className="mx-auto flex max-w-5xl gap-8 px-4 pt-6 pb-24 md:pb-10">
-        <Suspense fallback={<div className="hidden w-52 md:block" />}>
-          <Navigation params={params} variant="side" />
-        </Suspense>
-        <main className="min-w-0 flex-1">
+        <div className="mt-5 flex-1">
+          <Suspense>
+            <Navigation params={params} variant="side" />
+          </Suspense>
+        </div>
+        <div className="border-t border-chrome-line pt-3">
+          <SignOutButton />
+        </div>
+      </aside>
+
+      {/* Phone top bar */}
+      <header className="sticky top-0 z-30 bg-chrome md:hidden">
+        <div className="flex h-14 items-center gap-1 px-3">
+          <Link href="/organizations" aria-label="Meridian home" className="shrink-0 pr-1">
+            <Logo tone="light" markOnly />
+          </Link>
+          <Suspense>
+            <OrgSwitcher params={params} variant="top" />
+          </Suspense>
+          <div className="ml-auto">
+            <SignOutButton compact />
+          </div>
+        </div>
+      </header>
+
+      <main className="px-4 pt-6 pb-28 md:ml-64 md:px-10 md:pt-10 md:pb-12">
+        <div className="mx-auto max-w-4xl">
           <Suspense fallback={<PageSkeleton />}>{children}</Suspense>
-        </main>
-      </div>
+        </div>
+      </main>
+
       <Suspense>
         <Navigation params={params} variant="bottom" />
       </Suspense>
-    </>
+    </div>
   );
 }

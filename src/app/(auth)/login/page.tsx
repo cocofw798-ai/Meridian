@@ -21,7 +21,7 @@ async function NextField({ searchParams }: { searchParams: PageProps<"/login">["
 export default function LoginPage({ searchParams }: PageProps<"/login">) {
   return (
     <>
-      <h1 className="text-xl font-semibold">Sign in</h1>
+      <h1 className="text-2xl font-semibold tracking-tight">Sign in</h1>
       <p className="mt-1 mb-5 text-sm text-ink-soft">Welcome back to Meridian.</p>
       <Suspense>
         <LinkError searchParams={searchParams} />

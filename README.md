@@ -3,10 +3,12 @@
 A modular business operations platform for small businesses (2–20 people).
 The long-term workflow is _inquiry → lead → quote → job → expenses → invoice → payment_.
 
-This repository currently contains **M0: the secure platform foundation**:
+This repository contains **M0: the secure platform foundation**:
 authentication, organizations, memberships and roles, secure invitations,
 database-enforced multi-tenant isolation, a minimal Customers (contacts)
-resource, an audit log and a mobile-first application shell.
+resource, an audit log and a mobile-first application shell; and **M1: inquiries and leads**
+(a public inquiry form per organization, a lead pipeline new → contacted → quoted → won/lost,
+notes, and converting a lead into a customer).
 
 - Architecture and security model: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md)
 - Database migrations (source of truth): [`supabase/migrations/`](supabase/migrations)
@@ -43,7 +45,7 @@ GitHub button applies the migrations and runs the security tests for you.
 ### 3. Create the database and run the security tests
 
 GitHub → **Actions** → **Database** (left list) → **Run workflow** → keep "apply migrations, then run security tests" → **Run workflow**.
-Open the run after about a minute. A green tick means the tables were created and the 78 security checks passed against your real database.
+Open the run after about a minute. A green tick means the tables were created and the security checks passed against your real database.
 Run it again after every new migration. Already-applied migrations are skipped.
 
 (Alternative on a computer: paste each file in `supabase/migrations/`, then `supabase/tests/security_tests.sql`, into the Supabase SQL Editor.)

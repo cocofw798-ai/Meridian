@@ -15,7 +15,7 @@ export default async function NewCustomerPage({ params }: PageProps<"/o/[orgId]/
 
   return (
     <>
-      <PageHeader title="Add customer" />
+      <PageHeader title="Add customer" description="Someone you work with or have worked with." />
       <Card className="max-w-lg">
         <CardBody>
           <ActionForm action={createContact}>
