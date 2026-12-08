@@ -8,6 +8,7 @@ import { cn } from "@/lib/cn";
 const ITEMS: Array<{ key: string; label: string; href: string; icon: IconName }> = [
   { key: "overview", label: "Overview", href: "", icon: "home" },
   { key: "leads", label: "Leads", href: "/leads", icon: "leads" },
+  { key: "quotes", label: "Quotes", href: "/quotes", icon: "quote" },
   { key: "customers", label: "Customers", href: "/customers", icon: "customers" },
   { key: "members", label: "Team", href: "/members", icon: "team" },
   { key: "settings", label: "Settings", href: "/settings", icon: "settings" },
@@ -58,7 +59,7 @@ export function BottomNav({ orgId }: { orgId: string }) {
       className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-surface/90 pb-[env(safe-area-inset-bottom)] backdrop-blur-lg md:hidden"
     >
       <ul className="grid grid-cols-5">
-        {ITEMS.map((item) => {
+        {ITEMS.filter((item) => item.key !== "settings").map((item) => {
           const active = isActive(item.href);
           return (
             <li key={item.key}>
@@ -70,7 +71,7 @@ export function BottomNav({ orgId }: { orgId: string }) {
                   active ? "text-ink" : "text-ink-faint",
                 )}
               >
-                <span className={cn("grid h-7 w-12 place-items-center rounded-full transition-colors", active && "bg-brand-100 text-brand-800")}>
+                <span className={cn("grid h-7 w-12 place-items-center rounded-full transition-all duration-300", active ? "scale-100 bg-brand-100 text-brand-800" : "scale-95")}>
                   <Icon name={item.icon} className="h-5 w-5" />
                 </span>
                 {item.label}

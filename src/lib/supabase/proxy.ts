@@ -5,7 +5,7 @@ import { NextResponse, type NextRequest } from "next/server";
 const PUBLIC_PATHS = ["/", "/login", "/register", "/forgot-password", "/check-email", "/auth/confirm"];
 
 /** Path prefixes reachable without signing in (public inquiry forms). */
-const PUBLIC_PREFIXES = ["/f/"];
+const PUBLIC_PREFIXES = ["/f/", "/q/"];
 
 function isPublic(pathname: string) {
   return PUBLIC_PATHS.includes(pathname) || PUBLIC_PREFIXES.some((p) => pathname.startsWith(p));

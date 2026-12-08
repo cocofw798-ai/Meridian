@@ -8,7 +8,8 @@ authentication, organizations, memberships and roles, secure invitations,
 database-enforced multi-tenant isolation, a minimal Customers (contacts)
 resource, an audit log and a mobile-first application shell; and **M1: inquiries and leads**
 (a public inquiry form per organization, a lead pipeline new → contacted → quoted → won/lost,
-notes, and converting a lead into a customer).
+notes, and converting a lead into a customer); and **M2: quotes** (line items with tax in integer
+cents, a secure customer link to accept or decline, and dashboard totals).
 
 - Architecture and security model: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md)
 - Database migrations (source of truth): [`supabase/migrations/`](supabase/migrations)
@@ -107,9 +108,10 @@ src/
     auth/confirm/          landing route for links in Supabase emails
     organizations/         organization list and creation
     invite/[token]/        accept an invitation
-    o/[orgId]/             the app: overview, customers, members, settings
+    o/[orgId]/             the app: overview, leads, quotes, customers, members, settings
+    f/[key]/ q/[key]/      public inquiry form and customer quote pages (no login)
   modules/                 one folder per domain: schema.ts (Zod), queries.ts, actions.ts
-    auth/ organizations/ members/ invitations/ contacts/
+    auth/ organizations/ members/ invitations/ contacts/ leads/ inquiry-forms/ quotes/
   components/              ui/ (design system), org/ (domain components)
   lib/                     supabase clients, auth helpers, env, permissions
 supabase/

@@ -26,6 +26,9 @@ const SAFE_MESSAGES = [
   "you are already a member of this organization",
   "organization limit reached",
   "lead not found",
+  "quote is locked: move it back to draft to edit it",
+  "add at least one line before sending",
+  "a quote can have at most 100 lines",
 ];
 
 export function friendlyDbError(error: PostgrestLikeError, fallback = "Something went wrong. Please try again."): string {

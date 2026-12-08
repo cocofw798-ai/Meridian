@@ -1,0 +1,226 @@
+import "server-only";
+import { notFound } from "next/navigation";
+import { z } from "zod";
+import { createClient } from "@/lib/supabase/server";
+import type { QuoteStatus } from "@/lib/types";
+import { getOrganizationContext } from "@/modules/organizations/queries";
+import { QUOTE_STATUSES } from "./schema";
+
+export type QuoteListItem = {
+  id: string;
+  number: number;
+  title: string;
+  customerName: string;
+  status: QuoteStatus;
+  totalMinor: number;
+  currencyCode: string;
+  createdAt: string;
+  statusChangedAt: string;
+};
+
+export type QuoteItem = {
+  id: string;
+  position: number;
+  description: string;
+  quantity: number;
+  unitPriceMinor: number;
+  taxRateBp: number;
+  subtotalMinor: number;
+  taxMinor: number;
+};
+
+export type Quote = QuoteListItem & {
+  customerEmail: string | null;
+  notes: string | null;
+  validUntil: string | null;
+  publicKey: string;
+  subtotalMinor: number;
+  taxMinor: number;
+  contactId: string | null;
+  leadId: string | null;
+  sentAt: string | null;
+  respondedAt: string | null;
+  items: QuoteItem[];
+};
+
+const LIST_COLUMNS = "id, number, title, customer_name, status, total_minor, currency_code, created_at, status_changed_at";
+
+type ListRow = {
+  id: string;
+  number: number;
+  title: string;
+  customer_name: string;
+  status: QuoteStatus;
+  total_minor: number;
+  currency_code: string;
+  created_at: string;
+  status_changed_at: string;
+};
+
+function toListItem(r: ListRow): QuoteListItem {
+  return {
+    id: r.id,
+    number: r.number,
+    title: r.title,
+    customerName: r.customer_name,
+    status: r.status,
+    totalMinor: r.total_minor,
+    currencyCode: r.currency_code,
+    createdAt: r.created_at,
+    statusChangedAt: r.status_changed_at,
+  };
+}
+
+export type QuoteFilter = QuoteStatus | "all";
+
+export function parseQuoteFilter(value: unknown): QuoteFilter {
+  return QUOTE_STATUSES.find((s) => s === value) ?? "all";
+}
+
+export async function listQuotes(
+  orgId: string,
+  opts: { status?: QuoteFilter; leadId?: string; contactId?: string } = {},
+): Promise<QuoteListItem[]> {
+  await getOrganizationContext(orgId);
+  const supabase = await createClient();
+  let query = supabase
+    .from("quotes")
+    .select(LIST_COLUMNS)
+    .eq("organization_id", orgId)
+    .order("created_at", { ascending: false })
+    .limit(200);
+  if (opts.status && opts.status !== "all") query = query.eq("status", opts.status);
+  if (opts.leadId) query = query.eq("lead_id", opts.leadId);
+  if (opts.contactId) query = query.eq("contact_id", opts.contactId);
+  const { data, error } = await query;
+  if (error) throw new Error("Could not load quotes");
+  return data.map(toListItem);
+}
+
+export async function countQuotesByStatus(orgId: string): Promise<Record<QuoteStatus, number>> {
+  const supabase = await createClient();
+  const results = await Promise.all(
+    QUOTE_STATUSES.map((status) =>
+      supabase.from("quotes").select("id", { count: "exact", head: true }).eq("organization_id", orgId).eq("status", status),
+    ),
+  );
+  const counts = {} as Record<QuoteStatus, number>;
+  results.forEach((r, i) => {
+    if (r.error) throw new Error("Could not count quotes");
+    counts[QUOTE_STATUSES[i]] = r.count ?? 0;
+  });
+  return counts;
+}
+
+export async function getQuote(orgId: string, quoteId: string): Promise<Quote> {
+  if (!z.uuid().safeParse(quoteId).success) notFound();
+  await getOrganizationContext(orgId);
+  const supabase = await createClient();
+  const [{ data: q, error }, { data: items, error: itemsError }] = await Promise.all([
+    supabase
+      .from("quotes")
+      .select(
+        `${LIST_COLUMNS}, customer_email, notes, valid_until, public_key, subtotal_minor, tax_minor, contact_id, lead_id, sent_at, responded_at`,
+      )
+      .eq("organization_id", orgId)
+      .eq("id", quoteId)
+      .maybeSingle(),
+    supabase
+      .from("quote_items")
+      .select("id, position, description, quantity, unit_price_minor, tax_rate_bp, subtotal_minor, tax_minor")
+      .eq("organization_id", orgId)
+      .eq("quote_id", quoteId)
+      .order("position")
+      .order("created_at"),
+  ]);
+  if (error || itemsError) throw new Error("Could not load quote");
+  if (!q) notFound();
+  return {
+    ...toListItem(q),
+    customerEmail: q.customer_email,
+    notes: q.notes,
+    validUntil: q.valid_until,
+    publicKey: q.public_key,
+    subtotalMinor: q.subtotal_minor,
+    taxMinor: q.tax_minor,
+    contactId: q.contact_id,
+    leadId: q.lead_id,
+    sentAt: q.sent_at,
+    respondedAt: q.responded_at,
+    items: items.map((i) => ({
+      id: i.id,
+      position: i.position,
+      description: i.description,
+      quantity: Number(i.quantity),
+      unitPriceMinor: i.unit_price_minor,
+      taxRateBp: i.tax_rate_bp,
+      subtotalMinor: i.subtotal_minor ?? 0,
+      taxMinor: i.tax_minor ?? 0,
+    })),
+  };
+}
+
+export type QuoteSummary = {
+  draftCount: number;
+  openCount: number;
+  openTotalMinor: number;
+  wonMonthCount: number;
+  wonMonthTotalMinor: number;
+  currencyCode: string;
+};
+
+export async function getQuoteSummary(orgId: string): Promise<QuoteSummary> {
+  const { organization } = await getOrganizationContext(orgId);
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("quote_summary", { p_organization_id: orgId });
+  if (error) throw new Error("Could not load quote totals");
+  const row = data[0];
+  return {
+    draftCount: row?.draft_count ?? 0,
+    openCount: row?.open_count ?? 0,
+    openTotalMinor: row?.open_total_minor ?? 0,
+    wonMonthCount: row?.won_month_count ?? 0,
+    wonMonthTotalMinor: row?.won_month_total_minor ?? 0,
+    currencyCode: row?.currency_code ?? organization.currencyCode,
+  };
+}
+
+// ---------------------------------------------------------------------------
+// Public (customer-facing) quote
+// ---------------------------------------------------------------------------
+const publicQuoteSchema = z.object({
+  organization_name: z.string(),
+  number: z.number(),
+  title: z.string(),
+  customer_name: z.string(),
+  notes: z.string().nullable(),
+  valid_until: z.string().nullable(),
+  currency_code: z.string(),
+  status: z.enum(QUOTE_STATUSES),
+  subtotal_minor: z.number(),
+  tax_minor: z.number(),
+  total_minor: z.number(),
+  sent_at: z.string().nullable(),
+  responded_at: z.string().nullable(),
+  expired: z.boolean(),
+  items: z.array(
+    z.object({
+      description: z.string(),
+      quantity: z.coerce.number(),
+      unit_price_minor: z.number(),
+      tax_rate_bp: z.number(),
+      subtotal_minor: z.number(),
+    }),
+  ),
+});
+
+export type PublicQuote = z.infer<typeof publicQuoteSchema>;
+
+export async function getPublicQuote(key: string): Promise<PublicQuote | null> {
+  if (!/^[0-9a-f]{32}$/.test(key)) return null;
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("get_public_quote", { p_public_key: key });
+  if (error || !data) return null;
+  const parsed = publicQuoteSchema.safeParse(data);
+  return parsed.success ? parsed.data : null;
+}

@@ -35,6 +35,15 @@ async function OrgSwitcher({ params, variant }: { params: Params; variant: "side
   );
 }
 
+async function SettingsLink({ params }: { params: Params }) {
+  const { orgId } = await params;
+  return (
+    <Link href={`/o/${orgId}/settings`} aria-label="Settings" className="grid h-11 w-11 place-items-center rounded-xl text-chrome-soft hover:bg-white/5 hover:text-white">
+      <Icon name="settings" className="h-5 w-5" />
+    </Link>
+  );
+}
+
 async function Navigation({ params, variant }: { params: Params; variant: "side" | "bottom" }) {
   const { orgId } = await params;
   // notFound() for anyone who is not a member of this organization.
@@ -72,7 +81,10 @@ export default function OrganizationLayout({ children, params }: LayoutProps<"/o
           <Suspense>
             <OrgSwitcher params={params} variant="top" />
           </Suspense>
-          <div className="ml-auto">
+          <div className="ml-auto flex items-center">
+            <Suspense>
+              <SettingsLink params={params} />
+            </Suspense>
             <SignOutButton compact />
           </div>
         </div>

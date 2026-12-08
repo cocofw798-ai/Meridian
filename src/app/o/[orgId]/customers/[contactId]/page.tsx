@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Icon } from "@/components/icons";
+import { LinkedQuotes } from "@/components/quotes/linked-quotes";
 import { Avatar } from "@/components/ui/avatar";
 import { ContactFields } from "@/components/org/contact-fields";
 import { ActionForm, SubmitButton } from "@/components/ui/action-form";
@@ -9,11 +10,12 @@ import { can } from "@/lib/permissions";
 import { deleteContact, updateContact } from "@/modules/contacts/actions";
 import { getContact } from "@/modules/contacts/queries";
 import { getOrganizationContext } from "@/modules/organizations/queries";
+import { listQuotes } from "@/modules/quotes/queries";
 
 export default async function CustomerPage({ params }: PageProps<"/o/[orgId]/customers/[contactId]">) {
   const { orgId, contactId } = await params;
   const { role, organization } = await getOrganizationContext(orgId);
-  const contact = await getContact(orgId, contactId);
+  const [contact, quotes] = await Promise.all([getContact(orgId, contactId), listQuotes(orgId, { contactId })]);
   const canWrite = can.writeContacts(role);
   const fmt = (d: string) =>
     new Date(d).toLocaleString("en", { dateStyle: "medium", timeStyle: "short", timeZone: organization.timezone });
@@ -31,8 +33,10 @@ export default async function CustomerPage({ params }: PageProps<"/o/[orgId]/cus
         </div>
       </div>
 
+      <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_320px]">
+      <div className="order-2 lg:order-1">
       {canWrite ? (
-        <div className="max-w-lg space-y-4">
+        <div className="space-y-4">
           <Card>
             <CardHeader title="Details" />
             <CardBody>
@@ -58,7 +62,7 @@ export default async function CustomerPage({ params }: PageProps<"/o/[orgId]/cus
           </Card>
         </div>
       ) : (
-        <Card className="max-w-lg">
+        <Card>
           <CardBody>
             <dl className="grid grid-cols-[auto_1fr] gap-x-6 gap-y-3 text-sm">
               <dt className="text-ink-soft">Email</dt>
@@ -71,6 +75,11 @@ export default async function CustomerPage({ params }: PageProps<"/o/[orgId]/cus
           </CardBody>
         </Card>
       )}
+      </div>
+      <div className="order-1 lg:order-2">
+        <LinkedQuotes orgId={orgId} quotes={quotes} newHref={`/o/${orgId}/quotes/new?contact=${contact.id}`} canWrite={can.writeQuotes(role)} />
+      </div>
+      </div>
     </>
   );
 }

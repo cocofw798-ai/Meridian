@@ -179,6 +179,58 @@ isOneToOne: false
                   Relationships: [
                     
                   ]
+                },"quote_items": {
+                  Row: {
+                    "created_at": string,"description": string,"id": string,"organization_id": string,"position": number,"quantity": number,"quote_id": string,"subtotal_minor": number | null,"tax_minor": number | null,"tax_rate_bp": number,"unit_price_minor": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"description": string,"id"?: string,"organization_id": string,"position"?: number,"quantity"?: number,"quote_id": string,"subtotal_minor"?: never,"tax_minor"?: never,"tax_rate_bp"?: number,"unit_price_minor": number
+                  }
+                  Update: {
+                    "created_at"?: string,"description"?: string,"id"?: string,"organization_id"?: string,"position"?: number,"quantity"?: number,"quote_id"?: string,"subtotal_minor"?: never,"tax_minor"?: never,"tax_rate_bp"?: number,"unit_price_minor"?: number
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "quote_items_quote_same_org"
+      columns: ["quote_id","organization_id"]
+isOneToOne: false
+      referencedRelation: "quotes"
+      referencedColumns: ["id","organization_id"]
+    }
+                  ]
+                },"quotes": {
+                  Row: {
+                    "contact_id": string | null,"created_at": string,"created_by": string | null,"currency_code": string,"customer_email": string | null,"customer_name": string,"id": string,"lead_id": string | null,"notes": string | null,"number": number,"organization_id": string,"public_key": string,"responded_at": string | null,"sent_at": string | null,"status": Database["public"]['Enums']["quote_status"],"status_changed_at": string,"subtotal_minor": number,"tax_minor": number,"title": string,"total_minor": number,"updated_at": string,"valid_until": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "contact_id"?: string | null,"created_at"?: string,"created_by"?: string | null,"currency_code"?: string,"customer_email"?: string | null,"customer_name": string,"id"?: string,"lead_id"?: string | null,"notes"?: string | null,"number"?: number,"organization_id": string,"public_key"?: string,"responded_at"?: string | null,"sent_at"?: string | null,"status"?: Database["public"]['Enums']["quote_status"],"status_changed_at"?: string,"subtotal_minor"?: number,"tax_minor"?: number,"title": string,"total_minor"?: number,"updated_at"?: string,"valid_until"?: string | null
+                  }
+                  Update: {
+                    "contact_id"?: string | null,"created_at"?: string,"created_by"?: string | null,"currency_code"?: string,"customer_email"?: string | null,"customer_name"?: string,"id"?: string,"lead_id"?: string | null,"notes"?: string | null,"number"?: number,"organization_id"?: string,"public_key"?: string,"responded_at"?: string | null,"sent_at"?: string | null,"status"?: Database["public"]['Enums']["quote_status"],"status_changed_at"?: string,"subtotal_minor"?: number,"tax_minor"?: number,"title"?: string,"total_minor"?: number,"updated_at"?: string,"valid_until"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "quotes_contact_same_org"
+      columns: ["contact_id","organization_id"]
+isOneToOne: false
+      referencedRelation: "contacts"
+      referencedColumns: ["id","organization_id"]
+    },{
+      foreignKeyName: "quotes_lead_same_org"
+      columns: ["lead_id","organization_id"]
+isOneToOne: false
+      referencedRelation: "leads"
+      referencedColumns: ["id","organization_id"]
+    },{
+      foreignKeyName: "quotes_organization_id_fkey"
+      columns: ["organization_id"]
+isOneToOne: false
+      referencedRelation: "organizations"
+      referencedColumns: ["id"]
+    }
+                  ]
                 }
           }
           Views: {
@@ -220,8 +272,19 @@ isOneToOne: false
               "display_name": string,"email": string,"joined_at": string,"membership_id": string,"role": Database["public"]['Enums']["org_role"],"user_id": string
             }[]
                            },
+"get_public_quote":
+{ Args: { "p_public_key": string }; Returns: Json
+                           },
+"quote_summary":
+{ Args: { "p_organization_id": string }; Returns: {
+              "currency_code": string,"draft_count": number,"open_count": number,"open_total_minor": number,"won_month_count": number,"won_month_total_minor": number
+            }[]
+                           },
 "remove_member":
 { Args: { "p_membership_id": string }; Returns: undefined
+                           },
+"respond_to_quote":
+{ Args: { "p_accept": boolean,"p_public_key": string }; Returns: Database["public"]['Enums']["quote_status"]
                            },
 "revoke_invitation":
 { Args: { "p_invitation_id": string }; Returns: undefined
@@ -231,7 +294,7 @@ isOneToOne: false
                            }
           }
           Enums: {
-            "lead_source": "form"|"manual","lead_status": "new"|"contacted"|"quoted"|"won"|"lost","org_role": "owner"|"admin"|"member"|"viewer"
+            "lead_source": "form"|"manual","lead_status": "new"|"contacted"|"quoted"|"won"|"lost","org_role": "owner"|"admin"|"member"|"viewer","quote_status": "draft"|"sent"|"accepted"|"declined"
           }
           CompositeTypes: {
             [_ in never]: never
@@ -347,7 +410,7 @@ export type CompositeTypes<
 export const Constants = {
   "public": {
           Enums: {
-            "lead_source": ["form", "manual"],"lead_status": ["new", "contacted", "quoted", "won", "lost"],"org_role": ["owner", "admin", "member", "viewer"]
+            "lead_source": ["form", "manual"],"lead_status": ["new", "contacted", "quoted", "won", "lost"],"org_role": ["owner", "admin", "member", "viewer"],"quote_status": ["draft", "sent", "accepted", "declined"]
           }
         }
 } as const

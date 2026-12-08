@@ -654,6 +654,211 @@ select pg_temp.ok((select count(*) from public.get_inquiry_form(pg_temp.get('old
   'M1. The old link stops working after regenerating');
 
 -- =============================================================================
+-- Regression: editing details must work and be audited by field name
+-- =============================================================================
+select pg_temp.login('aaaaaaaa-0000-4000-8000-000000000001');
+select pg_temp.ok(pg_temp.affected(
+  format($q$update public.contacts set name = 'Renamed', phone = '+31 6 1234' where id = %L$q$, pg_temp.get('contact_a'))) = 1,
+  'Fix. A customer''s details can be edited');
+select pg_temp.ok(pg_temp.affected(
+  format($q$update public.leads set company = 'Acme', message = 'Updated' where id = %L$q$, pg_temp.get('lead_a'))) = 1,
+  'Fix. A lead''s details can be edited');
+select pg_temp.ok(pg_temp.affected(
+  format($q$update public.organizations set name = 'Org A', timezone = 'Europe/Amsterdam' where id = %L$q$, pg_temp.get('org_a'))) = 1,
+  'Fix. Organization settings can be edited');
+reset role;
+select pg_temp.ok(
+  exists (select 1 from public.audit_logs where action = 'contact.updated' and metadata->'fields' = '["name", "phone"]'::jsonb)
+  and exists (select 1 from public.audit_logs where action = 'lead.updated' and metadata->'fields' = '["company", "message"]'::jsonb)
+  and not exists (select 1 from public.audit_logs where metadata::text ilike '%Renamed%' or metadata::text ilike '%Acme%'),
+  'Fix. Edits are audited by field name, without the new values');
+
+-- =============================================================================
+-- M2: quotes, lines and the public quote link
+-- =============================================================================
+select pg_temp.login('aaaaaaaa-0000-4000-8000-000000000001');
+select pg_temp.put('visitor_lead', (select id::text from public.leads where name = 'Visitor'));
+insert into public.quotes (organization_id, title, customer_name, lead_id)
+values (pg_temp.get('org_a')::uuid, 'Kitchen', 'Visitor', pg_temp.get('visitor_lead')::uuid);
+insert into public.quotes (organization_id, title, customer_name)
+values (pg_temp.get('org_a')::uuid, 'Second', 'Someone');
+select pg_temp.login('bbbbbbbb-0000-4000-8000-000000000002');
+insert into public.quotes (organization_id, title, customer_name)
+values (pg_temp.get('org_b')::uuid, 'Quote of B', 'B customer');
+reset role;
+select pg_temp.put('quote_a', (select id::text from public.quotes where title = 'Kitchen'));
+select pg_temp.put('quote_b', (select id::text from public.quotes where title = 'Quote of B'));
+select pg_temp.put('quote_a_key', (select public_key from public.quotes where title = 'Kitchen'));
+select pg_temp.put('quote_b_key', (select public_key from public.quotes where title = 'Quote of B'));
+
+select pg_temp.ok(
+  (select array_agg(number order by number) = array[1, 2] from public.quotes where organization_id = pg_temp.get('org_a')::uuid)
+  and (select number = 1 from public.quotes where id = pg_temp.get('quote_b')::uuid),
+  'M2. Quotes are numbered 1, 2, 3… per organization');
+select pg_temp.ok(
+  (select q.currency_code = o.currency_code and q.created_by = 'aaaaaaaa-0000-4000-8000-000000000001' and q.status = 'draft'
+     and q.public_key ~ '^[0-9a-f]{32}$'
+   from public.quotes q join public.organizations o on o.id = q.organization_id
+   where q.id = pg_temp.get('quote_a')::uuid),
+  'M2. Number, currency, author, status and public key are set by the database');
+
+-- Tenant isolation
+select pg_temp.login('aaaaaaaa-0000-4000-8000-000000000001');
+select pg_temp.ok((select count(*) from public.quotes) = 2, 'M2. User A sees only Organization A quotes');
+select pg_temp.throws(
+  format($q$insert into public.quotes (organization_id, title, customer_name) values (%L, 'x', 'x')$q$, pg_temp.get('org_b')),
+  'M2. User A cannot create a quote in Organization B', '%row-level security%');
+select pg_temp.throws(
+  format($q$insert into public.quotes (organization_id, title, customer_name, lead_id) values (%L, 'x', 'x', %L)$q$,
+         pg_temp.get('org_a'), pg_temp.get('lead_b')),
+  'M2. A quote cannot link to another organization''s lead', '%violates foreign key%');
+select pg_temp.throws(
+  format($q$insert into public.quotes (organization_id, title, customer_name, contact_id) values (%L, 'x', 'x', %L)$q$,
+         pg_temp.get('org_a'), pg_temp.get('contact_b')),
+  'M2. A quote cannot link to another organization''s customer', '%violates foreign key%');
+select pg_temp.ok(pg_temp.affected(
+  format($q$update public.quotes set title = 'hacked' where id = %L$q$, pg_temp.get('quote_b'))) = 0,
+  'M2. User A cannot change an Organization B quote');
+select pg_temp.ok(pg_temp.affected(
+  format($q$delete from public.quotes where id = %L$q$, pg_temp.get('quote_b'))) = 0,
+  'M2. User A cannot delete an Organization B quote');
+select pg_temp.throws(
+  format($q$insert into public.quote_items (organization_id, quote_id, description, unit_price_minor) values (%L, %L, 'x', 1)$q$,
+         pg_temp.get('org_a'), pg_temp.get('quote_b')),
+  'M2. A line cannot attach Org A to an Org B quote', '%violates foreign key%');
+select pg_temp.throws(
+  format($q$insert into public.quote_items (organization_id, quote_id, description, unit_price_minor) values (%L, %L, 'x', 1)$q$,
+         pg_temp.get('org_b'), pg_temp.get('quote_b')),
+  'M2. User A cannot add lines to an Organization B quote', '%row-level security%');
+select pg_temp.throws(
+  format($q$update public.quotes set total_minor = 1 where id = %L$q$, pg_temp.get('quote_a')),
+  'M2. Totals cannot be set by clients', '%permission denied%');
+select pg_temp.throws(
+  format($q$update public.quotes set public_key = repeat('0', 32) where id = %L$q$, pg_temp.get('quote_a')),
+  'M2. The public key cannot be set by clients', '%permission denied%');
+select pg_temp.throws(
+  format($q$update public.quotes set organization_id = %L where id = %L$q$, pg_temp.get('org_b'), pg_temp.get('quote_a')),
+  'M2. A quote cannot be moved to another organization', '%permission denied%');
+
+-- Sending needs lines
+select pg_temp.throws(
+  format($q$update public.quotes set status = 'sent' where id = %L$q$, pg_temp.get('quote_a')),
+  'M2. An empty quote cannot be sent', '%at least one line%');
+
+-- Lines and totals (integer minor units)
+insert into public.quote_items (organization_id, quote_id, position, description, quantity, unit_price_minor, tax_rate_bp)
+values (pg_temp.get('org_a')::uuid, pg_temp.get('quote_a')::uuid, 0, 'Labour', 2.5, 4000, 2100),
+       (pg_temp.get('org_a')::uuid, pg_temp.get('quote_a')::uuid, 1, 'Materials', 1, 3333, 900);
+select pg_temp.ok(
+  (select subtotal_minor = 13333 and tax_minor = 2100 + 300 and total_minor = 15733
+   from public.quotes where id = pg_temp.get('quote_a')::uuid),
+  'M2. Totals are computed by the database from the lines, in cents');
+select pg_temp.throws(
+  format($q$insert into public.quote_items (organization_id, quote_id, description, unit_price_minor) values (%L, %L, 'x', -1)$q$,
+         pg_temp.get('org_a'), pg_temp.get('quote_a')),
+  'M2. Negative prices are rejected', '%check constraint%');
+select pg_temp.throws(
+  format($q$insert into public.quote_items (organization_id, quote_id, description, unit_price_minor, tax_rate_bp) values (%L, %L, 'x', 1, 10001)$q$,
+         pg_temp.get('org_a'), pg_temp.get('quote_a')),
+  'M2. Tax rates above 100% are rejected', '%check constraint%');
+update public.quote_items set quantity = 3 where description = 'Labour';
+select pg_temp.ok((select total_minor = 3333 + 300 + 12000 + 2520 from public.quotes where id = pg_temp.get('quote_a')::uuid),
+  'M2. Totals follow line changes');
+
+-- Viewer and member
+select pg_temp.login('cccccccc-0000-4000-8000-000000000003');
+select pg_temp.ok((select count(*) from public.quote_items) = 2, 'M2. Viewer can read quotes and lines');
+select pg_temp.ok(pg_temp.affected(
+  format($q$update public.quotes set title = 'x' where id = %L$q$, pg_temp.get('quote_a'))) = 0,
+  'M2. Viewer cannot change quotes');
+select pg_temp.throws(
+  format($q$insert into public.quote_items (organization_id, quote_id, description, unit_price_minor) values (%L, %L, 'x', 1)$q$,
+         pg_temp.get('org_a'), pg_temp.get('quote_a')),
+  'M2. Viewer cannot add lines', '%row-level security%');
+select pg_temp.login('dddddddd-0000-4000-8000-000000000004');
+select pg_temp.ok(pg_temp.affected(
+  format($q$update public.quotes set notes = 'Thanks!' where id = %L$q$, pg_temp.get('quote_a'))) = 1,
+  'M2. Member can edit a draft quote');
+
+-- Drafts are private
+select pg_temp.login(null);
+select pg_temp.ok(public.get_public_quote(pg_temp.get('quote_a_key')) is null, 'M2. A draft cannot be opened by its link');
+select pg_temp.throws(format($q$select public.respond_to_quote(%L, true)$q$, pg_temp.get('quote_a_key')),
+  'M2. A draft cannot be accepted', '%quote not found%');
+
+-- Send: lead moves to "quoted", the quote locks
+select pg_temp.login('aaaaaaaa-0000-4000-8000-000000000001');
+update public.quotes set status = 'sent' where id = pg_temp.get('quote_a')::uuid;
+select pg_temp.ok((select sent_at is not null from public.quotes where id = pg_temp.get('quote_a')::uuid),
+  'M2. Owner can send a quote');
+select pg_temp.ok((select status = 'quoted' from public.leads where id = pg_temp.get('visitor_lead')::uuid),
+  'M2. Sending a quote moves its lead to "quoted"');
+select pg_temp.throws(
+  format($q$update public.quotes set title = 'changed' where id = %L$q$, pg_temp.get('quote_a')),
+  'M2. A sent quote cannot be edited', '%quote is locked%');
+select pg_temp.throws('update public.quote_items set unit_price_minor = 1',
+  'M2. Lines of a sent quote cannot be changed', '%quote is locked%');
+select pg_temp.login('dddddddd-0000-4000-8000-000000000004');
+select pg_temp.ok(pg_temp.affected(
+  format($q$delete from public.quotes where id = %L$q$, pg_temp.get('quote_a'))) = 0,
+  'M2. Member cannot delete a sent quote');
+
+-- Public link
+select pg_temp.login(null);
+select pg_temp.ok(
+  (select (q->>'total_minor')::bigint = 18153 and q->>'organization_name' = 'Org A'
+          and jsonb_array_length(q->'items') = 2 and q->'items'->0->>'description' = 'Labour'
+   from (select public.get_public_quote(pg_temp.get('quote_a_key')) q) s),
+  'M2. Anonymous customer can open a sent quote with its lines');
+select pg_temp.ok(not (public.get_public_quote(pg_temp.get('quote_a_key')) ? 'public_key')
+  and not (public.get_public_quote(pg_temp.get('quote_a_key')) ? 'organization_id'),
+  'M2. The public quote does not reveal internal ids or keys');
+select pg_temp.ok(public.get_public_quote(repeat('0', 32)) is null, 'M2. An unknown key shows nothing');
+select pg_temp.throws('select * from public.quotes', 'M2. Anonymous visitor cannot read quotes', '%permission denied%');
+select pg_temp.throws('select * from public.quote_items', 'M2. Anonymous visitor cannot read lines', '%permission denied%');
+select pg_temp.throws(format($q$select public.quote_summary(%L)$q$, pg_temp.get('org_a')),
+  'M2. Anonymous visitor cannot read quote totals', '%permission denied%');
+select pg_temp.ok(public.respond_to_quote(pg_temp.get('quote_a_key'), true) = 'accepted',
+  'M2. Customer can accept a sent quote');
+select pg_temp.throws(format($q$select public.respond_to_quote(%L, false)$q$, pg_temp.get('quote_a_key')),
+  'M2. A quote can only be answered once', '%already been answered%');
+reset role;
+select pg_temp.ok((select status = 'won' from public.leads where id = pg_temp.get('visitor_lead')::uuid),
+  'M2. Acceptance moves the lead to "won"');
+select pg_temp.ok(
+  exists (select 1 from public.audit_logs where action = 'quote.status_changed' and actor_id is null
+          and entity_id = pg_temp.get('quote_a')::uuid and metadata->>'to' = 'accepted')
+  and not exists (select 1 from public.audit_logs where action like 'quote.%' and metadata::text ilike '%visitor%'),
+  'M2. Acceptance is audited without customer details');
+
+-- Expiry
+update public.quotes set valid_until = current_date - 2 where id = pg_temp.get('quote_b')::uuid;
+insert into public.quote_items (organization_id, quote_id, description, unit_price_minor)
+values (pg_temp.get('org_b')::uuid, pg_temp.get('quote_b')::uuid, 'Work', 100);
+update public.quotes set status = 'sent' where id = pg_temp.get('quote_b')::uuid;
+select pg_temp.login(null);
+select pg_temp.throws(format($q$select public.respond_to_quote(%L, true)$q$, pg_temp.get('quote_b_key')),
+  'M2. An expired quote cannot be accepted', '%expired%');
+
+-- Summary numbers respect tenants
+select pg_temp.login('aaaaaaaa-0000-4000-8000-000000000001');
+select pg_temp.ok(
+  (select won_month_total_minor = 18153 and won_month_count = 1 and open_count = 0 and draft_count = 1
+   from public.quote_summary(pg_temp.get('org_a')::uuid)),
+  'M2. Dashboard totals add up the organization''s quotes');
+select pg_temp.ok((select count(*) from public.quote_summary(pg_temp.get('org_b')::uuid)) = 0,
+  'M2. User A cannot read Organization B totals');
+
+-- Deleting
+select pg_temp.login('eeeeeeee-0000-4000-8000-000000000005');
+select pg_temp.ok(pg_temp.affected(
+  format($q$delete from public.quotes where id = %L$q$, pg_temp.get('quote_a'))) = 1,
+  'M2. Admin can delete an answered quote (lines go with it)');
+reset role;
+select pg_temp.ok((select count(*) from public.quote_items where quote_id = pg_temp.get('quote_a')::uuid) = 0,
+  'M2. Deleting a quote deletes its lines');
+
+-- =============================================================================
 -- Summary
 -- =============================================================================
 reset role;

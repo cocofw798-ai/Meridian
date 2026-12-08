@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Icon } from "@/components/icons";
+import { LinkedQuotes } from "@/components/quotes/linked-quotes";
 import { LeadFields } from "@/components/leads/lead-fields";
 import { StatusPicker } from "@/components/leads/status-picker";
 import { ActionForm, InlineFormMessage, SubmitButton, TextAreaField } from "@/components/ui/action-form";
@@ -14,11 +15,16 @@ import { addLeadNote, convertLead, deleteLead, deleteLeadNote, updateLead } from
 import { getLead, listLeadNotes } from "@/modules/leads/queries";
 import { STATUS_META } from "@/modules/leads/status";
 import { getOrganizationContext } from "@/modules/organizations/queries";
+import { listQuotes } from "@/modules/quotes/queries";
 
 export default async function LeadPage({ params }: PageProps<"/o/[orgId]/leads/[leadId]">) {
   const { orgId, leadId } = await params;
   const { role, userId, organization } = await getOrganizationContext(orgId);
-  const [lead, notes] = await Promise.all([getLead(orgId, leadId), listLeadNotes(orgId, leadId)]);
+  const [lead, notes, quotes] = await Promise.all([
+    getLead(orgId, leadId),
+    listLeadNotes(orgId, leadId),
+    listQuotes(orgId, { leadId }),
+  ]);
   const canWrite = can.writeLeads(role);
   const tz = organization.timezone;
   const meta = STATUS_META[lead.status];
@@ -127,6 +133,8 @@ export default async function LeadPage({ params }: PageProps<"/o/[orgId]/leads/[
         </div>
 
         <div className="space-y-4">
+          <LinkedQuotes orgId={orgId} quotes={quotes} newHref={`/o/${orgId}/quotes/new?lead=${lead.id}`} canWrite={can.writeQuotes(role)} />
+
           {/* Customer conversion */}
           <Card>
             <CardBody className="py-5">
