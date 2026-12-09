@@ -15,6 +15,8 @@ export const can = {
   manageInquiryForm: (role: OrgRole) => role === "owner" || role === "admin",
   manageMembers: (role: OrgRole) => role === "owner" || role === "admin",
   editSettings: (role: OrgRole) => role === "owner",
+  /** The activity log (mirrors the audit log's row-level security). */
+  viewActivity: (role: OrgRole) => role === "owner" || role === "admin",
   /** Roles this person may assign to others or invite with. */
   assignableRoles: (role: OrgRole): OrgRole[] =>
     role === "owner" ? ["owner", "admin", "member", "viewer"] : role === "admin" ? ["member", "viewer"] : [],
