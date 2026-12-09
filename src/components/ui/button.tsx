@@ -6,7 +6,7 @@ type Variant = "primary" | "secondary" | "ghost" | "danger" | "accent" | "onDark
 type Size = "md" | "sm";
 
 const base =
-  "inline-flex items-center justify-center gap-2 rounded-full font-medium transition " +
+  "inline-flex items-center justify-center gap-2 rounded-xl font-medium transition " +
   "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500 " +
   "active:scale-[.98] disabled:cursor-not-allowed disabled:opacity-60 select-none whitespace-nowrap";
 

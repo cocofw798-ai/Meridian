@@ -27,11 +27,11 @@ export function PublicQuoteView({ q, publicKey: key }: { q: PublicQuote; publicK
         <Monogram name={q.organization_name} />
         <div className="min-w-0">
           <p className="text-sm text-chrome-soft print:text-ink-soft">A quote from</p>
-          <h1 className="truncate text-[28px] leading-tight font-medium sm:text-4xl">{q.organization_name}</h1>
+          <h1 className="truncate text-[28px] leading-tight sm:text-4xl">{q.organization_name}</h1>
         </div>
       </header>
 
-      <div className="animate-enter-scale mt-8 overflow-hidden rounded-[2rem] bg-surface shadow-raised print:shadow-none" style={stagger(1)}>
+      <div className="animate-enter-scale mt-8 overflow-hidden rounded-2xl bg-surface shadow-raised print:shadow-none" style={stagger(1)}>
         {/* Status banners */}
         {q.status === "accepted" ? (
           <div className="flex items-center gap-3 bg-brand-500 px-5 py-4 text-white sm:px-7">
@@ -53,16 +53,16 @@ export function PublicQuoteView({ q, publicKey: key }: { q: PublicQuote; publicK
           <div className="flex flex-wrap items-start justify-between gap-4">
             <div className="min-w-0">
               <p className="font-mono text-xs text-ink-faint">{quoteNumber(q.number)}</p>
-              <h2 className="mt-1 text-2xl leading-tight font-medium break-words">{q.title}</h2>
+              <h2 className="mt-1 font-display text-2xl leading-tight break-words">{q.title}</h2>
               <p className="mt-1 text-sm text-ink-soft">For {q.customer_name}</p>
             </div>
             <div className="text-left sm:text-right">
               <p className="text-xs text-ink-soft">Total</p>
-              <p className="font-display text-4xl font-semibold tabular-nums">{total}</p>
+              <p className="font-display text-4xl tabular-nums">{total}</p>
             </div>
           </div>
 
-          <dl className="mt-5 grid grid-cols-2 gap-3 rounded-2xl bg-saffron-50 p-4 text-sm ring-1 ring-saffron-100">
+          <dl className="mt-5 grid grid-cols-2 gap-3 rounded-2xl bg-muted p-4 text-sm">
             <div><dt className="text-ink-soft">Date</dt><dd className="font-medium">{q.sent_at ? day(q.sent_at) : "—"}</dd></div>
             <div><dt className="text-ink-soft">Valid until</dt><dd className="font-medium">{q.valid_until ? day(q.valid_until) : "No end date"}</dd></div>
           </dl>
@@ -88,11 +88,11 @@ export function PublicQuoteView({ q, publicKey: key }: { q: PublicQuote; publicK
           <div className="mt-4 ml-auto max-w-xs space-y-1.5 text-sm">
             <p className="flex justify-between text-ink-soft"><span>Subtotal</span><span className="tabular-nums">{formatMoney(q.subtotal_minor, cur)}</span></p>
             <p className="flex justify-between text-ink-soft"><span>Tax</span><span className="tabular-nums">{formatMoney(q.tax_minor, cur)}</span></p>
-            <p className="flex justify-between border-t border-line pt-2 font-display text-xl font-semibold"><span>Total</span><span className="tabular-nums">{total}</span></p>
+            <p className="flex justify-between border-t border-line pt-2 font-display text-xl"><span>Total</span><span className="tabular-nums">{total}</span></p>
           </div>
 
           {q.notes ? (
-            <div className="mt-6 rounded-2xl bg-brand-50 p-4 ring-1 ring-brand-100">
+            <div className="mt-6 rounded-2xl border border-line p-4">
               <p className="text-xs font-medium tracking-wide text-ink-soft uppercase">Note from {q.organization_name}</p>
               <p className="mt-1.5 text-[15px] leading-relaxed whitespace-pre-wrap break-words">{q.notes}</p>
             </div>

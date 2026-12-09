@@ -48,11 +48,11 @@ async function InvoiceDocument({ params }: { params: PageProps<"/i/[key]">["para
         <Monogram name={inv.organization_name} />
         <div className="min-w-0">
           <p className="text-sm text-chrome-soft print:text-ink-soft">An invoice from</p>
-          <h1 className="truncate text-[28px] leading-tight font-medium sm:text-4xl">{inv.organization_name}</h1>
+          <h1 className="truncate text-[28px] leading-tight sm:text-4xl">{inv.organization_name}</h1>
         </div>
       </header>
 
-      <div className="animate-enter-scale mt-8 overflow-hidden rounded-[2rem] bg-surface shadow-raised print:shadow-none" style={stagger(1)}>
+      <div className="animate-enter-scale mt-8 overflow-hidden rounded-2xl bg-surface shadow-raised print:shadow-none" style={stagger(1)}>
         {inv.status === "paid" ? (
           <div className="flex items-center gap-3 bg-brand-500 px-5 py-4 text-white sm:px-7">
             <span className="animate-pop grid h-9 w-9 shrink-0 place-items-center rounded-full bg-white text-brand-600">
@@ -73,16 +73,16 @@ async function InvoiceDocument({ params }: { params: PageProps<"/i/[key]">["para
           <div className="flex flex-wrap items-start justify-between gap-4">
             <div className="min-w-0">
               <p className="font-mono text-xs text-ink-faint">{number}</p>
-              <h2 className="mt-1 text-2xl leading-tight font-medium break-words">{inv.title}</h2>
+              <h2 className="mt-1 font-display text-2xl leading-tight break-words">{inv.title}</h2>
               <p className="mt-1 text-sm text-ink-soft">For {inv.customer_name}</p>
             </div>
             <div className="text-left sm:text-right">
               <p className="text-xs text-ink-soft">{inv.status === "sent" ? "Amount due" : "Total"}</p>
-              <p className={`font-display text-4xl font-semibold tabular-nums ${inv.status === "void" ? "text-ink-faint line-through" : ""}`}>{total}</p>
+              <p className={`font-display text-4xl tabular-nums ${inv.status === "void" ? "text-ink-faint line-through" : ""}`}>{total}</p>
             </div>
           </div>
 
-          <dl className="mt-5 grid grid-cols-2 gap-3 rounded-2xl bg-saffron-50 p-4 text-sm ring-1 ring-saffron-100">
+          <dl className="mt-5 grid grid-cols-2 gap-3 rounded-2xl bg-muted p-4 text-sm">
             <div><dt className="text-ink-soft">Invoice date</dt><dd className="font-medium">{inv.issue_date ? day(inv.issue_date) : "—"}</dd></div>
             <div><dt className="text-ink-soft">Due date</dt><dd className="font-medium">{inv.due_date ? day(inv.due_date) : "—"}</dd></div>
           </dl>
@@ -107,7 +107,7 @@ async function InvoiceDocument({ params }: { params: PageProps<"/i/[key]">["para
           <div className="mt-4 ml-auto max-w-xs space-y-1.5 text-sm">
             <p className="flex justify-between text-ink-soft"><span>Subtotal</span><span className="tabular-nums">{formatMoney(inv.subtotal_minor, cur)}</span></p>
             <p className="flex justify-between text-ink-soft"><span>Tax</span><span className="tabular-nums">{formatMoney(inv.tax_minor, cur)}</span></p>
-            <p className="flex justify-between border-t border-line pt-2 font-display text-xl font-semibold"><span>Total</span><span className="tabular-nums">{total}</span></p>
+            <p className="flex justify-between border-t border-line pt-2 font-display text-xl"><span>Total</span><span className="tabular-nums">{total}</span></p>
           </div>
 
           {inv.status === "sent" && inv.payment_details ? (

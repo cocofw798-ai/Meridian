@@ -1,5 +1,5 @@
 import { HubView, type HubAction, type HubStep } from "@/components/hub/hub-view";
-import { dayPartFor } from "@/components/hub/sky-scene";
+import { dayPartFor } from "@/components/hub/day-part";
 import { can } from "@/lib/permissions";
 import { countContacts } from "@/modules/contacts/queries";
 import { listFollowUps } from "@/modules/follow-ups/queries";

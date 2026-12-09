@@ -19,9 +19,8 @@ import { STATUS_META } from "@/modules/leads/status";
 import { setMonthlyGoal } from "@/modules/organizations/actions";
 import type { MonthTotal, QuoteListItem, QuoteSummary } from "@/modules/quotes/queries";
 import { quoteNumber } from "@/modules/quotes/status";
-import { GoalRing } from "./goal-ring";
 import { MonthBars } from "./month-bars";
-import { SkyScene, type DayPart } from "./sky-scene";
+import type { DayPart } from "./day-part";
 
 export type HubStep = { done: boolean; href: string; label: string; icon: IconName };
 export type HubAction = { href: string; label: string; icon: IconName };
@@ -52,13 +51,6 @@ export type HubData = {
 
 const GREETING: Record<DayPart, string> = { morning: "Good morning", afternoon: "Good afternoon", evening: "Good evening" };
 
-const ACTION_TONES = [
-  "bg-brand-600 text-brand-50",
-  "bg-clay-500 text-clay-50",
-  "bg-saffron-400 text-saffron-900",
-  "bg-plum-500 text-plum-50",
-  "bg-chrome text-saffron-300",
-];
 
 const FUNNEL: Array<{ key: LeadStatus; bar: string }> = [
   { key: "new", bar: "bg-clay-400" },
@@ -75,7 +67,7 @@ function plural(n: number, one: string, many: string) {
 function todayLine(d: HubData): string {
   const parts: string[] = [];
   if (d.newLeads.length) parts.push(`${plural(d.newLeads.length, "new inquiry", "new inquiries")} to answer`);
-  if (d.followUps.length) parts.push(`${plural(d.followUps.length, "customer", "customers")} to nudge`);
+  if (d.followUps.length) parts.push(`${plural(d.followUps.length, "customer", "customers")} to remind`);
   if (d.invoices.unpaidTotalMinor > 0) parts.push(`${formatMoney(d.invoices.unpaidTotalMinor, d.currency, { compact: true })} on its way to you`);
   if (parts.length === 0) return d.quotes.openCount ? "All caught up. Your quotes are with your customers." : "A clear day. A good one to send a quote.";
   if (parts.length === 1) return `Today: ${parts[0]}.`;
@@ -101,63 +93,48 @@ export function HubView({ data: d }: { data: HubData }) {
     <>
       {d.sample ? <SampleDataCard organizationId={d.orgId} mode={d.sample} /> : null}
 
-      {/* Hero: greeting, the day in one line, and the monthly goal */}
-      <section className="animate-enter relative overflow-hidden rounded-[2rem] bg-chrome text-chrome-ink shadow-raised" style={stagger(0)}>
-        <div aria-hidden className="bg-grid absolute inset-0" />
-        <div aria-hidden className="blob animate-morph absolute -bottom-24 -left-16 h-64 w-64 bg-brand-600/25 blur-2xl" />
-        <div className="relative grid grid-cols-[1fr_auto] gap-4 p-5 sm:p-7">
-          <div className="min-w-0">
-            <p className="text-xs font-medium tracking-[0.14em] text-chrome-soft uppercase">{d.today}</p>
-            <h1 className="mt-2 text-[34px] leading-[1.05] font-medium sm:text-5xl">
-              <span className="italic">{GREETING[d.dayPart]}</span>
-              {d.firstName ? (
-                <>
-                  ,<br />
-                  <span className="relative inline-block text-saffron-300">
-                    {d.firstName}
-                    <svg aria-hidden viewBox="0 0 100 10" preserveAspectRatio="none" className="absolute -bottom-1.5 left-0 h-2.5 w-full">
-                      <path d="M2 6 C 20 2, 35 9, 52 5 S 85 3, 98 6" stroke="#d6744f" strokeWidth="2.5" fill="none" strokeLinecap="round" pathLength={1} className="animate-draw" />
-                    </svg>
-                  </span>
-                </>
-              ) : null}
-            </h1>
-            <p className="mt-4 max-w-md text-[15px] leading-relaxed text-chrome-soft">{todayLine(d)}</p>
-          </div>
-          <SkyScene part={d.dayPart} className="h-36 w-24 shrink-0 sm:h-48 sm:w-32" />
-        </div>
+      {/* Greeting */}
+      <header className="animate-enter" style={stagger(0)}>
+        <p className="text-xs font-medium tracking-[0.12em] text-ink-faint uppercase">{d.today}</p>
+        <h1 className="mt-1.5 text-[32px] leading-tight sm:text-[40px]">
+          {GREETING[d.dayPart]}
+          {d.firstName ? `, ${d.firstName}` : ""}
+        </h1>
+        <p className="mt-1.5 max-w-xl text-[15px] text-ink-soft">{todayLine(d)}</p>
+      </header>
 
-        <div className="relative border-t border-chrome-line px-5 py-4 sm:px-7">
-          {d.goalMinor ? (
-            <div className="flex items-center justify-between gap-3">
-              <GoalRing valueMinor={d.quotes.wonMonthTotalMinor} goalMinor={d.goalMinor} currency={cur} />
-              {d.canSetGoal ? <GoalForm orgId={d.orgId} goalMinor={d.goalMinor} currency={cur} label="Change" /> : null}
-            </div>
-          ) : d.canSetGoal ? (
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <p className="text-sm text-chrome-soft">
-                <span className="font-medium text-chrome-ink">Set a monthly goal.</span> Watch it fill up as quotes get accepted.
-              </p>
-              <GoalForm orgId={d.orgId} goalMinor={null} currency={cur} label="Set goal" />
-            </div>
-          ) : (
-            <p className="text-sm text-chrome-soft">
-              Won this month: <span className="font-semibold text-chrome-ink">{formatMoney(d.quotes.wonMonthTotalMinor, cur)}</span>
+      {/* This month, against the goal */}
+      <section className="animate-enter relative mt-5 overflow-hidden rounded-2xl bg-chrome p-5 text-chrome-ink sm:p-6" style={stagger(1)}>
+        <div className="flex items-start justify-between gap-4">
+          <div className="min-w-0">
+            <p className="text-xs font-medium tracking-[0.12em] text-chrome-soft uppercase">Won this month</p>
+            <p className="mt-1.5 font-display text-[40px] leading-none tabular-nums sm:text-5xl">
+              <CountUp value={d.quotes.wonMonthTotalMinor} currency={cur} compact />
             </p>
-          )}
+            <p className="mt-2 text-sm text-chrome-soft">
+              {plural(d.quotes.wonMonthCount, "accepted quote", "accepted quotes")}
+              {d.months.length > 1 ? <MonthChange months={d.months} /> : null}
+            </p>
+          </div>
+          {d.canSetGoal ? <GoalForm orgId={d.orgId} goalMinor={d.goalMinor} currency={cur} label={d.goalMinor ? "Edit goal" : "Set a goal"} /> : null}
         </div>
+        {d.goalMinor ? <GoalBar valueMinor={d.quotes.wonMonthTotalMinor} goalMinor={d.goalMinor} currency={cur} /> : null}
       </section>
 
       {/* Quick actions */}
-      <nav aria-label="Quick actions" className="-mx-4 mt-5 overflow-x-auto px-4 pb-1 md:mx-0 md:px-0">
-        <ul className="flex gap-2 sm:gap-4 md:justify-between">
+      <nav aria-label="Quick actions" className="-mx-4 mt-4 overflow-x-auto px-4 md:mx-0 md:px-0">
+        <ul className="flex gap-2">
           {d.actions.map((a, i) => (
-            <li key={a.label} className="animate-enter shrink-0" style={stagger(i + 1)}>
-              <Link href={a.href} className="group flex w-[66px] flex-col items-center gap-1.5 text-center text-xs font-medium text-ink-soft">
-                <span className={cn("blob grid h-14 w-14 place-items-center shadow-card transition-transform duration-300 group-hover:-translate-y-1 group-active:scale-95", ACTION_TONES[i % ACTION_TONES.length])}>
-                  <Icon name={a.icon} className="h-6 w-6" />
-                </span>
-                <span className="leading-tight group-hover:text-ink">{a.label}</span>
+            <li key={a.label} className="animate-enter shrink-0" style={stagger(i + 2)}>
+              <Link
+                href={a.href}
+                className={cn(
+                  "flex min-h-11 items-center gap-2 rounded-xl px-3.5 text-sm font-medium whitespace-nowrap transition-colors",
+                  i === 0 ? "bg-brand-700 text-white hover:bg-brand-800" : "border border-line bg-surface text-ink hover:bg-muted",
+                )}
+              >
+                <Icon name={a.icon} className={cn("h-4 w-4", i === 0 ? "text-brand-100" : "text-ink-soft")} />
+                {a.label}
               </Link>
             </li>
           ))}
@@ -178,13 +155,12 @@ export function HubView({ data: d }: { data: HubData }) {
         />
         <MoneyTile
           i={2}
-          href={`/o/${d.orgId}/quotes?status=accepted`}
-          label="Won this month"
-          value={d.quotes.wonMonthTotalMinor}
-          currency={cur}
-          note={`${d.quotes.wonMonthCount} accepted`}
+          href={`/o/${d.orgId}/leads`}
+          label="Open leads"
+          value={d.leadCounts.new + d.leadCounts.contacted + d.leadCounts.quoted}
+          note={d.leadCounts.new ? `${d.leadCounts.new} new` : "None waiting"}
           tone="brand"
-          icon="trendingUp"
+          icon="leads"
         />
         <MoneyTile
           i={3}
@@ -217,8 +193,8 @@ export function HubView({ data: d }: { data: HubData }) {
         />
         {agendaCount === 0 ? (
           <CardBody className="flex items-center gap-4">
-            <span className="blob animate-morph grid h-14 w-14 shrink-0 place-items-center bg-brand-100 text-brand-700">
-              <Icon name="check" className="h-6 w-6" strokeWidth={2.25} />
+            <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-brand-50 text-brand-700">
+              <Icon name="check" className="h-5 w-5" strokeWidth={2.25} />
             </span>
             <p className="text-sm text-ink-soft">
               <span className="block font-medium text-ink">All caught up.</span>
@@ -232,13 +208,13 @@ export function HubView({ data: d }: { data: HubData }) {
                 <Link href={`/o/${d.orgId}/leads/${l.id}`} className="flex items-center gap-3 px-4 py-3.5 transition-colors hover:bg-muted/60 sm:px-5">
                   <span className="relative">
                     <Avatar name={l.name} />
-                    <span className="absolute -top-0.5 -right-0.5 h-3 w-3 rounded-full bg-clay-500 ring-2 ring-surface" />
+                    <span className="absolute -top-0.5 -right-0.5 h-2.5 w-2.5 rounded-full bg-clay-500 ring-2 ring-surface" />
                   </span>
                   <span className="min-w-0 flex-1">
                     <span className="block truncate font-medium">{l.name}</span>
                     <span className="block truncate text-sm text-ink-soft">{l.message ? `“${l.message}”` : "New inquiry"} · {relativeTime(l.createdAt, d.timeZone)}</span>
                   </span>
-                  <span className="rounded-full bg-clay-50 px-2.5 py-1 text-xs font-semibold text-clay-700">Reply</span>
+                  <span className="text-xs font-semibold text-brand-700">Reply →</span>
                 </Link>
               </li>
             ))}
@@ -252,7 +228,7 @@ export function HubView({ data: d }: { data: HubData }) {
                   >
                     <span
                       className={cn(
-                        "arch-sm grid h-10 w-9 shrink-0 place-items-center",
+                        "grid h-10 w-10 shrink-0 place-items-center rounded-xl",
                         f.kind === "invoice" ? "bg-brick-100 text-brick-700" : hot ? "bg-brand-100 text-brand-700" : "bg-saffron-100 text-saffron-800",
                       )}
                     >
@@ -267,7 +243,7 @@ export function HubView({ data: d }: { data: HubData }) {
                     </span>
                     <span className="text-right">
                       <span className="block font-semibold tabular-nums">{formatMoney(f.totalMinor, f.currencyCode, { compact: true })}</span>
-                      <span className="text-xs font-semibold text-brand-700">Nudge →</span>
+                      <span className="text-xs font-semibold text-brand-700">Remind →</span>
                     </span>
                   </Link>
                 </li>
@@ -279,7 +255,7 @@ export function HubView({ data: d }: { data: HubData }) {
 
       {d.months.some((m) => m.totalMinor > 0) ? (
         <Card className="animate-enter mt-5" style={stagger(4)}>
-          <CardHeader title="Your last six months" />
+          <CardHeader title="Last six months" description="Value of accepted quotes per month" />
           <CardBody>
             <MonthBars months={d.months} currency={cur} />
           </CardBody>
@@ -322,14 +298,14 @@ export function HubView({ data: d }: { data: HubData }) {
             <CardHeader title="Get set up" description={`${doneCount} of ${d.setup.length} done`} />
             <div className="px-4 pt-3 sm:px-5">
               <span className="block h-1.5 overflow-hidden rounded-full bg-muted">
-                <span className="animate-grow-x block h-full rounded-full bg-gradient-to-r from-brand-500 to-saffron-400" style={{ width: `${(doneCount / d.setup.length) * 100}%` }} />
+                <span className="animate-grow-x block h-full rounded-full bg-brand-600" style={{ width: `${(doneCount / d.setup.length) * 100}%` }} />
               </span>
             </div>
             <ul className="py-1">
               {d.setup.map((s) => (
                 <li key={s.label}>
                   <Link href={s.href} className="flex min-h-13 items-center gap-3 px-4 py-2 text-sm hover:bg-muted/60 sm:px-5">
-                    <span className={cn("grid h-7 w-7 place-items-center rounded-full", s.done ? "bg-brand-500 text-white" : "border border-dashed border-ink-faint text-ink-faint")}>
+                    <span className={cn("grid h-7 w-7 place-items-center rounded-full", s.done ? "bg-brand-500 text-white" : "border border-line text-ink-faint")}>
                       <Icon name={s.done ? "check" : s.icon} className="h-3.5 w-3.5" strokeWidth={s.done ? 2.5 : 1.75} />
                     </span>
                     <span className={cn("flex-1", s.done ? "text-ink-faint line-through" : "font-medium")}>{s.label}</span>
@@ -345,7 +321,7 @@ export function HubView({ data: d }: { data: HubData }) {
               { href: `/o/${d.orgId}/customers`, label: "Customers", value: d.contactCount, icon: "customers" as IconName },
               { href: `/o/${d.orgId}/members`, label: "Team", value: d.memberCount, icon: "team" as IconName },
             ].map((s, i) => (
-              <Link key={s.label} href={s.href} className="lift animate-enter group rounded-3xl border border-line/80 bg-surface p-4 shadow-card" style={stagger(i + 5)}>
+              <Link key={s.label} href={s.href} className="animate-enter group rounded-2xl border border-line bg-surface p-4" style={stagger(i + 5)}>
                 <span className="flex items-center justify-between text-sm text-ink-soft">
                   {s.label}
                   <Icon name={s.icon} className="h-[18px] w-[18px] text-ink-faint group-hover:text-brand-600" />
@@ -412,10 +388,10 @@ const LEAD_CHIP: Record<LeadStatus, string> = {
 };
 
 const TILE_TONES = {
-  saffron: { blob: "bg-saffron-300/50", icon: "text-saffron-700", value: "text-ink" },
-  brand: { blob: "bg-brand-300/45", icon: "text-brand-700", value: "text-brand-800" },
-  clay: { blob: "bg-clay-300/45", icon: "text-clay-700", value: "text-ink" },
-  plum: { blob: "bg-plum-300/40", icon: "text-plum-700", value: "text-ink" },
+  saffron: "bg-saffron-400",
+  brand: "bg-brand-500",
+  clay: "bg-clay-500",
+  plum: "bg-plum-400",
 };
 
 function MoneyTile({
@@ -433,7 +409,7 @@ function MoneyTile({
   href: string;
   label: string;
   value: number;
-  currency: string;
+  currency?: string;
   note: string;
   tone: keyof typeof TILE_TONES;
   icon: IconName;
@@ -441,16 +417,18 @@ function MoneyTile({
 }) {
   const t = TILE_TONES[tone];
   return (
-    <Link href={href} className="lift animate-enter relative overflow-hidden rounded-3xl border border-line/80 bg-surface p-4 shadow-card" style={stagger(i)}>
-      <span aria-hidden className={cn("blob animate-morph absolute -top-8 -right-8 h-24 w-24", t.blob)} style={{ animationDelay: `${-i * 3}s` }} />
-      <span className="relative flex items-center justify-between gap-2 text-[13px] leading-tight text-ink-soft">
+    <Link href={href} className="animate-enter group rounded-2xl border border-line bg-surface p-4 transition-colors hover:border-ink-faint/50" style={stagger(i)}>
+      <span className="flex items-center gap-2 text-[13px] leading-tight text-ink-soft">
+        <span aria-hidden className={cn("h-2 w-2 shrink-0 rounded-full", t)} />
         {label}
-        <Icon name={icon} className={cn("h-[18px] w-[18px] shrink-0", t.icon)} />
       </span>
-      <span className={cn("relative mt-2 block font-display text-[26px] leading-none font-semibold tabular-nums", t.value)}>
-        <CountUp value={value} currency={currency} compact />
+      <span className="mt-2.5 block font-display text-[28px] leading-none tabular-nums">
+        {currency ? <CountUp value={value} currency={currency} compact /> : <CountUp value={value} />}
       </span>
-      <span className={cn("relative mt-1.5 block text-xs", alert ? "font-semibold text-brick-700" : "text-ink-faint")}>{note}</span>
+      <span className={cn("mt-2 flex items-center justify-between text-xs", alert ? "font-semibold text-brick-700" : "text-ink-faint")}>
+        {note}
+        <Icon name={icon} className="h-4 w-4 text-ink-faint opacity-0 transition-opacity group-hover:opacity-100" />
+      </span>
     </Link>
   );
 }
@@ -458,10 +436,10 @@ function MoneyTile({
 function GoalForm({ orgId, goalMinor, currency, label }: { orgId: string; goalMinor: number | null; currency: string; label: string }) {
   return (
     <details className="group relative shrink-0">
-      <summary className="inline-flex min-h-9 cursor-pointer list-none items-center gap-1.5 rounded-full border border-white/20 px-3.5 text-sm font-medium hover:bg-white/10 [&::-webkit-details-marker]:hidden">
+      <summary className="inline-flex min-h-9 cursor-pointer list-none items-center gap-1.5 rounded-lg border border-white/15 px-3 text-sm font-medium text-chrome-ink hover:bg-white/10 [&::-webkit-details-marker]:hidden">
         <Icon name="pencil" className="h-3.5 w-3.5" /> {label}
       </summary>
-      <div className="absolute right-0 bottom-full z-10 mb-2 w-64 rounded-2xl bg-surface p-4 text-ink shadow-raised">
+      <div className="absolute top-full right-0 z-10 mt-2 w-64 rounded-xl border border-line bg-surface p-4 text-ink shadow-raised">
         <ActionForm action={setMonthlyGoal} className="space-y-3">
           <input type="hidden" name="organizationId" value={orgId} />
           <TextField
@@ -478,5 +456,34 @@ function GoalForm({ orgId, goalMinor, currency, label }: { orgId: string; goalMi
         </ActionForm>
       </div>
     </details>
+  );
+}
+
+function GoalBar({ valueMinor, goalMinor, currency }: { valueMinor: number; goalMinor: number; currency: string }) {
+  const pct = Math.min(100, Math.round((valueMinor / goalMinor) * 100));
+  return (
+    <div className="mt-5">
+      <div className="flex items-baseline justify-between text-sm">
+        <span className="text-chrome-soft">Monthly goal {formatMoney(goalMinor, currency, { compact: true })}</span>
+        <span className="font-medium tabular-nums">{pct}%</span>
+      </div>
+      <span className="mt-2 block h-1.5 overflow-hidden rounded-full bg-white/10">
+        <span className="animate-grow-x block h-full rounded-full bg-saffron-400" style={{ width: `${Math.max(pct, 1)}%` }} />
+      </span>
+    </div>
+  );
+}
+
+function MonthChange({ months }: { months: MonthTotal[] }) {
+  const last = months.at(-1)?.totalMinor ?? 0;
+  const prev = months.at(-2)?.totalMinor ?? 0;
+  if (prev <= 0) return null;
+  const change = Math.round(((last - prev) / prev) * 100);
+  return (
+    <span className={change >= 0 ? "text-brand-300" : "text-clay-300"}>
+      {" · "}
+      {change >= 0 ? "+" : "−"}
+      {Math.abs(change)}% on last month
+    </span>
   );
 }

@@ -2,7 +2,7 @@ import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import { Suspense } from "react";
 import { HubView, type HubData } from "@/components/hub/hub-view";
-import type { DayPart } from "@/components/hub/sky-scene";
+import type { DayPart } from "@/components/hub/day-part";
 import { Logo } from "@/components/logo";
 import { BottomNav, SideNav } from "@/components/org/org-nav";
 

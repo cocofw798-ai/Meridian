@@ -141,22 +141,22 @@
   --color-emerald-800: var(--color-brand-800);
   --color-emerald-900: var(--color-brand-900);
 
-  --color-chrome: #16130f;
-  --color-chrome-2: #221d17;
-  --color-chrome-line: #362f27;
-  --color-chrome-ink: #f6efe3;
-  --color-chrome-soft: #b3a796;
+  --color-chrome: #171614;
+  --color-chrome-2: #22201d;
+  --color-chrome-line: #34312c;
+  --color-chrome-ink: #f4f1ec;
+  --color-chrome-soft: #a8a196;
 
-  --color-canvas: #f4ecdf;
-  --color-surface: #fffaf2;
-  --color-muted: #efe5d5;
-  --color-line: #e3d5c0;
-  --color-ink: #1f1a14;
-  --color-ink-soft: #675c4f;
-  --color-ink-faint: #998c7b;
+  --color-canvas: #f6f3ee;
+  --color-surface: #ffffff;
+  --color-muted: #f1ede6;
+  --color-line: #e6e0d6;
+  --color-ink: #1c1a17;
+  --color-ink-soft: #5f5850;
+  --color-ink-faint: #958d82;
 
-  --shadow-card: 0 1px 0 rgb(80 56 30 / 0.04), 0 2px 6px -2px rgb(80 56 30 / 0.08);
-  --shadow-raised: 0 14px 32px -12px rgb(60 40 20 / 0.28), 0 3px 8px -2px rgb(60 40 20 / 0.08);
+  --shadow-card: 0 1px 2px rgb(28 26 23 / 0.04);
+  --shadow-raised: 0 12px 32px -12px rgb(28 26 23 / 0.18), 0 2px 6px -2px rgb(28 26 23 / 0.06);
 
   --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 }
@@ -173,17 +173,16 @@ html {
 
 body {
   background-color: var(--color-canvas);
-  /* Faint paper grain. */
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .35 0 0 0 0 .25 0 0 0 0 .12 0 0 0 .07 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
   color: var(--color-ink);
   font-family: var(--font-sans);
 }
 
-h1, h2, h3, .font-display {
+/* The serif is reserved for page titles and large figures. */
+h1, .font-display {
   font-family: var(--font-display);
   font-optical-sizing: auto;
-  font-variation-settings: "SOFT" 60, "WONK" 0;
-  letter-spacing: -0.01em;
+  font-variation-settings: "SOFT" 0, "WONK" 0;
+  letter-spacing: -0.015em;
 }
 
 ::selection {
@@ -201,6 +200,9 @@ h1, h2, h3, .font-display {
 @keyframes enter-scale {
   from { opacity: 0; transform: translateY(6px) scale(0.97); }
   to { opacity: 1; transform: none; }
+}
+@keyframes grow-y {
+  from { transform: scaleY(0); }
 }
 @keyframes grow-x {
   from { transform: scaleX(0); }
@@ -226,27 +228,9 @@ h1, h2, h3, .font-display {
 @keyframes ping-soft {
   75%, 100% { transform: scale(2.2); opacity: 0; }
 }
-@keyframes morph {
-  0%, 100% { border-radius: 42% 58% 63% 37% / 41% 44% 56% 59%; }
-  33% { border-radius: 63% 37% 45% 55% / 55% 61% 39% 45%; }
-  66% { border-radius: 38% 62% 36% 64% / 62% 35% 65% 38%; }
-}
-@keyframes marquee {
-  to { transform: translateX(-50%); }
-}
-@keyframes turn {
-  to { transform: rotate(360deg); }
-}
-@keyframes sway {
-  0%, 100% { transform: rotate(-3deg); }
-  50% { transform: rotate(3deg); }
-}
 @keyframes rise {
   from { transform: translateY(40%); opacity: 0; }
   to { transform: none; opacity: 1; }
-}
-@keyframes draw {
-  to { stroke-dashoffset: 0; }
 }
 @keyframes ring-fill {
   from { stroke-dashoffset: 100; }
@@ -271,6 +255,11 @@ h1, h2, h3, .font-display {
   animation: grow-x 1s cubic-bezier(0.2, 0.7, 0.2, 1) both;
   animation-delay: calc(var(--i, 0) * 90ms + 200ms);
 }
+.animate-grow-y {
+  transform-origin: bottom;
+  animation: grow-y 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  animation-delay: calc(var(--i, 0) * 70ms + 150ms);
+}
 .animate-float { animation: float 6s ease-in-out infinite; }
 .animate-drift { animation: drift 18s ease-in-out infinite; }
 .animate-pop { animation: pop 0.5s cubic-bezier(0.2, 0.7, 0.2, 1) both; animation-delay: calc(var(--i, 0) * 70ms); }
@@ -292,31 +281,18 @@ h1, h2, h3, .font-display {
 }
 
 .text-gradient {
-  background: linear-gradient(100deg, var(--color-saffron-300) 0%, var(--color-saffron-400) 35%, var(--color-clay-300) 100%);
+  background: linear-gradient(100deg, var(--color-saffron-200) 0%, var(--color-saffron-300) 100%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
 }
 
-/* A quiet woven dot pattern for dark surfaces. */
+/* A very quiet texture for dark surfaces. */
 .bg-grid {
-  background-image:
-    radial-gradient(rgb(246 239 227 / 0.07) 1.2px, transparent 1.4px),
-    radial-gradient(rgb(246 239 227 / 0.04) 1.2px, transparent 1.4px);
-  background-size: 22px 22px;
-  background-position: 0 0, 11px 11px;
+  background-image: radial-gradient(rgb(244 241 236 / 0.05) 1px, transparent 1.2px);
+  background-size: 24px 24px;
 }
 
-/* Arches and organic shapes. */
-.arch { border-radius: 999px 999px 1.5rem 1.5rem; }
-.arch-sm { border-radius: 999px 999px 0.75rem 0.75rem; }
-.blob { border-radius: 42% 58% 63% 37% / 41% 44% 56% 59%; }
-.animate-morph { animation: morph 14s ease-in-out infinite; }
-.animate-marquee { animation: marquee 38s linear infinite; }
-.animate-spin-slow { animation: turn 40s linear infinite; }
-.animate-sway { animation: sway 6s ease-in-out infinite; transform-origin: 50% 0; }
-.animate-rise { animation: rise 1.4s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
-.animate-draw { stroke-dasharray: 1; stroke-dashoffset: 1; animation: draw 1.4s 0.3s cubic-bezier(0.6, 0, 0.2, 1) forwards; }
 .animate-ring { animation: ring-fill 1.6s 0.2s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
 
 @media (prefers-reduced-motion: reduce) {

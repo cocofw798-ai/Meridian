@@ -27,71 +27,58 @@ const FEATURES: Array<{ icon: IconName; title: string; body: string }> = [
   { icon: "shield", title: "Private by design", body: "Your data is locked to your business at the database level and tested on every change." },
 ];
 
-const EXAMPLE_EVENTS = [
-  { icon: "leads" as IconName, tone: "bg-clay-100 text-clay-700", title: "New inquiry", body: "Sarah K. · Kitchen tiles" },
-  { icon: "eye" as IconName, tone: "bg-saffron-100 text-saffron-800", title: "Quote opened", body: "Sarah K. is reading Q-0042" },
-  { icon: "check" as IconName, tone: "bg-brand-100 text-brand-700", title: "Quote accepted", body: "€4,850 · just now" },
-];
-
-const TRADES = ["Tilers", "Painters", "Gardeners", "Photographers", "Cleaners", "Electricians", "Florists", "Plumbers", "Studios", "Carpenters"];
-
-function HeroVisual() {
+function PhoneMock() {
   return (
-    <div className="relative mx-auto h-[470px] w-full max-w-[340px]" aria-label="Example of Meridian on a phone" role="img">
-      {/* The arch */}
-      <div className="arch absolute inset-x-4 top-0 bottom-0 overflow-hidden bg-chrome shadow-raised">
-        <div aria-hidden className="bg-grid absolute inset-0" />
-        <div aria-hidden className="animate-rise absolute top-9 left-1/2 h-28 w-28 -translate-x-1/2 rounded-full bg-saffron-400">
-          <div className="h-full w-full rounded-full bg-[radial-gradient(circle_at_35%_35%,#fdf6e4bb,transparent_60%)]" />
+    <div className="relative mx-auto w-full max-w-[300px]" role="img" aria-label="Meridian on a phone: this month's sales, goal progress and today's follow-ups">
+      <div className="animate-float rounded-[2.6rem] border-[7px] border-chrome bg-canvas p-3.5 pt-6 shadow-raised">
+        <p className="text-[9px] font-medium tracking-[0.12em] text-ink-faint uppercase">Wednesday 9 December</p>
+        <p className="font-display text-[22px] leading-tight">Good morning, Sarah</p>
+        <div className="mt-3 rounded-xl bg-chrome p-3.5 text-chrome-ink">
+          <p className="text-[9px] tracking-[0.12em] text-chrome-soft uppercase">Won this month</p>
+          <p className="font-display text-[28px] leading-none">€6,150</p>
+          <div className="mt-3 flex justify-between text-[10px] text-chrome-soft"><span>Goal €8,000</span><span className="text-chrome-ink">77%</span></div>
+          <span className="mt-1 block h-1 rounded-full bg-white/10"><span className="animate-grow-x block h-full w-[77%] rounded-full bg-saffron-400" /></span>
         </div>
-        <svg aria-hidden viewBox="0 0 300 120" preserveAspectRatio="none" className="absolute inset-x-0 top-[120px] h-24 w-full">
-          <path d="M0 60 C 60 30, 110 40, 160 55 S 250 40, 300 30 V120 H0Z" fill="#d6744f" opacity=".9" />
-          <path d="M0 80 C 70 55, 130 75, 190 70 S 270 60, 300 66 V120 H0Z" fill="#5f8546" />
-        </svg>
-        <div className="absolute inset-x-4 top-[196px] rounded-3xl bg-surface p-4 text-ink">
-          <p className="text-xs text-ink-soft">Won this month</p>
-          <p className="font-display text-4xl font-semibold tabular-nums">€12,480</p>
-          <div className="mt-3 flex h-12 items-end gap-1.5">
-            {[38, 55, 30, 70, 48, 85, 62, 95].map((h, i) => (
-              <span key={i} className={`arch-sm animate-rise flex-1 ${i === 7 ? "bg-brand-500" : "bg-saffron-200"}`} style={{ ...stagger(i + 2), height: `${h}%` }} />
-            ))}
-          </div>
-          <div className="relative mt-3 h-[60px]">
-            {EXAMPLE_EVENTS.map((e, i) => (
-              <div key={e.title} className="animate-slide-cycle absolute inset-0 flex items-center gap-3 rounded-2xl bg-muted p-2.5" style={stagger(i)}>
-                <span className={`blob grid h-10 w-10 shrink-0 place-items-center ${e.tone}`}>
-                  <Icon name={e.icon} className="h-5 w-5" />
-                </span>
-                <span className="min-w-0">
-                  <span className="block text-sm font-semibold">{e.title}</span>
-                  <span className="block truncate text-xs text-ink-soft">{e.body}</span>
-                </span>
-              </div>
-            ))}
-          </div>
+        <div className="mt-2 grid grid-cols-2 gap-2">
+          {[
+            ["bg-saffron-400", "Waiting", "€12.8K"],
+            ["bg-clay-500", "To be paid", "€3,425"],
+          ].map(([dot, label, value]) => (
+            <div key={label} className="rounded-xl border border-line bg-surface p-2.5">
+              <p className="flex items-center gap-1.5 text-[10px] text-ink-soft"><span className={`h-1.5 w-1.5 rounded-full ${dot}`} />{label}</p>
+              <p className="mt-1 font-display text-lg leading-none">{value}</p>
+            </div>
+          ))}
+        </div>
+        <div className="mt-2 divide-y divide-line rounded-xl border border-line bg-surface">
+          {[
+            ["bg-brand-50 text-brand-700", "eye" as IconName, "Lisa de Vries", "Opened 3×, no answer yet", "€4,850"],
+            ["bg-brick-50 text-brick-700", "receipt" as IconName, "Tom Bakker", "Payment 6 days late", "€980"],
+          ].map(([tone, icon, name, note, amount]) => (
+            <div key={name} className="flex items-center gap-2 p-2.5">
+              <span className={`grid h-7 w-7 place-items-center rounded-lg ${tone}`}><Icon name={icon as IconName} className="h-3.5 w-3.5" /></span>
+              <span className="min-w-0 flex-1">
+                <span className="block text-[11px] font-medium">{name}</span>
+                <span className="block truncate text-[10px] text-ink-soft">{note}</span>
+              </span>
+              <span className="text-[11px] font-semibold">{amount}</span>
+            </div>
+          ))}
         </div>
       </div>
-      {/* Stickers */}
-      <div className="animate-float absolute top-16 -left-2 rotate-[-8deg] rounded-2xl bg-clay-500 px-3.5 py-2 text-sm font-semibold text-white shadow-raised">
-        New inquiry ✦
-      </div>
-      <div className="animate-float absolute top-44 -right-3 rotate-[7deg] rounded-full bg-saffron-300 px-4 py-2 text-sm font-semibold text-saffron-900 shadow-raised [animation-delay:-2s]">
-        Opened 3×
-      </div>
-      <div className="animate-float blob absolute -right-2 -bottom-6 grid h-24 w-24 place-items-center bg-brand-600 text-center text-xs font-semibold text-white shadow-raised [animation-delay:-4s]">
-        <span><Icon name="check" className="mx-auto mb-0.5 h-5 w-5" strokeWidth={2.5} />Accepted</span>
+      {/* Notification */}
+      <div className="animate-enter-scale absolute -bottom-5 -left-4 flex items-center gap-3 rounded-2xl border border-line bg-surface p-3 pr-4 shadow-raised sm:-left-10" style={stagger(6)}>
+        <span className="grid h-9 w-9 place-items-center rounded-full bg-brand-600 text-white"><Icon name="check" className="h-4 w-4" strokeWidth={2.5} /></span>
+        <span>
+          <span className="block text-sm font-semibold">Quote accepted</span>
+          <span className="block text-xs text-ink-soft">Lisa de Vries · €4,850</span>
+        </span>
       </div>
     </div>
   );
 }
 
-function Squiggle({ className }: { className?: string }) {
-  return (
-    <svg aria-hidden viewBox="0 0 200 14" preserveAspectRatio="none" className={className}>
-      <path d="M3 9 C 30 3, 55 13, 85 7 S 140 3, 170 8 S 192 9, 197 6" stroke="currentColor" strokeWidth="3.5" fill="none" strokeLinecap="round" pathLength={1} className="animate-draw" />
-    </svg>
-  );
-}
+const TRADES = ["Tilers", "Painters", "Gardeners", "Electricians", "Cleaners", "Photographers", "Carpenters", "Studios"];
 
 export default function HomePage() {
   return (
@@ -101,101 +88,76 @@ export default function HomePage() {
       </Suspense>
 
       {/* Hero */}
-      <section className="relative">
-        <div aria-hidden className="blob animate-morph absolute -top-32 -right-24 h-96 w-96 bg-saffron-200/60 blur-2xl" />
-        <div aria-hidden className="blob animate-morph absolute top-80 -left-32 h-80 w-80 bg-brand-200/50 blur-2xl [animation-delay:-6s]" />
-        <div className="relative mx-auto max-w-6xl px-5 pt-5 pb-16 md:pb-24">
-          <nav className="flex items-center justify-between">
-            <Logo />
-            <div className="flex items-center gap-2">
-              <ButtonLink href="/login" variant="ghost" size="sm">Sign in</ButtonLink>
-              <ButtonLink href="/register" size="sm">Start free</ButtonLink>
-            </div>
-          </nav>
+      <section className="mx-auto max-w-6xl px-5 pt-5 pb-20 md:pb-28">
+        <nav className="flex items-center justify-between">
+          <Logo />
+          <div className="flex items-center gap-2">
+            <ButtonLink href="/login" variant="ghost" size="sm">Sign in</ButtonLink>
+            <ButtonLink href="/register" size="sm">Start free</ButtonLink>
+          </div>
+        </nav>
 
-          <div className="mt-12 grid items-center gap-14 md:mt-16 lg:grid-cols-[1.15fr_1fr]">
-            <div>
-              <p className="animate-enter inline-flex items-center gap-2 rounded-full bg-surface px-3.5 py-1.5 text-xs font-medium text-ink-soft shadow-card ring-1 ring-line">
-                <span className="text-clay-500">✦</span> For trades, studios and service businesses
-              </p>
-              <h1 className="animate-enter mt-6 text-[2.9rem] leading-[1.02] font-medium sm:text-7xl" style={stagger(1)}>
-                Turn inquiries into{" "}
-                <span className="relative inline-block italic text-brand-700">
-                  paid work.
-                  <Squiggle className="absolute -bottom-2 left-0 h-3.5 w-full text-saffron-400" />
-                </span>
-              </h1>
-              <p className="animate-enter mt-6 max-w-xl text-lg leading-relaxed text-ink-soft" style={stagger(2)}>
-                Catch every lead, send a beautiful quote in a minute and get a yes straight from your customer&apos;s phone. Then turn it into an invoice that gets paid.
-              </p>
-              <div className="animate-enter mt-8 flex flex-col gap-3 sm:flex-row" style={stagger(3)}>
-                <ButtonLink href="/register" className="min-h-13 px-7 text-base">
-                  Get started free <Icon name="arrowRight" className="h-4 w-4" />
-                </ButtonLink>
-                <ButtonLink href="/login" variant="secondary" className="min-h-13 px-7 text-base">I have an account</ButtonLink>
-              </div>
-              <p className="animate-enter mt-6 flex flex-wrap gap-x-5 gap-y-1.5 text-sm text-ink-soft" style={stagger(4)}>
-                {["No credit card", "Set up in minutes", "Works on any phone"].map((t) => (
-                  <span key={t} className="inline-flex items-center gap-1.5"><Icon name="check" className="h-4 w-4 text-brand-600" strokeWidth={2.25} /> {t}</span>
-                ))}
-              </p>
+        <div className="mt-14 grid items-center gap-16 md:mt-20 lg:grid-cols-[1.2fr_1fr]">
+          <div>
+            <p className="animate-enter text-xs font-medium tracking-[0.14em] text-brand-700 uppercase">Leads · Quotes · Invoices</p>
+            <h1 className="animate-enter mt-4 text-[44px] leading-[1.04] sm:text-6xl lg:text-[68px]" style={stagger(1)}>
+              Turn inquiries into <span className="text-brand-700">paid&nbsp;work.</span>
+            </h1>
+            <p className="animate-enter mt-6 max-w-lg text-lg leading-relaxed text-ink-soft" style={stagger(2)}>
+              Catch every inquiry, send a professional quote in a minute, and turn the yes into an invoice that gets paid. Built for small businesses, made for your phone.
+            </p>
+            <div className="animate-enter mt-8 flex flex-col gap-3 sm:flex-row" style={stagger(3)}>
+              <ButtonLink href="/register" className="min-h-12 px-6 text-base">
+                Start free <Icon name="arrowRight" className="h-4 w-4" />
+              </ButtonLink>
+              <ButtonLink href="/login" variant="secondary" className="min-h-12 px-6 text-base">Sign in</ButtonLink>
             </div>
-            <div className="animate-enter-scale" style={stagger(3)}>
-              <HeroVisual />
-            </div>
+            <p className="animate-enter mt-6 flex flex-wrap gap-x-6 gap-y-2 text-sm text-ink-soft" style={stagger(4)}>
+              {["No credit card", "Set up in minutes", "Works on any phone"].map((t) => (
+                <span key={t} className="inline-flex items-center gap-1.5"><Icon name="check" className="h-4 w-4 text-brand-600" strokeWidth={2.25} /> {t}</span>
+              ))}
+            </p>
+          </div>
+          <div className="animate-enter-scale" style={stagger(2)}>
+            <PhoneMock />
           </div>
         </div>
       </section>
 
       {/* Who it's for */}
-      <div className="relative -rotate-1 overflow-hidden bg-brand-700 py-3.5 text-brand-50" aria-label="Made for trades and service businesses">
-        <div className="animate-marquee flex w-max gap-6 font-display text-xl italic">
-          {[...TRADES, ...TRADES].map((t, i) => (
-            <span key={i} className="flex items-center gap-6" aria-hidden={i >= TRADES.length}>
-              {t} <span className="not-italic text-saffron-300">✦</span>
-            </span>
-          ))}
-        </div>
+      <div className="border-y border-line bg-surface">
+        <p className="mx-auto max-w-6xl px-5 py-5 text-center text-sm leading-relaxed text-ink-soft">
+          <span className="mr-2 text-xs font-medium tracking-[0.14em] text-ink-faint uppercase">Made for</span>
+          {TRADES.join(" · ")}
+        </p>
       </div>
 
       {/* How it works */}
-      <section className="mx-auto max-w-6xl px-5 py-16 md:py-24">
-        <p className="text-sm font-semibold tracking-wide text-clay-600 uppercase">How it works</p>
-        <h2 className="mt-2 max-w-2xl text-4xl leading-tight font-medium md:text-5xl">
-          From <span className="italic">&ldquo;can you do this?&rdquo;</span> to <span className="italic text-brand-700">&ldquo;yes, let&apos;s go&rdquo;</span>.
-        </h2>
-        <ol className="mt-10 grid grid-cols-2 gap-3 sm:gap-5 md:grid-cols-4">
+      <section className="mx-auto max-w-6xl px-5 py-20 md:py-28">
+        <p className="text-xs font-medium tracking-[0.14em] text-brand-700 uppercase">How it works</p>
+        <h2 className="mt-3 max-w-2xl font-display text-4xl leading-tight md:text-5xl">From first message to money in the bank.</h2>
+        <ol className="mt-12 grid gap-x-8 gap-y-10 sm:grid-cols-2 lg:grid-cols-4">
           {STEPS.map((s, i) => (
-            <li key={s.title} className="lift arch relative bg-surface px-3 pt-8 pb-5 text-center shadow-card ring-1 ring-line/80 sm:px-5 sm:pt-10 sm:pb-6">
-              <span className={`blob mx-auto grid h-14 w-14 place-items-center sm:h-16 sm:w-16 ${["bg-clay-100 text-clay-700", "bg-plum-100 text-plum-700", "bg-saffron-100 text-saffron-800", "bg-brand-100 text-brand-700"][i]}`}>
-                <Icon name={s.icon} className="h-7 w-7" />
-              </span>
-              <span className="mt-4 block font-display text-sm text-ink-faint italic">Step {i + 1}</span>
-              <h3 className="mt-1 text-lg font-semibold sm:text-xl">{s.title}</h3>
-              <p className="mt-1.5 text-[13px] leading-snug text-ink-soft sm:text-sm sm:leading-relaxed">{s.body}</p>
+            <li key={s.title} className="border-t border-ink pt-5">
+              <span className="font-display text-sm text-ink-faint">0{i + 1}</span>
+              <h3 className="mt-3 text-lg font-semibold">{s.title}</h3>
+              <p className="mt-2 text-[15px] leading-relaxed text-ink-soft">{s.body}</p>
             </li>
           ))}
         </ol>
       </section>
 
       {/* Features */}
-      <section className="relative overflow-hidden bg-chrome text-chrome-ink">
-        <div aria-hidden className="bg-grid absolute inset-0" />
-        <div aria-hidden className="blob animate-morph absolute -right-24 -bottom-24 h-80 w-80 bg-clay-500/20 blur-2xl" />
-        <div className="relative mx-auto max-w-6xl px-5 py-16 md:py-24">
-          <h2 className="max-w-2xl text-4xl leading-tight font-medium md:text-5xl">
-            Everything a small team needs to <span className="italic text-saffron-300">win more work.</span>
-          </h2>
-          <div className="mt-12 grid gap-x-10 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
-            {FEATURES.map((f, i) => (
-              <div key={f.title} className="flex gap-4">
-                <span className={`blob grid h-12 w-12 shrink-0 place-items-center ${["bg-brand-500 text-white", "bg-clay-500 text-white", "bg-saffron-400 text-saffron-900", "bg-plum-500 text-white"][i % 4]}`}>
-                  <Icon name={f.icon} />
-                </span>
-                <div>
-                  <h3 className="text-lg font-semibold">{f.title}</h3>
-                  <p className="mt-1 text-sm leading-relaxed text-chrome-soft">{f.body}</p>
-                </div>
+      <section className="bg-chrome text-chrome-ink">
+        <div className="mx-auto max-w-6xl px-5 py-20 md:py-28">
+          <p className="text-xs font-medium tracking-[0.14em] text-saffron-300 uppercase">What you get</p>
+          <h2 className="mt-3 max-w-2xl font-display text-4xl leading-tight md:text-5xl">Everything a small team needs to win more work.</h2>
+          <div className="mt-14 grid gap-px overflow-hidden rounded-2xl bg-chrome-line sm:grid-cols-2 lg:grid-cols-3">
+            {FEATURES.map((f) => (
+              <div key={f.title} className="bg-chrome p-6 sm:p-7">
+                <Icon name={f.icon} className="h-6 w-6 text-saffron-300" />
+                <h3 className="mt-5 text-lg font-semibold">{f.title}</h3>
+                <p className="mt-2 text-[15px] leading-relaxed text-chrome-soft">{f.body}</p>
               </div>
             ))}
           </div>
@@ -203,24 +165,22 @@ export default function HomePage() {
       </section>
 
       {/* CTA */}
-      <section className="mx-auto max-w-6xl px-5 py-16 md:py-24">
-        <div className="relative overflow-hidden rounded-[2.5rem] bg-saffron-100 px-6 py-14 text-center ring-1 ring-saffron-200 md:py-20">
-          <div aria-hidden className="animate-spin-slow absolute -top-32 left-1/2 h-64 w-64 -translate-x-1/2 rounded-full bg-[repeating-conic-gradient(var(--color-saffron-300)_0deg_6deg,transparent_6deg_20deg)] opacity-50 [mask-image:radial-gradient(circle,black_45%,transparent_70%)]" />
-          <div aria-hidden className="absolute -top-16 left-1/2 h-32 w-32 -translate-x-1/2 rounded-full bg-saffron-400" />
-          <div className="relative pt-20">
-            <h2 className="text-4xl font-medium md:text-5xl">Your next customer is <span className="italic text-clay-600">already asking.</span></h2>
-            <p className="mx-auto mt-4 max-w-md text-ink-soft">Set up your inquiry form today and send your first quote before lunch.</p>
-            <ButtonLink href="/register" className="mt-8 min-h-13 px-7 text-base">
-              Create your free account <Icon name="arrowRight" className="h-4 w-4" />
-            </ButtonLink>
+      <section className="mx-auto max-w-6xl px-5 py-20 md:py-28">
+        <div className="grid items-center gap-8 rounded-3xl border border-line bg-surface p-8 md:grid-cols-[1fr_auto] md:p-12">
+          <div>
+            <h2 className="font-display text-3xl leading-tight md:text-4xl">Your next customer is already asking.</h2>
+            <p className="mt-3 max-w-lg text-ink-soft">Set up your inquiry form today and send your first quote before lunch. Free to start.</p>
           </div>
+          <ButtonLink href="/register" className="min-h-12 px-6 text-base">
+            Create your account <Icon name="arrowRight" className="h-4 w-4" />
+          </ButtonLink>
         </div>
       </section>
 
       <footer className="border-t border-line">
-        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-5 py-6 text-sm text-ink-soft">
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-5 py-8 text-sm text-ink-soft">
           <Logo />
-          <span>Made with care for small businesses that do great work.</span>
+          <span>Leads, quotes and invoices for small businesses.</span>
         </div>
       </footer>
     </div>
