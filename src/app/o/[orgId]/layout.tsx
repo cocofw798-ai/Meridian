@@ -16,22 +16,22 @@ async function OrgSwitcher({ params, variant }: { params: Params; variant: "side
   const { organization, role } = await getOrganizationContext(orgId);
   if (variant === "top") {
     return (
-      <Link href="/organizations" className="flex min-h-11 min-w-0 items-center gap-1.5 rounded-xl px-2 text-sm font-medium text-white hover:bg-white/5" title="Switch organization">
+      <Link href="/organizations" className="flex min-h-11 min-w-0 items-center gap-1.5 rounded-xl px-2 text-sm font-semibold text-ink hover:bg-muted" title="Switch organization">
         <span className="truncate">{organization.name}</span>
-        <Icon name="chevronsUpDown" className="h-4 w-4 text-chrome-soft" />
+        <Icon name="chevronsUpDown" className="h-4 w-4 text-ink-faint" />
       </Link>
     );
   }
   return (
-    <Link href="/organizations" title="Switch organization" className="flex items-center gap-3 rounded-xl border border-chrome-line bg-chrome-2 px-3 py-2.5 hover:border-white/20">
-      <span className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-brand-500 text-sm font-bold text-chrome">
+    <Link href="/organizations" title="Switch organization" className="flex items-center gap-3 rounded-xl border border-line bg-surface px-3 py-2.5 shadow-card transition-colors hover:border-ink-faint/40">
+      <span className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-ink text-sm font-semibold text-white">
         {organization.name.trim().charAt(0).toUpperCase()}
       </span>
       <span className="min-w-0 flex-1">
-        <span className="block truncate text-sm font-medium text-white">{organization.name}</span>
-        <span className="block text-xs text-chrome-soft">{ROLE_LABELS[role]}</span>
+        <span className="block truncate text-sm font-semibold text-ink">{organization.name}</span>
+        <span className="block text-xs text-ink-soft">{ROLE_LABELS[role]}</span>
       </span>
-      <Icon name="chevronsUpDown" className="h-4 w-4 text-chrome-soft" />
+      <Icon name="chevronsUpDown" className="h-4 w-4 text-ink-faint" />
     </Link>
   );
 }
@@ -39,7 +39,7 @@ async function OrgSwitcher({ params, variant }: { params: Params; variant: "side
 async function SettingsLink({ params }: { params: Params }) {
   const { orgId } = await params;
   return (
-    <Link href={`/o/${orgId}/settings`} aria-label="Settings" className="grid h-11 w-11 place-items-center rounded-xl text-chrome-soft hover:bg-white/5 hover:text-white">
+    <Link href={`/o/${orgId}/settings`} aria-label="Settings" className="grid h-11 w-11 place-items-center rounded-xl text-ink-soft hover:bg-muted hover:text-ink">
       <Icon name="settings" className="h-5 w-5" />
     </Link>
   );
@@ -57,11 +57,11 @@ export default function OrganizationLayout({ children, params }: LayoutProps<"/o
   return (
     <div className="min-h-dvh">
       {/* Desktop sidebar */}
-      <aside className="fixed inset-y-0 left-0 z-30 hidden w-64 flex-col bg-chrome px-3 py-4 md:flex">
+      <aside className="fixed inset-y-0 left-0 z-30 hidden w-64 flex-col border-r border-line bg-canvas px-3 py-4 md:flex">
         <Link href="/organizations" className="mb-5 px-2">
-          <Logo tone="light" />
+          <Logo />
         </Link>
-        <Suspense fallback={<div className="h-[58px] rounded-xl bg-chrome-2" />}>
+        <Suspense fallback={<div className="h-[58px] rounded-xl bg-muted" />}>
           <OrgSwitcher params={params} variant="side" />
         </Suspense>
         <div className="mt-5 flex-1">
@@ -69,16 +69,16 @@ export default function OrganizationLayout({ children, params }: LayoutProps<"/o
             <Navigation params={params} variant="side" />
           </Suspense>
         </div>
-        <div className="border-t border-chrome-line pt-3">
+        <div className="border-t border-line pt-3">
           <SignOutButton />
         </div>
       </aside>
 
       {/* Phone top bar */}
-      <header className="sticky top-0 z-30 bg-chrome md:hidden">
+      <header className="sticky top-0 z-30 border-b border-line bg-surface/85 backdrop-blur-lg md:hidden">
         <div className="flex h-14 items-center gap-1 px-3">
           <Link href="/organizations" aria-label="Meridian home" className="shrink-0 pr-1">
-            <Logo tone="light" markOnly />
+            <Logo markOnly />
           </Link>
           <Suspense>
             <OrgSwitcher params={params} variant="top" />

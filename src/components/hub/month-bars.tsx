@@ -17,7 +17,7 @@ export function MonthBars({ months, currency }: { months: MonthTotal[]; currency
             </span>
             <span
               title={formatMoney(m.totalMinor, currency)}
-              className={`animate-grow-y block w-full rounded-md ${current ? "bg-brand-600" : "bg-ink/10"}`}
+              className={`animate-grow-y block w-full max-w-9 rounded-t-md rounded-b-sm ${current ? "bg-brand-500" : "bg-ink/[.08]"}`}
               style={{ height: `${h}%`, ...stagger(i) }}
             />
             <span className={`text-xs ${current ? "font-semibold text-ink" : "text-ink-soft"}`}>{m.label}</span>

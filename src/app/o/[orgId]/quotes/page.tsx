@@ -54,13 +54,12 @@ export default async function QuotesPage({ params, searchParams }: PageProps<"/o
           </p>
           <p className="relative mt-0.5 text-xs text-chrome-soft">{summary.openCount} sent {summary.openCount === 1 ? "quote" : "quotes"}</p>
         </div>
-        <div className="animate-enter relative overflow-hidden rounded-2xl bg-gradient-to-br from-brand-600 to-brand-500 p-4 text-white shadow-raised" style={stagger(1)}>
-          <div aria-hidden className="absolute -bottom-10 -left-6 h-28 w-28 rounded-full bg-white/20 blur-2xl" />
-          <p className="relative text-xs font-medium tracking-wide text-brand-50/80 uppercase">Won this month</p>
+        <div className="animate-enter relative overflow-hidden rounded-2xl hero-panel bg-chrome p-4 text-white shadow-raised" style={stagger(1)}>
+          <p className="relative text-xs font-medium tracking-wide text-chrome-soft uppercase">Won this month</p>
           <p className="relative mt-1.5 text-2xl font-semibold tracking-tight tabular-nums sm:text-3xl">
             <CountUp value={summary.wonMonthTotalMinor} currency={summary.currencyCode} compact />
           </p>
-          <p className="relative mt-0.5 text-xs text-brand-50/80">{summary.wonMonthCount} accepted</p>
+          <p className="relative mt-0.5 text-xs text-chrome-soft">{summary.wonMonthCount} accepted</p>
         </div>
       </div>
 

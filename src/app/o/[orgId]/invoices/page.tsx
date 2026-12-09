@@ -51,13 +51,12 @@ export default async function InvoicesPage({ params, searchParams }: PageProps<"
             {summary.overdueCount ? `${summary.overdueCount} overdue` : `${summary.unpaidCount} unpaid`}
           </p>
         </div>
-        <div className="animate-enter relative overflow-hidden rounded-2xl bg-gradient-to-br from-brand-600 to-brand-500 p-4 text-white shadow-raised" style={stagger(1)}>
-          <div aria-hidden className="absolute -bottom-10 -left-6 h-28 w-28 rounded-full bg-white/20 blur-2xl" />
-          <p className="relative text-xs font-medium tracking-wide text-brand-50/80 uppercase">Paid this month</p>
+        <div className="animate-enter relative overflow-hidden rounded-2xl hero-panel bg-chrome p-4 text-white shadow-raised" style={stagger(1)}>
+          <p className="relative text-xs font-medium tracking-wide text-chrome-soft uppercase">Paid this month</p>
           <p className="relative mt-1.5 text-2xl font-semibold tracking-tight tabular-nums sm:text-3xl">
             <CountUp value={summary.paidMonthTotalMinor} currency={cur} compact />
           </p>
-          <p className="relative mt-0.5 text-xs text-brand-50/80">{summary.paidMonthCount} paid</p>
+          <p className="relative mt-0.5 text-xs text-chrome-soft">{summary.paidMonthCount} paid</p>
         </div>
       </div>
 

@@ -1,16 +1,11 @@
 import type { Metadata, Viewport } from "next";
-import { DM_Sans, Fraunces, Inter_Tight, JetBrains_Mono, Manrope, Space_Grotesk } from "next/font/google";
+import { Geist, Geist_Mono } from "next/font/google";
 import { Intro } from "@/components/intro";
-import { THEME_BOOT_SCRIPT } from "@/lib/themes";
+import { INTRO_BOOT_SCRIPT } from "@/lib/intro";
 import "./globals.css";
 
-const display = Fraunces({ subsets: ["latin"], axes: ["SOFT", "WONK", "opsz"], variable: "--font-fraunces", display: "swap" });
-const body = DM_Sans({ subsets: ["latin"], variable: "--font-body", display: "swap" });
-// Fonts of the other styles: loaded only when a style uses them.
-const interTight = Inter_Tight({ subsets: ["latin"], variable: "--font-inter-tight", display: "swap", preload: false });
-const manrope = Manrope({ subsets: ["latin"], variable: "--font-manrope", display: "swap", preload: false });
-const jetbrains = JetBrains_Mono({ subsets: ["latin"], variable: "--font-jetbrains", display: "swap", preload: false });
-const spaceGrotesk = Space_Grotesk({ subsets: ["latin"], variable: "--font-space-grotesk", display: "swap", preload: false });
+const sans = Geist({ subsets: ["latin"], variable: "--font-geist", display: "swap" });
+const mono = Geist_Mono({ subsets: ["latin"], variable: "--font-geist-mono", display: "swap", preload: false });
 
 const SITE_URL = (
   process.env.NEXT_PUBLIC_SITE_URL ??
@@ -24,7 +19,7 @@ export const metadata: Metadata = {
   title: { default: "Meridian: turn inquiries into paid work", template: "%s · Meridian" },
   description: DESCRIPTION,
   applicationName: "Meridian",
-  appleWebApp: { capable: true, title: "Meridian", statusBarStyle: "black-translucent" },
+  appleWebApp: { capable: true, title: "Meridian", statusBarStyle: "default" },
   openGraph: {
     type: "website",
     siteName: "Meridian",
@@ -38,7 +33,7 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  themeColor: "#171614",
+  themeColor: "#ffffff",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
@@ -46,10 +41,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html
       lang="en"
       suppressHydrationWarning
-      className={`h-full antialiased ${display.variable} ${body.variable} ${interTight.variable} ${manrope.variable} ${spaceGrotesk.variable} ${jetbrains.variable}`}
+      className={`h-full antialiased ${sans.variable} ${mono.variable}`}
     >
       <head>
-        <script dangerouslySetInnerHTML={{ __html: THEME_BOOT_SCRIPT }} />
+        <script dangerouslySetInnerHTML={{ __html: INTRO_BOOT_SCRIPT }} />
       </head>
       <body className="min-h-full">
         <Intro />

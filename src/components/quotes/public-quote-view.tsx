@@ -24,10 +24,10 @@ export function PublicQuoteView({ q, publicKey: key, demo = false }: { q: Public
     <article className="mx-auto max-w-2xl">
       {demo ? null : <RecordView kind="quote" publicKey={key} />}
       {/* Header */}
-      <header className="animate-enter flex items-center gap-3.5 px-1 text-chrome-ink print:text-ink">
+      <header className="animate-enter flex items-center gap-3.5 px-1 text-ink">
         <Monogram name={q.organization_name} />
         <div className="min-w-0">
-          <p className="text-sm text-chrome-soft print:text-ink-soft">A quote from</p>
+          <p className="text-sm text-ink-soft">A quote from</p>
           <h1 className="truncate text-[28px] leading-tight sm:text-4xl">{q.organization_name}</h1>
         </div>
       </header>

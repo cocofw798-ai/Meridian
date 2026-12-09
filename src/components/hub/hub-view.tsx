@@ -53,9 +53,9 @@ const GREETING: Record<DayPart, string> = { morning: "Good morning", afternoon: 
 
 
 const FUNNEL: Array<{ key: LeadStatus; bar: string }> = [
-  { key: "new", bar: "bg-clay-400" },
-  { key: "contacted", bar: "bg-plum-400" },
-  { key: "quoted", bar: "bg-saffron-400" },
+  { key: "new", bar: "bg-brand-500/30" },
+  { key: "contacted", bar: "bg-brand-500/50" },
+  { key: "quoted", bar: "bg-brand-500/75" },
   { key: "won", bar: "bg-brand-500" },
 ];
 
@@ -133,7 +133,7 @@ export function HubView({ data: d }: { data: HubData }) {
                   i === 0 ? "bg-primary text-primary-ink hover:bg-primary-hover" : "border border-line bg-surface text-ink hover:bg-muted",
                 )}
               >
-                <Icon name={a.icon} className={cn("h-4 w-4", i === 0 ? "text-brand-100" : "text-ink-soft")} />
+                <Icon name={a.icon} className={cn("h-4 w-4", i === 0 ? "text-white/70" : "text-ink-soft")} />
                 {a.label}
               </Link>
             </li>
@@ -389,9 +389,9 @@ const LEAD_CHIP: Record<LeadStatus, string> = {
 
 const TILE_TONES = {
   saffron: "bg-saffron-400",
-  brand: "bg-brand-500",
+  brand: "bg-ink/30",
   clay: "bg-clay-500",
-  plum: "bg-plum-400",
+  plum: "bg-brand-500",
 };
 
 function MoneyTile({
@@ -468,7 +468,7 @@ function GoalBar({ valueMinor, goalMinor, currency }: { valueMinor: number; goal
         <span className="font-medium tabular-nums">{pct}%</span>
       </div>
       <span className="mt-2 block h-1.5 overflow-hidden rounded-full bg-white/10">
-        <span className="animate-grow-x block h-full rounded-full bg-saffron-400" style={{ width: `${Math.max(pct, 1)}%` }} />
+        <span className="animate-grow-x block h-full rounded-full bg-brand-400" style={{ width: `${Math.max(pct, 1)}%` }} />
       </span>
     </div>
   );

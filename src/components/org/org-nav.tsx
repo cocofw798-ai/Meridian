@@ -36,10 +36,10 @@ export function SideNav({ orgId, badges = {} }: { orgId: string; badges?: Record
                 aria-current={active ? "page" : undefined}
                 className={cn(
                   "group flex min-h-10 items-center gap-3 rounded-xl px-3 text-sm font-medium transition-colors",
-                  active ? "bg-white/10 text-chrome-ink" : "text-chrome-soft hover:bg-white/5 hover:text-chrome-ink",
+                  active ? "bg-surface text-ink shadow-card ring-1 ring-line" : "text-ink-soft hover:bg-muted hover:text-ink",
                 )}
               >
-                <Icon name={item.icon} className={cn("h-[18px] w-[18px]", active && "text-saffron-400")} />
+                <Icon name={item.icon} className={cn("h-[18px] w-[18px]", active ? "text-ink" : "text-ink-faint group-hover:text-ink-soft")} />
                 <span className="flex-1">{item.label}</span>
                 {badges[item.key] ? (
                   <span className="min-w-5 rounded-full bg-clay-500 px-1.5 text-center text-xs font-semibold text-white tabular-nums">{badges[item.key]}</span>
@@ -75,7 +75,7 @@ export function BottomNav({ orgId, badges = {} }: { orgId: string; badges?: Reco
                   active ? "text-ink" : "text-ink-faint",
                 )}
               >
-                <span className={cn("relative grid h-8 w-14 place-items-center rounded-full transition-all duration-300", active ? "scale-100 bg-chrome text-saffron-300 shadow-sm" : "scale-95")}>
+                <span className={cn("relative grid h-8 w-14 place-items-center rounded-full transition-colors duration-200", active ? "bg-ink/[.07]" : "")}>
                   <Icon name={item.icon} className="h-5 w-5" />
                   {badges[item.key] ? (
                     <span className="animate-pop absolute -top-1 right-1 grid h-[18px] min-w-[18px] place-items-center rounded-full bg-clay-500 px-1 text-[10px] font-bold text-white ring-2 ring-surface tabular-nums">

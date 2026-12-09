@@ -36,9 +36,8 @@ async function FormCard({ params }: { params: PageProps<"/f/[key]">["params"] })
 export default function PublicFormPage({ params }: PageProps<"/f/[key]">) {
   return (
     <div className="min-h-dvh">
-      <div className="h-40 bg-chrome" />
-      <main className="-mt-28 px-4 pb-10">
-        <div className="mx-auto w-full max-w-md rounded-3xl border border-line/80 bg-surface p-6 shadow-raised">
+      <main className="px-4 pt-8 pb-10 sm:pt-16">
+        <div className="mx-auto w-full max-w-md rounded-3xl border border-line bg-surface p-6 shadow-raised sm:p-8">
           <Suspense
             fallback={
               <div className="space-y-3">

@@ -7,22 +7,14 @@ import { stagger } from "@/lib/motion";
 import type { QuoteListItem } from "@/modules/quotes/queries";
 import { QUOTE_STATUS_META, quoteNumber } from "@/modules/quotes/status";
 
-const ACCENT: Record<QuoteListItem["status"], string> = {
-  draft: "bg-line",
-  sent: "bg-amber-400",
-  accepted: "bg-brand-500",
-  declined: "bg-red-300",
-};
-
 export function QuoteRow({ orgId, quote, index, timeZone }: { orgId: string; quote: QuoteListItem; index: number; timeZone: string }) {
   const meta = QUOTE_STATUS_META[quote.status];
   return (
     <li className="animate-enter" style={stagger(Math.min(index, 10))}>
       <Link
         href={`/o/${orgId}/quotes/${quote.id}`}
-        className="relative flex items-center gap-3 py-3.5 pr-4 pl-5 transition-colors hover:bg-muted/60 sm:pr-5"
+        className="relative flex items-center gap-3 py-3.5 pr-4 pl-4 sm:pl-5 transition-colors hover:bg-muted/60 sm:pr-5"
       >
-        <span aria-hidden className={`absolute inset-y-3 left-0 w-1 rounded-r-full ${ACCENT[quote.status]}`} />
         <div className="min-w-0 flex-1">
           <p className="flex items-center gap-2">
             <span className="truncate font-medium">{quote.title}</span>

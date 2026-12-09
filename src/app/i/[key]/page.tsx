@@ -44,10 +44,10 @@ async function InvoiceDocument({ params }: { params: PageProps<"/i/[key]">["para
   return (
     <article className="mx-auto max-w-2xl">
       <RecordView kind="invoice" publicKey={key} />
-      <header className="animate-enter flex items-center gap-3.5 px-1 text-chrome-ink print:text-ink">
+      <header className="animate-enter flex items-center gap-3.5 px-1 text-ink">
         <Monogram name={inv.organization_name} />
         <div className="min-w-0">
-          <p className="text-sm text-chrome-soft print:text-ink-soft">An invoice from</p>
+          <p className="text-sm text-ink-soft">An invoice from</p>
           <h1 className="truncate text-[28px] leading-tight sm:text-4xl">{inv.organization_name}</h1>
         </div>
       </header>
@@ -144,7 +144,7 @@ export default function PublicInvoicePage({ params }: PageProps<"/i/[key]">) {
         <Suspense
           fallback={
             <div className="mx-auto max-w-2xl space-y-4">
-              <Skeleton className="h-8 w-1/2 bg-white/10" />
+              <Skeleton className="h-8 w-1/2" />
               <Skeleton className="h-96 w-full rounded-3xl" />
             </div>
           }

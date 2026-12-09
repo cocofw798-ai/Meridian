@@ -184,13 +184,12 @@ export default async function InvoicePage({ params }: PageProps<"/o/[orgId]/invo
           ) : null}
 
           {invoice.status === "paid" ? (
-            <section className="animate-enter-scale relative overflow-hidden rounded-2xl bg-gradient-to-br from-brand-600 to-brand-500 p-5 text-white shadow-raised">
-              <div aria-hidden className="absolute -top-12 -right-12 h-40 w-40 rounded-full bg-white/20 blur-3xl" />
-              <span className="animate-pop relative grid h-12 w-12 place-items-center rounded-full bg-white text-brand-600 shadow-lg">
+            <section className="animate-enter-scale relative overflow-hidden rounded-2xl hero-panel bg-chrome p-5 text-white shadow-raised">
+              <span className="animate-pop relative grid h-12 w-12 place-items-center rounded-full bg-brand-500 text-white shadow-lg">
                 <Icon name="check" className="h-6 w-6" strokeWidth={2.5} />
               </span>
               <p className="relative mt-3 text-lg font-semibold">Paid</p>
-              <p className="relative text-sm text-brand-50/90">{invoice.paidAt ? dateTime(invoice.paidAt, tz) : ""} · {formatMoney(invoice.totalMinor, cur)}</p>
+              <p className="relative text-sm text-chrome-soft">{invoice.paidAt ? dateTime(invoice.paidAt, tz) : ""} · {formatMoney(invoice.totalMinor, cur)}</p>
             </section>
           ) : null}
 

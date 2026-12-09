@@ -4,8 +4,7 @@ import { Suspense } from "react";
 import { DemoBar, DemoGuard } from "@/components/demo/demo-guard";
 import { dayPartFor } from "@/components/hub/day-part";
 import { HubView } from "@/components/hub/hub-view";
-import { Logo } from "@/components/logo";
-import { BottomNav, SideNav } from "@/components/org/org-nav";
+import { DemoShell } from "@/components/demo/demo-shell";
 import { DEMO_ORG, demoHubData } from "@/lib/demo/hub-data";
 
 export const metadata: Metadata = {
@@ -56,30 +55,11 @@ export default function DemoPage() {
   return (
     <DemoGuard>
       <DemoBar current="app" />
-      <div className="min-h-dvh">
-        <aside className="fixed top-11 bottom-0 left-0 z-30 hidden w-64 flex-col bg-chrome px-3 py-4 md:flex">
-          <div className="mb-5 px-2">
-            <Logo tone="light" />
-          </div>
-          <SideNav orgId={DEMO_ORG} badges={{ leads: 3 }} />
-        </aside>
-        <header className="sticky top-11 z-30 bg-chrome md:hidden">
-          <div className="flex h-14 items-center gap-2 px-3">
-            <Logo tone="light" markOnly />
-            <span className="text-sm font-medium text-chrome-ink">
-              Koster Tiling
-            </span>
-          </div>
-        </header>
-        <main className="px-4 pt-6 pb-28 md:ml-64 md:px-10 md:pt-10 md:pb-12">
-          <div className="mx-auto max-w-4xl">
-            <Suspense>
-              <Hub />
-            </Suspense>
-          </div>
-        </main>
-        <BottomNav orgId={DEMO_ORG} badges={{ leads: 3 }} />
-      </div>
+      <DemoShell orgId={DEMO_ORG} top={11}>
+        <Suspense>
+          <Hub />
+        </Suspense>
+      </DemoShell>
     </DemoGuard>
   );
 }
