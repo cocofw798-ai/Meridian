@@ -7,6 +7,7 @@ import { requireUser } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { errorState, formValues, type ActionState } from "@/lib/action-state";
 import { friendlyDbError } from "@/lib/db-errors";
+import { LOGO_MAX_LENGTH, LOGO_PATTERN } from "@/lib/logo";
 import { parseMoney } from "@/lib/money";
 import { businessDetailsInput, organizationInput } from "./schema";
 
@@ -154,4 +155,66 @@ export async function setMonthlyGoal(_prev: ActionState, formData: FormData): Pr
 
   refresh();
   return { status: "success", message: goal === null ? "Goal removed." : "Goal saved." };
+}
+
+/** Saves the logo the browser has already resized, or removes it (empty value). */
+export async function updateLogo(_prev: ActionState, formData: FormData): Promise<ActionState> {
+  await requireUser();
+  const orgId = z.uuid().safeParse(formData.get("organizationId"));
+  if (!orgId.success) return errorState("Invalid organization.");
+  const raw = String(formData.get("logo") ?? "");
+  const logo = raw === "" ? null : raw;
+  if (logo !== null && (logo.length > LOGO_MAX_LENGTH || !LOGO_PATTERN.test(logo))) {
+    return errorState("That image could not be used. Try a PNG or JPG.");
+  }
+
+  const supabase = await createClient();
+  const { data, error } = await supabase.from("organizations").update({ logo }).eq("id", orgId.data).select("id");
+  if (error) return errorState(friendlyDbError(error));
+  if (!data?.length) return errorState("Only owners can change the logo.");
+
+  refresh();
+  return { status: "success", message: logo ? "Logo saved. It now shows on your quotes, invoices and form." : "Logo removed." };
+}
+
+const defaultsInput = z.object({
+  quoteValidDays: z
+    .string()
+    .trim()
+    .transform((v) => (v === "" ? null : Number(v)))
+    .pipe(z.number({ error: "Enter a number of days." }).int("Use whole days.").min(1, "At least 1 day.").max(365, "At most 365 days.").nullable()),
+  quoteDefaultNotes: z.string().trim().max(2000, "Use at most 2000 characters.").transform((v) => v || null),
+  invoiceDefaultNotes: z.string().trim().max(2000, "Use at most 2000 characters.").transform((v) => v || null),
+});
+
+/** Standard texts and validity filled into every new quote and invoice. */
+export async function updateDocumentDefaults(_prev: ActionState, formData: FormData): Promise<ActionState> {
+  await requireUser();
+  const values = formValues(formData, ["organizationId", "quoteValidDays", "quoteDefaultNotes", "invoiceDefaultNotes"]);
+  const orgId = z.uuid().safeParse(values.organizationId);
+  if (!orgId.success) return errorState("Invalid organization.");
+  const parsed = defaultsInput.safeParse({
+    quoteValidDays: values.quoteValidDays ?? "",
+    quoteDefaultNotes: values.quoteDefaultNotes ?? "",
+    invoiceDefaultNotes: values.invoiceDefaultNotes ?? "",
+  });
+  if (!parsed.success) {
+    return errorState("Please fix the highlighted fields.", { fieldErrors: z.flattenError(parsed.error).fieldErrors, values });
+  }
+
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("organizations")
+    .update({
+      quote_valid_days: parsed.data.quoteValidDays,
+      quote_default_notes: parsed.data.quoteDefaultNotes,
+      invoice_default_notes: parsed.data.invoiceDefaultNotes,
+    })
+    .eq("id", orgId.data)
+    .select("id");
+  if (error) return errorState(friendlyDbError(error), { values });
+  if (!data?.length) return errorState("Only owners can change these.", { values });
+
+  refresh();
+  return { status: "success", message: "Saved. New quotes and invoices start with these." };
 }

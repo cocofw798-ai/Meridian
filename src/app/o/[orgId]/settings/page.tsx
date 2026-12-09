@@ -1,3 +1,4 @@
+import { LogoUploader } from "@/components/org/logo-uploader";
 import { OrganizationFields } from "@/components/org/organization-fields";
 import Link from "next/link";
 import { Icon } from "@/components/icons";
@@ -10,8 +11,8 @@ import { PageHeader } from "@/components/ui/page-header";
 import { can } from "@/lib/permissions";
 import { createClient } from "@/lib/supabase/server";
 import { updateProfile } from "@/modules/auth/actions";
-import { updateBusinessDetails, updateOrganization, updatePaymentSettings } from "@/modules/organizations/actions";
-import { getBusinessDetails, getOrganizationContext, getPaymentSettings } from "@/modules/organizations/queries";
+import { updateBusinessDetails, updateDocumentDefaults, updateOrganization, updatePaymentSettings } from "@/modules/organizations/actions";
+import { getBusinessDetails, getDocumentDefaults, getOrganizationContext, getPaymentSettings } from "@/modules/organizations/queries";
 
 export default async function SettingsPage({ params }: PageProps<"/o/[orgId]/settings">) {
   const { orgId } = await params;
@@ -19,7 +20,12 @@ export default async function SettingsPage({ params }: PageProps<"/o/[orgId]/set
   const editable = can.editSettings(role);
 
   const canPrice = can.writeQuotes(role);
-  const [payment, catalog, business] = await Promise.all([getPaymentSettings(orgId), listCatalog(orgId), getBusinessDetails(orgId)]);
+  const [payment, catalog, business, defaults] = await Promise.all([
+    getPaymentSettings(orgId),
+    listCatalog(orgId),
+    getBusinessDetails(orgId),
+    getDocumentDefaults(orgId),
+  ]);
   const cur = organization.currencyCode;
   const supabase = await createClient();
   const { data: profile } = await supabase.from("profiles").select("display_name").eq("id", userId).maybeSingle();
@@ -37,6 +43,13 @@ export default async function SettingsPage({ params }: PageProps<"/o/[orgId]/set
           <Icon name="chevronRight" className="h-4 w-4 text-ink-faint" />
         </Link>
 
+        <Card id="logo">
+          <CardHeader title="Logo" description="Shown at the top of your quotes, invoices and inquiry form. A square or wide image works best." />
+          <CardBody>
+            <LogoUploader orgId={orgId} businessName={organization.name} current={defaults.logo} editable={editable} />
+          </CardBody>
+        </Card>
+
         <Card id="business">
           <CardHeader
             title="Business details"
@@ -52,6 +65,48 @@ export default async function SettingsPage({ params }: PageProps<"/o/[orgId]/set
                 <TextField name="contactEmail" label="Email" type="email" inputMode="email" defaultValue={business.email} maxLength={254} disabled={!editable} autoComplete="email" />
               </div>
               {editable ? <SubmitButton>Save business details</SubmitButton> : null}
+            </ActionForm>
+          </CardBody>
+        </Card>
+
+        <Card id="defaults">
+          <CardHeader
+            title="New quotes and invoices"
+            description={editable ? "Filled in for you every time, so you never type the same thing twice. You can still change them per quote." : "Only owners can change these."}
+          />
+          <CardBody>
+            <ActionForm action={updateDocumentDefaults}>
+              <input type="hidden" name="organizationId" value={orgId} />
+              <TextField
+                name="quoteValidDays"
+                label="Quotes are valid for (days)"
+                hint="Sets the “valid until” date on new quotes. 30 days if empty."
+                inputMode="numeric"
+                placeholder="30"
+                defaultValue={defaults.quoteValidDays === null ? "" : String(defaults.quoteValidDays)}
+                maxLength={3}
+                disabled={!editable}
+                autoComplete="off"
+              />
+              <TextAreaField
+                name="quoteDefaultNotes"
+                label="Standard note on quotes"
+                placeholder={"Price includes materials and cleaning up.\nWe can start within two weeks of your yes."}
+                defaultValue={defaults.quoteNotes}
+                rows={3}
+                maxLength={2000}
+                disabled={!editable}
+              />
+              <TextAreaField
+                name="invoiceDefaultNotes"
+                label="Standard note on invoices"
+                placeholder="Thank you for your business!"
+                defaultValue={defaults.invoiceNotes}
+                rows={2}
+                maxLength={2000}
+                disabled={!editable}
+              />
+              {editable ? <SubmitButton>Save</SubmitButton> : null}
             </ActionForm>
           </CardBody>
         </Card>

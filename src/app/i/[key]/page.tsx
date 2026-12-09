@@ -3,13 +3,14 @@ import { Suspense } from "react";
 import { Parties } from "@/components/documents/parties";
 import { RecordView } from "@/components/documents/record-view";
 import { Icon } from "@/components/icons";
-import { Monogram, PublicShell } from "@/components/documents/public-shell";
+import { BusinessMark, PublicShell } from "@/components/documents/public-shell";
 import { PrintButton } from "@/components/quotes/respond";
 import { CopyButton } from "@/components/ui/copy-button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { formatMoney, formatPercent, formatQuantity } from "@/lib/money";
 import { stagger } from "@/lib/motion";
 import { getPublicInvoice } from "@/modules/invoices/queries";
+import { getPublicLogo } from "@/modules/organizations/queries";
 import { invoiceNumber } from "@/modules/invoices/status";
 
 export const metadata: Metadata = {
@@ -25,7 +26,7 @@ function day(iso: string): string {
 
 async function InvoiceDocument({ params }: { params: PageProps<"/i/[key]">["params"] }) {
   const { key } = await params;
-  const inv = await getPublicInvoice(key);
+  const [inv, logo] = await Promise.all([getPublicInvoice(key), getPublicLogo(key)]);
 
   if (!inv) {
     return (
@@ -45,7 +46,7 @@ async function InvoiceDocument({ params }: { params: PageProps<"/i/[key]">["para
     <article className="mx-auto max-w-2xl">
       <RecordView kind="invoice" publicKey={key} />
       <header className="animate-enter flex items-center gap-3.5 px-1 text-ink">
-        <Monogram name={inv.organization_name} />
+        <BusinessMark name={inv.organization_name} logo={logo} />
         <div className="min-w-0">
           <p className="text-sm text-ink-soft">An invoice from</p>
           <h1 className="truncate text-[28px] leading-tight sm:text-4xl">{inv.organization_name}</h1>

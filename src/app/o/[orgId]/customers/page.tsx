@@ -70,6 +70,15 @@ export default async function CustomersPage({ params, searchParams }: PageProps<
         )}
       </Card>
       {contacts.length === 200 ? <p className="mt-3 text-sm text-ink-soft">Showing the first 200. Use search to narrow down.</p> : null}
+      {contacts.length > 0 && !search ? (
+        <a
+          href={`/o/${orgId}/customers/export`}
+          download
+          className="mt-4 inline-flex min-h-10 items-center gap-1.5 text-sm text-ink-soft hover:text-ink"
+        >
+          <Icon name="list" className="h-4 w-4" /> Download all customers (CSV)
+        </a>
+      ) : null}
     </>
   );
 }

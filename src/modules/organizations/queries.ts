@@ -1,4 +1,5 @@
 import "server-only";
+import { LOGO_PATTERN } from "@/lib/logo";
 import { cache } from "react";
 import { notFound } from "next/navigation";
 import { z } from "zod";
@@ -115,4 +116,44 @@ export async function getMonthlyGoal(orgId: string): Promise<number | null> {
   const { data, error } = await supabase.from("organizations").select("monthly_goal_minor").eq("id", orgId).maybeSingle();
   if (error || !data) throw new Error("Could not load goal");
   return data.monthly_goal_minor;
+}
+
+export type DocumentDefaults = {
+  logo: string | null;
+  quoteNotes: string | null;
+  invoiceNotes: string | null;
+  quoteValidDays: number | null;
+};
+
+const NO_DEFAULTS: DocumentDefaults = { logo: null, quoteNotes: null, invoiceNotes: null, quoteValidDays: null };
+
+/**
+ * Logo and the standard texts for new quotes and invoices. Empty when the
+ * database has not been updated yet, so pages keep working meanwhile.
+ */
+export const getDocumentDefaults = cache(async (orgId: string, withLogo = true): Promise<DocumentDefaults> => {
+  await getOrganizationContext(orgId);
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("organizations")
+    .select(withLogo ? "logo, quote_default_notes, invoice_default_notes, quote_valid_days" : "quote_default_notes, invoice_default_notes, quote_valid_days")
+    .eq("id", orgId)
+    .maybeSingle();
+  if (error || !data) return NO_DEFAULTS;
+  const row = data as unknown as { logo?: string | null; quote_default_notes: string | null; invoice_default_notes: string | null; quote_valid_days: number | null };
+  return {
+    logo: row.logo ?? null,
+    quoteNotes: row.quote_default_notes,
+    invoiceNotes: row.invoice_default_notes,
+    quoteValidDays: row.quote_valid_days,
+  };
+});
+
+/** The logo behind a public link (sent quote or invoice, enabled form), if any. */
+export async function getPublicLogo(publicKey: string): Promise<string | null> {
+  if (!/^[0-9a-f]{32}$/.test(publicKey)) return null;
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("get_public_logo", { p_public_key: publicKey });
+  if (error || typeof data !== "string" || !LOGO_PATTERN.test(data)) return null;
+  return data;
 }

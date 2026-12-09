@@ -1316,6 +1316,7 @@ select pg_temp.ok((select reminded_at is null from public.quotes where id = pg_t
 
 insert into public.invoices (organization_id, title, customer_name) values (pg_temp.get('org_a')::uuid, 'Remind inv', 'R');
 select pg_temp.put('rmi', (select id::text from public.invoices where title = 'Remind inv'));
+select pg_temp.put('rmi_key', (select public_key from public.invoices where title = 'Remind inv'));
 insert into public.invoice_items (organization_id, invoice_id, description, unit_price_minor)
 values (pg_temp.get('org_a')::uuid, pg_temp.get('rmi')::uuid, 'x', 100);
 update public.invoices set status = 'sent' where id = pg_temp.get('rmi')::uuid;
@@ -1334,6 +1335,95 @@ select pg_temp.ok((select reminded_at is null from public.invoices where id = pg
 select pg_temp.login('dddddddd-0000-4000-8000-000000000004');
 select pg_temp.throws(format($q$update public.invoices set reminded_at = now() where id = %L$q$, pg_temp.get('rmi')),
   'Reminders. A paid invoice cannot be reminded', '%only a sent document%');
+reset role;
+
+-- =============================================================================
+-- Logo, standard texts and search
+-- =============================================================================
+reset role;
+select pg_temp.put('png', 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==');
+
+select pg_temp.login('aaaaaaaa-0000-4000-8000-000000000001');
+select pg_temp.ok(pg_temp.affected(format($q$update public.organizations set logo = %L, quote_valid_days = 30,
+    quote_default_notes = 'Prices include travel.' where id = %L$q$, pg_temp.get('png'), pg_temp.get('org_a'))) = 1,
+  'Logo. The owner can set a logo and standard texts');
+select pg_temp.throws(format($q$update public.organizations set logo = 'data:image/svg+xml;base64,PHN2Zz48L3N2Zz4=' where id = %L$q$, pg_temp.get('org_a')),
+  'Logo. An SVG logo is refused', '%logo%');
+select pg_temp.throws(format($q$update public.organizations set logo = 'javascript:alert(1)' where id = %L$q$, pg_temp.get('org_a')),
+  'Logo. A non-image logo is refused', '%logo%');
+select pg_temp.throws(format($q$update public.organizations set logo = 'data:image/png;base64,' || repeat('A', 150000) where id = %L$q$, pg_temp.get('org_a')),
+  'Logo. An oversized logo is refused', '%logo%');
+select pg_temp.throws(format($q$update public.organizations set quote_valid_days = 0 where id = %L$q$, pg_temp.get('org_a')),
+  'Logo. A quote validity of 0 days is refused', '%quote_valid_days%');
+
+select pg_temp.login('eeeeeeee-0000-4000-8000-000000000005');
+select pg_temp.ok(pg_temp.affected(format($q$update public.organizations set logo = null where id = %L$q$, pg_temp.get('org_a'))) = 0,
+  'Logo. An admin cannot change the logo (owners only)');
+select pg_temp.login('bbbbbbbb-0000-4000-8000-000000000002');
+select pg_temp.ok(pg_temp.affected(format($q$update public.organizations set logo = null where id = %L$q$, pg_temp.get('org_a'))) = 0,
+  'Logo. Another organization cannot change the logo');
+reset role;
+select pg_temp.ok((select logo = pg_temp.get('png') from public.organizations where id = pg_temp.get('org_a')::uuid),
+  'Logo. The logo is unchanged after refused attempts');
+select pg_temp.ok((select count(*) from public.audit_logs where action = 'organization.updated'
+                     and entity_id = pg_temp.get('org_a')::uuid and metadata->'fields' ? 'logo') = 1,
+  'Logo. Changing the logo is audited');
+
+-- The logo behind public links
+select pg_temp.put('logo_sent_key', (select public_key from public.quotes where id = pg_temp.get('rmq')::uuid));
+update public.quotes set status = 'sent' where id = pg_temp.get('rmq')::uuid;
+insert into public.quotes (organization_id, title, customer_name) values (pg_temp.get('org_a')::uuid, 'Logo draft', 'L');
+select pg_temp.put('logo_draft_key', (select public_key from public.quotes where title = 'Logo draft'));
+select pg_temp.login('aaaaaaaa-0000-4000-8000-000000000001');
+select pg_temp.put('logo_form_key', public.configure_inquiry_form(pg_temp.get('org_a')::uuid, true));
+select pg_temp.login(null);
+select pg_temp.ok(public.get_public_logo(pg_temp.get('logo_sent_key')) = pg_temp.get('png'),
+  'Logo. A customer sees the logo on a sent quote');
+select pg_temp.ok(public.get_public_logo(pg_temp.get('rmi_key')) = pg_temp.get('png'),
+  'Logo. A customer sees the logo on a sent invoice');
+select pg_temp.ok(public.get_public_logo(pg_temp.get('logo_form_key')) = pg_temp.get('png'),
+  'Logo. A visitor sees the logo on the inquiry form');
+select pg_temp.ok(public.get_public_logo(pg_temp.get('logo_draft_key')) is null,
+  'Logo. A draft quote link shows no logo');
+select pg_temp.ok(public.get_public_logo('00000000000000000000000000000000') is null
+                  and public.get_public_logo('not a key') is null,
+  'Logo. Unknown links show no logo');
+select pg_temp.throws(format($q$select quote_default_notes from public.organizations where id = %L$q$, pg_temp.get('org_a')),
+  'Logo. An anonymous visitor cannot read business settings', '%permission denied%');
+select pg_temp.login('aaaaaaaa-0000-4000-8000-000000000001');
+select public.configure_inquiry_form(pg_temp.get('org_a')::uuid, false);
+select pg_temp.login(null);
+select pg_temp.ok(public.get_public_logo(pg_temp.get('logo_form_key')) is null,
+  'Logo. A disabled form shows no logo');
+reset role;
+
+-- Search
+insert into public.contacts (organization_id, name, email, phone)
+values (pg_temp.get('org_a')::uuid, 'Searchable Sanne', 'sanne@example.com', '+31 6 1234 5678'),
+       (pg_temp.get('org_b')::uuid, 'Searchable Bert', 'bert@example.com', null);
+select pg_temp.put('search_qnum', (select number::text from public.quotes where id = pg_temp.get('rmq')::uuid));
+
+select pg_temp.login('dddddddd-0000-4000-8000-000000000004');
+select pg_temp.ok((select count(*) from public.search_organization(pg_temp.get('org_a')::uuid, 'searchable')
+                    where kind = 'customer' and title = 'Searchable Sanne') = 1,
+  'Search. A member finds a customer by name');
+select pg_temp.ok((select count(*) from public.search_organization(pg_temp.get('org_a')::uuid, '0612345678')
+                    where title = 'Searchable Sanne') = 1,
+  'Search. A customer is found by phone number, however it is written');
+select pg_temp.ok((select count(*) from public.search_organization(pg_temp.get('org_a')::uuid, 'Q-' || lpad(pg_temp.get('search_qnum'), 4, '0'))
+                    where kind = 'quote' and id = pg_temp.get('rmq')::uuid) = 1,
+  'Search. A quote is found by its number');
+select pg_temp.ok((select count(*) from public.search_organization(pg_temp.get('org_a')::uuid, 'searchable') where title = 'Searchable Bert') = 0,
+  'Search. Another organization''s customer is never in the results');
+select pg_temp.ok((select count(*) from public.search_organization(pg_temp.get('org_b')::uuid, 'searchable')) = 0,
+  'Search. Searching an organization you are not in finds nothing');
+select pg_temp.ok((select count(*) from public.search_organization(pg_temp.get('org_a')::uuid, '%%')) = 0,
+  'Search. Wildcards are searched for literally');
+select pg_temp.ok((select count(*) from public.search_organization(pg_temp.get('org_a')::uuid, 'x')) = 0,
+  'Search. One letter is too short to search');
+select pg_temp.login(null);
+select pg_temp.throws(format($q$select * from public.search_organization(%L, 'searchable')$q$, pg_temp.get('org_a')),
+  'Search. An anonymous visitor cannot search', '%permission denied%');
 reset role;
 
 -- =============================================================================

@@ -23,3 +23,15 @@ export function Monogram({ name }: { name: string }) {
     </span>
   );
 }
+
+/** The business's logo when it has one, otherwise its initial. */
+export function BusinessMark({ name, logo }: { name: string; logo: string | null }) {
+  if (!logo) return <Monogram name={name} />;
+  return (
+    <span className="grid h-14 w-14 shrink-0 place-items-center overflow-hidden rounded-xl border border-line bg-white p-1 sm:h-16 sm:w-16">
+      {/* An inline data URL the browser resized on upload; nothing to optimize. */}
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src={logo} alt={`${name} logo`} className="max-h-full max-w-full object-contain" />
+    </span>
+  );
+}

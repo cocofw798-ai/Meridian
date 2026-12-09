@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
+import { BusinessMark } from "@/components/documents/public-shell";
 import { PublicInquiryForm } from "@/components/inquiry/inquiry-form";
+import { getPublicLogo } from "@/modules/organizations/queries";
 import { Logo } from "@/components/logo";
 import { Skeleton } from "@/components/ui/skeleton";
 import { getPublicForm } from "@/modules/inquiry-forms/queries";
@@ -13,7 +15,7 @@ export const metadata: Metadata = {
 
 async function FormCard({ params }: { params: PageProps<"/f/[key]">["params"] }) {
   const { key } = await params;
-  const form = await getPublicForm(key);
+  const [form, logo] = await Promise.all([getPublicForm(key), getPublicLogo(key)]);
 
   if (!form) {
     return (
@@ -26,6 +28,11 @@ async function FormCard({ params }: { params: PageProps<"/f/[key]">["params"] })
 
   return (
     <>
+      {logo ? (
+        <div className="mb-4">
+          <BusinessMark name={form.organizationName} logo={logo} />
+        </div>
+      ) : null}
       <h1 className="text-2xl font-semibold tracking-tight">Contact {form.organizationName}</h1>
       <p className="mt-1 mb-6 text-sm text-ink-soft">Send a message and they&apos;ll get back to you.</p>
       <PublicInquiryForm publicKey={key} />

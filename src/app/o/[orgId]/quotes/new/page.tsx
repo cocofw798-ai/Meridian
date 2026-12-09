@@ -9,7 +9,7 @@ import { PageHeader } from "@/components/ui/page-header";
 import { can } from "@/lib/permissions";
 import { getContact } from "@/modules/contacts/queries";
 import { getLead } from "@/modules/leads/queries";
-import { getOrganizationContext } from "@/modules/organizations/queries";
+import { getDocumentDefaults, getOrganizationContext } from "@/modules/organizations/queries";
 import { createQuote } from "@/modules/quotes/actions";
 
 function inDays(days: number, timeZone: string): string {
@@ -25,7 +25,7 @@ export default async function NewQuotePage({ params, searchParams }: PageProps<"
 
   const leadId = z.uuid().safeParse(leadParam).data;
   const contactId = z.uuid().safeParse(contactParam).data;
-  const lead = leadId ? await getLead(orgId, leadId) : null;
+  const [lead, defaults] = await Promise.all([leadId ? getLead(orgId, leadId) : null, getDocumentDefaults(orgId, false)]);
   const contact = contactId ? await getContact(orgId, contactId) : lead?.contactId ? await getContact(orgId, lead.contactId) : null;
   const backHref = lead ? `/o/${orgId}/leads/${lead.id}` : contact ? `/o/${orgId}/customers/${contact.id}` : `/o/${orgId}/quotes`;
 
@@ -51,7 +51,8 @@ export default async function NewQuotePage({ params, searchParams }: PageProps<"
               defaults={{
                 customerName: contact?.name ?? lead?.name,
                 customerEmail: contact?.email ?? lead?.email,
-                validUntil: inDays(30, organization.timezone),
+                validUntil: inDays(defaults.quoteValidDays ?? 30, organization.timezone),
+                notes: defaults.quoteNotes,
               }}
             />
             <SubmitButton className="w-full sm:w-auto" pendingLabel="Creating…">

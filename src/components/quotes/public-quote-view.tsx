@@ -1,5 +1,5 @@
 import { Parties } from "@/components/documents/parties";
-import { Monogram } from "@/components/documents/public-shell";
+import { BusinessMark } from "@/components/documents/public-shell";
 import { RecordView } from "@/components/documents/record-view";
 import { Icon } from "@/components/icons";
 import { MessageThread } from "@/components/quotes/conversation";
@@ -17,7 +17,17 @@ function day(iso: string): string {
 
 /** The quote as the customer sees it. */
 /** `demo` leaves out view tracking, for the public example. */
-export function PublicQuoteView({ q, publicKey: key, demo = false }: { q: PublicQuote; publicKey: string; demo?: boolean }) {
+export function PublicQuoteView({
+  q,
+  publicKey: key,
+  logo = null,
+  demo = false,
+}: {
+  q: PublicQuote;
+  publicKey: string;
+  logo?: string | null;
+  demo?: boolean;
+}) {
   const cur = q.currency_code;
   const total = formatMoney(q.total_minor, cur);
   const answered = q.status === "accepted" || q.status === "declined";
@@ -27,7 +37,7 @@ export function PublicQuoteView({ q, publicKey: key, demo = false }: { q: Public
       {demo ? null : <RecordView kind="quote" publicKey={key} />}
       {/* Header */}
       <header className="animate-enter flex items-center gap-3.5 px-1 text-ink">
-        <Monogram name={q.organization_name} />
+        <BusinessMark name={q.organization_name} logo={logo} />
         <div className="min-w-0">
           <p className="text-sm text-ink-soft">A quote from</p>
           <h1 className="truncate text-[28px] leading-tight sm:text-4xl">{q.organization_name}</h1>

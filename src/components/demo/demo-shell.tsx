@@ -19,7 +19,18 @@ export function DemoShell({ orgId, top = 0, children }: { orgId: string; top?: 0
           </span>
           <Icon name="chevronsUpDown" className="h-4 w-4 text-ink-faint" />
         </div>
-        <div className="mt-5 flex-1">
+        <div className="relative mt-3">
+          <Icon name="search" className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-ink-faint" />
+          <input
+            type="search"
+            readOnly
+            placeholder="Search"
+            aria-label="Search"
+            className="block min-h-10 w-full rounded-xl border border-line bg-surface pr-9 pl-9 text-sm placeholder:text-ink-faint"
+          />
+          <kbd className="pointer-events-none absolute top-1/2 right-2.5 -translate-y-1/2 rounded border border-line px-1.5 font-mono text-[11px] text-ink-faint">/</kbd>
+        </div>
+        <div className="mt-4 flex-1">
           <SideNav orgId={orgId} badges={{ leads: 3 }} />
         </div>
       </aside>
@@ -28,6 +39,14 @@ export function DemoShell({ orgId, top = 0, children }: { orgId: string; top?: 0
           <Logo markOnly />
           <span className="text-sm font-semibold">Koster Tiling</span>
           <Icon name="chevronsUpDown" className="h-4 w-4 text-ink-faint" />
+          <span className="ml-auto flex items-center">
+            <button type="button" aria-label="Search" className="grid h-11 w-11 place-items-center rounded-xl text-ink-soft">
+              <Icon name="search" className="h-5 w-5" />
+            </button>
+            <button type="button" aria-label="Settings" className="grid h-11 w-11 place-items-center rounded-xl text-ink-soft">
+              <Icon name="settings" className="h-5 w-5" />
+            </button>
+          </span>
         </div>
       </header>
       <main className="px-4 pt-6 pb-28 md:ml-64 md:px-10 md:pt-10 md:pb-12">

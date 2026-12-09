@@ -4,6 +4,7 @@ import { Icon } from "@/components/icons";
 import { PublicShell } from "@/components/documents/public-shell";
 import { PublicQuoteView } from "@/components/quotes/public-quote-view";
 import { Skeleton } from "@/components/ui/skeleton";
+import { getPublicLogo } from "@/modules/organizations/queries";
 import { getPublicQuote } from "@/modules/quotes/queries";
 
 export const metadata: Metadata = {
@@ -15,7 +16,7 @@ export const metadata: Metadata = {
 
 async function QuoteDocument({ params }: { params: PageProps<"/q/[key]">["params"] }) {
   const { key } = await params;
-  const q = await getPublicQuote(key);
+  const [q, logo] = await Promise.all([getPublicQuote(key), getPublicLogo(key)]);
 
   if (!q) {
     return (
@@ -27,7 +28,7 @@ async function QuoteDocument({ params }: { params: PageProps<"/q/[key]">["params
     );
   }
 
-  return <PublicQuoteView q={q} publicKey={key} />;
+  return <PublicQuoteView q={q} publicKey={key} logo={logo} />;
 }
 
 export default function PublicQuotePage({ params }: PageProps<"/q/[key]">) {

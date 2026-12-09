@@ -225,14 +225,14 @@ isOneToOne: false
                   ]
                 },"organizations": {
                   Row: {
-                    "business_address": string | null,"contact_email": string | null,"contact_phone": string | null,"created_at": string,"currency_code": string,"id": string,"monthly_goal_minor": number | null,"name": string,"payment_details": string | null,"payment_terms_days": number,"tax_id": string | null,"timezone": string,"updated_at": string
+                    "business_address": string | null,"contact_email": string | null,"contact_phone": string | null,"created_at": string,"currency_code": string,"id": string,"invoice_default_notes": string | null,"logo": string | null,"monthly_goal_minor": number | null,"name": string,"payment_details": string | null,"payment_terms_days": number,"quote_default_notes": string | null,"quote_valid_days": number | null,"tax_id": string | null,"timezone": string,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "business_address"?: string | null,"contact_email"?: string | null,"contact_phone"?: string | null,"created_at"?: string,"currency_code"?: string,"id"?: string,"monthly_goal_minor"?: number | null,"name": string,"payment_details"?: string | null,"payment_terms_days"?: number,"tax_id"?: string | null,"timezone"?: string,"updated_at"?: string
+                    "business_address"?: string | null,"contact_email"?: string | null,"contact_phone"?: string | null,"created_at"?: string,"currency_code"?: string,"id"?: string,"invoice_default_notes"?: string | null,"logo"?: string | null,"monthly_goal_minor"?: number | null,"name": string,"payment_details"?: string | null,"payment_terms_days"?: number,"quote_default_notes"?: string | null,"quote_valid_days"?: number | null,"tax_id"?: string | null,"timezone"?: string,"updated_at"?: string
                   }
                   Update: {
-                    "business_address"?: string | null,"contact_email"?: string | null,"contact_phone"?: string | null,"created_at"?: string,"currency_code"?: string,"id"?: string,"monthly_goal_minor"?: number | null,"name"?: string,"payment_details"?: string | null,"payment_terms_days"?: number,"tax_id"?: string | null,"timezone"?: string,"updated_at"?: string
+                    "business_address"?: string | null,"contact_email"?: string | null,"contact_phone"?: string | null,"created_at"?: string,"currency_code"?: string,"id"?: string,"invoice_default_notes"?: string | null,"logo"?: string | null,"monthly_goal_minor"?: number | null,"name"?: string,"payment_details"?: string | null,"payment_terms_days"?: number,"quote_default_notes"?: string | null,"quote_valid_days"?: number | null,"tax_id"?: string | null,"timezone"?: string,"updated_at"?: string
                   }
                   Relationships: [
                     
@@ -379,6 +379,9 @@ isOneToOne: false
 "get_public_invoice":
 { Args: { "p_public_key": string }; Returns: Json
                            },
+"get_public_logo":
+{ Args: { "p_public_key": string }; Returns: string
+                           },
 "get_public_quote":
 { Args: { "p_public_key": string }; Returns: Json
                            },
@@ -415,6 +418,11 @@ isOneToOne: false
                            },
 "revoke_invitation":
 { Args: { "p_invitation_id": string }; Returns: undefined
+                           },
+"search_organization":
+{ Args: { "p_organization_id": string,"p_query": string }; Returns: {
+              "currency_code": string,"id": string,"kind": string,"number": number,"status": string,"subtitle": string,"title": string,"total_minor": number,"updated_at": string
+            }[]
                            },
 "submit_inquiry":
 { Args: { "p_company": string,"p_email": string,"p_message": string,"p_name": string,"p_phone": string,"p_public_key": string }; Returns: undefined

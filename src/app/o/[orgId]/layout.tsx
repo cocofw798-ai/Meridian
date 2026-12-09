@@ -3,6 +3,7 @@ import { Suspense } from "react";
 import { Icon } from "@/components/icons";
 import { Logo } from "@/components/logo";
 import { BottomNav, SideNav } from "@/components/org/org-nav";
+import { SearchShortcut } from "@/components/org/search-shortcut";
 import { SignOutButton } from "@/components/top-bar";
 import { PageSkeleton } from "@/components/ui/skeleton";
 import { ROLE_LABELS } from "@/lib/permissions";
@@ -45,6 +46,40 @@ async function SettingsLink({ params }: { params: Params }) {
   );
 }
 
+async function SidebarSearch({ params }: { params: Params }) {
+  const { orgId } = await params;
+  return (
+    <>
+      <form action={`/o/${orgId}/search`} role="search" className="relative mt-3">
+        <Icon name="search" className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-ink-faint" />
+        <input
+          id="sidebar-search"
+          type="search"
+          name="q"
+          autoComplete="off"
+          maxLength={100}
+          placeholder="Search"
+          aria-label="Search customers, inquiries, quotes and invoices"
+          className="peer block min-h-10 w-full rounded-xl border border-line bg-surface pr-9 pl-9 text-sm text-ink placeholder:text-ink-faint focus:border-brand-500 focus:outline-4 focus:outline-brand-500/15"
+        />
+        <kbd className="pointer-events-none absolute top-1/2 right-2.5 -translate-y-1/2 rounded border border-line px-1.5 font-mono text-[11px] text-ink-faint peer-focus:hidden">
+          /
+        </kbd>
+      </form>
+      <SearchShortcut orgId={orgId} />
+    </>
+  );
+}
+
+async function SearchLink({ params }: { params: Params }) {
+  const { orgId } = await params;
+  return (
+    <Link href={`/o/${orgId}/search`} aria-label="Search" className="grid h-11 w-11 place-items-center rounded-xl text-ink-soft hover:bg-muted hover:text-ink">
+      <Icon name="search" className="h-5 w-5" />
+    </Link>
+  );
+}
+
 async function Navigation({ params, variant }: { params: Params; variant: "side" | "bottom" }) {
   const { orgId } = await params;
   // notFound() for anyone who is not a member of this organization.
@@ -64,7 +99,10 @@ export default function OrganizationLayout({ children, params }: LayoutProps<"/o
         <Suspense fallback={<div className="h-[58px] rounded-xl bg-muted" />}>
           <OrgSwitcher params={params} variant="side" />
         </Suspense>
-        <div className="mt-5 flex-1">
+        <Suspense fallback={<div className="mt-3 h-10 rounded-xl border border-line bg-surface" />}>
+          <SidebarSearch params={params} />
+        </Suspense>
+        <div className="mt-4 flex-1">
           <Suspense>
             <Navigation params={params} variant="side" />
           </Suspense>
@@ -85,6 +123,7 @@ export default function OrganizationLayout({ children, params }: LayoutProps<"/o
           </Suspense>
           <div className="ml-auto flex items-center">
             <Suspense>
+              <SearchLink params={params} />
               <SettingsLink params={params} />
             </Suspense>
             <SignOutButton compact />

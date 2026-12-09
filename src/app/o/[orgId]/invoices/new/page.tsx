@@ -9,7 +9,7 @@ import { PageHeader } from "@/components/ui/page-header";
 import { can } from "@/lib/permissions";
 import { getContact } from "@/modules/contacts/queries";
 import { createInvoice } from "@/modules/invoices/actions";
-import { getOrganizationContext, getPaymentSettings } from "@/modules/organizations/queries";
+import { getDocumentDefaults, getOrganizationContext, getPaymentSettings } from "@/modules/organizations/queries";
 
 export default async function NewInvoicePage({ params, searchParams }: PageProps<"/o/[orgId]/invoices/new">) {
   const { orgId } = await params;
@@ -17,7 +17,11 @@ export default async function NewInvoicePage({ params, searchParams }: PageProps
   const { role } = await getOrganizationContext(orgId);
   if (!can.writeInvoices(role)) notFound();
   const contactId = z.uuid().safeParse(contactParam).data;
-  const [contact, payment] = await Promise.all([contactId ? getContact(orgId, contactId) : null, getPaymentSettings(orgId)]);
+  const [contact, payment, defaults] = await Promise.all([
+    contactId ? getContact(orgId, contactId) : null,
+    getPaymentSettings(orgId),
+    getDocumentDefaults(orgId, false),
+  ]);
 
   return (
     <>
@@ -30,7 +34,7 @@ export default async function NewInvoicePage({ params, searchParams }: PageProps
           <ActionForm action={createInvoice}>
             <input type="hidden" name="organizationId" value={orgId} />
             <input type="hidden" name="contactId" value={contact?.id ?? ""} />
-            <InvoiceFields termsDays={payment.termsDays} defaults={{ customerName: contact?.name, customerEmail: contact?.email }} />
+            <InvoiceFields termsDays={payment.termsDays} defaults={{ customerName: contact?.name, customerEmail: contact?.email, notes: defaults.invoiceNotes }} />
             <SubmitButton className="w-full sm:w-auto" pendingLabel="Creating…">
               Continue to lines <Icon name="arrowRight" className="h-4 w-4" />
             </SubmitButton>
