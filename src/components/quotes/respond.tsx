@@ -38,7 +38,7 @@ export function RespondToQuote({ publicKey, totalLabel }: { publicKey: string; t
       ) : step === "accept" ? (
         <div className="animate-enter-scale space-y-2 rounded-2xl bg-brand-50 p-4 ring-1 ring-brand-200">
           <p className="text-sm text-brand-900">
-            You&apos;re accepting this quote for <strong>{totalLabel}</strong>. The business will be notified.
+            You&apos;re accepting this quote for <strong>{totalLabel}</strong>. Your answer goes straight to the business.
           </p>
           <Submit answer="accept" label="Yes, accept" className={buttonClasses("primary", "md", "min-h-12 w-full")} />
           <button type="button" onClick={() => setStep("choose")} className={buttonClasses("ghost", "sm", "w-full")}>Go back</button>

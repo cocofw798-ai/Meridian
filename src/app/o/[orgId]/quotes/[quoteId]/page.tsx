@@ -1,9 +1,9 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { Icon } from "@/components/icons";
-import { ItemFields } from "@/components/quotes/item-fields";
+import { LineItemsCard } from "@/components/documents/line-items-card";
 import { QuoteFields } from "@/components/quotes/quote-fields";
-import { SharePanel } from "@/components/quotes/share-panel";
+import { SharePanel } from "@/components/documents/share-panel";
 import { ActionForm, InlineFormMessage, SubmitButton } from "@/components/ui/action-form";
 import { Badge } from "@/components/ui/badge";
 import { buttonClasses } from "@/components/ui/button";
@@ -12,11 +12,14 @@ import { Confirm } from "@/components/ui/confirm";
 import { CountUp } from "@/components/ui/count-up";
 import { env } from "@/lib/env";
 import { dateTime } from "@/lib/format";
-import { formatMoney, formatPercent, formatQuantity, minorToInput } from "@/lib/money";
+import { formatMoney } from "@/lib/money";
 import { stagger } from "@/lib/motion";
 import { can } from "@/lib/permissions";
 import type { QuoteStatus } from "@/lib/types";
 import { getContact } from "@/modules/contacts/queries";
+import { invoiceQuote } from "@/modules/invoices/actions";
+import { listInvoices } from "@/modules/invoices/queries";
+import { invoiceNumber } from "@/modules/invoices/status";
 import { getLead } from "@/modules/leads/queries";
 import { getOrganizationContext } from "@/modules/organizations/queries";
 import { addQuoteItem, deleteQuote, deleteQuoteItem, setQuoteStatus, updateQuote, updateQuoteItem } from "@/modules/quotes/actions";
@@ -55,9 +58,10 @@ export default async function QuotePage({ params }: PageProps<"/o/[orgId]/quotes
   const { orgId, quoteId } = await params;
   const { role, organization } = await getOrganizationContext(orgId);
   const quote = await getQuote(orgId, quoteId);
-  const [lead, contact] = await Promise.all([
+  const [lead, contact, invoices] = await Promise.all([
     quote.leadId ? getLead(orgId, quote.leadId) : null,
     quote.contactId ? getContact(orgId, quote.contactId) : null,
+    listInvoices(orgId, { quoteId: quote.id }),
   ]);
   const canWrite = can.writeQuotes(role);
   const editable = canWrite && quote.status === "draft";
@@ -66,7 +70,6 @@ export default async function QuotePage({ params }: PageProps<"/o/[orgId]/quotes
   const tz = organization.timezone;
   const cur = quote.currencyCode;
   const publicUrl = `${env.siteUrl}/q/${quote.publicKey}`;
-  const lastTax = quote.items.at(-1)?.taxRateBp;
 
   return (
     <>
@@ -111,91 +114,17 @@ export default async function QuotePage({ params }: PageProps<"/o/[orgId]/quotes
             </div>
           </section>
 
-          {/* Lines */}
-          <Card className="animate-enter" style={stagger(1)}>
-            <CardHeader
-              title="Lines"
-              description={editable ? "Tap a line to change it." : quote.status === "draft" ? undefined : "Sent quotes are locked. Move it back to draft to change the lines."}
-            />
-            {quote.items.length > 0 ? (
-              <ol className="divide-y divide-line/70">
-                {quote.items.map((item, i) => {
-                  const row = (
-                    <div className="flex items-start gap-3 px-4 py-3.5 sm:px-5">
-                      <span className="mt-0.5 grid h-6 w-6 shrink-0 place-items-center rounded-full bg-muted text-xs font-medium text-ink-soft tabular-nums">{i + 1}</span>
-                      <div className="min-w-0 flex-1">
-                        <p className="font-medium break-words">{item.description}</p>
-                        <p className="mt-0.5 text-sm text-ink-soft tabular-nums">
-                          {formatQuantity(item.quantity)} × {formatMoney(item.unitPriceMinor, cur)}
-                          {item.taxRateBp ? ` · ${formatPercent(item.taxRateBp)} tax` : ""}
-                        </p>
-                      </div>
-                      <span className="font-semibold tabular-nums">{formatMoney(item.subtotalMinor, cur)}</span>
-                    </div>
-                  );
-                  return (
-                    <li key={item.id} className="animate-enter" style={stagger(i + 2)}>
-                      {editable ? (
-                        <details className="group">
-                          <summary className="cursor-pointer list-none transition-colors hover:bg-muted/60 [&::-webkit-details-marker]:hidden">{row}</summary>
-                          <div className="space-y-3 border-t border-line/70 bg-muted/40 px-4 py-4 sm:px-5">
-                            <ActionForm action={updateQuoteItem} hideSuccess>
-                              <input type="hidden" name="organizationId" value={orgId} />
-                              <input type="hidden" name="quoteId" value={quote.id} />
-                              <input type="hidden" name="itemId" value={item.id} />
-                              <ItemFields
-                                currency={cur}
-                                defaults={{
-                                  description: item.description,
-                                  quantity: formatQuantity(item.quantity),
-                                  unitPrice: minorToInput(item.unitPriceMinor, cur),
-                                  taxRate: String(item.taxRateBp / 100),
-                                }}
-                              />
-                              <SubmitButton size="sm" pendingLabel="Saving…">Save line</SubmitButton>
-                            </ActionForm>
-                            <ActionForm action={deleteQuoteItem} hideSuccess className="space-y-1">
-                              <input type="hidden" name="organizationId" value={orgId} />
-                              <input type="hidden" name="quoteId" value={quote.id} />
-                              <input type="hidden" name="itemId" value={item.id} />
-                              <InlineFormMessage />
-                              <SubmitButton variant="ghost" size="sm" className="-ml-3 text-red-700" pendingLabel="Removing…">
-                                <Icon name="trash" className="h-4 w-4" /> Remove line
-                              </SubmitButton>
-                            </ActionForm>
-                          </div>
-                        </details>
-                      ) : (
-                        row
-                      )}
-                    </li>
-                  );
-                })}
-              </ol>
-            ) : (
-              <CardBody>
-                <p className="text-sm text-ink-soft">No lines yet. Add the work, materials or fees below.</p>
-              </CardBody>
-            )}
-            {quote.items.length > 0 ? (
-              <div className="space-y-1 border-t border-line/70 bg-muted/40 px-4 py-3.5 text-sm sm:px-5">
-                <p className="flex justify-between text-ink-soft"><span>Subtotal</span><span className="tabular-nums">{formatMoney(quote.subtotalMinor, cur)}</span></p>
-                <p className="flex justify-between text-ink-soft"><span>Tax</span><span className="tabular-nums">{formatMoney(quote.taxMinor, cur)}</span></p>
-                <p className="flex justify-between pt-1 text-base font-semibold"><span>Total</span><span className="tabular-nums">{formatMoney(quote.totalMinor, cur)}</span></p>
-              </div>
-            ) : null}
-            {editable ? (
-              <CardBody className="border-t border-line/70">
-                <p className="mb-3 flex items-center gap-2 text-sm font-semibold"><Icon name="plus" className="h-4 w-4 text-brand-600" /> Add a line</p>
-                <ActionForm action={addQuoteItem} hideSuccess>
-                  <input type="hidden" name="organizationId" value={orgId} />
-                  <input type="hidden" name="quoteId" value={quote.id} />
-                  <ItemFields currency={cur} defaults={{ taxRate: lastTax ? String(lastTax / 100) : "" }} />
-                  <SubmitButton variant="secondary" className="w-full sm:w-auto" pendingLabel="Adding…">Add line</SubmitButton>
-                </ActionForm>
-              </CardBody>
-            ) : null}
-          </Card>
+          <LineItemsCard
+            orgId={orgId}
+            parentField="quoteId"
+            parentId={quote.id}
+            currency={cur}
+            items={quote.items}
+            totals={quote}
+            editable={editable}
+            lockedHint={quote.status === "draft" ? undefined : "Sent quotes are locked. Move it back to draft to change the lines."}
+            actions={{ add: addQuoteItem, update: updateQuoteItem, remove: deleteQuoteItem }}
+          />
 
           {quote.notes && !editable ? (
             <Card>
@@ -243,9 +172,8 @@ export default async function QuotePage({ params }: PageProps<"/o/[orgId]/quotes
                 </p>
                 <SharePanel
                   url={publicUrl}
-                  title={quote.title}
-                  organizationName={organization.name}
-                  customerName={quote.customerName}
+                  subject={`Your quote: ${quote.title}`}
+                  message={`Hi ${quote.customerName.split(" ")[0]}, here is your quote for "${quote.title}" from ${organization.name}. You can view and accept it here: ${publicUrl}`}
                   email={quote.customerEmail}
                   phone={contact?.phone ?? lead?.phone ?? null}
                 />
@@ -266,8 +194,23 @@ export default async function QuotePage({ params }: PageProps<"/o/[orgId]/quotes
               <p className="relative text-sm text-brand-50/90">
                 {quote.respondedAt ? dateTime(quote.respondedAt, tz) : ""} · {formatMoney(quote.totalMinor, cur)}
               </p>
+              {canWrite ? (
+                invoices.length > 0 ? (
+                  <Link href={`/o/${orgId}/invoices/${invoices[0].id}`} className={buttonClasses("secondary", "md", "relative mt-4 w-full border-transparent")}>
+                    <Icon name="receipt" className="h-4 w-4" /> Open invoice {invoiceNumber(invoices[0].number)}
+                  </Link>
+                ) : (
+                  <ActionForm action={invoiceQuote} className="relative mt-4 space-y-2">
+                    <input type="hidden" name="organizationId" value={orgId} />
+                    <input type="hidden" name="quoteId" value={quote.id} />
+                    <SubmitButton variant="secondary" className="w-full border-transparent" pendingLabel="Creating invoice…">
+                      <Icon name="receipt" className="h-4 w-4" /> Create invoice from this quote
+                    </SubmitButton>
+                  </ActionForm>
+                )
+              ) : null}
               {lead && !lead.contactId ? (
-                <Link href={`/o/${orgId}/leads/${lead.id}`} className={buttonClasses("secondary", "md", "relative mt-4 w-full border-transparent")}>
+                <Link href={`/o/${orgId}/leads/${lead.id}`} className="relative mt-3 inline-flex min-h-10 items-center gap-1.5 text-sm font-medium text-white hover:underline">
                   Turn the lead into a customer <Icon name="arrowRight" className="h-4 w-4" />
                 </Link>
               ) : null}

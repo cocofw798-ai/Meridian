@@ -65,3 +65,40 @@ export async function updateOrganization(_prev: ActionState, formData: FormData)
   refresh();
   return { status: "success", message: "Settings saved." };
 }
+
+const paymentInput = z.object({
+  paymentDetails: z
+    .string()
+    .trim()
+    .max(1000, "Use at most 1000 characters.")
+    .transform((v) => (v === "" ? null : v)),
+  paymentTermsDays: z.coerce
+    .number({ error: "Enter a number of days." })
+    .int("Use whole days.")
+    .min(0, "Use 0 to 365 days.")
+    .max(365, "Use 0 to 365 days."),
+});
+
+export async function updatePaymentSettings(_prev: ActionState, formData: FormData): Promise<ActionState> {
+  await requireUser();
+  const values = formValues(formData, ["organizationId", "paymentDetails", "paymentTermsDays"]);
+  const orgId = z.uuid().safeParse(values.organizationId);
+  if (!orgId.success) return errorState("Invalid organization.");
+  const parsed = paymentInput.safeParse(values);
+  if (!parsed.success) {
+    return errorState("Please fix the highlighted fields.", { fieldErrors: z.flattenError(parsed.error).fieldErrors, values });
+  }
+
+  const supabase = await createClient();
+  // RLS allows this update only for owners; for anyone else zero rows change.
+  const { data, error } = await supabase
+    .from("organizations")
+    .update({ payment_details: parsed.data.paymentDetails, payment_terms_days: parsed.data.paymentTermsDays })
+    .eq("id", orgId.data)
+    .select("id");
+  if (error) return errorState(friendlyDbError(error), { values });
+  if (!data?.length) return errorState("Only owners can change payment details.", { values });
+
+  refresh();
+  return { status: "success", message: "Payment details saved." };
+}

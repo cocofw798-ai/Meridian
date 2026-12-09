@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Icon } from "@/components/icons";
+import { LinkedInvoices } from "@/components/invoices/linked-invoices";
 import { LinkedQuotes } from "@/components/quotes/linked-quotes";
 import { Avatar } from "@/components/ui/avatar";
 import { ContactFields } from "@/components/org/contact-fields";
@@ -11,11 +12,16 @@ import { deleteContact, updateContact } from "@/modules/contacts/actions";
 import { getContact } from "@/modules/contacts/queries";
 import { getOrganizationContext } from "@/modules/organizations/queries";
 import { listQuotes } from "@/modules/quotes/queries";
+import { listInvoices } from "@/modules/invoices/queries";
 
 export default async function CustomerPage({ params }: PageProps<"/o/[orgId]/customers/[contactId]">) {
   const { orgId, contactId } = await params;
   const { role, organization } = await getOrganizationContext(orgId);
-  const [contact, quotes] = await Promise.all([getContact(orgId, contactId), listQuotes(orgId, { contactId })]);
+  const [contact, quotes, invoices] = await Promise.all([
+    getContact(orgId, contactId),
+    listQuotes(orgId, { contactId }),
+    listInvoices(orgId, { contactId }),
+  ]);
   const canWrite = can.writeContacts(role);
   const fmt = (d: string) =>
     new Date(d).toLocaleString("en", { dateStyle: "medium", timeStyle: "short", timeZone: organization.timezone });
@@ -76,8 +82,9 @@ export default async function CustomerPage({ params }: PageProps<"/o/[orgId]/cus
         </Card>
       )}
       </div>
-      <div className="order-1 lg:order-2">
+      <div className="order-1 space-y-4 lg:order-2">
         <LinkedQuotes orgId={orgId} quotes={quotes} newHref={`/o/${orgId}/quotes/new?contact=${contact.id}`} canWrite={can.writeQuotes(role)} />
+        <LinkedInvoices orgId={orgId} invoices={invoices} newHref={`/o/${orgId}/invoices/new?contact=${contact.id}`} canWrite={can.writeInvoices(role)} timeZone={organization.timezone} />
       </div>
       </div>
     </>

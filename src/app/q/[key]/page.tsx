@@ -13,6 +13,7 @@ export const metadata: Metadata = {
   title: "Your quote",
   referrer: "no-referrer",
   robots: { index: false, follow: false },
+  openGraph: { title: "Your quote", description: "View the details and accept it in one tap.", images: ["/og.png"] },
 };
 
 function day(iso: string): string {
@@ -54,7 +55,7 @@ async function QuoteDocument({ params }: { params: PageProps<"/q/[key]">["params
             </span>
             <div>
               <p className="font-semibold">You accepted this quote</p>
-              {q.responded_at ? <p className="text-sm text-brand-50/90">{day(q.responded_at)} · {q.organization_name} has been notified.</p> : null}
+              {q.responded_at ? <p className="text-sm text-brand-50/90">{day(q.responded_at)} · Your answer has gone straight to {q.organization_name}.</p> : null}
             </div>
           </div>
         ) : q.status === "declined" ? (

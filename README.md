@@ -9,7 +9,9 @@ database-enforced multi-tenant isolation, a minimal Customers (contacts)
 resource, an audit log and a mobile-first application shell; and **M1: inquiries and leads**
 (a public inquiry form per organization, a lead pipeline new → contacted → quoted → won/lost,
 notes, and converting a lead into a customer); and **M2: quotes** (line items with tax in integer
-cents, a secure customer link to accept or decline, and dashboard totals).
+cents, a secure customer link to accept or decline, and dashboard totals); and **M3: invoices**
+(gapless numbering assigned on sending, payment details, paid/void tracking, overdue detection,
+and a secure customer link). The app can be installed on a phone's home screen.
 
 - Architecture and security model: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md)
 - Database migrations (source of truth): [`supabase/migrations/`](supabase/migrations)
@@ -109,9 +111,9 @@ src/
     organizations/         organization list and creation
     invite/[token]/        accept an invitation
     o/[orgId]/             the app: overview, leads, quotes, customers, members, settings
-    f/[key]/ q/[key]/      public inquiry form and customer quote pages (no login)
+    f/ q/ i/[key]/         public inquiry form, quote and invoice pages (no login)
   modules/                 one folder per domain: schema.ts (Zod), queries.ts, actions.ts
-    auth/ organizations/ members/ invitations/ contacts/ leads/ inquiry-forms/ quotes/
+    auth/ organizations/ members/ invitations/ contacts/ leads/ inquiry-forms/ quotes/ invoices/
   components/              ui/ (design system), org/ (domain components)
   lib/                     supabase clients, auth helpers, env, permissions
 supabase/

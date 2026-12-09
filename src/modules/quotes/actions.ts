@@ -7,11 +7,10 @@ import { requireUser } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { errorState, formValues, type ActionState } from "@/lib/action-state";
 import { friendlyDbError } from "@/lib/db-errors";
-import { parseMoney, parsePercentToBp, parseQuantity } from "@/lib/money";
-import { itemText, quoteInput, statusInput } from "./schema";
+import { LINE_ITEM_FIELDS, parseLineItem } from "@/lib/line-items";
+import { quoteInput, statusInput } from "./schema";
 
 const QUOTE_FIELDS = ["title", "customerName", "customerEmail", "notes", "validUntil"];
-const ITEM_FIELDS = ["description", "quantity", "unitPrice", "taxRate"];
 const ids = z.object({ organizationId: z.uuid(), quoteId: z.uuid() });
 const optionalUuid = z.union([z.uuid(), z.literal("")]).transform((v) => (v === "" ? null : v));
 
@@ -77,24 +76,6 @@ export async function updateQuote(_prev: ActionState, formData: FormData): Promi
   return { status: "success", message: "Quote saved." };
 }
 
-/** Parse a line's text inputs into database values, or field errors. */
-function parseItem(values: Record<string, string>, currency: string) {
-  const text = itemText.safeParse(values);
-  if (!text.success) return { error: z.flattenError(text.error).fieldErrors };
-  const quantity = parseQuantity(text.data.quantity);
-  const unitPrice = parseMoney(text.data.unitPrice, currency);
-  const taxRate = parsePercentToBp(text.data.taxRate);
-  const fieldErrors: Record<string, string[]> = {};
-  if (quantity === null) fieldErrors.quantity = ["Use a number above 0, like 1 or 2.5."];
-  if (unitPrice === null) fieldErrors.unitPrice = ["Enter an amount, like 120 or 99.50."];
-  if (taxRate === null) fieldErrors.taxRate = ["Use a percentage from 0 to 100."];
-  if (quantity === null || unitPrice === null || taxRate === null) return { error: fieldErrors };
-  return {
-    // At most two decimals, so the JSON number round-trips exactly into numeric(12,2).
-    data: { description: text.data.description, quantity: Number(quantity), unit_price_minor: unitPrice, tax_rate_bp: taxRate },
-  };
-}
-
 async function quoteCurrency(orgId: string, quoteId: string): Promise<string | null> {
   const supabase = await createClient();
   const { data } = await supabase
@@ -108,12 +89,12 @@ async function quoteCurrency(orgId: string, quoteId: string): Promise<string | n
 
 export async function addQuoteItem(_prev: ActionState, formData: FormData): Promise<ActionState> {
   await requireUser();
-  const values = formValues(formData, [...ITEM_FIELDS, "organizationId", "quoteId"]);
+  const values = formValues(formData, [...LINE_ITEM_FIELDS, "organizationId", "quoteId"]);
   const idCheck = ids.safeParse(values);
   if (!idCheck.success) return errorState("Invalid request.");
   const currency = await quoteCurrency(idCheck.data.organizationId, idCheck.data.quoteId);
   if (!currency) return errorState("Quote not found.");
-  const item = parseItem(values, currency);
+  const item = parseLineItem(values, currency);
   if (item.error) return errorState("Please fix the highlighted fields.", { fieldErrors: item.error, values });
 
   const supabase = await createClient();
@@ -136,12 +117,12 @@ export async function addQuoteItem(_prev: ActionState, formData: FormData): Prom
 
 export async function updateQuoteItem(_prev: ActionState, formData: FormData): Promise<ActionState> {
   await requireUser();
-  const values = formValues(formData, [...ITEM_FIELDS, "organizationId", "quoteId", "itemId"]);
+  const values = formValues(formData, [...LINE_ITEM_FIELDS, "organizationId", "quoteId", "itemId"]);
   const idCheck = ids.extend({ itemId: z.uuid() }).safeParse(values);
   if (!idCheck.success) return errorState("Invalid request.");
   const currency = await quoteCurrency(idCheck.data.organizationId, idCheck.data.quoteId);
   if (!currency) return errorState("Quote not found.");
-  const item = parseItem(values, currency);
+  const item = parseLineItem(values, currency);
   if (item.error) return errorState("Please fix the highlighted fields.", { fieldErrors: item.error, values });
 
   const supabase = await createClient();

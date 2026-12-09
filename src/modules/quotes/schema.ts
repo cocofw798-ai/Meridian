@@ -26,11 +26,4 @@ export const quoteInput = z.object({
     .pipe(z.iso.date("Pick a valid date.").nullable()),
 });
 
-export const itemText = z.object({
-  description: z.string().trim().min(1, "Describe the work or item.").max(500),
-  quantity: z.string().trim().max(20),
-  unitPrice: z.string().trim().min(1, "Enter a price.").max(30),
-  taxRate: z.string().trim().max(10),
-});
-
 export const statusInput = z.enum(QUOTE_STATUSES);

@@ -4,28 +4,24 @@ import { useState } from "react";
 import { Icon } from "@/components/icons";
 import { buttonClasses } from "@/components/ui/button";
 
-/** Ways to get the quote link to the customer: copy, WhatsApp, email, share sheet. */
+/** Ways to get a document link to the customer: copy, WhatsApp, email, share sheet. */
 export function SharePanel({
   url,
-  title,
-  organizationName,
-  customerName,
+  subject,
+  message,
   email,
   phone,
 }: {
   url: string;
-  title: string;
-  organizationName: string;
-  customerName: string;
+  subject: string;
+  message: string;
   email: string | null;
   phone: string | null;
 }) {
   const [copied, setCopied] = useState(false);
-  const firstName = customerName.split(" ")[0];
-  const message = `Hi ${firstName}, here is your quote for "${title}" from ${organizationName}. You can view and accept it here: ${url}`;
   const digits = phone?.replace(/[^\d]/g, "");
   const whatsapp = `https://wa.me/${digits ?? ""}?text=${encodeURIComponent(message)}`;
-  const mail = `mailto:${email ?? ""}?subject=${encodeURIComponent(`Your quote: ${title}`)}&body=${encodeURIComponent(message)}`;
+  const mail = `mailto:${email ?? ""}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(message)}`;
 
   async function copy() {
     try {
@@ -40,7 +36,7 @@ export function SharePanel({
   async function share() {
     if (navigator.share) {
       try {
-        await navigator.share({ title: `Quote: ${title}`, text: message, url });
+        await navigator.share({ title: subject, text: message });
       } catch {
         /* cancelled */
       }

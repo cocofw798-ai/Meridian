@@ -11,10 +11,11 @@ import { stagger } from "@/lib/motion";
 import { can } from "@/lib/permissions";
 import { countContacts } from "@/modules/contacts/queries";
 import { getInquiryForm } from "@/modules/inquiry-forms/queries";
+import { getInvoiceSummary } from "@/modules/invoices/queries";
 import { countLeadsByStatus, listLeads } from "@/modules/leads/queries";
 import { STATUS_META } from "@/modules/leads/status";
 import { listMembers } from "@/modules/members/queries";
-import { getOrganizationContext } from "@/modules/organizations/queries";
+import { getOrganizationContext, getPaymentSettings } from "@/modules/organizations/queries";
 import { getQuoteSummary, listQuotes } from "@/modules/quotes/queries";
 
 const FUNNEL = [
@@ -27,7 +28,7 @@ const FUNNEL = [
 export default async function OverviewPage({ params }: PageProps<"/o/[orgId]">) {
   const { orgId } = await params;
   const { organization, role, userId } = await getOrganizationContext(orgId);
-  const [contactCount, members, counts, openLeads, form, summary, recentQuotes] = await Promise.all([
+  const [contactCount, members, counts, openLeads, form, summary, recentQuotes, invoices] = await Promise.all([
     countContacts(orgId),
     listMembers(orgId),
     countLeadsByStatus(orgId),
@@ -35,7 +36,9 @@ export default async function OverviewPage({ params }: PageProps<"/o/[orgId]">) 
     getInquiryForm(orgId),
     getQuoteSummary(orgId),
     listQuotes(orgId),
+    getInvoiceSummary(orgId),
   ]);
+  const payment = await getPaymentSettings(orgId);
   const tz = organization.timezone;
   const me = members.find((m) => m.userId === userId);
   const firstName = me?.displayName?.split(" ")[0];
@@ -49,6 +52,7 @@ export default async function OverviewPage({ params }: PageProps<"/o/[orgId]">) 
   const setup = [
     { done: Boolean(form?.enabled), href: `/o/${orgId}/leads`, label: "Turn on your inquiry form", icon: "link" as IconName, show: can.manageInquiryForm(role) },
     { done: recentQuotes.some((q) => q.status !== "draft"), href: `/o/${orgId}/quotes/new`, label: "Send your first quote", icon: "send" as IconName, show: can.writeQuotes(role) },
+    { done: Boolean(payment.details), href: `/o/${orgId}/settings#payments`, label: "Add your payment details", icon: "receipt" as IconName, show: can.editSettings(role) },
     { done: contactCount > 0, href: `/o/${orgId}/customers/new`, label: "Add a customer", icon: "customers" as IconName, show: can.writeContacts(role) },
     { done: members.length > 1, href: `/o/${orgId}/members`, label: "Invite a teammate", icon: "team" as IconName, show: can.manageMembers(role) },
   ].filter((s) => s.show);
@@ -56,6 +60,7 @@ export default async function OverviewPage({ params }: PageProps<"/o/[orgId]">) 
 
   const actions: Array<{ href: string; label: string; icon: IconName; show: boolean }> = [
     { href: `/o/${orgId}/quotes/new`, label: "New quote", icon: "quote", show: can.writeQuotes(role) },
+    { href: `/o/${orgId}/invoices/new`, label: "New invoice", icon: "receipt", show: can.writeInvoices(role) },
     { href: `/o/${orgId}/leads/new`, label: "Add lead", icon: "leads", show: can.writeLeads(role) },
     { href: `/o/${orgId}/customers/new`, label: "Add customer", icon: "customers", show: can.writeContacts(role) },
     { href: `/o/${orgId}/leads`, label: "Share form", icon: "link", show: true },
@@ -106,7 +111,7 @@ export default async function OverviewPage({ params }: PageProps<"/o/[orgId]">) 
 
       {/* Quick actions */}
       <nav aria-label="Quick actions" className="-mx-4 mt-4 overflow-x-auto px-4 md:mx-0 md:px-0">
-        <ul className="flex gap-2.5 md:grid md:grid-cols-4">
+        <ul className="flex gap-2.5 md:grid md:grid-cols-5">
           {actions.filter((a) => a.show).map((a, i) => (
             <li key={a.label} className="animate-enter shrink-0" style={stagger(i + 1)}>
               <Link href={a.href} className="lift flex min-h-12 items-center gap-2.5 rounded-2xl border border-line/80 bg-surface py-2.5 pr-4 pl-2.5 text-sm font-medium shadow-card">
@@ -118,7 +123,35 @@ export default async function OverviewPage({ params }: PageProps<"/o/[orgId]">) 
         </ul>
       </nav>
 
-      <div className="mt-5 grid gap-4 lg:grid-cols-2">
+      {/* Invoices */}
+      <div className="mt-4 grid grid-cols-2 gap-3">
+        <Link
+          href={`/o/${orgId}/invoices?status=${invoices.overdueCount ? "overdue" : "sent"}`}
+          className="lift animate-enter rounded-2xl border border-line/80 bg-surface p-4 shadow-card"
+          style={stagger(2)}
+        >
+          <span className="flex items-center justify-between text-sm text-ink-soft">
+            To be paid <Icon name="receipt" className="h-[18px] w-[18px] text-ink-faint" />
+          </span>
+          <span className="mt-1.5 block text-2xl font-semibold tracking-tight tabular-nums">
+            <CountUp value={invoices.unpaidTotalMinor} currency={invoices.currencyCode} compact />
+          </span>
+          <span className={cn("mt-0.5 block text-xs", invoices.overdueCount ? "font-medium text-red-700" : "text-ink-faint")}>
+            {invoices.overdueCount ? `${invoices.overdueCount} overdue` : `${invoices.unpaidCount} unpaid`}
+          </span>
+        </Link>
+        <Link href={`/o/${orgId}/invoices?status=paid`} className="lift animate-enter rounded-2xl border border-line/80 bg-surface p-4 shadow-card" style={stagger(3)}>
+          <span className="flex items-center justify-between text-sm text-ink-soft">
+            Paid this month <Icon name="check" className="h-[18px] w-[18px] text-brand-600" />
+          </span>
+          <span className="mt-1.5 block text-2xl font-semibold tracking-tight text-brand-700 tabular-nums">
+            <CountUp value={invoices.paidMonthTotalMinor} currency={invoices.currencyCode} compact />
+          </span>
+          <span className="mt-0.5 block text-xs text-ink-faint">{invoices.paidMonthCount} paid</span>
+        </Link>
+      </div>
+
+      <div className="mt-4 grid gap-4 lg:grid-cols-2">
         {/* Pipeline */}
         <Card className="animate-enter" style={stagger(3)}>
           <CardHeader

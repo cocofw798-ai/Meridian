@@ -859,6 +859,158 @@ select pg_temp.ok((select count(*) from public.quote_items where quote_id = pg_t
   'M2. Deleting a quote deletes its lines');
 
 -- =============================================================================
+-- M3: invoices, gapless numbering and the public invoice link
+-- =============================================================================
+select pg_temp.login('aaaaaaaa-0000-4000-8000-000000000001');
+update public.organizations set payment_details = 'IBAN NL00 TEST 0000 0000 00', payment_terms_days = 14
+where id = pg_temp.get('org_a')::uuid;
+select pg_temp.pass('M3. Owner can set payment details');
+select pg_temp.login('dddddddd-0000-4000-8000-000000000004');
+select pg_temp.ok(pg_temp.affected(
+  format($q$update public.organizations set payment_details = 'IBAN of a thief' where id = %L$q$, pg_temp.get('org_a'))) = 0,
+  'M3. A member cannot change payment details');
+
+select pg_temp.login('aaaaaaaa-0000-4000-8000-000000000001');
+insert into public.invoices (organization_id, title, customer_name) values (pg_temp.get('org_a')::uuid, 'Inv one', 'Cust');
+insert into public.invoices (organization_id, title, customer_name) values (pg_temp.get('org_a')::uuid, 'Inv two', 'Cust');
+insert into public.invoices (organization_id, title, customer_name) values (pg_temp.get('org_a')::uuid, 'Inv scrap', 'Cust');
+select pg_temp.login('bbbbbbbb-0000-4000-8000-000000000002');
+insert into public.invoices (organization_id, title, customer_name) values (pg_temp.get('org_b')::uuid, 'Inv of B', 'B cust');
+reset role;
+select pg_temp.put('inv1', (select id::text from public.invoices where title = 'Inv one'));
+select pg_temp.put('inv2', (select id::text from public.invoices where title = 'Inv two'));
+select pg_temp.put('inv_scrap', (select id::text from public.invoices where title = 'Inv scrap'));
+select pg_temp.put('inv_b', (select id::text from public.invoices where title = 'Inv of B'));
+select pg_temp.put('inv1_key', (select public_key from public.invoices where title = 'Inv one'));
+
+select pg_temp.ok((select bool_and(number is null and status = 'draft' and issue_date is null) from public.invoices),
+  'M3. Draft invoices have no number yet');
+
+-- Tenant isolation
+select pg_temp.login('aaaaaaaa-0000-4000-8000-000000000001');
+select pg_temp.ok((select count(*) from public.invoices) = 3, 'M3. User A sees only Organization A invoices');
+select pg_temp.throws(
+  format($q$insert into public.invoices (organization_id, title, customer_name) values (%L, 'x', 'x')$q$, pg_temp.get('org_b')),
+  'M3. User A cannot create an invoice in Organization B', '%row-level security%');
+select pg_temp.throws(
+  format($q$insert into public.invoice_items (organization_id, invoice_id, description, unit_price_minor) values (%L, %L, 'x', 1)$q$,
+         pg_temp.get('org_a'), pg_temp.get('inv_b')),
+  'M3. A line cannot attach Org A to an Org B invoice', '%violates foreign key%');
+select pg_temp.ok(pg_temp.affected(
+  format($q$update public.invoices set status = 'paid' where id = %L$q$, pg_temp.get('inv_b'))) = 0,
+  'M3. User A cannot change an Organization B invoice');
+select pg_temp.throws(
+  format($q$update public.invoices set number = 99 where id = %L$q$, pg_temp.get('inv1')),
+  'M3. Invoice numbers cannot be set by clients', '%permission denied%');
+select pg_temp.throws(
+  format($q$update public.invoices set total_minor = 1 where id = %L$q$, pg_temp.get('inv1')),
+  'M3. Invoice totals cannot be set by clients', '%permission denied%');
+select pg_temp.throws(
+  format($q$update public.invoices set status = 'sent' where id = %L$q$, pg_temp.get('inv1')),
+  'M3. An empty invoice cannot be sent', '%at least one line%');
+select pg_temp.throws(
+  format($q$update public.invoices set status = 'paid' where id = %L$q$, pg_temp.get('inv1')),
+  'M3. A draft cannot be marked paid', '%send the invoice first%');
+
+-- Lines, then send in order 2, 1: numbers follow sending order
+insert into public.invoice_items (organization_id, invoice_id, description, quantity, unit_price_minor, tax_rate_bp)
+values (pg_temp.get('org_a')::uuid, pg_temp.get('inv1')::uuid, 'Work', 2, 5000, 2100),
+       (pg_temp.get('org_a')::uuid, pg_temp.get('inv2')::uuid, 'Work', 1, 100, 0);
+select pg_temp.ok((select total_minor = 12100 from public.invoices where id = pg_temp.get('inv1')::uuid),
+  'M3. Invoice totals are computed from the lines');
+update public.invoices set status = 'sent' where id = pg_temp.get('inv2')::uuid;
+update public.invoices set status = 'sent' where id = pg_temp.get('inv1')::uuid;
+select pg_temp.ok(
+  (select number = 1 from public.invoices where id = pg_temp.get('inv2')::uuid)
+  and (select number = 2 and issue_date is not null and due_date = issue_date + 14 from public.invoices where id = pg_temp.get('inv1')::uuid),
+  'M3. Numbers are assigned in sending order, with the due date from payment terms');
+select pg_temp.ok(pg_temp.affected(
+  format($q$delete from public.invoices where id = %L$q$, pg_temp.get('inv_scrap'))) = 1,
+  'M3. An unsent draft can be deleted (it never had a number)');
+select pg_temp.ok(pg_temp.affected(
+  format($q$delete from public.invoices where id = %L$q$, pg_temp.get('inv1'))) = 0,
+  'M3. A sent invoice cannot be deleted, even by the owner');
+select pg_temp.throws(
+  format($q$update public.invoices set notes = 'changed' where id = %L$q$, pg_temp.get('inv1')),
+  'M3. A sent invoice cannot be edited', '%invoice is locked%');
+select pg_temp.throws('update public.invoice_items set unit_price_minor = 1',
+  'M3. Lines of a sent invoice cannot be changed', '%invoice is locked%');
+
+-- Back to draft keeps the number; still not deletable
+update public.invoices set status = 'draft' where id = pg_temp.get('inv1')::uuid;
+select pg_temp.ok((select number = 2 from public.invoices where id = pg_temp.get('inv1')::uuid),
+  'M3. Moving back to draft keeps the invoice number');
+select pg_temp.ok(pg_temp.affected(
+  format($q$delete from public.invoices where id = %L$q$, pg_temp.get('inv1'))) = 0,
+  'M3. A draft that was already numbered cannot be deleted');
+update public.invoices set status = 'sent' where id = pg_temp.get('inv1')::uuid;
+select pg_temp.ok((select number = 2 from public.invoices where id = pg_temp.get('inv1')::uuid),
+  'M3. Re-sending does not change the number');
+
+-- Viewer / member
+select pg_temp.login('cccccccc-0000-4000-8000-000000000003');
+select pg_temp.ok((select count(*) from public.invoices) = 2, 'M3. Viewer can read invoices');
+select pg_temp.ok(pg_temp.affected(
+  format($q$update public.invoices set status = 'paid' where id = %L$q$, pg_temp.get('inv1'))) = 0,
+  'M3. Viewer cannot mark invoices paid');
+select pg_temp.login('dddddddd-0000-4000-8000-000000000004');
+select pg_temp.ok(pg_temp.affected(
+  format($q$update public.invoices set status = 'paid' where id = %L$q$, pg_temp.get('inv1'))) = 1,
+  'M3. Member can mark an invoice paid');
+select pg_temp.ok((select paid_at is not null from public.invoices where id = pg_temp.get('inv1')::uuid),
+  'M3. The payment date is recorded');
+
+-- Void is final
+update public.invoices set status = 'void' where id = pg_temp.get('inv2')::uuid;
+select pg_temp.throws(
+  format($q$update public.invoices set status = 'sent' where id = %L$q$, pg_temp.get('inv2')),
+  'M3. A void invoice cannot be changed', '%void invoice%');
+
+-- From a quote
+select pg_temp.login('aaaaaaaa-0000-4000-8000-000000000001');
+insert into public.quotes (organization_id, title, customer_name) values (pg_temp.get('org_a')::uuid, 'To invoice', 'Q cust');
+select pg_temp.put('q_inv', (select id::text from public.quotes where title = 'To invoice'));
+insert into public.quote_items (organization_id, quote_id, position, description, quantity, unit_price_minor, tax_rate_bp)
+values (pg_temp.get('org_a')::uuid, pg_temp.get('q_inv')::uuid, 0, 'A', 1, 1000, 0),
+       (pg_temp.get('org_a')::uuid, pg_temp.get('q_inv')::uuid, 1, 'B', 3, 250, 900);
+select pg_temp.put('inv_q', public.create_invoice_from_quote(pg_temp.get('q_inv')::uuid)::text);
+select pg_temp.ok(
+  (select status = 'draft' and quote_id = pg_temp.get('q_inv')::uuid and total_minor = 1000 + 750 + 68
+     and (select count(*) from public.invoice_items where invoice_id = i.id) = 2
+   from public.invoices i where id = pg_temp.get('inv_q')::uuid),
+  'M3. An invoice can be created from a quote, with all its lines');
+select pg_temp.login('bbbbbbbb-0000-4000-8000-000000000002');
+select pg_temp.throws(format($q$select public.create_invoice_from_quote(%L)$q$, pg_temp.get('q_inv')),
+  'M3. User B cannot invoice an Organization A quote', '%quote not found%');
+select pg_temp.login('cccccccc-0000-4000-8000-000000000003');
+select pg_temp.throws(format($q$select public.create_invoice_from_quote(%L)$q$, pg_temp.get('q_inv')),
+  'M3. Viewer cannot create invoices from quotes', '%insufficient permissions%');
+
+-- Public link
+reset role;
+select pg_temp.put('inv_q_key', (select public_key from public.invoices where id = pg_temp.get('inv_q')::uuid));
+select pg_temp.login(null);
+select pg_temp.ok(
+  (select (j->>'total_minor')::bigint = 12100 and j->>'status' = 'paid' and (j->>'number')::int = 2
+          and j->>'payment_details' like 'IBAN%' and jsonb_array_length(j->'items') = 1
+   from (select public.get_public_invoice(pg_temp.get('inv1_key')) j) s),
+  'M3. Anonymous customer can open a sent invoice with payment details');
+select pg_temp.ok(public.get_public_invoice(pg_temp.get('inv_q_key')) is null,
+  'M3. A draft invoice cannot be opened by its link');
+select pg_temp.throws('select * from public.invoices', 'M3. Anonymous visitor cannot read invoices', '%permission denied%');
+select pg_temp.throws(format($q$select public.invoice_summary(%L)$q$, pg_temp.get('org_a')),
+  'M3. Anonymous visitor cannot read invoice totals', '%permission denied%');
+
+-- Summary
+select pg_temp.login('aaaaaaaa-0000-4000-8000-000000000001');
+select pg_temp.ok(
+  (select paid_month_total_minor = 12100 and paid_month_count = 1 and unpaid_count = 0 and draft_count = 1
+   from public.invoice_summary(pg_temp.get('org_a')::uuid)),
+  'M3. Dashboard totals add up the organization''s invoices');
+select pg_temp.ok((select count(*) from public.invoice_summary(pg_temp.get('org_b')::uuid)) = 0,
+  'M3. User A cannot read Organization B invoice totals');
+
+-- =============================================================================
 -- Summary
 -- =============================================================================
 reset role;

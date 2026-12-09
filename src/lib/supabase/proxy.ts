@@ -2,10 +2,10 @@ import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 
 /** Routes reachable without signing in. Everything else requires a session. */
-const PUBLIC_PATHS = ["/", "/login", "/register", "/forgot-password", "/check-email", "/auth/confirm"];
+const PUBLIC_PATHS = ["/", "/login", "/register", "/forgot-password", "/check-email", "/auth/confirm", "/manifest.webmanifest"];
 
 /** Path prefixes reachable without signing in (public inquiry forms). */
-const PUBLIC_PREFIXES = ["/f/", "/q/"];
+const PUBLIC_PREFIXES = ["/f/", "/q/", "/i/"];
 
 function isPublic(pathname: string) {
   return PUBLIC_PATHS.includes(pathname) || PUBLIC_PREFIXES.some((p) => pathname.startsWith(p));

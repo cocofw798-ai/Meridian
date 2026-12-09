@@ -9,6 +9,7 @@ const ITEMS: Array<{ key: string; label: string; href: string; icon: IconName }>
   { key: "overview", label: "Overview", href: "", icon: "home" },
   { key: "leads", label: "Leads", href: "/leads", icon: "leads" },
   { key: "quotes", label: "Quotes", href: "/quotes", icon: "quote" },
+  { key: "invoices", label: "Invoices", href: "/invoices", icon: "receipt" },
   { key: "customers", label: "Customers", href: "/customers", icon: "customers" },
   { key: "members", label: "Team", href: "/members", icon: "team" },
   { key: "settings", label: "Settings", href: "/settings", icon: "settings" },
@@ -59,7 +60,7 @@ export function BottomNav({ orgId }: { orgId: string }) {
       className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-surface/90 pb-[env(safe-area-inset-bottom)] backdrop-blur-lg md:hidden"
     >
       <ul className="grid grid-cols-5">
-        {ITEMS.filter((item) => item.key !== "settings").map((item) => {
+        {ITEMS.filter((item) => item.key !== "settings" && item.key !== "members").map((item) => {
           const active = isActive(item.href);
           return (
             <li key={item.key}>

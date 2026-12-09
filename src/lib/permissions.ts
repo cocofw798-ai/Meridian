@@ -10,6 +10,7 @@ export const can = {
   writeLeads: (role: OrgRole) => role === "owner" || role === "admin" || role === "member",
   deleteLeads: (role: OrgRole) => role === "owner" || role === "admin",
   writeQuotes: (role: OrgRole) => role === "owner" || role === "admin" || role === "member",
+  writeInvoices: (role: OrgRole) => role === "owner" || role === "admin" || role === "member",
   deleteAnyQuote: (role: OrgRole) => role === "owner" || role === "admin",
   manageInquiryForm: (role: OrgRole) => role === "owner" || role === "admin",
   manageMembers: (role: OrgRole) => role === "owner" || role === "admin",

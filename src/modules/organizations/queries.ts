@@ -79,3 +79,18 @@ export const getOrganizationContext = cache(async (orgId: string): Promise<Organ
     },
   };
 });
+
+export type PaymentSettings = { details: string | null; termsDays: number };
+
+/** How customers pay this organization (shown on invoices). */
+export async function getPaymentSettings(orgId: string): Promise<PaymentSettings> {
+  await getOrganizationContext(orgId);
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("organizations")
+    .select("payment_details, payment_terms_days")
+    .eq("id", orgId)
+    .maybeSingle();
+  if (error || !data) throw new Error("Could not load payment settings");
+  return { details: data.payment_details, termsDays: data.payment_terms_days };
+}

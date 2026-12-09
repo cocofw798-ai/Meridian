@@ -1,0 +1,206 @@
+"use server";
+
+import { redirect } from "next/navigation";
+import { refresh } from "next/cache";
+import { z } from "zod";
+import { requireUser } from "@/lib/auth";
+import { createClient } from "@/lib/supabase/server";
+import { errorState, formValues, type ActionState } from "@/lib/action-state";
+import { friendlyDbError } from "@/lib/db-errors";
+import { LINE_ITEM_FIELDS, parseLineItem } from "@/lib/line-items";
+import { invoiceInput, invoiceStatusInput } from "./schema";
+
+const FIELDS = ["title", "customerName", "customerEmail", "notes", "dueDate"];
+const ids = z.object({ organizationId: z.uuid(), invoiceId: z.uuid() });
+const optionalUuid = z.union([z.uuid(), z.literal("")]).transform((v) => (v === "" ? null : v));
+
+function invalid(error: z.ZodError, values: Record<string, string>): ActionState {
+  return errorState("Please fix the highlighted fields.", { fieldErrors: z.flattenError(error).fieldErrors, values });
+}
+
+function toRow(d: z.infer<typeof invoiceInput>) {
+  return {
+    title: d.title,
+    customer_name: d.customerName,
+    customer_email: d.customerEmail,
+    notes: d.notes,
+    due_date: d.dueDate,
+  };
+}
+
+export async function createInvoice(_prev: ActionState, formData: FormData): Promise<ActionState> {
+  await requireUser();
+  const values = formValues(formData, [...FIELDS, "organizationId", "contactId"]);
+  const links = z.object({ organizationId: z.uuid(), contactId: optionalUuid }).safeParse({ contactId: "", ...values });
+  if (!links.success) return errorState("Invalid request.");
+  const parsed = invoiceInput.safeParse(values);
+  if (!parsed.success) return invalid(parsed.error, values);
+
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("invoices")
+    .insert({ organization_id: links.data.organizationId, contact_id: links.data.contactId, ...toRow(parsed.data) })
+    .select("id")
+    .single();
+  if (error || !data) return errorState(friendlyDbError(error), { values });
+
+  redirect(`/o/${links.data.organizationId}/invoices/${data.id}`);
+}
+
+export async function invoiceQuote(_prev: ActionState, formData: FormData): Promise<ActionState> {
+  await requireUser();
+  const parsed = z
+    .object({ organizationId: z.uuid(), quoteId: z.uuid() })
+    .safeParse(formValues(formData, ["organizationId", "quoteId"]));
+  if (!parsed.success) return errorState("Invalid request.");
+
+  const supabase = await createClient();
+  const { data: invoiceId, error } = await supabase.rpc("create_invoice_from_quote", { p_quote_id: parsed.data.quoteId });
+  if (error || !invoiceId) return errorState(friendlyDbError(error));
+
+  redirect(`/o/${parsed.data.organizationId}/invoices/${invoiceId}`);
+}
+
+export async function updateInvoice(_prev: ActionState, formData: FormData): Promise<ActionState> {
+  await requireUser();
+  const values = formValues(formData, [...FIELDS, "organizationId", "invoiceId"]);
+  const idCheck = ids.safeParse(values);
+  if (!idCheck.success) return errorState("Invalid request.");
+  const parsed = invoiceInput.safeParse(values);
+  if (!parsed.success) return invalid(parsed.error, values);
+
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("invoices")
+    .update(toRow(parsed.data))
+    .eq("id", idCheck.data.invoiceId)
+    .eq("organization_id", idCheck.data.organizationId)
+    .select("id");
+  if (error) return errorState(friendlyDbError(error), { values });
+  if (!data?.length) return errorState("You don't have permission to do that.", { values });
+
+  refresh();
+  return { status: "success", message: "Invoice saved." };
+}
+
+async function invoiceCurrency(orgId: string, invoiceId: string): Promise<string | null> {
+  const supabase = await createClient();
+  const { data } = await supabase
+    .from("invoices")
+    .select("currency_code")
+    .eq("organization_id", orgId)
+    .eq("id", invoiceId)
+    .maybeSingle();
+  return data?.currency_code ?? null;
+}
+
+export async function addInvoiceItem(_prev: ActionState, formData: FormData): Promise<ActionState> {
+  await requireUser();
+  const values = formValues(formData, [...LINE_ITEM_FIELDS, "organizationId", "invoiceId"]);
+  const idCheck = ids.safeParse(values);
+  if (!idCheck.success) return errorState("Invalid request.");
+  const currency = await invoiceCurrency(idCheck.data.organizationId, idCheck.data.invoiceId);
+  if (!currency) return errorState("Invoice not found.");
+  const item = parseLineItem(values, currency);
+  if (item.error) return errorState("Please fix the highlighted fields.", { fieldErrors: item.error, values });
+
+  const supabase = await createClient();
+  const { count } = await supabase
+    .from("invoice_items")
+    .select("id", { count: "exact", head: true })
+    .eq("invoice_id", idCheck.data.invoiceId);
+  const { error } = await supabase.from("invoice_items").insert({
+    organization_id: idCheck.data.organizationId,
+    invoice_id: idCheck.data.invoiceId,
+    position: Math.min(count ?? 0, 1000),
+    ...item.data,
+  });
+  if (error) return errorState(friendlyDbError(error), { values });
+
+  refresh();
+  return { status: "success", values: { taxRate: values.taxRate ?? "" } };
+}
+
+export async function updateInvoiceItem(_prev: ActionState, formData: FormData): Promise<ActionState> {
+  await requireUser();
+  const values = formValues(formData, [...LINE_ITEM_FIELDS, "organizationId", "invoiceId", "itemId"]);
+  const idCheck = ids.extend({ itemId: z.uuid() }).safeParse(values);
+  if (!idCheck.success) return errorState("Invalid request.");
+  const currency = await invoiceCurrency(idCheck.data.organizationId, idCheck.data.invoiceId);
+  if (!currency) return errorState("Invoice not found.");
+  const item = parseLineItem(values, currency);
+  if (item.error) return errorState("Please fix the highlighted fields.", { fieldErrors: item.error, values });
+
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("invoice_items")
+    .update(item.data)
+    .eq("id", idCheck.data.itemId)
+    .eq("invoice_id", idCheck.data.invoiceId)
+    .eq("organization_id", idCheck.data.organizationId)
+    .select("id");
+  if (error) return errorState(friendlyDbError(error), { values });
+  if (!data?.length) return errorState("You don't have permission to do that.", { values });
+
+  refresh();
+  return { status: "success" };
+}
+
+export async function deleteInvoiceItem(_prev: ActionState, formData: FormData): Promise<ActionState> {
+  await requireUser();
+  const idCheck = ids.extend({ itemId: z.uuid() }).safeParse(formValues(formData, ["organizationId", "invoiceId", "itemId"]));
+  if (!idCheck.success) return errorState("Invalid request.");
+
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("invoice_items")
+    .delete()
+    .eq("id", idCheck.data.itemId)
+    .eq("invoice_id", idCheck.data.invoiceId)
+    .eq("organization_id", idCheck.data.organizationId)
+    .select("id");
+  if (error) return errorState(friendlyDbError(error));
+  if (!data?.length) return errorState("You don't have permission to do that.");
+
+  refresh();
+  return { status: "success" };
+}
+
+export async function setInvoiceStatus(_prev: ActionState, formData: FormData): Promise<ActionState> {
+  await requireUser();
+  const values = formValues(formData, ["organizationId", "invoiceId", "status"]);
+  const idCheck = ids.safeParse(values);
+  const status = invoiceStatusInput.safeParse(values.status);
+  if (!idCheck.success || !status.success) return errorState("Invalid request.");
+
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("invoices")
+    .update({ status: status.data })
+    .eq("id", idCheck.data.invoiceId)
+    .eq("organization_id", idCheck.data.organizationId)
+    .select("id");
+  if (error) return errorState(friendlyDbError(error));
+  if (!data?.length) return errorState("You don't have permission to do that.");
+
+  refresh();
+  return { status: "success" };
+}
+
+export async function deleteInvoice(_prev: ActionState, formData: FormData): Promise<ActionState> {
+  await requireUser();
+  const idCheck = ids.safeParse(formValues(formData, ["organizationId", "invoiceId"]));
+  if (!idCheck.success) return errorState("Invalid request.");
+
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("invoices")
+    .delete()
+    .eq("id", idCheck.data.invoiceId)
+    .eq("organization_id", idCheck.data.organizationId)
+    .select("id");
+  if (error) return errorState(friendlyDbError(error));
+  if (!data?.length) return errorState("Invoices that were sent can't be deleted. Mark it as void instead.");
+
+  redirect(`/o/${idCheck.data.organizationId}/invoices`);
+}

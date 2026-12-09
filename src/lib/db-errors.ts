@@ -29,6 +29,12 @@ const SAFE_MESSAGES = [
   "quote is locked: move it back to draft to edit it",
   "add at least one line before sending",
   "a quote can have at most 100 lines",
+  "quote not found",
+  "invoice is locked: move it back to draft to edit it",
+  "a void invoice cannot be changed",
+  "only a sent invoice can go back to draft",
+  "send the invoice first, or delete the draft",
+  "an invoice can have at most 100 lines",
 ];
 
 export function friendlyDbError(error: PostgrestLikeError, fallback = "Something went wrong. Please try again."): string {
