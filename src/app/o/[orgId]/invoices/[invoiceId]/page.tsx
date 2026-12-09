@@ -6,7 +6,7 @@ import { LineItemsCard } from "@/components/documents/line-items-card";
 import { ViewedStatus } from "@/components/documents/viewed-status";
 import { SharePanel } from "@/components/documents/share-panel";
 import { StatusButton } from "@/components/documents/status-button";
-import { ActionForm, SubmitButton } from "@/components/ui/action-form";
+import { ActionForm, InlineFormMessage, SubmitButton } from "@/components/ui/action-form";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardBody, CardHeader } from "@/components/ui/card";
 import { Confirm } from "@/components/ui/confirm";
@@ -22,6 +22,7 @@ import {
   addInvoiceItem,
   deleteInvoice,
   deleteInvoiceItem,
+  duplicateInvoice,
   setInvoiceStatus,
   updateInvoice,
   updateInvoiceItem,
@@ -233,6 +234,17 @@ export default async function InvoicePage({ params }: PageProps<"/o/[orgId]/invo
               )}
             </CardBody>
           </Card>
+
+          {canWrite ? (
+            <ActionForm action={duplicateInvoice} hideSuccess className="space-y-1">
+              <input type="hidden" name="organizationId" value={orgId} />
+              <input type="hidden" name="invoiceId" value={invoice.id} />
+              <SubmitButton variant="secondary" className="w-full" pendingLabel="Copying…">
+                <Icon name="plus" className="h-4 w-4" /> Copy as new invoice
+              </SubmitButton>
+              <InlineFormMessage />
+            </ActionForm>
+          ) : null}
 
           {canWrite && invoice.status === "draft" && invoice.number === null ? (
             <Confirm label="Delete draft…">

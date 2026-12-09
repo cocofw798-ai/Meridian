@@ -205,3 +205,64 @@ export async function deleteInvoice(_prev: ActionState, formData: FormData): Pro
 
   redirect(`/o/${idCheck.data.organizationId}/invoices`);
 }
+
+/**
+ * Copies an invoice and its lines into a new draft, for repeat work and
+ * regular customers. The copy gets its own number and dates when sent.
+ */
+export async function duplicateInvoice(_prev: ActionState, formData: FormData): Promise<ActionState> {
+  await requireUser();
+  const idCheck = ids.safeParse(formValues(formData, ["organizationId", "invoiceId"]));
+  if (!idCheck.success) return errorState("Invalid request.");
+  const { organizationId, invoiceId } = idCheck.data;
+
+  const supabase = await createClient();
+  const [{ data: inv }, { data: items, error: itemsError }] = await Promise.all([
+    supabase
+      .from("invoices")
+      .select("title, customer_name, customer_email, customer_address, notes, contact_id")
+      .eq("organization_id", organizationId)
+      .eq("id", invoiceId)
+      .maybeSingle(),
+    supabase
+      .from("invoice_items")
+      .select("position, description, quantity, unit_price_minor, tax_rate_bp")
+      .eq("organization_id", organizationId)
+      .eq("invoice_id", invoiceId)
+      .order("position")
+      .order("created_at"),
+  ]);
+  if (!inv || itemsError) return errorState("Invoice not found.");
+
+  const { data: copy, error } = await supabase
+    .from("invoices")
+    .insert({
+      organization_id: organizationId,
+      title: inv.title,
+      customer_name: inv.customer_name,
+      customer_email: inv.customer_email,
+      customer_address: inv.customer_address,
+      notes: inv.notes,
+      contact_id: inv.contact_id,
+    })
+    .select("id")
+    .single();
+  if (error || !copy) return errorState(friendlyDbError(error));
+
+  if (items.length > 0) {
+    const { error: copyError } = await supabase.from("invoice_items").insert(
+      items.map((i) => ({
+        organization_id: organizationId,
+        invoice_id: copy.id,
+        position: i.position,
+        description: i.description,
+        quantity: Number(i.quantity),
+        unit_price_minor: i.unit_price_minor,
+        tax_rate_bp: i.tax_rate_bp,
+      })),
+    );
+    if (copyError) return errorState(friendlyDbError(copyError));
+  }
+
+  redirect(`/o/${organizationId}/invoices/${copy.id}`);
+}
