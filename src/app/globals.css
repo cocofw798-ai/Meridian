@@ -252,6 +252,84 @@
   color-scheme: dark;
 }
 
+[data-theme="espresso"] {
+  --color-primary: #c8f03c;
+  --color-primary-ink: #15100c;
+  --color-primary-hover: #d8f76a;
+  --color-brand-50: #1d1e10;
+  --color-brand-100: #282c13;
+  --color-brand-200: #3b4318;
+  --color-brand-300: #59661f;
+  --color-brand-400: #94b02b;
+  --color-brand-500: #c8f03c;
+  --color-brand-600: #c8f03c;
+  --color-brand-700: #dcf77f;
+  --color-brand-800: #e8faa8;
+  --color-brand-900: #f2fcd0;
+  --color-saffron-50: #2c2519;
+  --color-saffron-100: #43351e;
+  --color-saffron-200: #695026;
+  --color-saffron-300: #977230;
+  --color-saffron-400: #cb973b;
+  --color-saffron-500: #f5b544;
+  --color-saffron-600: #f5b544;
+  --color-saffron-700: #f8cf85;
+  --color-saffron-800: #fadeab;
+  --color-saffron-900: #fceacb;
+  --color-clay-50: #2d1c1c;
+  --color-clay-100: #462723;
+  --color-clay-200: #6d392e;
+  --color-clay-300: #9d4e3d;
+  --color-clay-400: #d3664c;
+  --color-clay-500: #ff7a59;
+  --color-clay-600: #ff7a59;
+  --color-clay-700: #ffa993;
+  --color-clay-800: #ffc3b4;
+  --color-clay-900: #ffdad1;
+  --color-plum-50: #10222a;
+  --color-plum-100: #16323b;
+  --color-plum-200: #1f4a56;
+  --color-plum-300: #2b6b7a;
+  --color-plum-400: #3fa3b3;
+  --color-plum-500: #5ad7e0;
+  --color-plum-600: #5ad7e0;
+  --color-plum-700: #8ee5eb;
+  --color-plum-800: #b2eef2;
+  --color-plum-900: #d3f6f8;
+  --color-brick-50: #2b171b;
+  --color-brick-100: #421e21;
+  --color-brick-200: #67292c;
+  --color-brick-300: #943638;
+  --color-brick-400: #c74646;
+  --color-brick-500: #f05252;
+  --color-brick-600: #f05252;
+  --color-brick-700: #f58f8f;
+  --color-brick-800: #f8b1b1;
+  --color-brick-900: #fbcfcf;
+  --color-canvas: #15100c;
+  --color-surface: #1d1612;
+  --color-muted: #271e18;
+  --color-line: #362a22;
+  --color-ink: #f1e4d1;
+  --color-ink-soft: #b9a48f;
+  --color-ink-faint: #7f6c5c;
+  --color-chrome: #0e0a08;
+  --color-chrome-2: #1a130f;
+  --color-chrome-line: #30251e;
+  --color-chrome-ink: #f1e4d1;
+  --color-chrome-soft: #a8937e;
+  --shadow-card: 0 0 0 1px rgb(241 228 209 / 0.02);
+  --shadow-raised: 0 24px 50px -24px rgb(0 0 0 / 0.85), 0 0 0 1px rgb(200 240 60 / 0.08);
+  --theme-display: var(--font-space-grotesk), system-ui, sans-serif;
+  --theme-body: var(--font-inter-tight), system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains), ui-monospace, monospace;
+  --radius-lg: 0.25rem;
+  --radius-xl: 0.375rem;
+  --radius-2xl: 0.5rem;
+  --radius-3xl: 0.625rem;
+  color-scheme: dark;
+}
+
 [data-theme="ocean"] {
   --color-primary: #3b5bdb;
   --color-primary-ink: #ffffff;
@@ -437,6 +515,83 @@
 @keyframes mesh {
   0%, 100% { background-position: 0% 50%; }
   50% { background-position: 100% 50%; }
+}
+
+/* Espresso: dark roast, crema type, one neon signal; terminal details. */
+[data-theme="espresso"] body {
+  background-image:
+    radial-gradient(80% 45% at 50% -8%, rgb(217 138 78 / 0.16), transparent 70%),
+    linear-gradient(rgb(241 228 209 / 0.028) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(241 228 209 / 0.028) 1px, transparent 1px);
+  background-size: auto, 32px 32px, 32px 32px;
+  background-attachment: fixed;
+}
+[data-theme="espresso"] h1, [data-theme="espresso"] .font-display { font-weight: 500; letter-spacing: -0.04em; }
+[data-theme="espresso"] h1 { animation: glitch-in 0.7s steps(1, end) both; }
+[data-theme="espresso"] h1::after {
+  content: "_";
+  margin-left: 0.06em;
+  color: var(--color-primary);
+  animation: blink 1.1s steps(1, end) infinite;
+}
+[data-theme="espresso"] .uppercase { font-family: var(--font-mono); font-weight: 500; }
+[data-theme="espresso"] ::selection { background: #c8f03c; color: #15100c; }
+[data-theme="espresso"] .hero-panel {
+  --c: rgb(200 240 60 / 0.9);
+  background:
+    linear-gradient(var(--c), var(--c)) top left / 14px 1.5px no-repeat,
+    linear-gradient(var(--c), var(--c)) top left / 1.5px 14px no-repeat,
+    linear-gradient(var(--c), var(--c)) top right / 14px 1.5px no-repeat,
+    linear-gradient(var(--c), var(--c)) top right / 1.5px 14px no-repeat,
+    linear-gradient(var(--c), var(--c)) bottom left / 14px 1.5px no-repeat,
+    linear-gradient(var(--c), var(--c)) bottom left / 1.5px 14px no-repeat,
+    linear-gradient(var(--c), var(--c)) bottom right / 14px 1.5px no-repeat,
+    linear-gradient(var(--c), var(--c)) bottom right / 1.5px 14px no-repeat,
+    linear-gradient(180deg, transparent 0%, rgb(200 240 60 / 0.07) 50%, transparent 100%) 0 -100% / 100% 40% no-repeat,
+    repeating-linear-gradient(0deg, rgb(241 228 209 / 0.025) 0 1px, transparent 1px 3px),
+    radial-gradient(70% 90% at 100% 0%, rgb(217 138 78 / 0.22), transparent 65%),
+    var(--color-chrome);
+  animation: scan 6s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+  box-shadow: inset 0 0 0 1px rgb(241 228 209 / 0.07);
+}
+/* The band behind customer pages keeps only the glow. */
+[data-theme="espresso"] .hero-panel.absolute {
+  background: radial-gradient(70% 90% at 100% 0%, rgb(217 138 78 / 0.22), transparent 65%), var(--color-chrome);
+  animation: none;
+}
+/* Brand-coloured blocks are neon here, so their text turns dark. */
+[data-theme="espresso"] :is(.bg-brand-500, .bg-brand-600, .from-brand-600),
+[data-theme="espresso"] :is(.bg-brand-500, .bg-brand-600, .from-brand-600) :is(.text-white, [class*="text-white/"]) { color: #15100c; }
+/* Juicy, springy motion. */
+[data-theme="espresso"] .animate-enter, [data-theme="espresso"] .animate-enter-scale { animation-timing-function: cubic-bezier(0.34, 1.56, 0.64, 1); }
+[data-theme="espresso"] :is(button, a[class*="rounded"]) { transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1), background-color 0.2s, border-color 0.2s, color 0.2s; }
+[data-theme="espresso"] :is(button, a[class*="rounded"]):active { transform: scale(0.95); }
+
+@keyframes scan {
+  0% { background-position: top left, top left, top right, top right, bottom left, bottom left, bottom right, bottom right, 0 -60%, 0 0, 0 0, 0 0; }
+  60%, 100% { background-position: top left, top left, top right, top right, bottom left, bottom left, bottom right, bottom right, 0 160%, 0 0, 0 0, 0 0; }
+}
+@keyframes blink { 50% { opacity: 0; } }
+@keyframes glitch-in {
+  0% { opacity: 0; transform: translateX(-3px); text-shadow: 3px 0 #c8f03c, -3px 0 #d98a4e; }
+  15% { opacity: 1; transform: translateX(2px); text-shadow: -2px 0 #c8f03c, 2px 0 #d98a4e; }
+  30% { transform: none; text-shadow: 1px 0 #c8f03c, -1px 0 #d98a4e; clip-path: inset(0 0 45% 0); }
+  45% { clip-path: none; text-shadow: none; }
+  60% { transform: translateX(1px); text-shadow: -1px 0 #c8f03c; }
+  75%, 100% { transform: none; text-shadow: none; }
+}
+
+/* Opening screen ("by coco"): mark pops in, then everything fades away. */
+[data-intro="off"] .intro { display: none; }
+.intro { animation: intro-out 0.5s 1.5s cubic-bezier(0.4, 0, 0.2, 1) forwards; }
+.intro-mark { animation: intro-pop 0.7s 0.1s cubic-bezier(0.34, 1.56, 0.64, 1) both; }
+.intro-by { animation: enter 0.6s 0.55s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+@keyframes intro-pop {
+  from { opacity: 0; transform: scale(0.8) translateY(8px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes intro-out {
+  to { opacity: 0; visibility: hidden; }
 }
 
 

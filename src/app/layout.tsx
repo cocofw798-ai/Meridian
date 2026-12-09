@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
-import { DM_Sans, Fraunces, Inter_Tight, Manrope, Space_Grotesk } from "next/font/google";
+import { DM_Sans, Fraunces, Inter_Tight, JetBrains_Mono, Manrope, Space_Grotesk } from "next/font/google";
+import { Intro } from "@/components/intro";
 import { THEME_BOOT_SCRIPT } from "@/lib/themes";
 import "./globals.css";
 
@@ -8,6 +9,7 @@ const body = DM_Sans({ subsets: ["latin"], variable: "--font-body", display: "sw
 // Fonts of the other styles: loaded only when a style uses them.
 const interTight = Inter_Tight({ subsets: ["latin"], variable: "--font-inter-tight", display: "swap", preload: false });
 const manrope = Manrope({ subsets: ["latin"], variable: "--font-manrope", display: "swap", preload: false });
+const jetbrains = JetBrains_Mono({ subsets: ["latin"], variable: "--font-jetbrains", display: "swap", preload: false });
 const spaceGrotesk = Space_Grotesk({ subsets: ["latin"], variable: "--font-space-grotesk", display: "swap", preload: false });
 
 const SITE_URL = (
@@ -44,12 +46,15 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html
       lang="en"
       suppressHydrationWarning
-      className={`h-full antialiased ${display.variable} ${body.variable} ${interTight.variable} ${manrope.variable} ${spaceGrotesk.variable}`}
+      className={`h-full antialiased ${display.variable} ${body.variable} ${interTight.variable} ${manrope.variable} ${spaceGrotesk.variable} ${jetbrains.variable}`}
     >
       <head>
         <script dangerouslySetInnerHTML={{ __html: THEME_BOOT_SCRIPT }} />
       </head>
-      <body className="min-h-full">{children}</body>
+      <body className="min-h-full">
+        <Intro />
+        {children}
+      </body>
     </html>
   );
 }
