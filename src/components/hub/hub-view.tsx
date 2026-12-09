@@ -84,6 +84,8 @@ function followUpReason(f: FollowUp, tz: string): string {
     const days = Math.max(1, Math.floor((Date.now() - new Date(f.since).getTime()) / 86_400_000));
     return `Payment ${plural(days, "day", "days")} late`;
   }
+  if (f.expiry?.expired) return `Expired ${f.expiry.label}. Renew and resend`;
+  if (f.expiry) return `Expires ${f.expiry.label}${f.viewCount > 0 ? ` · opened ${f.viewCount === 1 ? "once" : `${f.viewCount}×`}` : ""}`;
   if (f.viewCount > 0 && f.lastViewedAt) return `Opened ${f.viewCount === 1 ? "once" : `${f.viewCount}×`}, last ${relativeTime(f.lastViewedAt, tz)}. No answer yet`;
   return `Sent ${relativeTime(f.since, tz)}, not opened yet`;
 }
@@ -253,14 +255,16 @@ export function HubView({ data: d }: { data: HubData }) {
                       {f.customerName}{" "}
                       <span className="font-normal text-ink-faint">· {f.kind === "quote" ? quoteNumber(f.number ?? 0) : invoiceNumber(f.number)}</span>
                     </Link>
-                    <span className={cn("block truncate text-sm", f.kind === "invoice" && !asked ? "text-brick-700" : "text-ink-soft")}>
+                    <span className={cn("block truncate text-sm", (f.kind === "invoice" && !asked) || f.expiry ? "text-brick-700" : "text-ink-soft")}>
                       {followUpReason(f, d.timeZone)}
                     </span>
                   </span>
                   <span className="relative flex shrink-0 flex-col items-end gap-1">
                     <span className="font-semibold tabular-nums">{formatMoney(f.totalMinor, f.currencyCode, { compact: true })}</span>
-                    {asked || !f.reminder ? (
+                    {asked ? (
                       <span className="text-xs font-semibold text-brand-700">Reply →</span>
+                    ) : !f.reminder ? (
+                      <span className="text-xs font-semibold text-brand-700">Open →</span>
                     ) : (
                       <RemindLink orgId={d.orgId} kind={f.kind} id={f.id} phone={f.phone} message={f.reminder} />
                     )}

@@ -157,3 +157,11 @@ export async function getPublicLogo(publicKey: string): Promise<string | null> {
   if (error || typeof data !== "string" || !LOGO_PATTERN.test(data)) return null;
   return data;
 }
+
+/** Whether the organization has a logo (without loading the image). */
+export async function hasLogo(orgId: string): Promise<boolean> {
+  await getOrganizationContext(orgId);
+  const supabase = await createClient();
+  const { data, error } = await supabase.from("organizations").select("id").eq("id", orgId).not("logo", "is", null).maybeSingle();
+  return !error && data !== null;
+}

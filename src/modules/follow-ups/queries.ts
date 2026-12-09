@@ -21,14 +21,34 @@ export type FollowUp = {
   question: string | null;
   /** The customer's phone, when a contact or lead has one. */
   phone: string | null;
-  /** A ready-to-send reminder with the document link. Null for questions. */
+  /** A ready-to-send reminder with the document link. Null for questions and expired quotes. */
   reminder: string | null;
+  /** For quotes with a "valid until" date that is close or past. */
+  expiry: { label: string; expired: boolean } | null;
 };
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 const QUOTE_WAIT_MS = 2 * DAY_MS;
 /** After a reminder, leave the customer alone this long before asking again. */
 const SNOOZE_MS = 3 * DAY_MS;
+/** Quotes this close to their "valid until" date are worth a nudge right away. */
+const EXPIRY_WARN_DAYS = 3;
+
+function daysBetween(fromDate: string, toDate: string): number {
+  return Math.round((Date.parse(`${toDate}T12:00:00Z`) - Date.parse(`${fromDate}T12:00:00Z`)) / DAY_MS);
+}
+
+function longDate(date: string): string {
+  return new Date(`${date}T12:00:00Z`).toLocaleDateString("en", { weekday: "long", day: "numeric", month: "long", timeZone: "UTC" });
+}
+
+/** "today", "tomorrow", "Friday" or "12 Dec", for a date compared with today. */
+function expiryLabel(date: string, days: number): string {
+  if (days === 0) return "today";
+  if (days === 1) return "tomorrow";
+  if (days > 1 && days < 7) return new Date(`${date}T12:00:00Z`).toLocaleDateString("en", { weekday: "long", timeZone: "UTC" });
+  return new Date(`${date}T12:00:00Z`).toLocaleDateString("en", { day: "numeric", month: "short", timeZone: "UTC" });
+}
 
 type Supabase = Awaited<ReturnType<typeof createClient>>;
 
@@ -83,6 +103,7 @@ async function unansweredQuestions(supabase: Supabase, orgId: string): Promise<F
         question: m.body,
         phone: null,
         reminder: null,
+        expiry: null,
       };
     })
     .sort((a, b) => b.since.localeCompare(a.since));
@@ -132,7 +153,7 @@ export async function listFollowUps(orgId: string): Promise<FollowUp[]> {
     unansweredQuestions(supabase, orgId),
     supabase
       .from("quotes")
-      .select("id, number, title, customer_name, total_minor, currency_code, sent_at, view_count, last_viewed_at, public_key, contact_id, lead_id")
+      .select("id, number, title, customer_name, total_minor, currency_code, sent_at, valid_until, view_count, last_viewed_at, public_key, contact_id, lead_id")
       .eq("organization_id", orgId)
       .eq("status", "sent")
       .order("sent_at", { ascending: true })
@@ -149,10 +170,18 @@ export async function listFollowUps(orgId: string): Promise<FollowUp[]> {
   if (quotes.error || invoices.error) throw new Error("Could not load follow-ups");
 
   const now = Date.now();
+  const today = todayIn(organization.timezone);
   const asked = new Set(questions.map((f) => f.id));
+  const daysLeft = (r: { valid_until: string | null }) => (r.valid_until ? daysBetween(today, r.valid_until) : null);
   const waitingQuotes = quotes.data
     .filter((r) => !asked.has(r.id))
-    .filter((r) => r.sent_at && (r.view_count > 0 || now - new Date(r.sent_at).getTime() >= QUOTE_WAIT_MS));
+    .filter((r) => {
+      const left = daysLeft(r);
+      if (left !== null && left <= EXPIRY_WARN_DAYS) return true;
+      return r.sent_at && (r.view_count > 0 || now - new Date(r.sent_at).getTime() >= QUOTE_WAIT_MS);
+    })
+    // Expiring soon first: those are the ones that slip away.
+    .sort((a, b) => Number((daysLeft(b) ?? 99) <= EXPIRY_WARN_DAYS) - Number((daysLeft(a) ?? 99) <= EXPIRY_WARN_DAYS));
 
   const [snoozedQuotes, snoozedInvoices, phoneById] = await Promise.all([
     recentlyReminded(supabase, "quotes", orgId, waitingQuotes.map((r) => r.id)),
@@ -166,25 +195,39 @@ export async function listFollowUps(orgId: string): Promise<FollowUp[]> {
   ]);
 
   const q: FollowUp[] = waitingQuotes
-    .filter((r) => !snoozedQuotes.has(r.id))
-    .map((r) => ({
-      kind: "quote",
-      id: r.id,
-      number: r.number,
-      title: r.title,
-      customerName: r.customer_name,
-      totalMinor: r.total_minor,
-      currencyCode: r.currency_code,
-      since: r.sent_at as string,
-      viewCount: r.view_count,
-      lastViewedAt: r.last_viewed_at,
-      question: null,
-      phone: (r.contact_id && phoneById.get(r.contact_id)) || (r.lead_id && phoneById.get(r.lead_id)) || null,
-      reminder:
-        `Hi ${firstName(r.customer_name)}, just checking in about the quote for "${r.title}". ` +
-        `You can see it and accept it here: ${env.siteUrl}/q/${r.public_key}\n\n` +
-        `Happy to answer any questions.\n${organization.name}`,
-    }));
+    .filter((r) => {
+      const left = daysLeft(r);
+      // An expired quote still needs attention (a new date), whatever the snooze.
+      return (left !== null && left < 0) || !snoozedQuotes.has(r.id);
+    })
+    .map((r) => {
+      const left = daysLeft(r);
+      const expired = left !== null && left < 0;
+      const expiring = left !== null && left >= 0 && left <= EXPIRY_WARN_DAYS;
+      const link = `${env.siteUrl}/q/${r.public_key}`;
+      return {
+        kind: "quote",
+        id: r.id,
+        number: r.number,
+        title: r.title,
+        customerName: r.customer_name,
+        totalMinor: r.total_minor,
+        currencyCode: r.currency_code,
+        since: r.sent_at ?? new Date(now).toISOString(),
+        viewCount: r.view_count,
+        lastViewedAt: r.last_viewed_at,
+        question: null,
+        phone: (r.contact_id && phoneById.get(r.contact_id)) || (r.lead_id && phoneById.get(r.lead_id)) || null,
+        reminder: expired
+          ? null
+          : expiring && r.valid_until
+            ? `Hi ${firstName(r.customer_name)}, a quick reminder that the quote for "${r.title}" is valid until ${longDate(r.valid_until)}. ` +
+              `You can see it and accept it here: ${link}\n\nHappy to answer any questions.\n${organization.name}`
+            : `Hi ${firstName(r.customer_name)}, just checking in about the quote for "${r.title}". ` +
+              `You can see it and accept it here: ${link}\n\nHappy to answer any questions.\n${organization.name}`,
+        expiry: r.valid_until && (expired || expiring) ? { label: expiryLabel(r.valid_until, left ?? 0), expired } : null,
+      };
+    });
 
   const i: FollowUp[] = invoices.data
     .filter((r) => !snoozedInvoices.has(r.id))
@@ -202,6 +245,7 @@ export async function listFollowUps(orgId: string): Promise<FollowUp[]> {
         viewCount: r.view_count,
         lastViewedAt: r.last_viewed_at,
         question: null,
+        expiry: null,
         phone: (r.contact_id && phoneById.get(r.contact_id)) || null,
         reminder:
           `Hi ${firstName(r.customer_name)}, a friendly reminder that invoice ${invoiceNumber(r.number)} ` +

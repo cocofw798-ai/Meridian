@@ -79,6 +79,7 @@ export function demoHubData(
             question: "Can the tiles be matte instead of glossy?",
             phone: null,
             reminder: null,
+            expiry: null,
           },
           {
             kind: "invoice",
@@ -94,6 +95,7 @@ export function demoHubData(
             question: null,
             phone: null,
             reminder: "Hi Tom, a friendly reminder about invoice INV-0012.",
+            expiry: null,
           },
           {
             kind: "quote",
@@ -108,7 +110,8 @@ export function demoHubData(
             lastViewedAt: null,
             question: null,
             phone: null,
-            reminder: "Hi Ahmed, just checking in about the quote for your new fence.",
+            reminder: "Hi Ahmed, a quick reminder that the quote for your new fence is valid until tomorrow.",
+            expiry: { label: "tomorrow", expired: false },
           },
         ],
     newLeads: empty
@@ -240,6 +243,7 @@ export function demoHubData(
         label: "Add your business details",
         icon: "shield",
       },
+      { done: false, href: "#", label: "Add your logo", icon: "sparkles" },
       {
         done: !empty,
         href: "#",

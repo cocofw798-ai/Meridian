@@ -7,14 +7,14 @@ import { getInquiryForm } from "@/modules/inquiry-forms/queries";
 import { getInvoiceSummary } from "@/modules/invoices/queries";
 import { countLeadsByStatus, listLeads } from "@/modules/leads/queries";
 import { listMembers } from "@/modules/members/queries";
-import { getBusinessDetails, getMonthlyGoal, getOrganizationContext, getPaymentSettings } from "@/modules/organizations/queries";
+import { getBusinessDetails, getMonthlyGoal, getOrganizationContext, getPaymentSettings, hasLogo } from "@/modules/organizations/queries";
 import { getQuoteSummary, listQuotes, wonByMonth } from "@/modules/quotes/queries";
 import { hasSampleData } from "@/modules/sample-data/queries";
 
 export default async function HomePage({ params }: PageProps<"/o/[orgId]">) {
   const { orgId } = await params;
   const { organization, role, userId } = await getOrganizationContext(orgId);
-  const [contactCount, members, leadCounts, openLeads, form, quotes, recentQuotes, invoices, payment, sample, followUps, business, goalMinor, months] =
+  const [contactCount, members, leadCounts, openLeads, form, quotes, recentQuotes, invoices, payment, sample, followUps, business, goalMinor, months, logo] =
     await Promise.all([
       countContacts(orgId),
       listMembers(orgId),
@@ -30,6 +30,7 @@ export default async function HomePage({ params }: PageProps<"/o/[orgId]">) {
       getBusinessDetails(orgId),
       getMonthlyGoal(orgId),
       wonByMonth(orgId),
+      hasLogo(orgId),
     ]);
 
   const tz = organization.timezone;
@@ -46,6 +47,7 @@ export default async function HomePage({ params }: PageProps<"/o/[orgId]">) {
     { done: Boolean(form?.enabled), href: `/o/${orgId}/leads`, label: "Turn on your inquiry form", icon: "link", show: can.manageInquiryForm(role) },
     { done: recentQuotes.some((q) => q.status !== "draft"), href: `/o/${orgId}/quotes/new`, label: "Send your first quote", icon: "send", show: can.writeQuotes(role) },
     { done: Boolean(business.address), href: `/o/${orgId}/settings#business`, label: "Add your business details", icon: "shield", show: can.editSettings(role) },
+    { done: logo, href: `/o/${orgId}/settings#logo`, label: "Add your logo", icon: "sparkles", show: can.editSettings(role) },
     { done: Boolean(payment.details), href: `/o/${orgId}/settings#payments`, label: "Add your payment details", icon: "receipt", show: can.editSettings(role) },
     { done: contactCount > 0, href: `/o/${orgId}/customers/new`, label: "Add a customer", icon: "customers", show: can.writeContacts(role) },
     { done: members.length > 1, href: `/o/${orgId}/members`, label: "Invite a teammate", icon: "team", show: can.manageMembers(role) },
