@@ -11,7 +11,7 @@ const base =
   "active:scale-[.98] disabled:cursor-not-allowed disabled:opacity-60 select-none whitespace-nowrap";
 
 const variants: Record<Variant, string> = {
-  primary: "bg-chrome text-white shadow-sm hover:bg-black",
+  primary: "bg-primary text-primary-ink shadow-sm hover:bg-primary-hover",
   secondary: "border border-line bg-surface text-ink shadow-card hover:bg-muted",
   ghost: "text-ink-soft hover:bg-muted hover:text-ink",
   danger: "border border-red-200 bg-surface text-red-700 hover:bg-red-50",

@@ -104,7 +104,7 @@ export function HubView({ data: d }: { data: HubData }) {
       </header>
 
       {/* This month, against the goal */}
-      <section className="animate-enter relative mt-5 overflow-hidden rounded-2xl bg-chrome p-5 text-chrome-ink sm:p-6" style={stagger(1)}>
+      <section className="hero-panel animate-enter relative mt-5 overflow-hidden rounded-2xl bg-chrome p-5 text-chrome-ink sm:p-6" style={stagger(1)}>
         <div className="flex items-start justify-between gap-4">
           <div className="min-w-0">
             <p className="text-xs font-medium tracking-[0.12em] text-chrome-soft uppercase">Won this month</p>
@@ -130,7 +130,7 @@ export function HubView({ data: d }: { data: HubData }) {
                 href={a.href}
                 className={cn(
                   "flex min-h-11 items-center gap-2 rounded-xl px-3.5 text-sm font-medium whitespace-nowrap transition-colors",
-                  i === 0 ? "bg-brand-700 text-white hover:bg-brand-800" : "border border-line bg-surface text-ink hover:bg-muted",
+                  i === 0 ? "bg-primary text-primary-ink hover:bg-primary-hover" : "border border-line bg-surface text-ink hover:bg-muted",
                 )}
               >
                 <Icon name={a.icon} className={cn("h-4 w-4", i === 0 ? "text-brand-100" : "text-ink-soft")} />

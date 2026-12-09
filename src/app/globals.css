@@ -141,6 +141,9 @@
   --color-emerald-800: var(--color-brand-800);
   --color-emerald-900: var(--color-brand-900);
 
+  --color-primary: #171614;
+  --color-primary-ink: #ffffff;
+  --color-primary-hover: #000000;
   --color-chrome: #171614;
   --color-chrome-2: #22201d;
   --color-chrome-line: #34312c;
@@ -162,9 +165,280 @@
 }
 
 @theme inline {
-  --font-sans: var(--font-body), ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  --font-display: var(--font-fraunces), Georgia, "Times New Roman", serif;
+  --font-sans: var(--theme-body);
+  --font-display: var(--theme-display);
 }
+/* -------------------------------------------------------------------------
+ * Styles. The default ("editorial") is defined above; each data-theme on
+ * <html> swaps colours, type, corners and a little motion. Colour scales
+ * keep their names, so every screen follows without changes.
+ * ---------------------------------------------------------------------- */
+:root {
+  --theme-display: var(--font-fraunces), Georgia, "Times New Roman", serif;
+  --theme-body: var(--font-body), ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+[data-theme="midnight"] {
+  --color-primary: #7c6cf2;
+  --color-primary-ink: #ffffff;
+  --color-primary-hover: #8d7ff5;
+  --color-brand-50: #1b1a31;
+  --color-brand-100: #262448;
+  --color-brand-200: #38336c;
+  --color-brand-300: #4f4698;
+  --color-brand-400: #685bca;
+  --color-brand-500: #7c6cf2;
+  --color-brand-600: #7c6cf2;
+  --color-brand-700: #aa9ff7;
+  --color-brand-800: #c4bdf9;
+  --color-brand-900: #dad6fb;
+  --color-saffron-50: #2c2519;
+  --color-saffron-100: #43351e;
+  --color-saffron-200: #695026;
+  --color-saffron-300: #977230;
+  --color-saffron-400: #cb973b;
+  --color-saffron-500: #f5b544;
+  --color-saffron-600: #f5b544;
+  --color-saffron-700: #f8cf85;
+  --color-saffron-800: #fadeab;
+  --color-saffron-900: #fceacb;
+  --color-clay-50: #2d1c1c;
+  --color-clay-100: #462723;
+  --color-clay-200: #6d392e;
+  --color-clay-300: #9d4e3d;
+  --color-clay-400: #d3664c;
+  --color-clay-500: #ff7a59;
+  --color-clay-600: #ff7a59;
+  --color-clay-700: #ffa993;
+  --color-clay-800: #ffc3b4;
+  --color-clay-900: #ffdad1;
+  --color-plum-50: #2a1c2b;
+  --color-plum-100: #40273d;
+  --color-plum-200: #63385a;
+  --color-plum-300: #904e7e;
+  --color-plum-400: #c066a6;
+  --color-plum-500: #e879c6;
+  --color-plum-600: #e879c6;
+  --color-plum-700: #f0a8da;
+  --color-plum-800: #f5c3e5;
+  --color-plum-900: #f9d9ef;
+  --color-brick-50: #2b171b;
+  --color-brick-100: #421e21;
+  --color-brick-200: #67292c;
+  --color-brick-300: #943638;
+  --color-brick-400: #c74646;
+  --color-brick-500: #f05252;
+  --color-brick-600: #f05252;
+  --color-brick-700: #f58f8f;
+  --color-brick-800: #f8b1b1;
+  --color-brick-900: #fbcfcf;
+  --color-canvas: #0b0d12;
+  --color-surface: #12151d;
+  --color-muted: #1a1e28;
+  --color-line: #262b37;
+  --color-ink: #eceef4;
+  --color-ink-soft: #a0a7b6;
+  --color-ink-faint: #6c7383;
+  --color-chrome: #171b29;
+  --color-chrome-2: #1f2434;
+  --color-chrome-line: #2c3245;
+  --color-chrome-ink: #f2f3f8;
+  --color-chrome-soft: #9ca3b5;
+  --shadow-card: 0 0 0 1px rgb(255 255 255 / 0.02);
+  --shadow-raised: 0 20px 50px -20px rgb(0 0 0 / 0.8), 0 0 0 1px rgb(255 255 255 / 0.04);
+  --theme-display: var(--font-inter-tight), system-ui, sans-serif;
+  --theme-body: var(--font-inter-tight), system-ui, sans-serif;
+  --radius-xl: 0.875rem;
+  --radius-2xl: 1.125rem;
+  color-scheme: dark;
+}
+
+[data-theme="ocean"] {
+  --color-primary: #3b5bdb;
+  --color-primary-ink: #ffffff;
+  --color-primary-hover: #2f4bc0;
+  --color-brand-50: #eff2fc;
+  --color-brand-100: #e0e5f9;
+  --color-brand-200: #c0cbf3;
+  --color-brand-300: #99aaec;
+  --color-brand-400: #6a82e4;
+  --color-brand-500: #3b5bdb;
+  --color-brand-600: #334ebc;
+  --color-brand-700: #294099;
+  --color-brand-800: #203176;
+  --color-brand-900: #19265c;
+  --color-saffron-50: #fef7eb;
+  --color-saffron-100: #fdf0d6;
+  --color-saffron-200: #fce0ad;
+  --color-saffron-300: #facd7a;
+  --color-saffron-400: #f7b63d;
+  --color-saffron-500: #f59f00;
+  --color-saffron-600: #d38900;
+  --color-saffron-700: #ac6f00;
+  --color-saffron-800: #845600;
+  --color-saffron-900: #674300;
+  --color-clay-50: #fef3eb;
+  --color-clay-100: #fee7d7;
+  --color-clay-200: #fcceb0;
+  --color-clay-300: #fbb07e;
+  --color-clay-400: #f98b43;
+  --color-clay-500: #f76707;
+  --color-clay-600: #d45906;
+  --color-clay-700: #ad4805;
+  --color-clay-800: #853804;
+  --color-clay-900: #682b03;
+  --color-plum-50: #f4f0fd;
+  --color-plum-100: #e8e2fb;
+  --color-plum-200: #d1c4f8;
+  --color-plum-300: #b5a0f3;
+  --color-plum-400: #9274ee;
+  --color-plum-500: #7048e8;
+  --color-plum-600: #603ec8;
+  --color-plum-700: #4e32a2;
+  --color-plum-800: #3c277d;
+  --color-plum-900: #2f1e61;
+  --color-brick-50: #fdefef;
+  --color-brick-100: #fadede;
+  --color-brick-200: #f5bdbd;
+  --color-brick-300: #ef9494;
+  --color-brick-400: #e76262;
+  --color-brick-500: #e03131;
+  --color-brick-600: #c12a2a;
+  --color-brick-700: #9d2222;
+  --color-brick-800: #791a1a;
+  --color-brick-900: #5e1515;
+  --color-canvas: #f5f8fc;
+  --color-surface: #ffffff;
+  --color-muted: #eef2f8;
+  --color-line: #e1e7f0;
+  --color-ink: #0b1f3a;
+  --color-ink-soft: #4f5f78;
+  --color-ink-faint: #8794a8;
+  --color-chrome: #0b1f3a;
+  --color-chrome-2: #13294a;
+  --color-chrome-line: #22395d;
+  --color-chrome-ink: #f3f7fc;
+  --color-chrome-soft: #9fb0c8;
+  --shadow-card: 0 1px 3px rgb(11 31 58 / 0.06);
+  --shadow-raised: 0 18px 40px -16px rgb(11 31 58 / 0.25);
+  --theme-display: var(--font-manrope), system-ui, sans-serif;
+  --theme-body: var(--font-manrope), system-ui, sans-serif;
+  --radius-xl: 0.9rem;
+  --radius-2xl: 1.25rem;
+}
+
+[data-theme="mono"] {
+  --color-primary: #0a0a0a;
+  --color-primary-ink: #ffffff;
+  --color-primary-hover: #ff5a1f;
+  --color-brand-50: #fff2ed;
+  --color-brand-100: #ffe5db;
+  --color-brand-200: #ffcab7;
+  --color-brand-300: #ffa98b;
+  --color-brand-400: #ff8255;
+  --color-brand-500: #ff5a1f;
+  --color-brand-600: #db4d1b;
+  --color-brand-700: #b23f16;
+  --color-brand-800: #8a3111;
+  --color-brand-900: #6b260d;
+  --color-saffron-50: #fff9ed;
+  --color-saffron-100: #fff2db;
+  --color-saffron-200: #ffe6b8;
+  --color-saffron-300: #ffd68b;
+  --color-saffron-400: #ffc356;
+  --color-saffron-500: #ffb020;
+  --color-saffron-600: #db971c;
+  --color-saffron-700: #b27b16;
+  --color-saffron-800: #8a5f11;
+  --color-saffron-900: #6b4a0d;
+  --color-clay-50: #fff2ed;
+  --color-clay-100: #ffe5db;
+  --color-clay-200: #ffcab7;
+  --color-clay-300: #ffa98b;
+  --color-clay-400: #ff8255;
+  --color-clay-500: #ff5a1f;
+  --color-clay-600: #db4d1b;
+  --color-clay-700: #b23f16;
+  --color-clay-800: #8a3111;
+  --color-clay-900: #6b260d;
+  --color-plum-50: #f3f3f3;
+  --color-plum-100: #e7e7e7;
+  --color-plum-200: #d0d0d0;
+  --color-plum-300: #b2b2b2;
+  --color-plum-400: #8f8f8f;
+  --color-plum-500: #6b6b6b;
+  --color-plum-600: #5c5c5c;
+  --color-plum-700: #4b4b4b;
+  --color-plum-800: #3a3a3a;
+  --color-plum-900: #2d2d2d;
+  --color-brick-50: #fdefef;
+  --color-brick-100: #fbdfe0;
+  --color-brick-200: #f7bfc0;
+  --color-brick-300: #f19899;
+  --color-brick-400: #eb686a;
+  --color-brick-500: #e5383b;
+  --color-brick-600: #c53033;
+  --color-brick-700: #a02729;
+  --color-brick-800: #7c1e20;
+  --color-brick-900: #601819;
+  --color-canvas: #fafafa;
+  --color-surface: #ffffff;
+  --color-muted: #f2f2f2;
+  --color-line: #e4e4e4;
+  --color-ink: #0a0a0a;
+  --color-ink-soft: #555555;
+  --color-ink-faint: #8a8a8a;
+  --color-chrome: #0a0a0a;
+  --color-chrome-2: #171717;
+  --color-chrome-line: #2a2a2a;
+  --color-chrome-ink: #fafafa;
+  --color-chrome-soft: #a3a3a3;
+  --shadow-card: none;
+  --shadow-raised: 0 12px 30px -14px rgb(0 0 0 / 0.35);
+  --theme-display: var(--font-space-grotesk), system-ui, sans-serif;
+  --theme-body: var(--font-inter-tight), system-ui, sans-serif;
+  --radius-lg: 0.25rem;
+  --radius-xl: 0.375rem;
+  --radius-2xl: 0.5rem;
+  --radius-3xl: 0.75rem;
+}
+
+[data-theme="midnight"] h1, [data-theme="midnight"] .font-display { font-weight: 600; letter-spacing: -0.035em; }
+[data-theme="ocean"] h1, [data-theme="ocean"] .font-display { font-weight: 700; letter-spacing: -0.035em; }
+[data-theme="mono"] h1, [data-theme="mono"] .font-display { font-weight: 500; letter-spacing: -0.045em; }
+[data-theme="mono"] .animate-enter, [data-theme="mono"] .animate-enter-scale { animation-duration: 0.3s; }
+
+/* Hero panels get each style's signature background. */
+[data-theme="midnight"] .hero-panel {
+  background:
+    radial-gradient(60% 90% at 85% 0%, rgb(124 108 242 / 0.45), transparent 60%),
+    radial-gradient(50% 80% at 0% 100%, rgb(232 121 198 / 0.22), transparent 60%),
+    var(--color-chrome);
+  background-size: 160% 160%;
+  animation: aurora 14s ease-in-out infinite alternate;
+  box-shadow: 0 0 0 1px rgb(255 255 255 / 0.06), 0 30px 60px -30px rgb(124 108 242 / 0.5);
+}
+[data-theme="ocean"] .hero-panel {
+  background: linear-gradient(120deg, #0b1f3a 0%, #1c3d7a 35%, #3b5bdb 60%, #0ca5a0 85%, #0b1f3a 100%);
+  background-size: 300% 300%;
+  animation: mesh 16s ease-in-out infinite;
+}
+[data-theme="mono"] .hero-panel { background: #0a0a0a; border-left: 6px solid var(--color-brand-500); }
+
+/* Midnight: a soft glow behind the whole app. */
+[data-theme="midnight"] body {
+  background-image: radial-gradient(70% 50% at 50% -10%, rgb(124 108 242 / 0.16), transparent 70%);
+  background-attachment: fixed;
+}
+
+@keyframes aurora {
+  from { background-position: 0% 0%; }
+  to { background-position: 100% 100%; }
+}
+@keyframes mesh {
+  0%, 100% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+}
+
 
 html {
   -webkit-text-size-adjust: 100%;

@@ -191,7 +191,7 @@ export default async function QuotePage({ params }: PageProps<"/o/[orgId]/quotes
           ) : null}
 
           {quote.status === "accepted" ? (
-            <section className="animate-enter-scale relative overflow-hidden rounded-2xl bg-gradient-to-br from-brand-500 to-brand-700 p-5 text-white shadow-raised">
+            <section className="animate-enter-scale relative overflow-hidden rounded-2xl bg-gradient-to-br from-brand-600 to-brand-500 p-5 text-white shadow-raised">
               <div aria-hidden className="absolute -top-12 -right-12 h-40 w-40 rounded-full bg-white/20 blur-3xl" />
               <span className="animate-pop relative grid h-12 w-12 place-items-center rounded-full bg-white text-brand-600 shadow-lg">
                 <Icon name="check" className="h-6 w-6" strokeWidth={2.5} />

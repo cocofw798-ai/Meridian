@@ -7,6 +7,7 @@ import { addCatalogItem, deleteCatalogItem } from "@/modules/catalog/actions";
 import { listCatalog } from "@/modules/catalog/queries";
 import { Card, CardBody, CardHeader } from "@/components/ui/card";
 import { PageHeader } from "@/components/ui/page-header";
+import { ThemePicker } from "@/components/theme-picker";
 import { can } from "@/lib/permissions";
 import { createClient } from "@/lib/supabase/server";
 import { updateProfile } from "@/modules/auth/actions";
@@ -36,6 +37,13 @@ export default async function SettingsPage({ params }: PageProps<"/o/[orgId]/set
           </span>
           <Icon name="chevronRight" className="h-4 w-4 text-ink-faint" />
         </Link>
+
+        <Card id="appearance">
+          <CardHeader title="Appearance" description="Try a style. It changes on this device straight away." />
+          <CardBody>
+            <ThemePicker />
+          </CardBody>
+        </Card>
 
         <Card id="business">
           <CardHeader

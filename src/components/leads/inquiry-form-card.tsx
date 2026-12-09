@@ -37,7 +37,7 @@ export function InquiryFormCard({
       </div>
 
       {live && form ? (
-        <div className="relative mt-4 rounded-xl bg-white p-3 text-ink">
+        <div className="relative mt-4 rounded-xl bg-surface p-3 text-ink">
           <CopyField label="Form link" value={`${siteUrl}/f/${form.publicKey}`} />
         </div>
       ) : null}

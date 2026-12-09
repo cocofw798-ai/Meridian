@@ -5,7 +5,7 @@ import { Logo } from "@/components/logo";
 export function PublicShell({ children }: { children: ReactNode }) {
   return (
     <div className="relative min-h-dvh">
-      <div aria-hidden className="absolute inset-x-0 top-0 -z-10 h-64 bg-chrome print:hidden" />
+      <div aria-hidden className="hero-panel absolute inset-x-0 top-0 -z-10 h-64 bg-chrome print:hidden" />
       <main className="px-4 pt-10 pb-12">
         {children}
         <p className="mt-8 flex items-center justify-center gap-2 text-xs text-ink-faint print:hidden">

@@ -5,7 +5,7 @@ export default function AuthLayout({ children }: LayoutProps<"/">) {
   return (
     <div className="min-h-dvh md:grid md:grid-cols-[1fr_minmax(0,560px)]">
       {/* Brand panel: a band on phones, a full column on desktop */}
-      <section className="relative overflow-hidden bg-chrome px-6 pt-8 pb-24 text-chrome-ink md:flex md:flex-col md:justify-between md:p-12">
+      <section className="hero-panel relative overflow-hidden bg-chrome px-6 pt-8 pb-24 text-chrome-ink md:flex md:flex-col md:justify-between md:p-12">
         <Link href="/" className="relative">
           <Logo tone="light" className="text-lg" />
         </Link>

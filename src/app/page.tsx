@@ -33,7 +33,7 @@ function PhoneMock() {
       <div className="animate-float rounded-[2.6rem] border-[7px] border-chrome bg-canvas p-3.5 pt-6 shadow-raised">
         <p className="text-[9px] font-medium tracking-[0.12em] text-ink-faint uppercase">Wednesday 9 December</p>
         <p className="font-display text-[22px] leading-tight">Good morning, Sarah</p>
-        <div className="mt-3 rounded-xl bg-chrome p-3.5 text-chrome-ink">
+        <div className="hero-panel mt-3 rounded-xl bg-chrome p-3.5 text-chrome-ink">
           <p className="text-[9px] tracking-[0.12em] text-chrome-soft uppercase">Won this month</p>
           <p className="font-display text-[28px] leading-none">€6,150</p>
           <div className="mt-3 flex justify-between text-[10px] text-chrome-soft"><span>Goal €8,000</span><span className="text-chrome-ink">77%</span></div>
@@ -148,7 +148,7 @@ export default function HomePage() {
       </section>
 
       {/* Features */}
-      <section className="bg-chrome text-chrome-ink">
+      <section className="hero-panel bg-chrome text-chrome-ink">
         <div className="mx-auto max-w-6xl px-5 py-20 md:py-28">
           <p className="text-xs font-medium tracking-[0.14em] text-saffron-300 uppercase">What you get</p>
           <h2 className="mt-3 max-w-2xl font-display text-4xl leading-tight md:text-5xl">Everything a small team needs to win more work.</h2>
