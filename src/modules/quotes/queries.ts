@@ -231,3 +231,35 @@ export async function getPublicQuote(key: string): Promise<PublicQuote | null> {
   const parsed = publicQuoteSchema.safeParse(data);
   return parsed.success ? parsed.data : null;
 }
+
+export type MonthTotal = { month: string; label: string; totalMinor: number };
+
+/** Accepted quote value per calendar month (organization time zone), oldest first. */
+export async function wonByMonth(orgId: string, months = 6): Promise<MonthTotal[]> {
+  const { organization } = await getOrganizationContext(orgId);
+  const tz = organization.timezone;
+  const monthKey = (d: Date) => d.toLocaleDateString("en-CA", { year: "numeric", month: "2-digit", timeZone: tz });
+  const now = new Date();
+  const keys: MonthTotal[] = [];
+  for (let i = months - 1; i >= 0; i--) {
+    const d = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - i, 15));
+    keys.push({ month: monthKey(d), label: d.toLocaleDateString("en", { month: "short", timeZone: "UTC" }), totalMinor: 0 });
+  }
+  const since = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - months, 1)).toISOString();
+
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("quotes")
+    .select("total_minor, responded_at")
+    .eq("organization_id", orgId)
+    .eq("status", "accepted")
+    .gte("responded_at", since)
+    .limit(2000);
+  if (error) throw new Error("Could not load monthly totals");
+  for (const r of data) {
+    if (!r.responded_at) continue;
+    const k = keys.find((m) => m.month === monthKey(new Date(r.responded_at as string)));
+    if (k) k.totalMinor += r.total_minor;
+  }
+  return keys;
+}

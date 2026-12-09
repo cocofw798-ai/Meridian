@@ -28,96 +28,116 @@ const FEATURES: Array<{ icon: IconName; title: string; body: string }> = [
 ];
 
 const EXAMPLE_EVENTS = [
-  { icon: "leads" as IconName, tone: "bg-sky-400/15 text-sky-300", title: "New inquiry", body: "Sarah K. · Kitchen renovation" },
-  { icon: "send" as IconName, tone: "bg-amber-400/15 text-amber-300", title: "Quote Q-0042 sent", body: "€4,850.00 · via WhatsApp" },
-  { icon: "check" as IconName, tone: "bg-brand-400/20 text-brand-300", title: "Quote accepted", body: "Sarah K. said yes · €4,850.00" },
+  { icon: "leads" as IconName, tone: "bg-clay-100 text-clay-700", title: "New inquiry", body: "Sarah K. · Kitchen tiles" },
+  { icon: "eye" as IconName, tone: "bg-saffron-100 text-saffron-800", title: "Quote opened", body: "Sarah K. is reading Q-0042" },
+  { icon: "check" as IconName, tone: "bg-brand-100 text-brand-700", title: "Quote accepted", body: "€4,850 · just now" },
 ];
+
+const TRADES = ["Tilers", "Painters", "Gardeners", "Photographers", "Cleaners", "Electricians", "Florists", "Plumbers", "Studios", "Carpenters"];
 
 function HeroVisual() {
   return (
-    <div className="relative mx-auto w-full max-w-sm lg:mx-0" aria-label="Example of the Meridian dashboard" role="img">
-      <div className="animate-float rounded-[28px] border border-white/10 bg-chrome-2/90 p-4 shadow-2xl backdrop-blur">
-        <div className="flex items-center justify-between">
-          <span className="text-xs text-chrome-soft">Won this month</span>
-          <span className="rounded-full bg-brand-400/15 px-2 py-0.5 text-[11px] font-medium text-brand-300">Example</span>
+    <div className="relative mx-auto h-[470px] w-full max-w-[340px]" aria-label="Example of Meridian on a phone" role="img">
+      {/* The arch */}
+      <div className="arch absolute inset-x-4 top-0 bottom-0 overflow-hidden bg-chrome shadow-raised">
+        <div aria-hidden className="bg-grid absolute inset-0" />
+        <div aria-hidden className="animate-rise absolute top-9 left-1/2 h-28 w-28 -translate-x-1/2 rounded-full bg-saffron-400">
+          <div className="h-full w-full rounded-full bg-[radial-gradient(circle_at_35%_35%,#fdf6e4bb,transparent_60%)]" />
         </div>
-        <p className="text-gradient mt-1 text-4xl font-semibold tracking-tight tabular-nums">€12,480</p>
-        <div className="mt-4 flex h-20 items-end gap-1.5">
-          {[38, 55, 30, 70, 48, 85, 62, 95].map((h, i) => (
-            <span key={i} className="animate-enter flex-1 rounded-t-md bg-gradient-to-t from-brand-600 to-brand-400" style={{ ...stagger(i + 2), height: `${h}%` }} />
-          ))}
-        </div>
-        <div className="relative mt-4 h-[68px]">
-          {EXAMPLE_EVENTS.map((e, i) => (
-            <div key={e.title} className="animate-slide-cycle absolute inset-0 flex items-center gap-3 rounded-2xl bg-white/5 p-3 ring-1 ring-white/10" style={stagger(i)}>
-              <span className={`grid h-10 w-10 shrink-0 place-items-center rounded-xl ${e.tone}`}>
-                <Icon name={e.icon} className="h-5 w-5" />
-              </span>
-              <span className="min-w-0">
-                <span className="block text-sm font-medium text-white">{e.title}</span>
-                <span className="block truncate text-xs text-chrome-soft">{e.body}</span>
-              </span>
-            </div>
-          ))}
+        <svg aria-hidden viewBox="0 0 300 120" preserveAspectRatio="none" className="absolute inset-x-0 top-[120px] h-24 w-full">
+          <path d="M0 60 C 60 30, 110 40, 160 55 S 250 40, 300 30 V120 H0Z" fill="#d6744f" opacity=".9" />
+          <path d="M0 80 C 70 55, 130 75, 190 70 S 270 60, 300 66 V120 H0Z" fill="#5f8546" />
+        </svg>
+        <div className="absolute inset-x-4 top-[196px] rounded-3xl bg-surface p-4 text-ink">
+          <p className="text-xs text-ink-soft">Won this month</p>
+          <p className="font-display text-4xl font-semibold tabular-nums">€12,480</p>
+          <div className="mt-3 flex h-12 items-end gap-1.5">
+            {[38, 55, 30, 70, 48, 85, 62, 95].map((h, i) => (
+              <span key={i} className={`arch-sm animate-rise flex-1 ${i === 7 ? "bg-brand-500" : "bg-saffron-200"}`} style={{ ...stagger(i + 2), height: `${h}%` }} />
+            ))}
+          </div>
+          <div className="relative mt-3 h-[60px]">
+            {EXAMPLE_EVENTS.map((e, i) => (
+              <div key={e.title} className="animate-slide-cycle absolute inset-0 flex items-center gap-3 rounded-2xl bg-muted p-2.5" style={stagger(i)}>
+                <span className={`blob grid h-10 w-10 shrink-0 place-items-center ${e.tone}`}>
+                  <Icon name={e.icon} className="h-5 w-5" />
+                </span>
+                <span className="min-w-0">
+                  <span className="block text-sm font-semibold">{e.title}</span>
+                  <span className="block truncate text-xs text-ink-soft">{e.body}</span>
+                </span>
+              </div>
+            ))}
+          </div>
         </div>
       </div>
-      <div className="animate-float absolute -bottom-6 -left-6 hidden rounded-2xl border border-white/10 bg-white p-3 text-ink shadow-2xl sm:block [animation-delay:-3s]">
-        <p className="flex items-center gap-2 text-sm font-semibold">
-          <span className="grid h-6 w-6 place-items-center rounded-full bg-brand-500 text-white"><Icon name="check" className="h-3.5 w-3.5" strokeWidth={2.5} /></span>
-          Accepted
-        </p>
-        <p className="mt-0.5 text-xs text-ink-soft">Q-0042 · just now</p>
+      {/* Stickers */}
+      <div className="animate-float absolute top-16 -left-2 rotate-[-8deg] rounded-2xl bg-clay-500 px-3.5 py-2 text-sm font-semibold text-white shadow-raised">
+        New inquiry ✦
+      </div>
+      <div className="animate-float absolute top-44 -right-3 rotate-[7deg] rounded-full bg-saffron-300 px-4 py-2 text-sm font-semibold text-saffron-900 shadow-raised [animation-delay:-2s]">
+        Opened 3×
+      </div>
+      <div className="animate-float blob absolute -right-2 -bottom-6 grid h-24 w-24 place-items-center bg-brand-600 text-center text-xs font-semibold text-white shadow-raised [animation-delay:-4s]">
+        <span><Icon name="check" className="mx-auto mb-0.5 h-5 w-5" strokeWidth={2.5} />Accepted</span>
       </div>
     </div>
   );
 }
 
+function Squiggle({ className }: { className?: string }) {
+  return (
+    <svg aria-hidden viewBox="0 0 200 14" preserveAspectRatio="none" className={className}>
+      <path d="M3 9 C 30 3, 55 13, 85 7 S 140 3, 170 8 S 192 9, 197 6" stroke="currentColor" strokeWidth="3.5" fill="none" strokeLinecap="round" pathLength={1} className="animate-draw" />
+    </svg>
+  );
+}
+
 export default function HomePage() {
   return (
-    <div className="min-h-dvh bg-canvas">
+    <div className="min-h-dvh overflow-x-clip">
       <Suspense>
         <RedirectIfSignedIn />
       </Suspense>
 
       {/* Hero */}
-      <section className="relative overflow-hidden bg-chrome text-white">
-        <div aria-hidden className="bg-grid absolute inset-0 [mask-image:radial-gradient(ellipse_at_top,black,transparent_75%)]" />
-        <div aria-hidden className="animate-drift absolute -top-40 right-[-15%] h-[28rem] w-[28rem] rounded-full bg-brand-500/25 blur-3xl" />
-        <div aria-hidden className="animate-drift absolute -bottom-40 left-[-20%] h-96 w-96 rounded-full bg-emerald-300/10 blur-3xl [animation-delay:-7s]" />
-        <div className="relative mx-auto max-w-6xl px-5 pt-5 pb-20 md:pb-28">
+      <section className="relative">
+        <div aria-hidden className="blob animate-morph absolute -top-32 -right-24 h-96 w-96 bg-saffron-200/60 blur-2xl" />
+        <div aria-hidden className="blob animate-morph absolute top-80 -left-32 h-80 w-80 bg-brand-200/50 blur-2xl [animation-delay:-6s]" />
+        <div className="relative mx-auto max-w-6xl px-5 pt-5 pb-16 md:pb-24">
           <nav className="flex items-center justify-between">
-            <Logo tone="light" className="text-lg" />
+            <Logo />
             <div className="flex items-center gap-2">
-              <ButtonLink href="/login" variant="onDark" size="sm" className="border-transparent">Sign in</ButtonLink>
-              <ButtonLink href="/register" variant="accent" size="sm" className="hidden sm:inline-flex">Start free</ButtonLink>
+              <ButtonLink href="/login" variant="ghost" size="sm">Sign in</ButtonLink>
+              <ButtonLink href="/register" size="sm">Start free</ButtonLink>
             </div>
           </nav>
 
-          <div className="mt-14 grid items-center gap-14 md:mt-20 lg:grid-cols-[1.1fr_1fr]">
+          <div className="mt-12 grid items-center gap-14 md:mt-16 lg:grid-cols-[1.15fr_1fr]">
             <div>
-              <p className="animate-enter inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-3 py-1 text-xs text-chrome-soft">
-                <span className="relative flex h-2 w-2">
-                  <span className="animate-ping-soft absolute inline-flex h-full w-full rounded-full bg-brand-400" />
-                  <span className="relative inline-flex h-2 w-2 rounded-full bg-brand-400" />
-                </span>
-                For trades, studios and service businesses
+              <p className="animate-enter inline-flex items-center gap-2 rounded-full bg-surface px-3.5 py-1.5 text-xs font-medium text-ink-soft shadow-card ring-1 ring-line">
+                <span className="text-clay-500">✦</span> For trades, studios and service businesses
               </p>
-              <h1 className="animate-enter mt-6 text-[2.6rem] leading-[1.05] font-semibold tracking-tight sm:text-6xl" style={stagger(1)}>
-                Turn inquiries into <span className="text-gradient">paid work.</span>
+              <h1 className="animate-enter mt-6 text-[2.9rem] leading-[1.02] font-medium sm:text-7xl" style={stagger(1)}>
+                Turn inquiries into{" "}
+                <span className="relative inline-block italic text-brand-700">
+                  paid work.
+                  <Squiggle className="absolute -bottom-2 left-0 h-3.5 w-full text-saffron-400" />
+                </span>
               </h1>
-              <p className="animate-enter mt-5 max-w-xl text-lg text-chrome-soft" style={stagger(2)}>
-                Catch every lead, send a professional quote in a minute and get a yes straight from your customer&apos;s phone. All in one place your whole team can use.
+              <p className="animate-enter mt-6 max-w-xl text-lg leading-relaxed text-ink-soft" style={stagger(2)}>
+                Catch every lead, send a beautiful quote in a minute and get a yes straight from your customer&apos;s phone. Then turn it into an invoice that gets paid.
               </p>
               <div className="animate-enter mt-8 flex flex-col gap-3 sm:flex-row" style={stagger(3)}>
-                <ButtonLink href="/register" variant="accent" className="min-h-12 px-6 text-base shadow-[0_0_40px_-8px] shadow-brand-500/60">
+                <ButtonLink href="/register" className="min-h-13 px-7 text-base">
                   Get started free <Icon name="arrowRight" className="h-4 w-4" />
                 </ButtonLink>
-                <ButtonLink href="/login" variant="onDark" className="min-h-12 px-6 text-base">I have an account</ButtonLink>
+                <ButtonLink href="/login" variant="secondary" className="min-h-13 px-7 text-base">I have an account</ButtonLink>
               </div>
-              <p className="animate-enter mt-5 flex flex-wrap gap-x-5 gap-y-1 text-sm text-chrome-soft" style={stagger(4)}>
-                <span className="inline-flex items-center gap-1.5"><Icon name="check" className="h-4 w-4 text-brand-400" /> No credit card</span>
-                <span className="inline-flex items-center gap-1.5"><Icon name="check" className="h-4 w-4 text-brand-400" /> Set up in minutes</span>
-                <span className="inline-flex items-center gap-1.5"><Icon name="check" className="h-4 w-4 text-brand-400" /> Works on any phone</span>
+              <p className="animate-enter mt-6 flex flex-wrap gap-x-5 gap-y-1.5 text-sm text-ink-soft" style={stagger(4)}>
+                {["No credit card", "Set up in minutes", "Works on any phone"].map((t) => (
+                  <span key={t} className="inline-flex items-center gap-1.5"><Icon name="check" className="h-4 w-4 text-brand-600" strokeWidth={2.25} /> {t}</span>
+                ))}
               </p>
             </div>
             <div className="animate-enter-scale" style={stagger(3)}>
@@ -127,35 +147,54 @@ export default function HomePage() {
         </div>
       </section>
 
+      {/* Who it's for */}
+      <div className="relative -rotate-1 overflow-hidden bg-brand-700 py-3.5 text-brand-50" aria-label="Made for trades and service businesses">
+        <div className="animate-marquee flex w-max gap-6 font-display text-xl italic">
+          {[...TRADES, ...TRADES].map((t, i) => (
+            <span key={i} className="flex items-center gap-6" aria-hidden={i >= TRADES.length}>
+              {t} <span className="not-italic text-saffron-300">✦</span>
+            </span>
+          ))}
+        </div>
+      </div>
+
       {/* How it works */}
       <section className="mx-auto max-w-6xl px-5 py-16 md:py-24">
-        <p className="text-sm font-semibold text-brand-700">How it works</p>
-        <h2 className="mt-2 max-w-xl text-3xl font-semibold tracking-tight md:text-4xl">From “can you do this?” to “yes, let&apos;s go” in four steps.</h2>
-        <ol className="mt-10 grid gap-4 md:grid-cols-4">
+        <p className="text-sm font-semibold tracking-wide text-clay-600 uppercase">How it works</p>
+        <h2 className="mt-2 max-w-2xl text-4xl leading-tight font-medium md:text-5xl">
+          From <span className="italic">&ldquo;can you do this?&rdquo;</span> to <span className="italic text-brand-700">&ldquo;yes, let&apos;s go&rdquo;</span>.
+        </h2>
+        <ol className="mt-10 grid grid-cols-2 gap-3 sm:gap-5 md:grid-cols-4">
           {STEPS.map((s, i) => (
-            <li key={s.title} className="lift relative rounded-2xl border border-line/80 bg-surface p-5 shadow-card">
-              <span className="flex items-center justify-between">
-                <span className="grid h-11 w-11 place-items-center rounded-xl bg-chrome text-brand-400"><Icon name={s.icon} /></span>
-                <span className="font-mono text-xs text-ink-faint">0{i + 1}</span>
+            <li key={s.title} className="lift arch relative bg-surface px-3 pt-8 pb-5 text-center shadow-card ring-1 ring-line/80 sm:px-5 sm:pt-10 sm:pb-6">
+              <span className={`blob mx-auto grid h-14 w-14 place-items-center sm:h-16 sm:w-16 ${["bg-clay-100 text-clay-700", "bg-plum-100 text-plum-700", "bg-saffron-100 text-saffron-800", "bg-brand-100 text-brand-700"][i]}`}>
+                <Icon name={s.icon} className="h-7 w-7" />
               </span>
-              <h3 className="mt-4 font-semibold">{s.title}</h3>
-              <p className="mt-1 text-sm text-ink-soft">{s.body}</p>
+              <span className="mt-4 block font-display text-sm text-ink-faint italic">Step {i + 1}</span>
+              <h3 className="mt-1 text-lg font-semibold sm:text-xl">{s.title}</h3>
+              <p className="mt-1.5 text-[13px] leading-snug text-ink-soft sm:text-sm sm:leading-relaxed">{s.body}</p>
             </li>
           ))}
         </ol>
       </section>
 
       {/* Features */}
-      <section className="border-y border-line/80 bg-surface">
-        <div className="mx-auto max-w-6xl px-5 py-16 md:py-24">
-          <h2 className="max-w-xl text-3xl font-semibold tracking-tight md:text-4xl">Everything a small team needs to win more work.</h2>
-          <div className="mt-10 grid gap-x-8 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
-            {FEATURES.map((f) => (
+      <section className="relative overflow-hidden bg-chrome text-chrome-ink">
+        <div aria-hidden className="bg-grid absolute inset-0" />
+        <div aria-hidden className="blob animate-morph absolute -right-24 -bottom-24 h-80 w-80 bg-clay-500/20 blur-2xl" />
+        <div className="relative mx-auto max-w-6xl px-5 py-16 md:py-24">
+          <h2 className="max-w-2xl text-4xl leading-tight font-medium md:text-5xl">
+            Everything a small team needs to <span className="italic text-saffron-300">win more work.</span>
+          </h2>
+          <div className="mt-12 grid gap-x-10 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
+            {FEATURES.map((f, i) => (
               <div key={f.title} className="flex gap-4">
-                <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-brand-50 text-brand-700 ring-1 ring-brand-100"><Icon name={f.icon} /></span>
+                <span className={`blob grid h-12 w-12 shrink-0 place-items-center ${["bg-brand-500 text-white", "bg-clay-500 text-white", "bg-saffron-400 text-saffron-900", "bg-plum-500 text-white"][i % 4]}`}>
+                  <Icon name={f.icon} />
+                </span>
                 <div>
-                  <h3 className="font-semibold">{f.title}</h3>
-                  <p className="mt-1 text-sm leading-relaxed text-ink-soft">{f.body}</p>
+                  <h3 className="text-lg font-semibold">{f.title}</h3>
+                  <p className="mt-1 text-sm leading-relaxed text-chrome-soft">{f.body}</p>
                 </div>
               </div>
             ))}
@@ -165,23 +204,23 @@ export default function HomePage() {
 
       {/* CTA */}
       <section className="mx-auto max-w-6xl px-5 py-16 md:py-24">
-        <div className="relative overflow-hidden rounded-3xl bg-chrome px-6 py-12 text-center text-white shadow-raised md:py-16">
-          <div aria-hidden className="bg-grid absolute inset-0" />
-          <div aria-hidden className="animate-drift absolute -top-24 left-1/2 h-72 w-72 -translate-x-1/2 rounded-full bg-brand-500/30 blur-3xl" />
-          <div className="relative">
-            <h2 className="text-3xl font-semibold tracking-tight md:text-4xl">Your next customer is already asking.</h2>
-            <p className="mx-auto mt-3 max-w-md text-chrome-soft">Set up your inquiry form today and send your first quote before lunch.</p>
-            <ButtonLink href="/register" variant="accent" className="mt-8 min-h-12 px-6 text-base">
+        <div className="relative overflow-hidden rounded-[2.5rem] bg-saffron-100 px-6 py-14 text-center ring-1 ring-saffron-200 md:py-20">
+          <div aria-hidden className="animate-spin-slow absolute -top-32 left-1/2 h-64 w-64 -translate-x-1/2 rounded-full bg-[repeating-conic-gradient(var(--color-saffron-300)_0deg_6deg,transparent_6deg_20deg)] opacity-50 [mask-image:radial-gradient(circle,black_45%,transparent_70%)]" />
+          <div aria-hidden className="absolute -top-16 left-1/2 h-32 w-32 -translate-x-1/2 rounded-full bg-saffron-400" />
+          <div className="relative pt-20">
+            <h2 className="text-4xl font-medium md:text-5xl">Your next customer is <span className="italic text-clay-600">already asking.</span></h2>
+            <p className="mx-auto mt-4 max-w-md text-ink-soft">Set up your inquiry form today and send your first quote before lunch.</p>
+            <ButtonLink href="/register" className="mt-8 min-h-13 px-7 text-base">
               Create your free account <Icon name="arrowRight" className="h-4 w-4" />
             </ButtonLink>
           </div>
         </div>
       </section>
 
-      <footer className="border-t border-line/80">
+      <footer className="border-t border-line">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-5 py-6 text-sm text-ink-soft">
           <Logo />
-          <span>Made for small businesses that do great work.</span>
+          <span>Made with care for small businesses that do great work.</span>
         </div>
       </footer>
     </div>

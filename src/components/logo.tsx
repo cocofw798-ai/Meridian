@@ -1,17 +1,23 @@
 import { cn } from "@/lib/cn";
 
-/** Wordmark: a meridian line through a globe. `tone` adapts it to dark chrome. */
+/** Wordmark: the sun at its highest point, under an arch. `tone` adapts it to dark chrome. */
 export function Logo({ className, tone = "dark", markOnly }: { className?: string; tone?: "dark" | "light"; markOnly?: boolean }) {
   return (
-    <span className={cn("inline-flex items-center gap-2 font-semibold tracking-tight", tone === "light" ? "text-white" : "text-ink", className)}>
-      <span className={cn("grid h-7 w-7 place-items-center rounded-lg", tone === "light" ? "bg-white/10" : "bg-chrome")}>
-        <svg viewBox="0 0 24 24" aria-hidden className="h-[18px] w-[18px]" fill="none">
-          <circle cx="12" cy="12" r="8.5" stroke="white" strokeOpacity=".35" strokeWidth="1.5" />
-          <path d="M12 3.5c2.6 2.4 3.9 5.2 3.9 8.5s-1.3 6.1-3.9 8.5" stroke="#34d399" strokeWidth="1.8" strokeLinecap="round" />
-          <path d="M12 3.5v17" stroke="white" strokeWidth="1.5" strokeLinecap="round" />
-        </svg>
+    <span className={cn("inline-flex items-center gap-2 font-display text-[19px] font-semibold tracking-tight", tone === "light" ? "text-chrome-ink" : "text-ink", className)}>
+      <span className={cn("arch-sm grid h-8 w-7 place-items-center", tone === "light" ? "bg-white/10" : "bg-chrome")}>
+        <LogoMark className="h-[20px] w-[20px]" />
       </span>
       {markOnly ? <span className="sr-only">Meridian</span> : "Meridian"}
     </span>
+  );
+}
+
+export function LogoMark({ className }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden className={className} fill="none">
+      <path d="M5.5 19.5V11.5a6.5 6.5 0 0 1 13 0v8" stroke="#f6efe3" strokeOpacity=".55" strokeWidth="1.6" strokeLinecap="round" />
+      <circle cx="12" cy="14" r="3.6" fill="#e3a634" />
+      <path d="M3.5 19.5h17" stroke="#7da061" strokeWidth="1.8" strokeLinecap="round" />
+    </svg>
   );
 }

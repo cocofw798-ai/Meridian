@@ -3,7 +3,7 @@ import { Suspense } from "react";
 import { Parties } from "@/components/documents/parties";
 import { RecordView } from "@/components/documents/record-view";
 import { Icon } from "@/components/icons";
-import { Logo } from "@/components/logo";
+import { Monogram, PublicShell } from "@/components/documents/public-shell";
 import { PrintButton } from "@/components/quotes/respond";
 import { CopyButton } from "@/components/ui/copy-button";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -44,12 +44,15 @@ async function InvoiceDocument({ params }: { params: PageProps<"/i/[key]">["para
   return (
     <article className="mx-auto max-w-2xl">
       <RecordView kind="invoice" publicKey={key} />
-      <header className="animate-enter px-1 text-white print:text-ink">
-        <p className="text-sm text-chrome-soft print:text-ink-soft">Invoice from</p>
-        <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">{inv.organization_name}</h1>
+      <header className="animate-enter flex items-center gap-3.5 px-1 text-chrome-ink print:text-ink">
+        <Monogram name={inv.organization_name} />
+        <div className="min-w-0">
+          <p className="text-sm text-chrome-soft print:text-ink-soft">An invoice from</p>
+          <h1 className="truncate text-[28px] leading-tight font-medium sm:text-4xl">{inv.organization_name}</h1>
+        </div>
       </header>
 
-      <div className="animate-enter-scale mt-6 overflow-hidden rounded-3xl bg-surface shadow-raised print:shadow-none" style={stagger(1)}>
+      <div className="animate-enter-scale mt-8 overflow-hidden rounded-[2rem] bg-surface shadow-raised print:shadow-none" style={stagger(1)}>
         {inv.status === "paid" ? (
           <div className="flex items-center gap-3 bg-brand-500 px-5 py-4 text-white sm:px-7">
             <span className="animate-pop grid h-9 w-9 shrink-0 place-items-center rounded-full bg-white text-brand-600">
@@ -70,16 +73,16 @@ async function InvoiceDocument({ params }: { params: PageProps<"/i/[key]">["para
           <div className="flex flex-wrap items-start justify-between gap-4">
             <div className="min-w-0">
               <p className="font-mono text-xs text-ink-faint">{number}</p>
-              <h2 className="mt-0.5 text-xl font-semibold break-words">{inv.title}</h2>
+              <h2 className="mt-1 text-2xl leading-tight font-medium break-words">{inv.title}</h2>
               <p className="mt-1 text-sm text-ink-soft">For {inv.customer_name}</p>
             </div>
             <div className="text-left sm:text-right">
               <p className="text-xs text-ink-soft">{inv.status === "sent" ? "Amount due" : "Total"}</p>
-              <p className={`text-3xl font-semibold tracking-tight tabular-nums ${inv.status === "void" ? "text-ink-faint line-through" : ""}`}>{total}</p>
+              <p className={`font-display text-4xl font-semibold tabular-nums ${inv.status === "void" ? "text-ink-faint line-through" : ""}`}>{total}</p>
             </div>
           </div>
 
-          <dl className="mt-5 grid grid-cols-2 gap-3 rounded-2xl bg-muted/70 p-4 text-sm">
+          <dl className="mt-5 grid grid-cols-2 gap-3 rounded-2xl bg-saffron-50 p-4 text-sm ring-1 ring-saffron-100">
             <div><dt className="text-ink-soft">Invoice date</dt><dd className="font-medium">{inv.issue_date ? day(inv.issue_date) : "—"}</dd></div>
             <div><dt className="text-ink-soft">Due date</dt><dd className="font-medium">{inv.due_date ? day(inv.due_date) : "—"}</dd></div>
           </dl>
@@ -104,7 +107,7 @@ async function InvoiceDocument({ params }: { params: PageProps<"/i/[key]">["para
           <div className="mt-4 ml-auto max-w-xs space-y-1.5 text-sm">
             <p className="flex justify-between text-ink-soft"><span>Subtotal</span><span className="tabular-nums">{formatMoney(inv.subtotal_minor, cur)}</span></p>
             <p className="flex justify-between text-ink-soft"><span>Tax</span><span className="tabular-nums">{formatMoney(inv.tax_minor, cur)}</span></p>
-            <p className="flex justify-between border-t border-line pt-2 text-lg font-semibold"><span>Total</span><span className="tabular-nums">{total}</span></p>
+            <p className="flex justify-between border-t border-line pt-2 font-display text-xl font-semibold"><span>Total</span><span className="tabular-nums">{total}</span></p>
           </div>
 
           {inv.status === "sent" && inv.payment_details ? (
@@ -137,12 +140,7 @@ async function InvoiceDocument({ params }: { params: PageProps<"/i/[key]">["para
 
 export default function PublicInvoicePage({ params }: PageProps<"/i/[key]">) {
   return (
-    <div className="min-h-dvh">
-      <div aria-hidden className="absolute inset-x-0 top-0 -z-10 h-64 overflow-hidden bg-chrome print:hidden">
-        <div className="bg-grid absolute inset-0" />
-        <div className="animate-drift absolute -top-24 right-[-10%] h-72 w-72 rounded-full bg-brand-500/25 blur-3xl" />
-      </div>
-      <main className="px-4 pt-10 pb-12">
+    <PublicShell>
         <Suspense
           fallback={
             <div className="mx-auto max-w-2xl space-y-4">
@@ -153,10 +151,6 @@ export default function PublicInvoicePage({ params }: PageProps<"/i/[key]">) {
         >
           <InvoiceDocument params={params} />
         </Suspense>
-        <p className="mt-8 flex items-center justify-center gap-2 text-xs text-ink-faint">
-          Sent with <Logo className="text-xs" />
-        </p>
-      </main>
-    </div>
+    </PublicShell>
   );
 }

@@ -6,7 +6,7 @@ type Variant = "primary" | "secondary" | "ghost" | "danger" | "accent" | "onDark
 type Size = "md" | "sm";
 
 const base =
-  "inline-flex items-center justify-center gap-2 rounded-xl font-medium transition " +
+  "inline-flex items-center justify-center gap-2 rounded-full font-medium transition " +
   "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500 " +
   "active:scale-[.98] disabled:cursor-not-allowed disabled:opacity-60 select-none whitespace-nowrap";
 
@@ -15,8 +15,8 @@ const variants: Record<Variant, string> = {
   secondary: "border border-line bg-surface text-ink shadow-card hover:bg-muted",
   ghost: "text-ink-soft hover:bg-muted hover:text-ink",
   danger: "border border-red-200 bg-surface text-red-700 hover:bg-red-50",
-  /** Emerald call to action, for dark backgrounds. */
-  accent: "bg-brand-500 text-chrome shadow-sm hover:bg-brand-400",
+  /** Moss-green call to action. */
+  accent: "bg-brand-600 text-white shadow-sm hover:bg-brand-700",
   /** Quiet outlined button for dark backgrounds. */
   onDark: "border border-white/20 text-white hover:bg-white/10",
 };

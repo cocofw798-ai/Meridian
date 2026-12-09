@@ -1,14 +1,14 @@
 import { cn } from "@/lib/cn";
 
 const TONES = [
-  "bg-emerald-100 text-emerald-800",
-  "bg-sky-100 text-sky-800",
-  "bg-amber-100 text-amber-800",
-  "bg-rose-100 text-rose-800",
-  "bg-violet-100 text-violet-800",
-  "bg-teal-100 text-teal-800",
-  "bg-orange-100 text-orange-800",
-  "bg-indigo-100 text-indigo-800",
+  "bg-brand-100 text-brand-800",
+  "bg-clay-100 text-clay-800",
+  "bg-saffron-100 text-saffron-800",
+  "bg-plum-100 text-plum-800",
+  "bg-brand-200 text-brand-900",
+  "bg-clay-200 text-clay-900",
+  "bg-saffron-200 text-saffron-900",
+  "bg-plum-200 text-plum-900",
 ];
 
 function initials(name: string) {

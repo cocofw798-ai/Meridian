@@ -7,7 +7,11 @@ const PUBLIC_PATHS = ["/", "/login", "/register", "/forgot-password", "/check-em
 /** Path prefixes reachable without signing in (public inquiry forms). */
 const PUBLIC_PREFIXES = ["/f/", "/q/", "/i/"];
 
+/** Design previews with made-up data; they exist only in local development. */
+const DEV_PREFIX = "/dev/";
+
 function isPublic(pathname: string) {
+  if (process.env.NODE_ENV !== "production" && pathname.startsWith(DEV_PREFIX)) return true;
   return PUBLIC_PATHS.includes(pathname) || PUBLIC_PREFIXES.some((p) => pathname.startsWith(p));
 }
 

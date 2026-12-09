@@ -6,7 +6,7 @@ import { Icon, type IconName } from "@/components/icons";
 import { cn } from "@/lib/cn";
 
 const ITEMS: Array<{ key: string; label: string; href: string; icon: IconName }> = [
-  { key: "overview", label: "Overview", href: "", icon: "home" },
+  { key: "overview", label: "Home", href: "", icon: "home" },
   { key: "leads", label: "Leads", href: "/leads", icon: "leads" },
   { key: "quotes", label: "Quotes", href: "/quotes", icon: "quote" },
   { key: "invoices", label: "Invoices", href: "/invoices", icon: "receipt" },
@@ -36,13 +36,13 @@ export function SideNav({ orgId, badges = {} }: { orgId: string; badges?: Record
                 aria-current={active ? "page" : undefined}
                 className={cn(
                   "group flex min-h-10 items-center gap-3 rounded-xl px-3 text-sm font-medium transition-colors",
-                  active ? "bg-white/10 text-white" : "text-chrome-soft hover:bg-white/5 hover:text-white",
+                  active ? "bg-white/10 text-chrome-ink" : "text-chrome-soft hover:bg-white/5 hover:text-chrome-ink",
                 )}
               >
-                <Icon name={item.icon} className={cn("h-[18px] w-[18px]", active && "text-brand-400")} />
+                <Icon name={item.icon} className={cn("h-[18px] w-[18px]", active && "text-saffron-400")} />
                 <span className="flex-1">{item.label}</span>
                 {badges[item.key] ? (
-                  <span className="min-w-5 rounded-full bg-brand-500 px-1.5 text-center text-xs font-semibold text-chrome tabular-nums">{badges[item.key]}</span>
+                  <span className="min-w-5 rounded-full bg-clay-500 px-1.5 text-center text-xs font-semibold text-white tabular-nums">{badges[item.key]}</span>
                 ) : null}
               </Link>
             </li>
@@ -75,10 +75,10 @@ export function BottomNav({ orgId, badges = {} }: { orgId: string; badges?: Reco
                   active ? "text-ink" : "text-ink-faint",
                 )}
               >
-                <span className={cn("relative grid h-7 w-12 place-items-center rounded-full transition-all duration-300", active ? "scale-100 bg-brand-100 text-brand-800" : "scale-95")}>
+                <span className={cn("relative grid h-8 w-14 place-items-center rounded-full transition-all duration-300", active ? "scale-100 bg-chrome text-saffron-300 shadow-sm" : "scale-95")}>
                   <Icon name={item.icon} className="h-5 w-5" />
                   {badges[item.key] ? (
-                    <span className="animate-pop absolute -top-1 right-1 grid h-[18px] min-w-[18px] place-items-center rounded-full bg-red-500 px-1 text-[10px] font-bold text-white ring-2 ring-surface tabular-nums">
+                    <span className="animate-pop absolute -top-1 right-1 grid h-[18px] min-w-[18px] place-items-center rounded-full bg-clay-500 px-1 text-[10px] font-bold text-white ring-2 ring-surface tabular-nums">
                       {badges[item.key] > 9 ? "9+" : badges[item.key]}
                     </span>
                   ) : null}

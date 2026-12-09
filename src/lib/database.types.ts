@@ -225,14 +225,14 @@ isOneToOne: false
                   ]
                 },"organizations": {
                   Row: {
-                    "business_address": string | null,"contact_email": string | null,"contact_phone": string | null,"created_at": string,"currency_code": string,"id": string,"name": string,"payment_details": string | null,"payment_terms_days": number,"tax_id": string | null,"timezone": string,"updated_at": string
+                    "business_address": string | null,"contact_email": string | null,"contact_phone": string | null,"created_at": string,"currency_code": string,"id": string,"monthly_goal_minor": number | null,"name": string,"payment_details": string | null,"payment_terms_days": number,"tax_id": string | null,"timezone": string,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "business_address"?: string | null,"contact_email"?: string | null,"contact_phone"?: string | null,"created_at"?: string,"currency_code"?: string,"id"?: string,"name": string,"payment_details"?: string | null,"payment_terms_days"?: number,"tax_id"?: string | null,"timezone"?: string,"updated_at"?: string
+                    "business_address"?: string | null,"contact_email"?: string | null,"contact_phone"?: string | null,"created_at"?: string,"currency_code"?: string,"id"?: string,"monthly_goal_minor"?: number | null,"name": string,"payment_details"?: string | null,"payment_terms_days"?: number,"tax_id"?: string | null,"timezone"?: string,"updated_at"?: string
                   }
                   Update: {
-                    "business_address"?: string | null,"contact_email"?: string | null,"contact_phone"?: string | null,"created_at"?: string,"currency_code"?: string,"id"?: string,"name"?: string,"payment_details"?: string | null,"payment_terms_days"?: number,"tax_id"?: string | null,"timezone"?: string,"updated_at"?: string
+                    "business_address"?: string | null,"contact_email"?: string | null,"contact_phone"?: string | null,"created_at"?: string,"currency_code"?: string,"id"?: string,"monthly_goal_minor"?: number | null,"name"?: string,"payment_details"?: string | null,"payment_terms_days"?: number,"tax_id"?: string | null,"timezone"?: string,"updated_at"?: string
                   }
                   Relationships: [
                     

@@ -20,9 +20,12 @@ export function formatMoney(minor: number, currency: string, opts: { compact?: b
     return new Intl.NumberFormat("en", {
       style: "currency",
       currency,
+      // Compact (summaries): "€12.8K", or whole amounts like "€6,150" below that.
       ...(opts.compact && Math.abs(major) >= 10000
         ? { notation: "compact", maximumFractionDigits: 1 }
-        : { minimumFractionDigits: digits, maximumFractionDigits: digits }),
+        : opts.compact
+          ? { minimumFractionDigits: 0, maximumFractionDigits: 0 }
+          : { minimumFractionDigits: digits, maximumFractionDigits: digits }),
     }).format(major);
   } catch {
     return `${currency} ${major.toFixed(digits)}`;

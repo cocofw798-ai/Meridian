@@ -7,6 +7,7 @@ import { requireUser } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { errorState, formValues, type ActionState } from "@/lib/action-state";
 import { friendlyDbError } from "@/lib/db-errors";
+import { parseMoney } from "@/lib/money";
 import { businessDetailsInput, organizationInput } from "./schema";
 
 const FIELDS = ["name", "currencyCode", "timezone"];
@@ -130,4 +131,27 @@ export async function updateBusinessDetails(_prev: ActionState, formData: FormDa
 
   refresh();
   return { status: "success", message: "Business details saved." };
+}
+
+export async function setMonthlyGoal(_prev: ActionState, formData: FormData): Promise<ActionState> {
+  await requireUser();
+  const values = formValues(formData, ["organizationId", "goal"]);
+  const orgId = z.uuid().safeParse(values.organizationId);
+  if (!orgId.success) return errorState("Invalid organization.");
+
+  const supabase = await createClient();
+  const { data: org } = await supabase.from("organizations").select("currency_code").eq("id", orgId.data).maybeSingle();
+  if (!org) return errorState("Invalid organization.");
+  const raw = (values.goal ?? "").trim();
+  const goal = raw === "" ? null : parseMoney(raw, org.currency_code);
+  if (raw !== "" && (goal === null || goal <= 0)) {
+    return errorState("Enter an amount, like 5000.", { fieldErrors: { goal: ["Enter an amount, like 5000."] }, values });
+  }
+
+  const { data, error } = await supabase.from("organizations").update({ monthly_goal_minor: goal }).eq("id", orgId.data).select("id");
+  if (error) return errorState(friendlyDbError(error), { values });
+  if (!data?.length) return errorState("Only owners can set the goal.", { values });
+
+  refresh();
+  return { status: "success", message: goal === null ? "Goal removed." : "Goal saved." };
 }

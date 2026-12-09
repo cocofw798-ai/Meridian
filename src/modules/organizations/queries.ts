@@ -108,3 +108,11 @@ export async function getBusinessDetails(orgId: string): Promise<BusinessDetails
   if (error || !data) throw new Error("Could not load business details");
   return { address: data.business_address, taxId: data.tax_id, phone: data.contact_phone, email: data.contact_email };
 }
+
+export async function getMonthlyGoal(orgId: string): Promise<number | null> {
+  await getOrganizationContext(orgId);
+  const supabase = await createClient();
+  const { data, error } = await supabase.from("organizations").select("monthly_goal_minor").eq("id", orgId).maybeSingle();
+  if (error || !data) throw new Error("Could not load goal");
+  return data.monthly_goal_minor;
+}

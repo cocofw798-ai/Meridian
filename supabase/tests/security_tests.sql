@@ -1143,6 +1143,21 @@ select pg_temp.ok((public.get_public_invoice(pg_temp.get('ai_key')) ->> 'custome
   'Business. Public invoice shows the customer address');
 
 -- =============================================================================
+-- Monthly goal
+-- =============================================================================
+select pg_temp.login('aaaaaaaa-0000-4000-8000-000000000001');
+select pg_temp.ok(pg_temp.affected(format($q$update public.organizations set monthly_goal_minor = 500000 where id = %L$q$, pg_temp.get('org_a'))) = 1,
+  'Goal. Owner can set the monthly goal');
+select pg_temp.login('dddddddd-0000-4000-8000-000000000004');
+select pg_temp.ok(pg_temp.affected(format($q$update public.organizations set monthly_goal_minor = 1 where id = %L$q$, pg_temp.get('org_a'))) = 0,
+  'Goal. A member cannot change the goal');
+select pg_temp.ok((select monthly_goal_minor = 500000 from public.organizations where id = pg_temp.get('org_a')::uuid),
+  'Goal. Members can see the goal');
+select pg_temp.login('aaaaaaaa-0000-4000-8000-000000000001');
+select pg_temp.throws(format($q$update public.organizations set monthly_goal_minor = 0 where id = %L$q$, pg_temp.get('org_a')),
+  'Goal. A goal of zero is refused', '%check constraint%');
+
+-- =============================================================================
 -- Summary
 -- =============================================================================
 reset role;
