@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { Icon } from "@/components/icons";
 import { buttonClasses } from "@/components/ui/button";
+import { whatsappUrl } from "@/lib/whatsapp";
 
 /** Ways to get a document link to the customer: copy, WhatsApp, email, share sheet. */
 export function SharePanel({
@@ -19,8 +20,7 @@ export function SharePanel({
   phone: string | null;
 }) {
   const [copied, setCopied] = useState(false);
-  const digits = phone?.replace(/[^\d]/g, "");
-  const whatsapp = `https://wa.me/${digits ?? ""}?text=${encodeURIComponent(message)}`;
+  const whatsapp = whatsappUrl(phone, message);
   const mail = `mailto:${email ?? ""}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(message)}`;
 
   async function copy() {

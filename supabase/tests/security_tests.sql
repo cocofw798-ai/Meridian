@@ -1268,6 +1268,75 @@ select pg_temp.throws(format($q$select public.answer_quote(%L, true, 'X')$q$, pg
 reset role;
 
 -- =============================================================================
+-- Reminders
+-- =============================================================================
+reset role;
+insert into public.quotes (organization_id, title, customer_name) values (pg_temp.get('org_a')::uuid, 'Remind test', 'R');
+select pg_temp.put('rmq', (select id::text from public.quotes where title = 'Remind test'));
+insert into public.quote_items (organization_id, quote_id, description, unit_price_minor)
+values (pg_temp.get('org_a')::uuid, pg_temp.get('rmq')::uuid, 'x', 100);
+
+select pg_temp.login('dddddddd-0000-4000-8000-000000000004');
+select pg_temp.throws(format($q$update public.quotes set reminded_at = now() where id = %L$q$, pg_temp.get('rmq')),
+  'Reminders. A draft cannot be marked as reminded', '%only a sent document%');
+reset role;
+update public.quotes set status = 'sent' where id = pg_temp.get('rmq')::uuid;
+
+select pg_temp.login('dddddddd-0000-4000-8000-000000000004');
+select pg_temp.ok(pg_temp.affected(format($q$update public.quotes set reminded_at = '2000-01-01' where id = %L$q$, pg_temp.get('rmq'))) = 1,
+  'Reminders. A member can mark a sent quote as reminded');
+reset role;
+select pg_temp.ok((select reminded_at = now() from public.quotes where id = pg_temp.get('rmq')::uuid),
+  'Reminders. The database stamps its own time, not the one sent');
+select pg_temp.ok((select count(*) from public.audit_logs where action = 'quote.reminded' and entity_id = pg_temp.get('rmq')::uuid) = 1,
+  'Reminders. A reminder is audited');
+update public.quotes set reminded_at = null where id = pg_temp.get('rmq')::uuid;
+
+select pg_temp.login('cccccccc-0000-4000-8000-000000000003');
+select pg_temp.ok(pg_temp.affected(format($q$update public.quotes set reminded_at = now() where id = %L$q$, pg_temp.get('rmq'))) = 0,
+  'Reminders. A viewer cannot mark a quote as reminded');
+select pg_temp.login('bbbbbbbb-0000-4000-8000-000000000002');
+select pg_temp.ok(pg_temp.affected(format($q$update public.quotes set reminded_at = now() where id = %L$q$, pg_temp.get('rmq'))) = 0,
+  'Reminders. Another organization cannot mark a quote as reminded');
+select pg_temp.login(null);
+select pg_temp.throws(format($q$update public.quotes set reminded_at = now() where id = %L$q$, pg_temp.get('rmq')),
+  'Reminders. An anonymous visitor cannot mark a quote as reminded', '%permission denied%');
+reset role;
+select pg_temp.ok((select reminded_at is null from public.quotes where id = pg_temp.get('rmq')::uuid),
+  'Reminders. The quote is unchanged after refused attempts');
+
+select pg_temp.login('dddddddd-0000-4000-8000-000000000004');
+update public.quotes set reminded_at = now() where id = pg_temp.get('rmq')::uuid;
+select pg_temp.throws(format($q$update public.quotes set reminded_at = now(), title = 'Changed' where id = %L$q$, pg_temp.get('rmq')),
+  'Reminders. Reminding does not unlock other fields', '%locked%');
+update public.quotes set status = 'draft' where id = pg_temp.get('rmq')::uuid;
+reset role;
+select pg_temp.ok((select reminded_at is null from public.quotes where id = pg_temp.get('rmq')::uuid),
+  'Reminders. A status change clears the reminder');
+
+insert into public.invoices (organization_id, title, customer_name) values (pg_temp.get('org_a')::uuid, 'Remind inv', 'R');
+select pg_temp.put('rmi', (select id::text from public.invoices where title = 'Remind inv'));
+insert into public.invoice_items (organization_id, invoice_id, description, unit_price_minor)
+values (pg_temp.get('org_a')::uuid, pg_temp.get('rmi')::uuid, 'x', 100);
+update public.invoices set status = 'sent' where id = pg_temp.get('rmi')::uuid;
+select pg_temp.login('dddddddd-0000-4000-8000-000000000004');
+select pg_temp.ok(pg_temp.affected(format($q$update public.invoices set reminded_at = now() where id = %L$q$, pg_temp.get('rmi'))) = 1,
+  'Reminders. A member can mark a sent invoice as reminded');
+select pg_temp.login('bbbbbbbb-0000-4000-8000-000000000002');
+select pg_temp.ok(pg_temp.affected(format($q$update public.invoices set reminded_at = null where id = %L$q$, pg_temp.get('rmi'))) = 0,
+  'Reminders. Another organization cannot touch an invoice reminder');
+reset role;
+select pg_temp.ok((select count(*) from public.audit_logs where action = 'invoice.reminded' and entity_id = pg_temp.get('rmi')::uuid) = 1,
+  'Reminders. An invoice reminder is audited');
+update public.invoices set status = 'paid' where id = pg_temp.get('rmi')::uuid;
+select pg_temp.ok((select reminded_at is null from public.invoices where id = pg_temp.get('rmi')::uuid),
+  'Reminders. Marking an invoice paid clears the reminder');
+select pg_temp.login('dddddddd-0000-4000-8000-000000000004');
+select pg_temp.throws(format($q$update public.invoices set reminded_at = now() where id = %L$q$, pg_temp.get('rmi')),
+  'Reminders. A paid invoice cannot be reminded', '%only a sent document%');
+reset role;
+
+-- =============================================================================
 -- Summary
 -- =============================================================================
 reset role;

@@ -12,6 +12,7 @@ import { formatMoney, minorToInput } from "@/lib/money";
 import { stagger } from "@/lib/motion";
 import type { LeadStatus } from "@/lib/types";
 import type { FollowUp } from "@/modules/follow-ups/queries";
+import { RemindLink } from "@/components/hub/remind-link";
 import type { InvoiceSummary } from "@/modules/invoices/queries";
 import { invoiceNumber } from "@/modules/invoices/status";
 import type { Lead } from "@/modules/leads/queries";
@@ -225,38 +226,45 @@ export function HubView({ data: d }: { data: HubData }) {
             {d.followUps.slice(0, 5).map((f, i) => {
               const hot = f.kind === "quote" && f.viewCount > 0;
               const asked = f.question !== null;
+              const href = `/o/${d.orgId}/${f.kind === "quote" ? "quotes" : "invoices"}/${f.id}${asked ? "#messages" : ""}`;
+              // The name links the whole row (after:inset-0); the Remind button sits above it.
               return (
-                <li key={`${f.kind}-${f.id}`} className="animate-enter" style={stagger(i + 5)}>
-                  <Link
-                    href={`/o/${d.orgId}/${f.kind === "quote" ? "quotes" : "invoices"}/${f.id}${asked ? "#messages" : ""}`}
-                    className="flex items-center gap-3 px-4 py-3.5 transition-colors hover:bg-muted/60 sm:px-5"
+                <li
+                  key={`${f.kind}-${f.id}`}
+                  className="animate-enter relative flex items-center gap-3 px-4 py-3.5 transition-colors hover:bg-muted/60 sm:px-5"
+                  style={stagger(i + 5)}
+                >
+                  <span
+                    className={cn(
+                      "grid h-10 w-10 shrink-0 place-items-center rounded-xl",
+                      asked
+                        ? "bg-plum-100 text-plum-700"
+                        : f.kind === "invoice"
+                          ? "bg-brick-100 text-brick-700"
+                          : hot
+                            ? "bg-brand-100 text-brand-700"
+                            : "bg-saffron-100 text-saffron-800",
+                    )}
                   >
-                    <span
-                      className={cn(
-                        "grid h-10 w-10 shrink-0 place-items-center rounded-xl",
-                        asked
-                          ? "bg-plum-100 text-plum-700"
-                          : f.kind === "invoice"
-                            ? "bg-brick-100 text-brick-700"
-                            : hot
-                              ? "bg-brand-100 text-brand-700"
-                              : "bg-saffron-100 text-saffron-800",
-                      )}
-                    >
-                      <Icon name={asked ? "message" : f.kind === "invoice" ? "receipt" : hot ? "eye" : "clock"} className="h-[18px] w-[18px]" />
+                    <Icon name={asked ? "message" : f.kind === "invoice" ? "receipt" : hot ? "eye" : "clock"} className="h-[18px] w-[18px]" />
+                  </span>
+                  <span className="min-w-0 flex-1">
+                    <Link href={href} className="block truncate font-medium after:absolute after:inset-0">
+                      {f.customerName}{" "}
+                      <span className="font-normal text-ink-faint">· {f.kind === "quote" ? quoteNumber(f.number ?? 0) : invoiceNumber(f.number)}</span>
+                    </Link>
+                    <span className={cn("block truncate text-sm", f.kind === "invoice" && !asked ? "text-brick-700" : "text-ink-soft")}>
+                      {followUpReason(f, d.timeZone)}
                     </span>
-                    <span className="min-w-0 flex-1">
-                      <span className="block truncate font-medium">
-                        {f.customerName}{" "}
-                        <span className="font-normal text-ink-faint">· {f.kind === "quote" ? quoteNumber(f.number ?? 0) : invoiceNumber(f.number)}</span>
-                      </span>
-                      <span className={cn("block truncate text-sm", f.kind === "invoice" ? "text-brick-700" : "text-ink-soft")}>{followUpReason(f, d.timeZone)}</span>
-                    </span>
-                    <span className="text-right">
-                      <span className="block font-semibold tabular-nums">{formatMoney(f.totalMinor, f.currencyCode, { compact: true })}</span>
-                      <span className="text-xs font-semibold text-brand-700">{asked ? "Reply →" : "Remind →"}</span>
-                    </span>
-                  </Link>
+                  </span>
+                  <span className="relative flex shrink-0 flex-col items-end gap-1">
+                    <span className="font-semibold tabular-nums">{formatMoney(f.totalMinor, f.currencyCode, { compact: true })}</span>
+                    {asked || !f.reminder ? (
+                      <span className="text-xs font-semibold text-brand-700">Reply →</span>
+                    ) : (
+                      <RemindLink orgId={d.orgId} kind={f.kind} id={f.id} phone={f.phone} message={f.reminder} />
+                    )}
+                  </span>
                 </li>
               );
             })}

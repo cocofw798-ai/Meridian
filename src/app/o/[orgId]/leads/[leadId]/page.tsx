@@ -7,6 +7,7 @@ import { ActionForm, InlineFormMessage, SubmitButton, TextAreaField } from "@/co
 import { Avatar } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { buttonClasses } from "@/components/ui/button";
+import { whatsappUrl } from "@/lib/whatsapp";
 import { Card, CardBody, CardHeader } from "@/components/ui/card";
 import { Confirm } from "@/components/ui/confirm";
 import { dateTime, relativeTime } from "@/lib/format";
@@ -58,7 +59,7 @@ export default async function LeadPage({ params }: PageProps<"/o/[orgId]/leads/[
             </a>
           ) : null}
           {phoneDigits ? (
-            <a href={`https://wa.me/${phoneDigits.replace(/^\+/, "")}`} target="_blank" rel="noopener noreferrer" className={buttonClasses("secondary", "md")}>
+            <a href={whatsappUrl(lead.phone, `Hi ${lead.name.trim().split(/\s+/)[0]}, `)} target="_blank" rel="noopener noreferrer" className={buttonClasses("secondary", "md")}>
               WhatsApp
             </a>
           ) : null}

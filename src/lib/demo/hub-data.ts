@@ -77,6 +77,8 @@ export function demoHubData(
             viewCount: 3,
             lastViewedAt: ago(5),
             question: "Can the tiles be matte instead of glossy?",
+            phone: null,
+            reminder: null,
           },
           {
             kind: "invoice",
@@ -90,6 +92,8 @@ export function demoHubData(
             viewCount: 2,
             lastViewedAt: ago(30),
             question: null,
+            phone: null,
+            reminder: "Hi Tom, a friendly reminder about invoice INV-0012.",
           },
           {
             kind: "quote",
@@ -103,6 +107,8 @@ export function demoHubData(
             viewCount: 0,
             lastViewedAt: null,
             question: null,
+            phone: null,
+            reminder: "Hi Ahmed, just checking in about the quote for your new fence.",
           },
         ],
     newLeads: empty
