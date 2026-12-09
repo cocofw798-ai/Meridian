@@ -21,7 +21,7 @@ function useActive(base: string) {
 }
 
 /** Navigation inside the dark desktop sidebar. */
-export function SideNav({ orgId }: { orgId: string }) {
+export function SideNav({ orgId, badges = {} }: { orgId: string; badges?: Record<string, number> }) {
   const base = `/o/${orgId}`;
   const isActive = useActive(base);
   return (
@@ -40,7 +40,10 @@ export function SideNav({ orgId }: { orgId: string }) {
                 )}
               >
                 <Icon name={item.icon} className={cn("h-[18px] w-[18px]", active && "text-brand-400")} />
-                {item.label}
+                <span className="flex-1">{item.label}</span>
+                {badges[item.key] ? (
+                  <span className="min-w-5 rounded-full bg-brand-500 px-1.5 text-center text-xs font-semibold text-chrome tabular-nums">{badges[item.key]}</span>
+                ) : null}
               </Link>
             </li>
           );
@@ -51,7 +54,7 @@ export function SideNav({ orgId }: { orgId: string }) {
 }
 
 /** Bottom tab bar on phones, within thumb reach. */
-export function BottomNav({ orgId }: { orgId: string }) {
+export function BottomNav({ orgId, badges = {} }: { orgId: string; badges?: Record<string, number> }) {
   const base = `/o/${orgId}`;
   const isActive = useActive(base);
   return (
@@ -72,8 +75,13 @@ export function BottomNav({ orgId }: { orgId: string }) {
                   active ? "text-ink" : "text-ink-faint",
                 )}
               >
-                <span className={cn("grid h-7 w-12 place-items-center rounded-full transition-all duration-300", active ? "scale-100 bg-brand-100 text-brand-800" : "scale-95")}>
+                <span className={cn("relative grid h-7 w-12 place-items-center rounded-full transition-all duration-300", active ? "scale-100 bg-brand-100 text-brand-800" : "scale-95")}>
                   <Icon name={item.icon} className="h-5 w-5" />
+                  {badges[item.key] ? (
+                    <span className="animate-pop absolute -top-1 right-1 grid h-[18px] min-w-[18px] place-items-center rounded-full bg-red-500 px-1 text-[10px] font-bold text-white ring-2 ring-surface tabular-nums">
+                      {badges[item.key] > 9 ? "9+" : badges[item.key]}
+                    </span>
+                  ) : null}
                 </span>
                 {item.label}
               </Link>

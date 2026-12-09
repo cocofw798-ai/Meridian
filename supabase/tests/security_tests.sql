@@ -1011,6 +1011,49 @@ select pg_temp.ok((select count(*) from public.invoice_summary(pg_temp.get('org_
   'M3. User A cannot read Organization B invoice totals');
 
 -- =============================================================================
+-- Example data
+-- =============================================================================
+select pg_temp.login('aaaaaaaa-0000-4000-8000-000000000001');
+select pg_temp.throws(format($q$select public.load_sample_data(%L)$q$, pg_temp.get('org_a')),
+  'Sample. Example data is refused in an organization that already has data', '%empty organization%');
+select pg_temp.put('org_s', public.create_organization('Sample Org')::text);
+select pg_temp.login('bbbbbbbb-0000-4000-8000-000000000002');
+select pg_temp.throws(format($q$select public.load_sample_data(%L)$q$, pg_temp.get('org_s')),
+  'Sample. Another organization''s owner cannot load example data here', '%insufficient permissions%');
+select pg_temp.ok(not public.has_sample_data(pg_temp.get('org_s')::uuid), 'Sample. Outsiders learn nothing from has_sample_data');
+select pg_temp.login(null);
+select pg_temp.throws(format($q$select public.load_sample_data(%L)$q$, pg_temp.get('org_s')),
+  'Sample. Anonymous visitors cannot load example data', '%permission denied%');
+
+select pg_temp.login('aaaaaaaa-0000-4000-8000-000000000001');
+select public.load_sample_data(pg_temp.get('org_s')::uuid);
+select pg_temp.ok(public.has_sample_data(pg_temp.get('org_s')::uuid), 'Sample. Owner can load example data into an empty organization');
+select pg_temp.ok(
+  (select count(*) = 4 from public.leads where organization_id = pg_temp.get('org_s')::uuid)
+  and (select count(*) = 3 from public.quotes where organization_id = pg_temp.get('org_s')::uuid)
+  and (select status = 'won' from public.leads where organization_id = pg_temp.get('org_s')::uuid and name = 'Mark Peters')
+  and (select status = 'quoted' from public.leads where organization_id = pg_temp.get('org_s')::uuid and name = 'Lisa de Vries'),
+  'Sample. Example leads and quotes span the pipeline');
+select pg_temp.ok(
+  (select bool_and(number is null and status = 'draft') from public.invoices where organization_id = pg_temp.get('org_s')::uuid),
+  'Sample. Example data never uses up an invoice number');
+select pg_temp.throws(format($q$select public.load_sample_data(%L)$q$, pg_temp.get('org_s')),
+  'Sample. Example data cannot be loaded twice', '%empty organization%');
+select pg_temp.throws('select * from private.sample_records',
+  'Sample. The record of example rows is not readable by users', '%permission denied%');
+
+-- A real record added afterwards survives removal
+insert into public.contacts (organization_id, name) values (pg_temp.get('org_s')::uuid, 'Real customer');
+select public.remove_sample_data(pg_temp.get('org_s')::uuid);
+select pg_temp.ok(
+  (select count(*) = 0 from public.leads where organization_id = pg_temp.get('org_s')::uuid)
+  and (select count(*) = 0 from public.quotes where organization_id = pg_temp.get('org_s')::uuid)
+  and (select count(*) = 0 from public.invoices where organization_id = pg_temp.get('org_s')::uuid)
+  and (select array_agg(name) = array['Real customer'] from public.contacts where organization_id = pg_temp.get('org_s')::uuid)
+  and not public.has_sample_data(pg_temp.get('org_s')::uuid),
+  'Sample. Removing example data removes exactly the example rows');
+
+-- =============================================================================
 -- Summary
 -- =============================================================================
 reset role;

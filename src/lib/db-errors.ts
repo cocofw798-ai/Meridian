@@ -35,6 +35,7 @@ const SAFE_MESSAGES = [
   "only a sent invoice can go back to draft",
   "send the invoice first, or delete the draft",
   "an invoice can have at most 100 lines",
+  "example data can only be added to an empty organization",
 ];
 
 export function friendlyDbError(error: PostgrestLikeError, fallback = "Something went wrong. Please try again."): string {

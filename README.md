@@ -13,6 +13,7 @@ cents, a secure customer link to accept or decline, and dashboard totals); and *
 (gapless numbering assigned on sending, payment details, paid/void tracking, overdue detection,
 and a secure customer link). The app can be installed on a phone's home screen.
 
+- **How we get paying customers: [`docs/LAUNCH_PLAN.md`](docs/LAUNCH_PLAN.md)**
 - Architecture and security model: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md)
 - Database migrations (source of truth): [`supabase/migrations/`](supabase/migrations)
 - Database security tests: [`supabase/tests/security_tests.sql`](supabase/tests/security_tests.sql)

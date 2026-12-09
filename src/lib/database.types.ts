@@ -333,10 +333,16 @@ isOneToOne: false
 "get_public_quote":
 { Args: { "p_public_key": string }; Returns: Json
                            },
+"has_sample_data":
+{ Args: { "p_organization_id": string }; Returns: boolean
+                           },
 "invoice_summary":
 { Args: { "p_organization_id": string }; Returns: {
               "currency_code": string,"draft_count": number,"overdue_count": number,"overdue_total_minor": number,"paid_month_count": number,"paid_month_total_minor": number,"unpaid_count": number,"unpaid_total_minor": number
             }[]
+                           },
+"load_sample_data":
+{ Args: { "p_organization_id": string }; Returns: undefined
                            },
 "quote_summary":
 { Args: { "p_organization_id": string }; Returns: {
@@ -345,6 +351,9 @@ isOneToOne: false
                            },
 "remove_member":
 { Args: { "p_membership_id": string }; Returns: undefined
+                           },
+"remove_sample_data":
+{ Args: { "p_organization_id": string }; Returns: undefined
                            },
 "respond_to_quote":
 { Args: { "p_accept": boolean,"p_public_key": string }; Returns: Database["public"]['Enums']["quote_status"]

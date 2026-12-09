@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Icon, type IconName } from "@/components/icons";
+import { SampleDataCard } from "@/components/org/sample-data-card";
 import { QuoteRow } from "@/components/quotes/quote-row";
 import { Avatar } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
@@ -17,6 +18,7 @@ import { STATUS_META } from "@/modules/leads/status";
 import { listMembers } from "@/modules/members/queries";
 import { getOrganizationContext, getPaymentSettings } from "@/modules/organizations/queries";
 import { getQuoteSummary, listQuotes } from "@/modules/quotes/queries";
+import { hasSampleData } from "@/modules/sample-data/queries";
 
 const FUNNEL = [
   { key: "new", bar: "bg-sky-400" },
@@ -38,8 +40,13 @@ export default async function OverviewPage({ params }: PageProps<"/o/[orgId]">) 
     listQuotes(orgId),
     getInvoiceSummary(orgId),
   ]);
-  const payment = await getPaymentSettings(orgId);
+  const [payment, sample] = await Promise.all([getPaymentSettings(orgId), hasSampleData(orgId)]);
   const tz = organization.timezone;
+  const isEmpty =
+    contactCount === 0 &&
+    recentQuotes.length === 0 &&
+    Object.values(counts).every((n) => n === 0) &&
+    invoices.draftCount + invoices.unpaidCount === 0;
   const me = members.find((m) => m.userId === userId);
   const firstName = me?.displayName?.split(" ")[0];
   const hour = Number(new Date().toLocaleString("en", { hour: "numeric", hour12: false, timeZone: tz }));
@@ -74,6 +81,12 @@ export default async function OverviewPage({ params }: PageProps<"/o/[orgId]">) 
           {greeting}{firstName ? `, ${firstName}` : ""}
         </h1>
       </header>
+
+      {sample && can.manageMembers(role) ? (
+        <SampleDataCard organizationId={orgId} mode="loaded" />
+      ) : !sample && can.manageMembers(role) && isEmpty ? (
+        <SampleDataCard organizationId={orgId} mode="offer" />
+      ) : null}
 
       {/* Money */}
       <section className="animate-enter relative overflow-hidden rounded-3xl bg-chrome p-5 text-white shadow-raised sm:p-6" style={stagger(0)}>

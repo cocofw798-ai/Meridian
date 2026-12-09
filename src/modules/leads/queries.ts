@@ -140,3 +140,14 @@ export async function listLeadNotes(orgId: string, leadId: string): Promise<Lead
     createdAt: n.created_at,
   }));
 }
+
+/** Leads nobody has contacted yet (for the navigation badge). */
+export async function countNewLeads(orgId: string): Promise<number> {
+  const supabase = await createClient();
+  const { count, error } = await supabase
+    .from("leads")
+    .select("id", { count: "exact", head: true })
+    .eq("organization_id", orgId)
+    .eq("status", "new");
+  return error ? 0 : (count ?? 0);
+}
