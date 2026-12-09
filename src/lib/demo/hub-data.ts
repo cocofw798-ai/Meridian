@@ -66,18 +66,6 @@ export function demoHubData(
       ? []
       : [
           {
-            kind: "invoice",
-            id: "1",
-            number: 12,
-            title: "Garden wall",
-            customerName: "Tom Bakker",
-            totalMinor: 98_000,
-            currencyCode: "EUR",
-            since: ago(24 * 6),
-            viewCount: 2,
-            lastViewedAt: ago(30),
-          },
-          {
             kind: "quote",
             id: "2",
             number: 41,
@@ -88,6 +76,20 @@ export function demoHubData(
             since: ago(72),
             viewCount: 3,
             lastViewedAt: ago(5),
+            question: "Can the tiles be matte instead of glossy?",
+          },
+          {
+            kind: "invoice",
+            id: "1",
+            number: 12,
+            title: "Garden wall",
+            customerName: "Tom Bakker",
+            totalMinor: 98_000,
+            currencyCode: "EUR",
+            since: ago(24 * 6),
+            viewCount: 2,
+            lastViewedAt: ago(30),
+            question: null,
           },
           {
             kind: "quote",
@@ -100,6 +102,7 @@ export function demoHubData(
             since: ago(96),
             viewCount: 0,
             lastViewedAt: null,
+            question: null,
           },
         ],
     newLeads: empty

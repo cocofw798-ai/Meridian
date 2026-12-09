@@ -31,6 +31,8 @@ export type QuoteItem = {
   taxMinor: number;
 };
 
+export type QuoteMessage = { id: string; author: "customer" | "business"; body: string; createdAt: string };
+
 export type Quote = QuoteListItem & {
   customerEmail: string | null;
   notes: string | null;
@@ -43,6 +45,10 @@ export type Quote = QuoteListItem & {
   sentAt: string | null;
   views: { count: number; first: string | null; last: string | null };
   respondedAt: string | null;
+  /** The name the customer typed when accepting. */
+  acceptedName: string | null;
+  declineReason: string | null;
+  messages: QuoteMessage[];
   items: QuoteItem[];
 };
 
@@ -121,7 +127,7 @@ export async function getQuote(orgId: string, quoteId: string): Promise<Quote> {
   if (!z.uuid().safeParse(quoteId).success) notFound();
   await getOrganizationContext(orgId);
   const supabase = await createClient();
-  const [{ data: q, error }, { data: items, error: itemsError }] = await Promise.all([
+  const [{ data: q, error }, { data: items, error: itemsError }, answer, thread] = await Promise.all([
     supabase
       .from("quotes")
       .select(
@@ -137,6 +143,15 @@ export async function getQuote(orgId: string, quoteId: string): Promise<Quote> {
       .eq("quote_id", quoteId)
       .order("position")
       .order("created_at"),
+    // Replies are read on their own, so the quote still opens if they can't be.
+    supabase.from("quotes").select("accepted_name, decline_reason").eq("organization_id", orgId).eq("id", quoteId).maybeSingle(),
+    supabase
+      .from("quote_messages")
+      .select("id, author, body, created_at")
+      .eq("organization_id", orgId)
+      .eq("quote_id", quoteId)
+      .order("created_at")
+      .limit(200),
   ]);
   if (error || itemsError) throw new Error("Could not load quote");
   if (!q) notFound();
@@ -153,6 +168,9 @@ export async function getQuote(orgId: string, quoteId: string): Promise<Quote> {
     sentAt: q.sent_at,
     views: { count: q.view_count, first: q.first_viewed_at, last: q.last_viewed_at },
     respondedAt: q.responded_at,
+    acceptedName: answer.data?.accepted_name ?? null,
+    declineReason: answer.data?.decline_reason ?? null,
+    messages: (thread.data ?? []).map((m) => ({ id: m.id, author: m.author, body: m.body, createdAt: m.created_at })),
     items: items.map((i) => ({
       id: i.id,
       position: i.position,
@@ -210,6 +228,12 @@ const publicQuoteSchema = z.object({
   sent_at: z.string().nullable(),
   responded_at: z.string().nullable(),
   expired: z.boolean(),
+  accepted_name: z.string().nullish().transform((v) => v ?? null),
+  decline_reason: z.string().nullish().transform((v) => v ?? null),
+  messages: z
+    .array(z.object({ author: z.enum(["customer", "business"]), body: z.string(), created_at: z.string() }))
+    .optional()
+    .transform((v) => v ?? []),
   items: z.array(
     z.object({
       description: z.string(),

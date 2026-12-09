@@ -199,30 +199,108 @@ export async function deleteQuote(_prev: ActionState, formData: FormData): Promi
   redirect(`/o/${idCheck.data.organizationId}/quotes`);
 }
 
-/** Public: the customer accepts or declines from the quote link. */
+function answerError(message: string): string {
+  const msg = message.toLowerCase();
+  if (msg.startsWith("this quote has already been answered")) return "This quote has already been answered.";
+  if (msg.startsWith("this quote has expired")) return "This quote has expired. Please contact the business for a new one.";
+  if (msg.startsWith("quote not found")) return "This quote is no longer available.";
+  if (msg.startsWith("type your full name")) return "Type your full name to accept.";
+  if (msg.startsWith("this quote is closed")) return "This quote is closed for messages.";
+  if (msg.startsWith("too many messages")) return "You've sent several messages just now. Please wait a few minutes.";
+  if (msg.startsWith("write a message")) return "Write a message first.";
+  if (msg.includes("too long")) return "That's a bit long. Please shorten it.";
+  return "Something went wrong. Please try again.";
+}
+
+/** Public: the customer accepts (signing with their name) or declines (optionally saying why). */
 export async function respondToQuote(_prev: ActionState, formData: FormData): Promise<ActionState> {
-  const values = formValues(formData, ["key", "answer"]);
+  const values = formValues(formData, ["key", "answer", "name", "reason"]);
   const parsed = z
-    .object({ key: z.string().regex(/^[0-9a-f]{32}$/), answer: z.enum(["accept", "decline"]) })
+    .object({
+      key: z.string().regex(/^[0-9a-f]{32}$/),
+      answer: z.enum(["accept", "decline"]),
+      name: z.string().trim().max(120, "Use at most 120 characters."),
+      reason: z.string().trim().max(1000, "Use at most 1000 characters."),
+    })
     .safeParse(values);
-  if (!parsed.success) return errorState("This quote is not available.");
+  if (!parsed.success) {
+    const fieldErrors = z.flattenError(parsed.error).fieldErrors;
+    if (fieldErrors.name || fieldErrors.reason) return errorState("Please fix the highlighted field.", { fieldErrors, values });
+    return errorState("This quote is not available.");
+  }
+  const { key, answer, name, reason } = parsed.data;
+  if (answer === "accept" && !name) {
+    return errorState("Type your full name to accept.", { fieldErrors: { name: ["Type your full name to accept."] }, values });
+  }
 
   const supabase = await createClient();
-  const { error } = await supabase.rpc("respond_to_quote", {
-    p_public_key: parsed.data.key,
-    p_accept: parsed.data.answer === "accept",
+  let { error } = await supabase.rpc("answer_quote", {
+    p_public_key: key,
+    p_accept: answer === "accept",
+    p_name: name || undefined,
+    p_reason: reason || undefined,
   });
+  // Until the database is updated, fall back to the plain answer.
+  if (error?.code === "PGRST202") {
+    ({ error } = await supabase.rpc("respond_to_quote", { p_public_key: key, p_accept: answer === "accept" }));
+  }
   if (error) {
-    const msg = error.message.toLowerCase();
-    if (msg.startsWith("this quote has already been answered")) return errorState("This quote has already been answered.");
-    if (msg.startsWith("this quote has expired")) return errorState("This quote has expired. Please contact the business for a new one.");
-    if (msg.startsWith("quote not found")) return errorState("This quote is no longer available.");
-    console.error("[quote] respond failed", error.code);
-    return errorState("Something went wrong. Please try again.");
+    if (answerError(error.message).startsWith("Something")) console.error("[quote] respond failed", error.code);
+    return errorState(answerError(error.message), { values });
   }
 
   refresh();
   return { status: "success" };
+}
+
+/** Public: the customer asks a question or for a change, from the quote link. */
+export async function askAboutQuote(_prev: ActionState, formData: FormData): Promise<ActionState> {
+  const values = formValues(formData, ["key", "body"]);
+  const parsed = z
+    .object({
+      key: z.string().regex(/^[0-9a-f]{32}$/),
+      body: z.string().trim().min(1, "Write a message first.").max(2000, "Use at most 2000 characters."),
+    })
+    .safeParse(values);
+  if (!parsed.success) {
+    const fieldErrors = z.flattenError(parsed.error).fieldErrors;
+    if (fieldErrors.body) return errorState(fieldErrors.body[0] ?? "Check your message.", { fieldErrors, values });
+    return errorState("This quote is not available.");
+  }
+
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("post_quote_message", { p_public_key: parsed.data.key, p_body: parsed.data.body });
+  if (error) {
+    if (error.code === "PGRST202") return errorState("Messages aren't available yet. Please contact the business directly.", { values });
+    if (answerError(error.message).startsWith("Something")) console.error("[quote] message failed", error.code);
+    return errorState(answerError(error.message), { values });
+  }
+
+  refresh();
+  return { status: "success", message: "Sent. The business will see your message." };
+}
+
+/** The business answers the customer on a sent quote. */
+export async function replyToQuote(_prev: ActionState, formData: FormData): Promise<ActionState> {
+  await requireUser();
+  const values = formValues(formData, ["organizationId", "quoteId", "body"]);
+  const parsed = ids
+    .extend({ body: z.string().trim().min(1, "Write a reply first.").max(2000, "Use at most 2000 characters.") })
+    .safeParse(values);
+  if (!parsed.success) {
+    const fieldErrors = z.flattenError(parsed.error).fieldErrors;
+    if (fieldErrors.body) return errorState(fieldErrors.body[0] ?? "Check your reply.", { fieldErrors, values });
+    return errorState("Invalid request.");
+  }
+
+  const supabase = await createClient();
+  const { error } = await supabase
+    .from("quote_messages")
+    .insert({ organization_id: parsed.data.organizationId, quote_id: parsed.data.quoteId, body: parsed.data.body });
+  if (error) return errorState(friendlyDbError(error), { values });
+
+  refresh();
+  return { status: "success", message: "Reply posted on the quote." };
 }
 
 /** Copies a quote and its lines into a new draft, for repeat jobs. */

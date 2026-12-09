@@ -3,6 +3,8 @@ import type { ReactNode } from "react";
 import { Icon } from "@/components/icons";
 import { LineItemsCard } from "@/components/documents/line-items-card";
 import { ViewedStatus } from "@/components/documents/viewed-status";
+import { MessageThread } from "@/components/quotes/conversation";
+import { ReplyForm } from "@/components/quotes/conversation-forms";
 import { QuoteFields } from "@/components/quotes/quote-fields";
 import { SharePanel } from "@/components/documents/share-panel";
 import { ActionForm, InlineFormMessage, SubmitButton } from "@/components/ui/action-form";
@@ -73,6 +75,7 @@ export default async function QuotePage({ params }: PageProps<"/o/[orgId]/quotes
   const tz = organization.timezone;
   const cur = quote.currencyCode;
   const publicUrl = `${env.siteUrl}/q/${quote.publicKey}`;
+  const awaitingReply = quote.messages.at(-1)?.author === "customer";
 
   return (
     <>
@@ -162,8 +165,7 @@ export default async function QuotePage({ params }: PageProps<"/o/[orgId]/quotes
           ) : null}
 
           {quote.status === "sent" ? (
-            <section className="animate-enter-scale relative overflow-hidden rounded-2xl bg-chrome p-5 text-white shadow-raised">
-              <div aria-hidden className="absolute -bottom-16 -left-10 h-40 w-40 rounded-full bg-amber-400/20 blur-3xl" />
+            <section className="animate-enter-scale relative overflow-hidden rounded-2xl hero-panel bg-chrome p-5 text-white shadow-raised">
               <div className="relative">
                 <p className="flex items-center gap-2 font-semibold">
                   <span className="relative flex h-2.5 w-2.5">
@@ -199,6 +201,14 @@ export default async function QuotePage({ params }: PageProps<"/o/[orgId]/quotes
               <p className="relative text-sm text-chrome-soft">
                 {quote.respondedAt ? dateTime(quote.respondedAt, tz) : ""} · {formatMoney(quote.totalMinor, cur)}
               </p>
+              {quote.acceptedName ? (
+                <p className="relative mt-3 flex items-center gap-2 rounded-xl bg-white/5 px-3 py-2 text-sm">
+                  <Icon name="pencil" className="h-4 w-4 text-chrome-good" />
+                  <span>
+                    Signed by <span className="font-semibold">{quote.acceptedName}</span>
+                  </span>
+                </p>
+              ) : null}
               {canWrite ? (
                 invoices.length > 0 ? (
                   <Link href={`/o/${orgId}/invoices/${invoices[0].id}`} className={buttonClasses("secondary", "md", "relative mt-4 w-full border-transparent")}>
@@ -229,6 +239,31 @@ export default async function QuotePage({ params }: PageProps<"/o/[orgId]/quotes
                 <p className="mt-1 text-sm text-ink-soft">
                   {quote.respondedAt ? dateTime(quote.respondedAt, tz) : ""}. Move it back to draft to revise and send again.
                 </p>
+                {quote.declineReason ? (
+                  <blockquote className="mt-3 rounded-xl bg-muted px-3.5 py-2.5 text-[15px]">
+                    <span className="block text-xs text-ink-soft">Their reason</span>“{quote.declineReason}”
+                  </blockquote>
+                ) : null}
+              </CardBody>
+            </Card>
+          ) : null}
+
+          {quote.status !== "draft" ? (
+            <Card id="messages">
+              <CardHeader
+                title="Messages"
+                description={quote.messages.length ? undefined : `${quote.customerName.split(" ")[0]} can ask questions from the quote link.`}
+                action={awaitingReply ? <Badge tone="amber" dot>Needs a reply</Badge> : undefined}
+              />
+              <CardBody className="space-y-5">
+                <MessageThread
+                  messages={quote.messages}
+                  viewer="business"
+                  businessName={organization.name}
+                  customerName={quote.customerName}
+                  timeZone={tz}
+                />
+                {canWrite ? <ReplyForm orgId={orgId} quoteId={quote.id} customerName={quote.customerName.split(" ")[0]} /> : null}
               </CardBody>
             </Card>
           ) : null}

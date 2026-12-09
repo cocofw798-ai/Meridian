@@ -67,7 +67,10 @@ function plural(n: number, one: string, many: string) {
 function todayLine(d: HubData): string {
   const parts: string[] = [];
   if (d.newLeads.length) parts.push(`${plural(d.newLeads.length, "new inquiry", "new inquiries")} to answer`);
-  if (d.followUps.length) parts.push(`${plural(d.followUps.length, "customer", "customers")} to remind`);
+  const questions = d.followUps.filter((f) => f.question).length;
+  const reminders = d.followUps.length - questions;
+  if (questions) parts.push(`${plural(questions, "question", "questions")} to reply to`);
+  if (reminders) parts.push(`${plural(reminders, "customer", "customers")} to remind`);
   if (d.invoices.unpaidTotalMinor > 0) parts.push(`${formatMoney(d.invoices.unpaidTotalMinor, d.currency, { compact: true })} on its way to you`);
   if (parts.length === 0) return d.quotes.openCount ? "All caught up. Your quotes are with your customers." : "A clear day. A good one to send a quote.";
   if (parts.length === 1) return `Today: ${parts[0]}.`;
@@ -75,6 +78,7 @@ function todayLine(d: HubData): string {
 }
 
 function followUpReason(f: FollowUp, tz: string): string {
+  if (f.question) return `“${f.question}”`;
   if (f.kind === "invoice") {
     const days = Math.max(1, Math.floor((Date.now() - new Date(f.since).getTime()) / 86_400_000));
     return `Payment ${plural(days, "day", "days")} late`;
@@ -220,19 +224,26 @@ export function HubView({ data: d }: { data: HubData }) {
             ))}
             {d.followUps.slice(0, 5).map((f, i) => {
               const hot = f.kind === "quote" && f.viewCount > 0;
+              const asked = f.question !== null;
               return (
                 <li key={`${f.kind}-${f.id}`} className="animate-enter" style={stagger(i + 5)}>
                   <Link
-                    href={`/o/${d.orgId}/${f.kind === "quote" ? "quotes" : "invoices"}/${f.id}`}
+                    href={`/o/${d.orgId}/${f.kind === "quote" ? "quotes" : "invoices"}/${f.id}${asked ? "#messages" : ""}`}
                     className="flex items-center gap-3 px-4 py-3.5 transition-colors hover:bg-muted/60 sm:px-5"
                   >
                     <span
                       className={cn(
                         "grid h-10 w-10 shrink-0 place-items-center rounded-xl",
-                        f.kind === "invoice" ? "bg-brick-100 text-brick-700" : hot ? "bg-brand-100 text-brand-700" : "bg-saffron-100 text-saffron-800",
+                        asked
+                          ? "bg-plum-100 text-plum-700"
+                          : f.kind === "invoice"
+                            ? "bg-brick-100 text-brick-700"
+                            : hot
+                              ? "bg-brand-100 text-brand-700"
+                              : "bg-saffron-100 text-saffron-800",
                       )}
                     >
-                      <Icon name={f.kind === "invoice" ? "receipt" : hot ? "eye" : "clock"} className="h-[18px] w-[18px]" />
+                      <Icon name={asked ? "message" : f.kind === "invoice" ? "receipt" : hot ? "eye" : "clock"} className="h-[18px] w-[18px]" />
                     </span>
                     <span className="min-w-0 flex-1">
                       <span className="block truncate font-medium">
@@ -243,7 +254,7 @@ export function HubView({ data: d }: { data: HubData }) {
                     </span>
                     <span className="text-right">
                       <span className="block font-semibold tabular-nums">{formatMoney(f.totalMinor, f.currencyCode, { compact: true })}</span>
-                      <span className="text-xs font-semibold text-brand-700">Remind →</span>
+                      <span className="text-xs font-semibold text-brand-700">{asked ? "Reply →" : "Remind →"}</span>
                     </span>
                   </Link>
                 </li>

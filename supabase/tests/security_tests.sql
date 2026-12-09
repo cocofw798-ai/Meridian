@@ -1158,6 +1158,116 @@ select pg_temp.throws(format($q$update public.organizations set monthly_goal_min
   'Goal. A goal of zero is refused', '%check constraint%');
 
 -- =============================================================================
+-- Quote replies
+-- =============================================================================
+select pg_temp.login('aaaaaaaa-0000-4000-8000-000000000001');
+insert into public.quotes (organization_id, title, customer_name) values (pg_temp.get('org_a')::uuid, 'Reply test', 'R');
+reset role;
+select pg_temp.put('rq', (select id::text from public.quotes where title = 'Reply test'));
+select pg_temp.put('rq_key', (select public_key from public.quotes where title = 'Reply test'));
+insert into public.quote_items (organization_id, quote_id, description, unit_price_minor)
+values (pg_temp.get('org_a')::uuid, pg_temp.get('rq')::uuid, 'x', 100);
+
+select pg_temp.login(null);
+select pg_temp.throws(format($q$select public.post_quote_message(%L, 'Hello?')$q$, pg_temp.get('rq_key')),
+  'Replies. A draft cannot be messaged', '%quote not found%');
+reset role;
+update public.quotes set status = 'sent' where id = pg_temp.get('rq')::uuid;
+
+select pg_temp.login(null);
+select public.post_quote_message(pg_temp.get('rq_key'), '  Can you do it without the shower?  ');
+reset role;
+select pg_temp.ok((select author = 'customer' and body = 'Can you do it without the shower?' and created_by is null
+                   from public.quote_messages where quote_id = pg_temp.get('rq')::uuid),
+  'Replies. A customer can ask a question from the link');
+select pg_temp.login(null);
+select pg_temp.throws(format($q$select public.post_quote_message(%L, '   ')$q$, pg_temp.get('rq_key')),
+  'Replies. An empty message is refused', '%write a message%');
+select pg_temp.throws(format($q$select public.post_quote_message(%L, repeat('x', 2001))$q$, pg_temp.get('rq_key')),
+  'Replies. An overlong message is refused', '%too long%');
+select pg_temp.throws($q$select public.post_quote_message('00000000000000000000000000000000', 'hi')$q$,
+  'Replies. An unknown link is refused', '%quote not found%');
+select pg_temp.throws(format($q$insert into public.quote_messages (organization_id, quote_id, body) values (%L, %L, 'x')$q$,
+    pg_temp.get('org_a'), pg_temp.get('rq')),
+  'Replies. Anonymous visitors cannot insert messages directly', '%permission denied%');
+select pg_temp.throws($q$select * from public.quote_messages$q$,
+  'Replies. Anonymous visitors cannot read messages directly', '%permission denied%');
+select public.post_quote_message(pg_temp.get('rq_key'), 'two');
+select public.post_quote_message(pg_temp.get('rq_key'), 'three');
+select public.post_quote_message(pg_temp.get('rq_key'), 'four');
+select public.post_quote_message(pg_temp.get('rq_key'), 'five');
+select pg_temp.throws(format($q$select public.post_quote_message(%L, 'six')$q$, pg_temp.get('rq_key')),
+  'Replies. Message flooding is slowed down', '%too many messages%');
+reset role;
+
+-- The business answers from the app; authorship cannot be faked.
+select pg_temp.login('dddddddd-0000-4000-8000-000000000004');
+insert into public.quote_messages (organization_id, quote_id, body)
+values (pg_temp.get('org_a')::uuid, pg_temp.get('rq')::uuid, 'Yes, that saves 649.');
+reset role;
+select pg_temp.ok((select author = 'business' and created_by = 'dddddddd-0000-4000-8000-000000000004'
+                   from public.quote_messages where quote_id = pg_temp.get('rq')::uuid and body like 'Yes,%'),
+  'Replies. A member can answer, as the business');
+select pg_temp.login('dddddddd-0000-4000-8000-000000000004');
+select pg_temp.throws(format($q$insert into public.quote_messages (organization_id, quote_id, body, author) values (%L, %L, 'x', 'customer')$q$,
+    pg_temp.get('org_a'), pg_temp.get('rq')),
+  'Replies. The app cannot write as the customer', '%permission denied%');
+select pg_temp.login('cccccccc-0000-4000-8000-000000000003');
+select pg_temp.throws(format($q$insert into public.quote_messages (organization_id, quote_id, body) values (%L, %L, 'x')$q$,
+    pg_temp.get('org_a'), pg_temp.get('rq')),
+  'Replies. A viewer cannot answer', '%row-level security%');
+select pg_temp.ok((select count(*) = 6 from public.quote_messages where quote_id = pg_temp.get('rq')::uuid),
+  'Replies. A viewer can read the conversation');
+select pg_temp.login('bbbbbbbb-0000-4000-8000-000000000002');
+select pg_temp.ok((select count(*) = 0 from public.quote_messages where quote_id = pg_temp.get('rq')::uuid),
+  'Replies. Another organization cannot read the conversation');
+select pg_temp.throws(format($q$insert into public.quote_messages (organization_id, quote_id, body) values (%L, %L, 'x')$q$,
+    pg_temp.get('org_a'), pg_temp.get('rq')),
+  'Replies. Another organization cannot post', '%row-level security%');
+select pg_temp.throws(format($q$insert into public.quote_messages (organization_id, quote_id, body) values (%L, %L, 'x')$q$,
+    pg_temp.get('org_b'), pg_temp.get('rq')),
+  'Replies. A message cannot be attached to another organization''s quote', '%violates foreign key%');
+
+select pg_temp.login(null);
+select pg_temp.ok((select jsonb_array_length(public.get_public_quote(pg_temp.get('rq_key')) -> 'messages') = 6),
+  'Replies. The customer sees the whole conversation');
+
+-- Signed answers
+select pg_temp.throws(format($q$select public.answer_quote(%L, true, '  ')$q$, pg_temp.get('rq_key')),
+  'Replies. Accepting needs a typed name', '%full name%');
+select public.answer_quote(pg_temp.get('rq_key'), true, '  Lisa de Vries ');
+reset role;
+select pg_temp.ok((select status = 'accepted' and accepted_name = 'Lisa de Vries' and responded_at is not null
+                   from public.quotes where id = pg_temp.get('rq')::uuid),
+  'Replies. Acceptance is signed with the customer''s name');
+select pg_temp.login('aaaaaaaa-0000-4000-8000-000000000001');
+select pg_temp.throws(format($q$update public.quotes set accepted_name = 'Someone else' where id = %L$q$, pg_temp.get('rq')),
+  'Replies. Nobody in the app can change the signature', '%permission denied%');
+reset role;
+update public.quote_messages set created_at = now() - interval '1 hour' where quote_id = pg_temp.get('rq')::uuid;
+select pg_temp.login(null);
+select public.post_quote_message(pg_temp.get('rq_key'), 'When can you start?');
+reset role;
+select pg_temp.ok((select count(*) = 7 from public.quote_messages where quote_id = pg_temp.get('rq')::uuid),
+  'Replies. Customers can still ask after accepting');
+update public.quotes set status = 'sent' where id = pg_temp.get('rq')::uuid;
+select pg_temp.ok((select accepted_name is null from public.quotes where id = pg_temp.get('rq')::uuid),
+  'Replies. Sending again clears the old signature');
+
+select pg_temp.login(null);
+select public.answer_quote(pg_temp.get('rq_key'), false, null, 'Too expensive for now');
+reset role;
+select pg_temp.ok((select status = 'declined' and decline_reason = 'Too expensive for now' and accepted_name is null
+                   from public.quotes where id = pg_temp.get('rq')::uuid),
+  'Replies. A decline can carry a reason');
+select pg_temp.login(null);
+select pg_temp.throws(format($q$select public.post_quote_message(%L, 'hello')$q$, pg_temp.get('rq_key')),
+  'Replies. A declined quote is closed for messages', '%closed%');
+select pg_temp.throws(format($q$select public.answer_quote(%L, true, 'X')$q$, pg_temp.get('rq_key')),
+  'Replies. An answered quote cannot be answered again', '%already been answered%');
+reset role;
+
+-- =============================================================================
 -- Summary
 -- =============================================================================
 reset role;

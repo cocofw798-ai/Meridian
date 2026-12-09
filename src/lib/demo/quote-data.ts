@@ -6,6 +6,8 @@ export const DEMO_QUOTE_KEY = "0123456789abcdef0123456789abcdef";
 export function demoQuote(now = Date.now()): PublicQuote {
   const sentAt = new Date(now - 3 * 86_400_000).toISOString();
   const validUntil = new Date(now + 30 * 86_400_000).toISOString().slice(0, 10);
+  const askedAt = new Date(now - 26 * 3_600_000).toISOString();
+  const answeredAt = new Date(now - 25 * 3_600_000).toISOString();
   return {
     organization_name: "Koster Tiling",
     business: {
@@ -26,6 +28,12 @@ export function demoQuote(now = Date.now()): PublicQuote {
     tax_minor: 84_174,
     total_minor: 485_000,
     sent_at: sentAt,
+    accepted_name: null,
+    decline_reason: null,
+    messages: [
+      { author: "customer", body: "Could you use matte tiles instead of gloss? Same price?", created_at: askedAt },
+      { author: "business", body: "Yes, matte is the same price. I've noted it for the job.", created_at: answeredAt },
+    ],
     responded_at: null,
     expired: false,
     items: [

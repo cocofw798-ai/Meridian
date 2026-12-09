@@ -2,6 +2,8 @@ import { Parties } from "@/components/documents/parties";
 import { Monogram } from "@/components/documents/public-shell";
 import { RecordView } from "@/components/documents/record-view";
 import { Icon } from "@/components/icons";
+import { MessageThread } from "@/components/quotes/conversation";
+import { AskForm } from "@/components/quotes/conversation-forms";
 import { PrintButton, RespondToQuote } from "@/components/quotes/respond";
 import { formatMoney, formatPercent, formatQuantity } from "@/lib/money";
 import { stagger } from "@/lib/motion";
@@ -40,12 +42,15 @@ export function PublicQuoteView({ q, publicKey: key, demo = false }: { q: Public
               <Icon name="check" className="h-5 w-5" strokeWidth={2.5} />
             </span>
             <div>
-              <p className="font-semibold">You accepted this quote</p>
+              <p className="font-semibold">{q.accepted_name ? `Accepted and signed by ${q.accepted_name}` : "You accepted this quote"}</p>
               {q.responded_at ? <p className="text-sm text-brand-50/90">{day(q.responded_at)} · Your answer has gone straight to {q.organization_name}.</p> : null}
             </div>
           </div>
         ) : q.status === "declined" ? (
-          <div className="bg-muted px-5 py-4 text-sm text-ink-soft sm:px-7">You declined this quote{q.responded_at ? ` on ${day(q.responded_at)}` : ""}.</div>
+          <div className="bg-muted px-5 py-4 text-sm text-ink-soft sm:px-7">
+            You declined this quote{q.responded_at ? ` on ${day(q.responded_at)}` : ""}.
+            {q.decline_reason ? <span className="mt-1 block text-ink">“{q.decline_reason}”</span> : null}
+          </div>
         ) : q.expired ? (
           <div className="bg-amber-50 px-5 py-4 text-sm text-amber-900 sm:px-7">This quote expired on {q.valid_until ? day(q.valid_until) : ""}. Please ask {q.organization_name} for a new one.</div>
         ) : null}
@@ -101,10 +106,36 @@ export function PublicQuoteView({ q, publicKey: key, demo = false }: { q: Public
 
           {q.status === "sent" && !q.expired ? (
             <div className="mt-7 print:hidden">
-              <RespondToQuote publicKey={key} totalLabel={total} />
+              <RespondToQuote publicKey={key} totalLabel={total} customerName={q.customer_name} />
             </div>
           ) : null}
         </div>
+
+        {/* Conversation */}
+        {q.messages.length || (q.status === "sent" && !q.expired) || q.status === "accepted" ? (
+          <section className="border-t border-line bg-canvas/60 px-5 py-6 sm:px-7 print:hidden" aria-label="Messages">
+            <h2 className="text-[15px] font-semibold">{q.messages.length ? "Messages" : "Questions about this quote?"}</h2>
+            {q.messages.length ? null : (
+              <p className="mt-1 text-sm text-ink-soft">Ask {q.organization_name} here. Your message and their answer stay on this page.</p>
+            )}
+            <div className="mt-4">
+              <MessageThread
+                messages={q.messages.map((m) => ({ author: m.author, body: m.body, createdAt: m.created_at }))}
+                viewer="customer"
+                businessName={q.organization_name}
+                customerName={q.customer_name}
+              />
+            </div>
+            {(q.status === "sent" && !q.expired) || q.status === "accepted" ? (
+              <div className={q.messages.length ? "mt-5" : "mt-1"}>
+                {/* In the demo the field works; sending is stopped by the demo guard. */}
+                <div data-demo-allow={demo ? "" : undefined}>
+                  <AskForm publicKey={key} businessName={q.organization_name} />
+                </div>
+              </div>
+            ) : null}
+          </section>
+        ) : null}
       </div>
 
       <div className="mt-4 flex flex-wrap items-center justify-between gap-2 px-1">

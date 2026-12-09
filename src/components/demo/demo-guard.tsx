@@ -12,15 +12,33 @@ import { Icon } from "@/components/icons";
 export function DemoGuard({ children }: { children: ReactNode }) {
   const [shown, setShown] = useState(0);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
-  useEffect(
-    () => () => {
+  const root = useRef<HTMLDivElement>(null);
+
+  const explain = () => {
+    setShown((n) => n + 1);
+    if (timer.current) clearTimeout(timer.current);
+    timer.current = setTimeout(() => setShown(0), 4000);
+  };
+
+  useEffect(() => {
+    // Forms can also be sent with Enter. Stop every submit natively, before
+    // it reaches React's form actions, so nothing is ever sent from the demo.
+    const el = root.current;
+    const stop = (e: Event) => {
+      e.preventDefault();
+      e.stopPropagation();
+      explain();
+    };
+    el?.addEventListener("submit", stop, true);
+    return () => {
+      el?.removeEventListener("submit", stop, true);
       if (timer.current) clearTimeout(timer.current);
-    },
-    [],
-  );
+    };
+  }, []);
 
   return (
     <div
+      ref={root}
       onClickCapture={(e) => {
         const el = (e.target as HTMLElement).closest(
           "a, button, summary, input, select, textarea, label",
@@ -28,9 +46,7 @@ export function DemoGuard({ children }: { children: ReactNode }) {
         if (!el || el.closest("[data-demo-allow]")) return;
         e.preventDefault();
         e.stopPropagation();
-        setShown((n) => n + 1);
-        if (timer.current) clearTimeout(timer.current);
-        timer.current = setTimeout(() => setShown(0), 4000);
+        explain();
       }}
     >
       {children}
