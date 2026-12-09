@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
+import { RecordView } from "@/components/documents/record-view";
 import { Icon } from "@/components/icons";
 import { Logo } from "@/components/logo";
 import { PrintButton } from "@/components/quotes/respond";
@@ -41,6 +42,7 @@ async function InvoiceDocument({ params }: { params: PageProps<"/i/[key]">["para
 
   return (
     <article className="mx-auto max-w-2xl">
+      <RecordView kind="invoice" publicKey={key} />
       <header className="animate-enter px-1 text-white print:text-ink">
         <p className="text-sm text-chrome-soft print:text-ink-soft">Invoice from</p>
         <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">{inv.organization_name}</h1>

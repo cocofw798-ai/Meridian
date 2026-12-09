@@ -3,6 +3,7 @@ import { Icon } from "@/components/icons";
 import { InvoiceFields } from "@/components/invoices/invoice-fields";
 import { shortDate } from "@/components/invoices/invoice-row";
 import { LineItemsCard } from "@/components/documents/line-items-card";
+import { ViewedStatus } from "@/components/documents/viewed-status";
 import { SharePanel } from "@/components/documents/share-panel";
 import { StatusButton } from "@/components/documents/status-button";
 import { ActionForm, SubmitButton } from "@/components/ui/action-form";
@@ -15,6 +16,7 @@ import { dateTime } from "@/lib/format";
 import { formatMoney } from "@/lib/money";
 import { stagger } from "@/lib/motion";
 import { can } from "@/lib/permissions";
+import { listCatalog } from "@/modules/catalog/queries";
 import { getContact } from "@/modules/contacts/queries";
 import {
   addInvoiceItem,
@@ -32,9 +34,12 @@ export default async function InvoicePage({ params }: PageProps<"/o/[orgId]/invo
   const { orgId, invoiceId } = await params;
   const { role, organization } = await getOrganizationContext(orgId);
   const [invoice, payment] = await Promise.all([getInvoice(orgId, invoiceId), getPaymentSettings(orgId)]);
-  const contact = invoice.contactId ? await getContact(orgId, invoice.contactId) : null;
   const canWrite = can.writeInvoices(role);
   const editable = canWrite && invoice.status === "draft";
+  const [contact, catalog] = await Promise.all([
+    invoice.contactId ? getContact(orgId, invoice.contactId) : null,
+    editable ? listCatalog(orgId) : [],
+  ]);
   const tz = organization.timezone;
   const cur = invoice.currencyCode;
   const status = displayStatus(invoice.status, invoice.dueDate, tz);
@@ -100,6 +105,8 @@ export default async function InvoicePage({ params }: PageProps<"/o/[orgId]/invo
             editable={editable}
             lockedHint={invoice.status === "draft" ? undefined : "Sent invoices are locked."}
             actions={{ add: addInvoiceItem, update: updateInvoiceItem, remove: deleteInvoiceItem }}
+            catalog={catalog}
+            priceListHref={`/o/${orgId}/settings#price-list`}
           />
 
           {invoice.notes && !editable ? (
@@ -152,6 +159,7 @@ export default async function InvoicePage({ params }: PageProps<"/o/[orgId]/invo
                   {status === "overdue" ? "Overdue: send a reminder" : "Waiting for payment"}
                 </p>
                 <p className="mt-1 mb-4 text-sm text-chrome-soft">Share the link. It shows the amount, due date and how to pay.</p>
+                <ViewedStatus views={invoice.views} timeZone={tz} />
                 <SharePanel
                   url={publicUrl}
                   subject={`Invoice ${label}: ${invoice.title}`}

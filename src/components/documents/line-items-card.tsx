@@ -5,6 +5,7 @@ import { Card, CardBody, CardHeader } from "@/components/ui/card";
 import type { ActionState } from "@/lib/action-state";
 import { formatMoney, formatPercent, formatQuantity, minorToInput } from "@/lib/money";
 import { stagger } from "@/lib/motion";
+import type { CatalogItem } from "@/modules/catalog/queries";
 
 type Action = (state: ActionState, formData: FormData) => Promise<ActionState>;
 
@@ -31,6 +32,8 @@ export function LineItemsCard({
   editable,
   lockedHint,
   actions,
+  catalog = [],
+  priceListHref,
 }: {
   orgId: string;
   parentField: "quoteId" | "invoiceId";
@@ -41,6 +44,8 @@ export function LineItemsCard({
   editable: boolean;
   lockedHint?: string;
   actions: { add: Action; update: Action; remove: Action };
+  catalog?: CatalogItem[];
+  priceListHref?: string;
 }) {
   const hidden = (
     <>
@@ -120,6 +125,32 @@ export function LineItemsCard({
       ) : null}
       {editable ? (
         <CardBody className="border-t border-line/70">
+          {catalog.length > 0 ? (
+            <div className="mb-5">
+              <p className="mb-2 flex items-center gap-2 text-sm font-semibold"><Icon name="zap" className="h-4 w-4 text-brand-600" /> One-tap add</p>
+              <div className="flex flex-wrap gap-2">
+                {catalog.map((c) => (
+                  <ActionForm key={c.id} action={actions.add} hideSuccess>
+                    {hidden}
+                    <input type="hidden" name="description" value={c.name} />
+                    <input type="hidden" name="quantity" value="1" />
+                    <input type="hidden" name="unitPrice" value={minorToInput(c.unitPriceMinor, currency)} />
+                    <input type="hidden" name="taxRate" value={String(c.taxRateBp / 100)} />
+                    <SubmitButton variant="secondary" size="sm" className="max-w-full" pendingLabel="Adding…">
+                      <span className="truncate">{c.name}</span>
+                      <span className="text-ink-soft tabular-nums">{formatMoney(c.unitPriceMinor, currency)}</span>
+                    </SubmitButton>
+                    <InlineFormMessage />
+                  </ActionForm>
+                ))}
+              </div>
+            </div>
+          ) : priceListHref ? (
+            <p className="mb-4 rounded-xl bg-muted/70 px-3 py-2.5 text-sm text-ink-soft">
+              Tip: save the things you charge for often in your{" "}
+              <a href={priceListHref} className="font-medium text-brand-700 hover:underline">price list</a> and add them here in one tap.
+            </p>
+          ) : null}
           <p className="mb-3 flex items-center gap-2 text-sm font-semibold"><Icon name="plus" className="h-4 w-4 text-brand-600" /> Add a line</p>
           <ActionForm action={actions.add} hideSuccess>
             {hidden}

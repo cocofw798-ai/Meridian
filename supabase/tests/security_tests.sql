@@ -1054,6 +1054,59 @@ select pg_temp.ok(
   'Sample. Removing example data removes exactly the example rows');
 
 -- =============================================================================
+-- Opened tracking and price list
+-- =============================================================================
+select pg_temp.login('aaaaaaaa-0000-4000-8000-000000000001');
+insert into public.quotes (organization_id, title, customer_name) values (pg_temp.get('org_a')::uuid, 'View test', 'V');
+reset role;
+select pg_temp.put('vq', (select id::text from public.quotes where title = 'View test'));
+select pg_temp.put('vq_key', (select public_key from public.quotes where title = 'View test'));
+insert into public.quote_items (organization_id, quote_id, description, unit_price_minor)
+values (pg_temp.get('org_a')::uuid, pg_temp.get('vq')::uuid, 'x', 100);
+
+select pg_temp.login(null);
+select public.record_document_view('quote', pg_temp.get('vq_key'));
+reset role;
+select pg_temp.ok((select view_count = 0 from public.quotes where id = pg_temp.get('vq')::uuid),
+  'Views. Opening a draft is not recorded');
+update public.quotes set status = 'sent' where id = pg_temp.get('vq')::uuid;
+
+select pg_temp.login('aaaaaaaa-0000-4000-8000-000000000001');
+select public.record_document_view('quote', pg_temp.get('vq_key'));
+reset role;
+select pg_temp.ok((select view_count = 0 from public.quotes where id = pg_temp.get('vq')::uuid),
+  'Views. The business opening its own link is not counted');
+
+select pg_temp.login(null);
+select public.record_document_view('quote', pg_temp.get('vq_key'));
+select public.record_document_view('quote', pg_temp.get('vq_key'));
+reset role;
+select pg_temp.ok((select view_count = 2 and first_viewed_at is not null and last_viewed_at >= first_viewed_at
+                   from public.quotes where id = pg_temp.get('vq')::uuid),
+  'Views. Customer opens are counted');
+select pg_temp.login(null);
+select pg_temp.throws($q$update public.quotes set view_count = 999$q$,
+  'Views. Anonymous visitors cannot write view counts directly', '%permission denied%');
+select pg_temp.login('aaaaaaaa-0000-4000-8000-000000000001');
+select pg_temp.throws(format($q$update public.quotes set view_count = 999 where id = %L$q$, pg_temp.get('vq')),
+  'Views. Members cannot fake view counts', '%permission denied%');
+
+-- Price list
+insert into public.catalog_items (organization_id, name, unit_price_minor, tax_rate_bp)
+values (pg_temp.get('org_a')::uuid, 'Labour (hour)', 4500, 2100);
+select pg_temp.pass('Price. Owner can add a price list item');
+select pg_temp.throws(
+  format($q$insert into public.catalog_items (organization_id, name, unit_price_minor) values (%L, 'x', 1)$q$, pg_temp.get('org_b')),
+  'Price. User A cannot add to Organization B''s price list', '%row-level security%');
+select pg_temp.login('bbbbbbbb-0000-4000-8000-000000000002');
+select pg_temp.ok((select count(*) = 0 from public.catalog_items), 'Price. User B cannot see Organization A''s prices');
+select pg_temp.login('cccccccc-0000-4000-8000-000000000003');
+select pg_temp.ok((select count(*) = 1 from public.catalog_items), 'Price. Viewer can read the price list');
+select pg_temp.ok(pg_temp.affected('delete from public.catalog_items') = 0, 'Price. Viewer cannot delete price list items');
+select pg_temp.login(null);
+select pg_temp.throws('select * from public.catalog_items', 'Price. Anonymous visitors cannot read prices', '%permission denied%');
+
+-- =============================================================================
 -- Summary
 -- =============================================================================
 reset role;

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
+import { RecordView } from "@/components/documents/record-view";
 import { Icon } from "@/components/icons";
 import { Logo } from "@/components/logo";
 import { PrintButton, RespondToQuote } from "@/components/quotes/respond";
@@ -40,6 +41,7 @@ async function QuoteDocument({ params }: { params: PageProps<"/q/[key]">["params
 
   return (
     <article className="mx-auto max-w-2xl">
+      <RecordView kind="quote" publicKey={key} />
       {/* Header */}
       <header className="animate-enter px-1 text-white print:text-ink">
         <p className="text-sm text-chrome-soft print:text-ink-soft">Quote from</p>

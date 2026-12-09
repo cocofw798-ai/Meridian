@@ -2,6 +2,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { Icon } from "@/components/icons";
 import { LineItemsCard } from "@/components/documents/line-items-card";
+import { ViewedStatus } from "@/components/documents/viewed-status";
 import { QuoteFields } from "@/components/quotes/quote-fields";
 import { SharePanel } from "@/components/documents/share-panel";
 import { ActionForm, InlineFormMessage, SubmitButton } from "@/components/ui/action-form";
@@ -16,6 +17,7 @@ import { formatMoney } from "@/lib/money";
 import { stagger } from "@/lib/motion";
 import { can } from "@/lib/permissions";
 import type { QuoteStatus } from "@/lib/types";
+import { listCatalog } from "@/modules/catalog/queries";
 import { getContact } from "@/modules/contacts/queries";
 import { invoiceQuote } from "@/modules/invoices/actions";
 import { listInvoices } from "@/modules/invoices/queries";
@@ -58,13 +60,14 @@ export default async function QuotePage({ params }: PageProps<"/o/[orgId]/quotes
   const { orgId, quoteId } = await params;
   const { role, organization } = await getOrganizationContext(orgId);
   const quote = await getQuote(orgId, quoteId);
-  const [lead, contact, invoices] = await Promise.all([
+  const canWrite = can.writeQuotes(role);
+  const editable = canWrite && quote.status === "draft";
+  const [lead, contact, invoices, catalog] = await Promise.all([
     quote.leadId ? getLead(orgId, quote.leadId) : null,
     quote.contactId ? getContact(orgId, quote.contactId) : null,
     listInvoices(orgId, { quoteId: quote.id }),
+    editable ? listCatalog(orgId) : [],
   ]);
-  const canWrite = can.writeQuotes(role);
-  const editable = canWrite && quote.status === "draft";
   const canDelete = quote.status === "draft" ? canWrite : can.deleteAnyQuote(role);
   const meta = QUOTE_STATUS_META[quote.status];
   const tz = organization.timezone;
@@ -124,6 +127,8 @@ export default async function QuotePage({ params }: PageProps<"/o/[orgId]/quotes
             editable={editable}
             lockedHint={quote.status === "draft" ? undefined : "Sent quotes are locked. Move it back to draft to change the lines."}
             actions={{ add: addQuoteItem, update: updateQuoteItem, remove: deleteQuoteItem }}
+            catalog={catalog}
+            priceListHref={`/o/${orgId}/settings#price-list`}
           />
 
           {quote.notes && !editable ? (
@@ -170,6 +175,7 @@ export default async function QuotePage({ params }: PageProps<"/o/[orgId]/quotes
                 <p className="mt-1 mb-4 text-sm text-chrome-soft">
                   Sent {quote.sentAt ? dateTime(quote.sentAt, tz) : ""}. Share the link below.
                 </p>
+                <ViewedStatus views={quote.views} timeZone={tz} />
                 <SharePanel
                   url={publicUrl}
                   subject={`Your quote: ${quote.title}`}

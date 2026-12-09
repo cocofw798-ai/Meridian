@@ -27,6 +27,7 @@ const SAFE_MESSAGES = [
   "organization limit reached",
   "lead not found",
   "quote is locked: move it back to draft to edit it",
+  "a price list can have at most 200 items",
   "add at least one line before sending",
   "a quote can have at most 100 lines",
   "quote not found",

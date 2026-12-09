@@ -29,6 +29,7 @@ export type Invoice = InvoiceListItem & {
   quoteId: string | null;
   contactId: string | null;
   sentAt: string | null;
+  views: { count: number; first: string | null; last: string | null };
   paidAt: string | null;
   items: Array<{
     id: string;
@@ -103,7 +104,7 @@ export async function getInvoice(orgId: string, invoiceId: string): Promise<Invo
   const [{ data: inv, error }, { data: items, error: itemsError }] = await Promise.all([
     supabase
       .from("invoices")
-      .select(`${LIST_COLUMNS}, customer_email, notes, issue_date, public_key, subtotal_minor, tax_minor, quote_id, contact_id, sent_at, paid_at`)
+      .select(`${LIST_COLUMNS}, customer_email, notes, issue_date, public_key, subtotal_minor, tax_minor, quote_id, contact_id, view_count, first_viewed_at, last_viewed_at, sent_at, paid_at`)
       .eq("organization_id", orgId)
       .eq("id", invoiceId)
       .maybeSingle(),
@@ -128,6 +129,7 @@ export async function getInvoice(orgId: string, invoiceId: string): Promise<Invo
     quoteId: inv.quote_id,
     contactId: inv.contact_id,
     sentAt: inv.sent_at,
+    views: { count: inv.view_count, first: inv.first_viewed_at, last: inv.last_viewed_at },
     paidAt: inv.paid_at,
     items: items.map((i) => ({
       id: i.id,

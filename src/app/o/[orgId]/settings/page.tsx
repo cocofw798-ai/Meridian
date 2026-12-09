@@ -1,7 +1,10 @@
 import { OrganizationFields } from "@/components/org/organization-fields";
 import Link from "next/link";
 import { Icon } from "@/components/icons";
-import { ActionForm, SubmitButton, TextAreaField, TextField } from "@/components/ui/action-form";
+import { ActionForm, InlineFormMessage, SubmitButton, TextAreaField, TextField } from "@/components/ui/action-form";
+import { formatMoney, formatPercent } from "@/lib/money";
+import { addCatalogItem, deleteCatalogItem } from "@/modules/catalog/actions";
+import { listCatalog } from "@/modules/catalog/queries";
 import { Card, CardBody, CardHeader } from "@/components/ui/card";
 import { PageHeader } from "@/components/ui/page-header";
 import { can } from "@/lib/permissions";
@@ -15,7 +18,9 @@ export default async function SettingsPage({ params }: PageProps<"/o/[orgId]/set
   const { organization, role, userId } = await getOrganizationContext(orgId);
   const editable = can.editSettings(role);
 
-  const payment = await getPaymentSettings(orgId);
+  const canPrice = can.writeQuotes(role);
+  const [payment, catalog] = await Promise.all([getPaymentSettings(orgId), listCatalog(orgId)]);
+  const cur = organization.currencyCode;
   const supabase = await createClient();
   const { data: profile } = await supabase.from("profiles").select("display_name").eq("id", userId).maybeSingle();
 
@@ -31,6 +36,51 @@ export default async function SettingsPage({ params }: PageProps<"/o/[orgId]/set
           </span>
           <Icon name="chevronRight" className="h-4 w-4 text-ink-faint" />
         </Link>
+
+        <Card id="price-list">
+          <CardHeader
+            title="Price list"
+            description="Things you charge for often. Add them to a quote or invoice in one tap."
+          />
+          {catalog.length > 0 ? (
+            <ul className="divide-y divide-line/70 border-t border-line/70">
+              {catalog.map((c) => (
+                <li key={c.id} className="flex items-center gap-3 px-4 py-3 sm:px-5">
+                  <div className="min-w-0 flex-1">
+                    <p className="truncate font-medium">{c.name}</p>
+                    <p className="text-sm text-ink-soft tabular-nums">
+                      {formatMoney(c.unitPriceMinor, cur)}
+                      {c.taxRateBp ? ` · ${formatPercent(c.taxRateBp)} tax` : ""}
+                    </p>
+                  </div>
+                  {canPrice ? (
+                    <ActionForm action={deleteCatalogItem} hideSuccess className="space-y-0">
+                      <input type="hidden" name="organizationId" value={orgId} />
+                      <input type="hidden" name="itemId" value={c.id} />
+                      <SubmitButton variant="ghost" size="sm" className="text-ink-soft" pendingLabel="…">
+                        <Icon name="trash" className="h-4 w-4" /><span className="sr-only">Remove {c.name}</span>
+                      </SubmitButton>
+                      <InlineFormMessage />
+                    </ActionForm>
+                  ) : null}
+                </li>
+              ))}
+            </ul>
+          ) : null}
+          {canPrice ? (
+            <CardBody className="border-t border-line/70">
+              <ActionForm action={addCatalogItem} hideSuccess>
+                <input type="hidden" name="organizationId" value={orgId} />
+                <TextField name="name" label="Item or service" placeholder="Call-out fee, labour per hour…" required maxLength={200} autoComplete="off" />
+                <div className="grid grid-cols-2 gap-2.5">
+                  <TextField name="unitPrice" label={`Price (${cur})`} inputMode="decimal" placeholder="0.00" required maxLength={30} autoComplete="off" />
+                  <TextField name="taxRate" label="Tax %" inputMode="decimal" placeholder="0" maxLength={10} autoComplete="off" />
+                </div>
+                <SubmitButton variant="secondary" pendingLabel="Adding…">Add to price list</SubmitButton>
+              </ActionForm>
+            </CardBody>
+          ) : null}
+        </Card>
 
         <Card id="payments">
           <CardHeader

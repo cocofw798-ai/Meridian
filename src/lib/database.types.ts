@@ -25,6 +25,26 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"catalog_items": {
+                  Row: {
+                    "created_at": string,"id": string,"name": string,"organization_id": string,"tax_rate_bp": number,"unit_price_minor": number,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"id"?: string,"name": string,"organization_id": string,"tax_rate_bp"?: number,"unit_price_minor": number,"updated_at"?: string
+                  }
+                  Update: {
+                    "created_at"?: string,"id"?: string,"name"?: string,"organization_id"?: string,"tax_rate_bp"?: number,"unit_price_minor"?: number,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "catalog_items_organization_id_fkey"
+      columns: ["organization_id"]
+isOneToOne: false
+      referencedRelation: "organizations"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"contacts": {
                   Row: {
                     "created_at": string,"created_by": string | null,"email": string | null,"id": string,"name": string,"organization_id": string,"phone": string | null,"updated_at": string
@@ -87,14 +107,14 @@ isOneToOne: false
                   ]
                 },"invoices": {
                   Row: {
-                    "contact_id": string | null,"created_at": string,"created_by": string | null,"currency_code": string,"customer_email": string | null,"customer_name": string,"due_date": string | null,"id": string,"issue_date": string | null,"notes": string | null,"number": number | null,"organization_id": string,"paid_at": string | null,"public_key": string,"quote_id": string | null,"sent_at": string | null,"status": Database["public"]['Enums']["invoice_status"],"status_changed_at": string,"subtotal_minor": number,"tax_minor": number,"title": string,"total_minor": number,"updated_at": string
+                    "contact_id": string | null,"created_at": string,"created_by": string | null,"currency_code": string,"customer_email": string | null,"customer_name": string,"due_date": string | null,"first_viewed_at": string | null,"id": string,"issue_date": string | null,"last_viewed_at": string | null,"notes": string | null,"number": number | null,"organization_id": string,"paid_at": string | null,"public_key": string,"quote_id": string | null,"sent_at": string | null,"status": Database["public"]['Enums']["invoice_status"],"status_changed_at": string,"subtotal_minor": number,"tax_minor": number,"title": string,"total_minor": number,"updated_at": string,"view_count": number
                   }
                   ComputedFields: never
                   Insert: {
-                    "contact_id"?: string | null,"created_at"?: string,"created_by"?: string | null,"currency_code"?: string,"customer_email"?: string | null,"customer_name": string,"due_date"?: string | null,"id"?: string,"issue_date"?: string | null,"notes"?: string | null,"number"?: number | null,"organization_id": string,"paid_at"?: string | null,"public_key"?: string,"quote_id"?: string | null,"sent_at"?: string | null,"status"?: Database["public"]['Enums']["invoice_status"],"status_changed_at"?: string,"subtotal_minor"?: number,"tax_minor"?: number,"title": string,"total_minor"?: number,"updated_at"?: string
+                    "contact_id"?: string | null,"created_at"?: string,"created_by"?: string | null,"currency_code"?: string,"customer_email"?: string | null,"customer_name": string,"due_date"?: string | null,"first_viewed_at"?: string | null,"id"?: string,"issue_date"?: string | null,"last_viewed_at"?: string | null,"notes"?: string | null,"number"?: number | null,"organization_id": string,"paid_at"?: string | null,"public_key"?: string,"quote_id"?: string | null,"sent_at"?: string | null,"status"?: Database["public"]['Enums']["invoice_status"],"status_changed_at"?: string,"subtotal_minor"?: number,"tax_minor"?: number,"title": string,"total_minor"?: number,"updated_at"?: string,"view_count"?: number
                   }
                   Update: {
-                    "contact_id"?: string | null,"created_at"?: string,"created_by"?: string | null,"currency_code"?: string,"customer_email"?: string | null,"customer_name"?: string,"due_date"?: string | null,"id"?: string,"issue_date"?: string | null,"notes"?: string | null,"number"?: number | null,"organization_id"?: string,"paid_at"?: string | null,"public_key"?: string,"quote_id"?: string | null,"sent_at"?: string | null,"status"?: Database["public"]['Enums']["invoice_status"],"status_changed_at"?: string,"subtotal_minor"?: number,"tax_minor"?: number,"title"?: string,"total_minor"?: number,"updated_at"?: string
+                    "contact_id"?: string | null,"created_at"?: string,"created_by"?: string | null,"currency_code"?: string,"customer_email"?: string | null,"customer_name"?: string,"due_date"?: string | null,"first_viewed_at"?: string | null,"id"?: string,"issue_date"?: string | null,"last_viewed_at"?: string | null,"notes"?: string | null,"number"?: number | null,"organization_id"?: string,"paid_at"?: string | null,"public_key"?: string,"quote_id"?: string | null,"sent_at"?: string | null,"status"?: Database["public"]['Enums']["invoice_status"],"status_changed_at"?: string,"subtotal_minor"?: number,"tax_minor"?: number,"title"?: string,"total_minor"?: number,"updated_at"?: string,"view_count"?: number
                   }
                   Relationships: [
                     {
@@ -253,14 +273,14 @@ isOneToOne: false
                   ]
                 },"quotes": {
                   Row: {
-                    "contact_id": string | null,"created_at": string,"created_by": string | null,"currency_code": string,"customer_email": string | null,"customer_name": string,"id": string,"lead_id": string | null,"notes": string | null,"number": number,"organization_id": string,"public_key": string,"responded_at": string | null,"sent_at": string | null,"status": Database["public"]['Enums']["quote_status"],"status_changed_at": string,"subtotal_minor": number,"tax_minor": number,"title": string,"total_minor": number,"updated_at": string,"valid_until": string | null
+                    "contact_id": string | null,"created_at": string,"created_by": string | null,"currency_code": string,"customer_email": string | null,"customer_name": string,"first_viewed_at": string | null,"id": string,"last_viewed_at": string | null,"lead_id": string | null,"notes": string | null,"number": number,"organization_id": string,"public_key": string,"responded_at": string | null,"sent_at": string | null,"status": Database["public"]['Enums']["quote_status"],"status_changed_at": string,"subtotal_minor": number,"tax_minor": number,"title": string,"total_minor": number,"updated_at": string,"valid_until": string | null,"view_count": number
                   }
                   ComputedFields: never
                   Insert: {
-                    "contact_id"?: string | null,"created_at"?: string,"created_by"?: string | null,"currency_code"?: string,"customer_email"?: string | null,"customer_name": string,"id"?: string,"lead_id"?: string | null,"notes"?: string | null,"number"?: number,"organization_id": string,"public_key"?: string,"responded_at"?: string | null,"sent_at"?: string | null,"status"?: Database["public"]['Enums']["quote_status"],"status_changed_at"?: string,"subtotal_minor"?: number,"tax_minor"?: number,"title": string,"total_minor"?: number,"updated_at"?: string,"valid_until"?: string | null
+                    "contact_id"?: string | null,"created_at"?: string,"created_by"?: string | null,"currency_code"?: string,"customer_email"?: string | null,"customer_name": string,"first_viewed_at"?: string | null,"id"?: string,"last_viewed_at"?: string | null,"lead_id"?: string | null,"notes"?: string | null,"number"?: number,"organization_id": string,"public_key"?: string,"responded_at"?: string | null,"sent_at"?: string | null,"status"?: Database["public"]['Enums']["quote_status"],"status_changed_at"?: string,"subtotal_minor"?: number,"tax_minor"?: number,"title": string,"total_minor"?: number,"updated_at"?: string,"valid_until"?: string | null,"view_count"?: number
                   }
                   Update: {
-                    "contact_id"?: string | null,"created_at"?: string,"created_by"?: string | null,"currency_code"?: string,"customer_email"?: string | null,"customer_name"?: string,"id"?: string,"lead_id"?: string | null,"notes"?: string | null,"number"?: number,"organization_id"?: string,"public_key"?: string,"responded_at"?: string | null,"sent_at"?: string | null,"status"?: Database["public"]['Enums']["quote_status"],"status_changed_at"?: string,"subtotal_minor"?: number,"tax_minor"?: number,"title"?: string,"total_minor"?: number,"updated_at"?: string,"valid_until"?: string | null
+                    "contact_id"?: string | null,"created_at"?: string,"created_by"?: string | null,"currency_code"?: string,"customer_email"?: string | null,"customer_name"?: string,"first_viewed_at"?: string | null,"id"?: string,"last_viewed_at"?: string | null,"lead_id"?: string | null,"notes"?: string | null,"number"?: number,"organization_id"?: string,"public_key"?: string,"responded_at"?: string | null,"sent_at"?: string | null,"status"?: Database["public"]['Enums']["quote_status"],"status_changed_at"?: string,"subtotal_minor"?: number,"tax_minor"?: number,"title"?: string,"total_minor"?: number,"updated_at"?: string,"valid_until"?: string | null,"view_count"?: number
                   }
                   Relationships: [
                     {
@@ -348,6 +368,9 @@ isOneToOne: false
 { Args: { "p_organization_id": string }; Returns: {
               "currency_code": string,"draft_count": number,"open_count": number,"open_total_minor": number,"won_month_count": number,"won_month_total_minor": number
             }[]
+                           },
+"record_document_view":
+{ Args: { "p_kind": string,"p_public_key": string }; Returns: undefined
                            },
 "remove_member":
 { Args: { "p_membership_id": string }; Returns: undefined

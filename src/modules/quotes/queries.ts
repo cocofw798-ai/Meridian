@@ -39,6 +39,7 @@ export type Quote = QuoteListItem & {
   contactId: string | null;
   leadId: string | null;
   sentAt: string | null;
+  views: { count: number; first: string | null; last: string | null };
   respondedAt: string | null;
   items: QuoteItem[];
 };
@@ -120,7 +121,7 @@ export async function getQuote(orgId: string, quoteId: string): Promise<Quote> {
     supabase
       .from("quotes")
       .select(
-        `${LIST_COLUMNS}, customer_email, notes, valid_until, public_key, subtotal_minor, tax_minor, contact_id, lead_id, sent_at, responded_at`,
+        `${LIST_COLUMNS}, customer_email, notes, valid_until, public_key, subtotal_minor, tax_minor, contact_id, lead_id, view_count, first_viewed_at, last_viewed_at, sent_at, responded_at`,
       )
       .eq("organization_id", orgId)
       .eq("id", quoteId)
@@ -146,6 +147,7 @@ export async function getQuote(orgId: string, quoteId: string): Promise<Quote> {
     contactId: q.contact_id,
     leadId: q.lead_id,
     sentAt: q.sent_at,
+    views: { count: q.view_count, first: q.first_viewed_at, last: q.last_viewed_at },
     respondedAt: q.responded_at,
     items: items.map((i) => ({
       id: i.id,
