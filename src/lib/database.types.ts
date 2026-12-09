@@ -107,14 +107,14 @@ isOneToOne: false
                   ]
                 },"invoices": {
                   Row: {
-                    "contact_id": string | null,"created_at": string,"created_by": string | null,"currency_code": string,"customer_email": string | null,"customer_name": string,"due_date": string | null,"first_viewed_at": string | null,"id": string,"issue_date": string | null,"last_viewed_at": string | null,"notes": string | null,"number": number | null,"organization_id": string,"paid_at": string | null,"public_key": string,"quote_id": string | null,"sent_at": string | null,"status": Database["public"]['Enums']["invoice_status"],"status_changed_at": string,"subtotal_minor": number,"tax_minor": number,"title": string,"total_minor": number,"updated_at": string,"view_count": number
+                    "contact_id": string | null,"created_at": string,"created_by": string | null,"currency_code": string,"customer_address": string | null,"customer_email": string | null,"customer_name": string,"due_date": string | null,"first_viewed_at": string | null,"id": string,"issue_date": string | null,"last_viewed_at": string | null,"notes": string | null,"number": number | null,"organization_id": string,"paid_at": string | null,"public_key": string,"quote_id": string | null,"sent_at": string | null,"status": Database["public"]['Enums']["invoice_status"],"status_changed_at": string,"subtotal_minor": number,"tax_minor": number,"title": string,"total_minor": number,"updated_at": string,"view_count": number
                   }
                   ComputedFields: never
                   Insert: {
-                    "contact_id"?: string | null,"created_at"?: string,"created_by"?: string | null,"currency_code"?: string,"customer_email"?: string | null,"customer_name": string,"due_date"?: string | null,"first_viewed_at"?: string | null,"id"?: string,"issue_date"?: string | null,"last_viewed_at"?: string | null,"notes"?: string | null,"number"?: number | null,"organization_id": string,"paid_at"?: string | null,"public_key"?: string,"quote_id"?: string | null,"sent_at"?: string | null,"status"?: Database["public"]['Enums']["invoice_status"],"status_changed_at"?: string,"subtotal_minor"?: number,"tax_minor"?: number,"title": string,"total_minor"?: number,"updated_at"?: string,"view_count"?: number
+                    "contact_id"?: string | null,"created_at"?: string,"created_by"?: string | null,"currency_code"?: string,"customer_address"?: string | null,"customer_email"?: string | null,"customer_name": string,"due_date"?: string | null,"first_viewed_at"?: string | null,"id"?: string,"issue_date"?: string | null,"last_viewed_at"?: string | null,"notes"?: string | null,"number"?: number | null,"organization_id": string,"paid_at"?: string | null,"public_key"?: string,"quote_id"?: string | null,"sent_at"?: string | null,"status"?: Database["public"]['Enums']["invoice_status"],"status_changed_at"?: string,"subtotal_minor"?: number,"tax_minor"?: number,"title": string,"total_minor"?: number,"updated_at"?: string,"view_count"?: number
                   }
                   Update: {
-                    "contact_id"?: string | null,"created_at"?: string,"created_by"?: string | null,"currency_code"?: string,"customer_email"?: string | null,"customer_name"?: string,"due_date"?: string | null,"first_viewed_at"?: string | null,"id"?: string,"issue_date"?: string | null,"last_viewed_at"?: string | null,"notes"?: string | null,"number"?: number | null,"organization_id"?: string,"paid_at"?: string | null,"public_key"?: string,"quote_id"?: string | null,"sent_at"?: string | null,"status"?: Database["public"]['Enums']["invoice_status"],"status_changed_at"?: string,"subtotal_minor"?: number,"tax_minor"?: number,"title"?: string,"total_minor"?: number,"updated_at"?: string,"view_count"?: number
+                    "contact_id"?: string | null,"created_at"?: string,"created_by"?: string | null,"currency_code"?: string,"customer_address"?: string | null,"customer_email"?: string | null,"customer_name"?: string,"due_date"?: string | null,"first_viewed_at"?: string | null,"id"?: string,"issue_date"?: string | null,"last_viewed_at"?: string | null,"notes"?: string | null,"number"?: number | null,"organization_id"?: string,"paid_at"?: string | null,"public_key"?: string,"quote_id"?: string | null,"sent_at"?: string | null,"status"?: Database["public"]['Enums']["invoice_status"],"status_changed_at"?: string,"subtotal_minor"?: number,"tax_minor"?: number,"title"?: string,"total_minor"?: number,"updated_at"?: string,"view_count"?: number
                   }
                   Relationships: [
                     {
@@ -225,14 +225,14 @@ isOneToOne: false
                   ]
                 },"organizations": {
                   Row: {
-                    "created_at": string,"currency_code": string,"id": string,"name": string,"payment_details": string | null,"payment_terms_days": number,"timezone": string,"updated_at": string
+                    "business_address": string | null,"contact_email": string | null,"contact_phone": string | null,"created_at": string,"currency_code": string,"id": string,"name": string,"payment_details": string | null,"payment_terms_days": number,"tax_id": string | null,"timezone": string,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "created_at"?: string,"currency_code"?: string,"id"?: string,"name": string,"payment_details"?: string | null,"payment_terms_days"?: number,"timezone"?: string,"updated_at"?: string
+                    "business_address"?: string | null,"contact_email"?: string | null,"contact_phone"?: string | null,"created_at"?: string,"currency_code"?: string,"id"?: string,"name": string,"payment_details"?: string | null,"payment_terms_days"?: number,"tax_id"?: string | null,"timezone"?: string,"updated_at"?: string
                   }
                   Update: {
-                    "created_at"?: string,"currency_code"?: string,"id"?: string,"name"?: string,"payment_details"?: string | null,"payment_terms_days"?: number,"timezone"?: string,"updated_at"?: string
+                    "business_address"?: string | null,"contact_email"?: string | null,"contact_phone"?: string | null,"created_at"?: string,"currency_code"?: string,"id"?: string,"name"?: string,"payment_details"?: string | null,"payment_terms_days"?: number,"tax_id"?: string | null,"timezone"?: string,"updated_at"?: string
                   }
                   Relationships: [
                     

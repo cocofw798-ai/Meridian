@@ -10,7 +10,7 @@ import { friendlyDbError } from "@/lib/db-errors";
 import { LINE_ITEM_FIELDS, parseLineItem } from "@/lib/line-items";
 import { invoiceInput, invoiceStatusInput } from "./schema";
 
-const FIELDS = ["title", "customerName", "customerEmail", "notes", "dueDate"];
+const FIELDS = ["title", "customerName", "customerEmail", "customerAddress", "notes", "dueDate"];
 const ids = z.object({ organizationId: z.uuid(), invoiceId: z.uuid() });
 const optionalUuid = z.union([z.uuid(), z.literal("")]).transform((v) => (v === "" ? null : v));
 
@@ -23,6 +23,7 @@ function toRow(d: z.infer<typeof invoiceInput>) {
     title: d.title,
     customer_name: d.customerName,
     customer_email: d.customerEmail,
+    customer_address: d.customerAddress,
     notes: d.notes,
     due_date: d.dueDate,
   };

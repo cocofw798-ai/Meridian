@@ -11,6 +11,11 @@ export const invoiceInput = z.object({
     .max(254)
     .transform((v) => (v === "" ? null : v.toLowerCase()))
     .pipe(z.email("Enter a valid email address.").nullable()),
+  customerAddress: z
+    .string()
+    .trim()
+    .max(500, "Use at most 500 characters.")
+    .transform((v) => (v === "" ? null : v)),
   notes: z
     .string()
     .trim()

@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
 import type { QuoteStatus } from "@/lib/types";
+import { publicBusinessSchema } from "@/modules/organizations/schema";
 import { getOrganizationContext } from "@/modules/organizations/queries";
 import { QUOTE_STATUSES } from "./schema";
 
@@ -195,6 +196,7 @@ export async function getQuoteSummary(orgId: string): Promise<QuoteSummary> {
 // ---------------------------------------------------------------------------
 const publicQuoteSchema = z.object({
   organization_name: z.string(),
+  business: publicBusinessSchema.optional(),
   number: z.number(),
   title: z.string(),
   customer_name: z.string(),

@@ -15,3 +15,32 @@ export const organizationInput = z.object({
 });
 
 export type OrganizationInput = z.infer<typeof organizationInput>;
+
+/** Business details as shown on public quotes and invoices. */
+export const publicBusinessSchema = z.object({
+  address: z.string().nullable(),
+  tax_id: z.string().nullable(),
+  phone: z.string().nullable(),
+  email: z.string().nullable(),
+});
+
+export type PublicBusiness = z.infer<typeof publicBusinessSchema>;
+
+const optionalText = (max: number) =>
+  z
+    .string()
+    .trim()
+    .max(max, `Use at most ${max} characters.`)
+    .transform((v) => (v === "" ? null : v));
+
+export const businessDetailsInput = z.object({
+  businessAddress: optionalText(500),
+  taxId: optionalText(50),
+  contactPhone: optionalText(50),
+  contactEmail: z
+    .string()
+    .trim()
+    .max(254)
+    .transform((v) => (v === "" ? null : v.toLowerCase()))
+    .pipe(z.email("Enter a valid email address.").nullable()),
+});

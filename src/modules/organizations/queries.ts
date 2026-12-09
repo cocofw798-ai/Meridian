@@ -94,3 +94,17 @@ export async function getPaymentSettings(orgId: string): Promise<PaymentSettings
   if (error || !data) throw new Error("Could not load payment settings");
   return { details: data.payment_details, termsDays: data.payment_terms_days };
 }
+
+export type BusinessDetails = { address: string | null; taxId: string | null; phone: string | null; email: string | null };
+
+export async function getBusinessDetails(orgId: string): Promise<BusinessDetails> {
+  await getOrganizationContext(orgId);
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("organizations")
+    .select("business_address, tax_id, contact_phone, contact_email")
+    .eq("id", orgId)
+    .maybeSingle();
+  if (error || !data) throw new Error("Could not load business details");
+  return { address: data.business_address, taxId: data.tax_id, phone: data.contact_phone, email: data.contact_email };
+}

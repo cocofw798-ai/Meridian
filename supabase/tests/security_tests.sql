@@ -1114,6 +1114,35 @@ select pg_temp.login(null);
 select pg_temp.throws('select * from public.catalog_items', 'Price. Anonymous visitors cannot read prices', '%permission denied%');
 
 -- =============================================================================
+-- Business details
+-- =============================================================================
+select pg_temp.login('aaaaaaaa-0000-4000-8000-000000000001');
+select pg_temp.ok(pg_temp.affected(format($q$update public.organizations set business_address = 'Main St 1, Amsterdam', tax_id = 'NL123456789B01', contact_phone = '+31 6 1234 5678', contact_email = 'hi@a.test' where id = %L$q$, pg_temp.get('org_a'))) = 1,
+  'Business. Owner can set business details');
+select pg_temp.login('dddddddd-0000-4000-8000-000000000004');
+select pg_temp.ok(pg_temp.affected(format($q$update public.organizations set tax_id = 'X' where id = %L$q$, pg_temp.get('org_a'))) = 0,
+  'Business. A member cannot change business details');
+select pg_temp.login(null);
+select pg_temp.ok(
+  (select public.get_public_quote(pg_temp.get('vq_key')) -> 'business' ->> 'tax_id') = 'NL123456789B01',
+  'Business. Public quote shows the business details');
+reset role;
+insert into public.invoices (organization_id, title, customer_name, customer_address)
+values (pg_temp.get('org_a')::uuid, 'Address test', 'C', 'Old Rd 2');
+select pg_temp.put('ai', (select id::text from public.invoices where title = 'Address test'));
+insert into public.invoice_items (organization_id, invoice_id, description, unit_price_minor)
+values (pg_temp.get('org_a')::uuid, pg_temp.get('ai')::uuid, 'x', 100);
+update public.invoices set status = 'sent' where id = pg_temp.get('ai')::uuid;
+select pg_temp.login('aaaaaaaa-0000-4000-8000-000000000001');
+select pg_temp.throws(format($q$update public.invoices set customer_address = 'New' where id = %L$q$, pg_temp.get('ai')),
+  'Business. A sent invoice''s customer address is locked', '%locked%');
+reset role;
+select pg_temp.put('ai_key', (select public_key from public.invoices where id = pg_temp.get('ai')::uuid));
+select pg_temp.login(null);
+select pg_temp.ok((public.get_public_invoice(pg_temp.get('ai_key')) ->> 'customer_address') = 'Old Rd 2',
+  'Business. Public invoice shows the customer address');
+
+-- =============================================================================
 -- Summary
 -- =============================================================================
 reset role;

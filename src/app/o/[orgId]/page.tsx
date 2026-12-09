@@ -18,7 +18,7 @@ import { getInvoiceSummary } from "@/modules/invoices/queries";
 import { countLeadsByStatus, listLeads } from "@/modules/leads/queries";
 import { STATUS_META } from "@/modules/leads/status";
 import { listMembers } from "@/modules/members/queries";
-import { getOrganizationContext, getPaymentSettings } from "@/modules/organizations/queries";
+import { getBusinessDetails, getOrganizationContext, getPaymentSettings } from "@/modules/organizations/queries";
 import { getQuoteSummary, listQuotes } from "@/modules/quotes/queries";
 import { hasSampleData } from "@/modules/sample-data/queries";
 
@@ -42,7 +42,12 @@ export default async function OverviewPage({ params }: PageProps<"/o/[orgId]">) 
     listQuotes(orgId),
     getInvoiceSummary(orgId),
   ]);
-  const [payment, sample, followUps] = await Promise.all([getPaymentSettings(orgId), hasSampleData(orgId), listFollowUps(orgId)]);
+  const [payment, sample, followUps, business] = await Promise.all([
+    getPaymentSettings(orgId),
+    hasSampleData(orgId),
+    listFollowUps(orgId),
+    getBusinessDetails(orgId),
+  ]);
   const tz = organization.timezone;
   const isEmpty =
     contactCount === 0 &&
@@ -61,6 +66,7 @@ export default async function OverviewPage({ params }: PageProps<"/o/[orgId]">) 
   const setup = [
     { done: Boolean(form?.enabled), href: `/o/${orgId}/leads`, label: "Turn on your inquiry form", icon: "link" as IconName, show: can.manageInquiryForm(role) },
     { done: recentQuotes.some((q) => q.status !== "draft"), href: `/o/${orgId}/quotes/new`, label: "Send your first quote", icon: "send" as IconName, show: can.writeQuotes(role) },
+    { done: Boolean(business.address), href: `/o/${orgId}/settings#business`, label: "Add your business details", icon: "shield" as IconName, show: can.editSettings(role) },
     { done: Boolean(payment.details), href: `/o/${orgId}/settings#payments`, label: "Add your payment details", icon: "receipt" as IconName, show: can.editSettings(role) },
     { done: contactCount > 0, href: `/o/${orgId}/customers/new`, label: "Add a customer", icon: "customers" as IconName, show: can.writeContacts(role) },
     { done: members.length > 1, href: `/o/${orgId}/members`, label: "Invite a teammate", icon: "team" as IconName, show: can.manageMembers(role) },

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
+import { Parties } from "@/components/documents/parties";
 import { RecordView } from "@/components/documents/record-view";
 import { Icon } from "@/components/icons";
 import { Logo } from "@/components/logo";
@@ -83,6 +84,8 @@ async function QuoteDocument({ params }: { params: PageProps<"/q/[key]">["params
             <div><dt className="text-ink-soft">Date</dt><dd className="font-medium">{q.sent_at ? day(q.sent_at) : "—"}</dd></div>
             <div><dt className="text-ink-soft">Valid until</dt><dd className="font-medium">{q.valid_until ? day(q.valid_until) : "No end date"}</dd></div>
           </dl>
+
+          <Parties organizationName={q.organization_name} business={q.business} />
 
           {/* Lines */}
           <ol className="mt-6 divide-y divide-line/70 border-y border-line/70">

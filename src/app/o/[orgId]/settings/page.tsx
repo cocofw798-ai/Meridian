@@ -10,8 +10,8 @@ import { PageHeader } from "@/components/ui/page-header";
 import { can } from "@/lib/permissions";
 import { createClient } from "@/lib/supabase/server";
 import { updateProfile } from "@/modules/auth/actions";
-import { updateOrganization, updatePaymentSettings } from "@/modules/organizations/actions";
-import { getOrganizationContext, getPaymentSettings } from "@/modules/organizations/queries";
+import { updateBusinessDetails, updateOrganization, updatePaymentSettings } from "@/modules/organizations/actions";
+import { getBusinessDetails, getOrganizationContext, getPaymentSettings } from "@/modules/organizations/queries";
 
 export default async function SettingsPage({ params }: PageProps<"/o/[orgId]/settings">) {
   const { orgId } = await params;
@@ -19,7 +19,7 @@ export default async function SettingsPage({ params }: PageProps<"/o/[orgId]/set
   const editable = can.editSettings(role);
 
   const canPrice = can.writeQuotes(role);
-  const [payment, catalog] = await Promise.all([getPaymentSettings(orgId), listCatalog(orgId)]);
+  const [payment, catalog, business] = await Promise.all([getPaymentSettings(orgId), listCatalog(orgId), getBusinessDetails(orgId)]);
   const cur = organization.currencyCode;
   const supabase = await createClient();
   const { data: profile } = await supabase.from("profiles").select("display_name").eq("id", userId).maybeSingle();
@@ -36,6 +36,25 @@ export default async function SettingsPage({ params }: PageProps<"/o/[orgId]/set
           </span>
           <Icon name="chevronRight" className="h-4 w-4 text-ink-faint" />
         </Link>
+
+        <Card id="business">
+          <CardHeader
+            title="Business details"
+            description={editable ? "Shown on your quotes and invoices. Most European invoices need your address and VAT or company number." : "Only owners can change business details."}
+          />
+          <CardBody>
+            <ActionForm action={updateBusinessDetails}>
+              <input type="hidden" name="organizationId" value={orgId} />
+              <TextAreaField name="businessAddress" label="Business address" placeholder={"Main Street 1\n1011 AB Amsterdam"} defaultValue={business.address} rows={2} maxLength={500} disabled={!editable} />
+              <TextField name="taxId" label="VAT or company number" hint="Optional" defaultValue={business.taxId} maxLength={50} disabled={!editable} autoComplete="off" />
+              <div className="grid gap-4 sm:grid-cols-2">
+                <TextField name="contactPhone" label="Phone" type="tel" inputMode="tel" defaultValue={business.phone} maxLength={50} disabled={!editable} autoComplete="tel" />
+                <TextField name="contactEmail" label="Email" type="email" inputMode="email" defaultValue={business.email} maxLength={254} disabled={!editable} autoComplete="email" />
+              </div>
+              {editable ? <SubmitButton>Save business details</SubmitButton> : null}
+            </ActionForm>
+          </CardBody>
+        </Card>
 
         <Card id="price-list">
           <CardHeader

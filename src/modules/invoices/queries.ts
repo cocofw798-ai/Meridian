@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
 import type { InvoiceStatus } from "@/lib/types";
+import { publicBusinessSchema } from "@/modules/organizations/schema";
 import { getOrganizationContext } from "@/modules/organizations/queries";
 import { INVOICE_STATUSES } from "./schema";
 import { todayIn } from "./status";
@@ -21,6 +22,7 @@ export type InvoiceListItem = {
 
 export type Invoice = InvoiceListItem & {
   customerEmail: string | null;
+  customerAddress: string | null;
   notes: string | null;
   issueDate: string | null;
   publicKey: string;
@@ -104,7 +106,7 @@ export async function getInvoice(orgId: string, invoiceId: string): Promise<Invo
   const [{ data: inv, error }, { data: items, error: itemsError }] = await Promise.all([
     supabase
       .from("invoices")
-      .select(`${LIST_COLUMNS}, customer_email, notes, issue_date, public_key, subtotal_minor, tax_minor, quote_id, contact_id, view_count, first_viewed_at, last_viewed_at, sent_at, paid_at`)
+      .select(`${LIST_COLUMNS}, customer_email, customer_address, notes, issue_date, public_key, subtotal_minor, tax_minor, quote_id, contact_id, view_count, first_viewed_at, last_viewed_at, sent_at, paid_at`)
       .eq("organization_id", orgId)
       .eq("id", invoiceId)
       .maybeSingle(),
@@ -121,6 +123,7 @@ export async function getInvoice(orgId: string, invoiceId: string): Promise<Invo
   return {
     ...toListItem(inv),
     customerEmail: inv.customer_email,
+    customerAddress: inv.customer_address,
     notes: inv.notes,
     issueDate: inv.issue_date,
     publicKey: inv.public_key,
@@ -173,10 +176,12 @@ export async function getInvoiceSummary(orgId: string): Promise<InvoiceSummary> 
 
 const publicInvoiceSchema = z.object({
   organization_name: z.string(),
+  business: publicBusinessSchema.optional(),
   payment_details: z.string().nullable(),
   number: z.number(),
   title: z.string(),
   customer_name: z.string(),
+  customer_address: z.string().nullable().optional(),
   notes: z.string().nullable(),
   issue_date: z.string().nullable(),
   due_date: z.string().nullable(),

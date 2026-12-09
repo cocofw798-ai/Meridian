@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
+import { Parties } from "@/components/documents/parties";
 import { RecordView } from "@/components/documents/record-view";
 import { Icon } from "@/components/icons";
 import { Logo } from "@/components/logo";
@@ -82,6 +83,8 @@ async function InvoiceDocument({ params }: { params: PageProps<"/i/[key]">["para
             <div><dt className="text-ink-soft">Invoice date</dt><dd className="font-medium">{inv.issue_date ? day(inv.issue_date) : "—"}</dd></div>
             <div><dt className="text-ink-soft">Due date</dt><dd className="font-medium">{inv.due_date ? day(inv.due_date) : "—"}</dd></div>
           </dl>
+
+          <Parties organizationName={inv.organization_name} business={inv.business} customer={{ name: inv.customer_name, address: inv.customer_address }} />
 
           <ol className="mt-6 divide-y divide-line/70 border-y border-line/70">
             {inv.items.map((item, i) => (

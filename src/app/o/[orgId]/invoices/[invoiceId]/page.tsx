@@ -227,6 +227,7 @@ export default async function InvoicePage({ params }: PageProps<"/o/[orgId]/invo
                 <dl className="space-y-3 text-sm">
                   <div><dt className="text-ink-soft">Customer</dt><dd>{invoice.customerName}</dd></div>
                   <div><dt className="text-ink-soft">Email</dt><dd className="break-all">{invoice.customerEmail ?? "—"}</dd></div>
+                  {invoice.customerAddress ? <div><dt className="text-ink-soft">Address</dt><dd className="whitespace-pre-line break-words">{invoice.customerAddress}</dd></div> : null}
                   <div><dt className="text-ink-soft">Issued</dt><dd>{invoice.issueDate ? shortDate(invoice.issueDate) : "—"}</dd></div>
                   <div><dt className="text-ink-soft">Due</dt><dd>{invoice.dueDate ? shortDate(invoice.dueDate) : "—"}</dd></div>
                 </dl>

@@ -7,7 +7,7 @@ import { requireUser } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { errorState, formValues, type ActionState } from "@/lib/action-state";
 import { friendlyDbError } from "@/lib/db-errors";
-import { organizationInput } from "./schema";
+import { businessDetailsInput, organizationInput } from "./schema";
 
 const FIELDS = ["name", "currencyCode", "timezone"];
 
@@ -101,4 +101,33 @@ export async function updatePaymentSettings(_prev: ActionState, formData: FormDa
 
   refresh();
   return { status: "success", message: "Payment details saved." };
+}
+
+export async function updateBusinessDetails(_prev: ActionState, formData: FormData): Promise<ActionState> {
+  await requireUser();
+  const values = formValues(formData, ["organizationId", "businessAddress", "taxId", "contactPhone", "contactEmail"]);
+  const orgId = z.uuid().safeParse(values.organizationId);
+  if (!orgId.success) return errorState("Invalid organization.");
+  const parsed = businessDetailsInput.safeParse(values);
+  if (!parsed.success) {
+    return errorState("Please fix the highlighted fields.", { fieldErrors: z.flattenError(parsed.error).fieldErrors, values });
+  }
+
+  const supabase = await createClient();
+  // RLS allows this update only for owners; for anyone else zero rows change.
+  const { data, error } = await supabase
+    .from("organizations")
+    .update({
+      business_address: parsed.data.businessAddress,
+      tax_id: parsed.data.taxId,
+      contact_phone: parsed.data.contactPhone,
+      contact_email: parsed.data.contactEmail,
+    })
+    .eq("id", orgId.data)
+    .select("id");
+  if (error) return errorState(friendlyDbError(error), { values });
+  if (!data?.length) return errorState("Only owners can change business details.", { values });
+
+  refresh();
+  return { status: "success", message: "Business details saved." };
 }
