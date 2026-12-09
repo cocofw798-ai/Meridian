@@ -1037,6 +1037,11 @@ select pg_temp.ok(
 select pg_temp.ok(
   (select bool_and(number is null and status = 'draft') from public.invoices where organization_id = pg_temp.get('org_s')::uuid),
   'Sample. Example data never uses up an invoice number');
+select pg_temp.ok(
+  (select count(*) = 3 from public.catalog_items where organization_id = pg_temp.get('org_s')::uuid)
+  and (select view_count = 2 and sent_at < now() - interval '2 days' from public.quotes
+       where organization_id = pg_temp.get('org_s')::uuid and status = 'sent'),
+  'Sample. Example data includes a price list and an opened quote to follow up');
 select pg_temp.throws(format($q$select public.load_sample_data(%L)$q$, pg_temp.get('org_s')),
   'Sample. Example data cannot be loaded twice', '%empty organization%');
 select pg_temp.throws('select * from private.sample_records',
@@ -1044,12 +1049,14 @@ select pg_temp.throws('select * from private.sample_records',
 
 -- A real record added afterwards survives removal
 insert into public.contacts (organization_id, name) values (pg_temp.get('org_s')::uuid, 'Real customer');
+insert into public.catalog_items (organization_id, name, unit_price_minor) values (pg_temp.get('org_s')::uuid, 'Real price', 100);
 select public.remove_sample_data(pg_temp.get('org_s')::uuid);
 select pg_temp.ok(
   (select count(*) = 0 from public.leads where organization_id = pg_temp.get('org_s')::uuid)
   and (select count(*) = 0 from public.quotes where organization_id = pg_temp.get('org_s')::uuid)
   and (select count(*) = 0 from public.invoices where organization_id = pg_temp.get('org_s')::uuid)
   and (select array_agg(name) = array['Real customer'] from public.contacts where organization_id = pg_temp.get('org_s')::uuid)
+  and (select array_agg(name) = array['Real price'] from public.catalog_items where organization_id = pg_temp.get('org_s')::uuid)
   and not public.has_sample_data(pg_temp.get('org_s')::uuid),
   'Sample. Removing example data removes exactly the example rows');
 

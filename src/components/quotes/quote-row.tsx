@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Icon } from "@/components/icons";
 import { Badge } from "@/components/ui/badge";
 import { relativeTime } from "@/lib/format";
 import { formatMoney } from "@/lib/money";
@@ -25,6 +26,11 @@ export function QuoteRow({ orgId, quote, index, timeZone }: { orgId: string; quo
         <div className="min-w-0 flex-1">
           <p className="flex items-center gap-2">
             <span className="truncate font-medium">{quote.title}</span>
+            {quote.status === "sent" && quote.viewCount > 0 ? (
+              <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-brand-50 px-2 py-0.5 text-xs font-medium text-brand-700">
+                <Icon name="eye" className="h-3 w-3" /> Opened
+              </span>
+            ) : null}
           </p>
           <p className="mt-0.5 truncate text-sm text-ink-soft">
             <span className="font-mono text-xs text-ink-faint">{quoteNumber(quote.number)}</span> · {quote.customerName} ·{" "}

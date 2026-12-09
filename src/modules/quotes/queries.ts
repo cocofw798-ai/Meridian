@@ -16,6 +16,7 @@ export type QuoteListItem = {
   currencyCode: string;
   createdAt: string;
   statusChangedAt: string;
+  viewCount: number;
 };
 
 export type QuoteItem = {
@@ -44,7 +45,7 @@ export type Quote = QuoteListItem & {
   items: QuoteItem[];
 };
 
-const LIST_COLUMNS = "id, number, title, customer_name, status, total_minor, currency_code, created_at, status_changed_at";
+const LIST_COLUMNS = "id, number, title, customer_name, status, total_minor, currency_code, created_at, status_changed_at, view_count";
 
 type ListRow = {
   id: string;
@@ -56,6 +57,7 @@ type ListRow = {
   currency_code: string;
   created_at: string;
   status_changed_at: string;
+  view_count: number;
 };
 
 function toListItem(r: ListRow): QuoteListItem {
@@ -69,6 +71,7 @@ function toListItem(r: ListRow): QuoteListItem {
     currencyCode: r.currency_code,
     createdAt: r.created_at,
     statusChangedAt: r.status_changed_at,
+    viewCount: r.view_count,
   };
 }
 
@@ -121,7 +124,7 @@ export async function getQuote(orgId: string, quoteId: string): Promise<Quote> {
     supabase
       .from("quotes")
       .select(
-        `${LIST_COLUMNS}, customer_email, notes, valid_until, public_key, subtotal_minor, tax_minor, contact_id, lead_id, view_count, first_viewed_at, last_viewed_at, sent_at, responded_at`,
+        `${LIST_COLUMNS}, customer_email, notes, valid_until, public_key, subtotal_minor, tax_minor, contact_id, lead_id, first_viewed_at, last_viewed_at, sent_at, responded_at`,
       )
       .eq("organization_id", orgId)
       .eq("id", quoteId)

@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Icon, type IconName } from "@/components/icons";
+import { FollowUpsCard } from "@/components/org/follow-ups-card";
 import { SampleDataCard } from "@/components/org/sample-data-card";
 import { QuoteRow } from "@/components/quotes/quote-row";
 import { Avatar } from "@/components/ui/avatar";
@@ -11,6 +12,7 @@ import { relativeTime } from "@/lib/format";
 import { stagger } from "@/lib/motion";
 import { can } from "@/lib/permissions";
 import { countContacts } from "@/modules/contacts/queries";
+import { listFollowUps } from "@/modules/follow-ups/queries";
 import { getInquiryForm } from "@/modules/inquiry-forms/queries";
 import { getInvoiceSummary } from "@/modules/invoices/queries";
 import { countLeadsByStatus, listLeads } from "@/modules/leads/queries";
@@ -40,7 +42,7 @@ export default async function OverviewPage({ params }: PageProps<"/o/[orgId]">) 
     listQuotes(orgId),
     getInvoiceSummary(orgId),
   ]);
-  const [payment, sample] = await Promise.all([getPaymentSettings(orgId), hasSampleData(orgId)]);
+  const [payment, sample, followUps] = await Promise.all([getPaymentSettings(orgId), hasSampleData(orgId), listFollowUps(orgId)]);
   const tz = organization.timezone;
   const isEmpty =
     contactCount === 0 &&
@@ -135,6 +137,8 @@ export default async function OverviewPage({ params }: PageProps<"/o/[orgId]">) 
           ))}
         </ul>
       </nav>
+
+      <FollowUpsCard orgId={orgId} items={followUps} timeZone={tz} />
 
       {/* Invoices */}
       <div className="mt-4 grid grid-cols-2 gap-3">

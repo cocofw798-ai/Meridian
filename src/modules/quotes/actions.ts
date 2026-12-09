@@ -224,3 +224,61 @@ export async function respondToQuote(_prev: ActionState, formData: FormData): Pr
   refresh();
   return { status: "success" };
 }
+
+/** Copies a quote and its lines into a new draft, for repeat jobs. */
+export async function duplicateQuote(_prev: ActionState, formData: FormData): Promise<ActionState> {
+  await requireUser();
+  const idCheck = ids.safeParse(formValues(formData, ["organizationId", "quoteId"]));
+  if (!idCheck.success) return errorState("Invalid request.");
+  const { organizationId, quoteId } = idCheck.data;
+
+  const supabase = await createClient();
+  const [{ data: q }, { data: items, error: itemsError }] = await Promise.all([
+    supabase
+      .from("quotes")
+      .select("title, customer_name, customer_email, notes, lead_id, contact_id")
+      .eq("organization_id", organizationId)
+      .eq("id", quoteId)
+      .maybeSingle(),
+    supabase
+      .from("quote_items")
+      .select("position, description, quantity, unit_price_minor, tax_rate_bp")
+      .eq("organization_id", organizationId)
+      .eq("quote_id", quoteId)
+      .order("position")
+      .order("created_at"),
+  ]);
+  if (!q || itemsError) return errorState("Quote not found.");
+
+  const { data: copy, error } = await supabase
+    .from("quotes")
+    .insert({
+      organization_id: organizationId,
+      title: q.title.length <= 192 ? `${q.title} (copy)` : q.title,
+      customer_name: q.customer_name,
+      customer_email: q.customer_email,
+      notes: q.notes,
+      lead_id: q.lead_id,
+      contact_id: q.contact_id,
+    })
+    .select("id")
+    .single();
+  if (error || !copy) return errorState(friendlyDbError(error));
+
+  if (items.length > 0) {
+    const { error: copyError } = await supabase.from("quote_items").insert(
+      items.map((i) => ({
+        organization_id: organizationId,
+        quote_id: copy.id,
+        position: i.position,
+        description: i.description,
+        quantity: Number(i.quantity),
+        unit_price_minor: i.unit_price_minor,
+        tax_rate_bp: i.tax_rate_bp,
+      })),
+    );
+    if (copyError) return errorState(friendlyDbError(copyError));
+  }
+
+  redirect(`/o/${organizationId}/quotes/${copy.id}`);
+}

@@ -20,9 +20,9 @@ const STEPS: Array<{ icon: IconName; title: string; body: string }> = [
 
 const FEATURES: Array<{ icon: IconName; title: string; body: string }> = [
   { icon: "smartphone", title: "Made for your phone", body: "Run the business from the van, the site or the sofa. No laptop needed." },
-  { icon: "quote", title: "Professional quotes", body: "Clean, branded quotes with tax worked out for you, and numbers that always add up." },
-  { icon: "zap", title: "Fast follow-up", body: "One tap to call, WhatsApp or email a lead. Reply first, win more." },
-  { icon: "team", title: "Your whole team", body: "Invite colleagues as admins, members or view-only. Everyone sees the same picture." },
+  { icon: "quote", title: "Quotes in a minute", body: "Tap your saved prices, send by WhatsApp. Customers accept with one tap, no app or login." },
+  { icon: "eye", title: "Know when they've looked", body: "See the moment a customer opens your quote, and get a list of who to chase today." },
+  { icon: "receipt", title: "Invoices that get paid", body: "Turn an accepted quote into an invoice in one tap, with your payment details and due date." },
   { icon: "trendingUp", title: "Know your numbers", body: "What's won this month and what's still waiting, right on your home screen." },
   { icon: "shield", title: "Private by design", body: "Your data is locked to your business at the database level and tested on every change." },
 ];

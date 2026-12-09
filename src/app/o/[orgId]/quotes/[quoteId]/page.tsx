@@ -24,7 +24,7 @@ import { listInvoices } from "@/modules/invoices/queries";
 import { invoiceNumber } from "@/modules/invoices/status";
 import { getLead } from "@/modules/leads/queries";
 import { getOrganizationContext } from "@/modules/organizations/queries";
-import { addQuoteItem, deleteQuote, deleteQuoteItem, setQuoteStatus, updateQuote, updateQuoteItem } from "@/modules/quotes/actions";
+import { addQuoteItem, deleteQuote, duplicateQuote, deleteQuoteItem, setQuoteStatus, updateQuote, updateQuoteItem } from "@/modules/quotes/actions";
 import { getQuote } from "@/modules/quotes/queries";
 import { QUOTE_STATUS_META, quoteNumber } from "@/modules/quotes/status";
 
@@ -279,6 +279,17 @@ export default async function QuotePage({ params }: PageProps<"/o/[orgId]/quotes
               )}
             </CardBody>
           </Card>
+
+          {canWrite ? (
+            <ActionForm action={duplicateQuote} hideSuccess className="space-y-1">
+              <input type="hidden" name="organizationId" value={orgId} />
+              <input type="hidden" name="quoteId" value={quote.id} />
+              <SubmitButton variant="secondary" className="w-full" pendingLabel="Copying…">
+                <Icon name="plus" className="h-4 w-4" /> Duplicate as new draft
+              </SubmitButton>
+              <InlineFormMessage />
+            </ActionForm>
+          ) : null}
 
           {canDelete ? (
             <Confirm label="Delete quote…">
