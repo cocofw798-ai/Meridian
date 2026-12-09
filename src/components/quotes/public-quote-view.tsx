@@ -14,14 +14,15 @@ function day(iso: string): string {
 }
 
 /** The quote as the customer sees it. */
-export function PublicQuoteView({ q, publicKey: key }: { q: PublicQuote; publicKey: string }) {
+/** `demo` leaves out view tracking, for the public example. */
+export function PublicQuoteView({ q, publicKey: key, demo = false }: { q: PublicQuote; publicKey: string; demo?: boolean }) {
   const cur = q.currency_code;
   const total = formatMoney(q.total_minor, cur);
   const answered = q.status === "accepted" || q.status === "declined";
 
   return (
     <article className="mx-auto max-w-2xl">
-      <RecordView kind="quote" publicKey={key} />
+      {demo ? null : <RecordView kind="quote" publicKey={key} />}
       {/* Header */}
       <header className="animate-enter flex items-center gap-3.5 px-1 text-chrome-ink print:text-ink">
         <Monogram name={q.organization_name} />

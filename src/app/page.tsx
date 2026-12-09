@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { Suspense } from "react";
 import { redirect } from "next/navigation";
 import { Icon, type IconName } from "@/components/icons";
@@ -78,6 +79,24 @@ function PhoneMock() {
   );
 }
 
+const INCLUDED = [
+  "Unlimited leads, quotes and invoices",
+  "Your own inquiry form link",
+  "See when customers open a quote",
+  "Saved prices and tax per line",
+  "Invite your team",
+  "Works on any phone, add it to your home screen",
+];
+
+const FAQ: Array<{ q: string; a: string }> = [
+  { q: "Do my customers need an app or an account?", a: "No. They get a link by WhatsApp or email, see a clear quote in their browser and accept it with one tap." },
+  { q: "Does it work on iPhone and Android?", a: "Yes, in any modern browser. You can add Meridian to your home screen so it opens like an app." },
+  { q: "What does it cost?", a: "Nothing while we're in early access, and you don't need a card to start." },
+  { q: "Is my data safe?", a: "Each business's data is kept separate at the database level, and those rules are tested automatically on every change. The database is hosted in the EU." },
+  { q: "Can I use my own prices and VAT?", a: "Yes. Save the prices you use often, set the tax per line, and quotes and invoices add it up for you." },
+  { q: "What happens after a customer says yes?", a: "You see it straight away. One tap turns the accepted quote into an invoice with your payment details and due date." },
+];
+
 const TRADES = ["Tilers", "Painters", "Gardeners", "Electricians", "Cleaners", "Photographers", "Carpenters", "Studios"];
 
 export default function HomePage() {
@@ -110,7 +129,9 @@ export default function HomePage() {
               <ButtonLink href="/register" className="min-h-12 px-6 text-base">
                 Start free <Icon name="arrowRight" className="h-4 w-4" />
               </ButtonLink>
-              <ButtonLink href="/login" variant="secondary" className="min-h-12 px-6 text-base">Sign in</ButtonLink>
+              <ButtonLink href="/demo" variant="secondary" className="min-h-12 px-6 text-base">
+                <Icon name="eye" className="h-4 w-4" /> See the demo
+              </ButtonLink>
             </div>
             <p className="animate-enter mt-6 flex flex-wrap gap-x-6 gap-y-2 text-sm text-ink-soft" style={stagger(4)}>
               {["No credit card", "Set up in minutes", "Works on any phone"].map((t) => (
@@ -150,17 +171,66 @@ export default function HomePage() {
       {/* Features */}
       <section className="hero-panel bg-chrome text-chrome-ink">
         <div className="mx-auto max-w-6xl px-5 py-20 md:py-28">
-          <p className="text-xs font-medium tracking-[0.14em] text-saffron-300 uppercase">What you get</p>
+          <p className="text-xs font-medium tracking-[0.14em] text-chrome-accent uppercase">What you get</p>
           <h2 className="mt-3 max-w-2xl font-display text-4xl leading-tight md:text-5xl">Everything a small team needs to win more work.</h2>
           <div className="mt-14 grid gap-px overflow-hidden rounded-2xl bg-chrome-line sm:grid-cols-2 lg:grid-cols-3">
             {FEATURES.map((f) => (
               <div key={f.title} className="bg-chrome p-6 sm:p-7">
-                <Icon name={f.icon} className="h-6 w-6 text-saffron-300" />
+                <Icon name={f.icon} className="h-6 w-6 text-chrome-accent" />
                 <h3 className="mt-5 text-lg font-semibold">{f.title}</h3>
                 <p className="mt-2 text-[15px] leading-relaxed text-chrome-soft">{f.body}</p>
               </div>
             ))}
           </div>
+        </div>
+      </section>
+
+      {/* Pricing */}
+      <section className="mx-auto max-w-6xl px-5 pt-20 md:pt-28">
+        <div className="grid gap-10 lg:grid-cols-[1fr_1.1fr] lg:items-center">
+          <div>
+            <p className="text-xs font-medium tracking-[0.14em] text-brand-700 uppercase">Pricing</p>
+            <h2 className="mt-3 max-w-xl font-display text-4xl leading-tight md:text-5xl">Free while we&apos;re in early access.</h2>
+            <p className="mt-4 max-w-lg text-lg leading-relaxed text-ink-soft">
+              Use everything with your real customers. No card, no trial clock.
+            </p>
+          </div>
+          <div className="rounded-2xl border border-line bg-surface p-6 shadow-card sm:p-8">
+            <div className="flex items-baseline gap-2">
+              <span className="font-display text-5xl leading-none">€0</span>
+              <span className="text-ink-soft">during early access</span>
+            </div>
+            <ul className="mt-6 grid gap-3 sm:grid-cols-2">
+              {INCLUDED.map((t) => (
+                <li key={t} className="flex gap-2.5 text-[15px] leading-snug">
+                  <Icon name="check" className="mt-0.5 h-4 w-4 shrink-0 text-brand-600" strokeWidth={2.5} /> {t}
+                </li>
+              ))}
+            </ul>
+            <div className="mt-7 flex flex-col gap-3 sm:flex-row">
+              <ButtonLink href="/register" className="min-h-12 px-6 text-base">
+                Start free <Icon name="arrowRight" className="h-4 w-4" />
+              </ButtonLink>
+              <ButtonLink href="/demo/quote" variant="secondary" className="min-h-12 px-6 text-base">See an example quote</ButtonLink>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Questions */}
+      <section className="mx-auto max-w-3xl px-5 pt-20 md:pt-28">
+        <p className="text-xs font-medium tracking-[0.14em] text-brand-700 uppercase">Questions</p>
+        <h2 className="mt-3 font-display text-4xl leading-tight md:text-5xl">Good to know.</h2>
+        <div className="mt-10 divide-y divide-line border-y border-line">
+          {FAQ.map((f) => (
+            <details key={f.q} className="group">
+              <summary className="flex min-h-16 cursor-pointer list-none items-center justify-between gap-4 py-4 text-[17px] font-medium [&::-webkit-details-marker]:hidden">
+                {f.q}
+                <Icon name="plus" className="h-5 w-5 shrink-0 text-ink-faint transition-transform duration-300 group-open:rotate-45" />
+              </summary>
+              <p className="-mt-1 pb-5 pr-10 text-[15px] leading-relaxed text-ink-soft">{f.a}</p>
+            </details>
+          ))}
         </div>
       </section>
 
@@ -180,7 +250,11 @@ export default function HomePage() {
       <footer className="border-t border-line">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-5 py-8 text-sm text-ink-soft">
           <Logo />
-          <span>Leads, quotes and invoices for small businesses.</span>
+          <nav className="flex flex-wrap items-center gap-x-5 gap-y-2">
+            <Link href="/demo" className="hover:text-ink">Demo</Link>
+            <Link href="/demo/quote" className="hover:text-ink">Example quote</Link>
+            <Link href="/login" className="hover:text-ink">Sign in</Link>
+          </nav>
         </div>
       </footer>
     </div>

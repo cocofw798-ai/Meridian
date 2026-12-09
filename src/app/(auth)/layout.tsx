@@ -11,7 +11,7 @@ export default function AuthLayout({ children }: LayoutProps<"/">) {
         </Link>
         <div className="relative mt-10 max-w-md md:mt-0">
           <p className="font-display text-[28px] leading-tight md:text-5xl">
-            Every inquiry, customer and teammate, <span className="text-saffron-300">in one place.</span>
+            Every inquiry, customer and teammate, <span className="text-chrome-accent">in one place.</span>
           </p>
           <p className="mt-3 hidden text-chrome-soft md:block">
             Built for small teams who&apos;d rather do the work than manage spreadsheets.

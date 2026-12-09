@@ -122,14 +122,14 @@ export function HubView({ data: d }: { data: HubData }) {
       </section>
 
       {/* Quick actions */}
-      <nav aria-label="Quick actions" className="-mx-4 mt-4 overflow-x-auto px-4 md:mx-0 md:px-0">
-        <ul className="flex gap-2">
+      <nav aria-label="Quick actions" className="mt-4">
+        <ul className="grid auto-cols-fr grid-flow-col gap-2 sm:flex sm:flex-wrap">
           {d.actions.map((a, i) => (
-            <li key={a.label} className="animate-enter shrink-0" style={stagger(i + 2)}>
+            <li key={a.label} className="animate-enter min-w-0" style={stagger(i + 2)}>
               <Link
                 href={a.href}
                 className={cn(
-                  "flex min-h-11 items-center gap-2 rounded-xl px-3.5 text-sm font-medium whitespace-nowrap transition-colors",
+                  "flex h-full min-h-16 flex-col items-center justify-center gap-1.5 rounded-xl px-1 py-2 text-center text-[11px] leading-tight font-medium transition-colors sm:min-h-11 sm:flex-row sm:gap-2 sm:px-3.5 sm:py-0 sm:text-sm sm:whitespace-nowrap",
                   i === 0 ? "bg-primary text-primary-ink hover:bg-primary-hover" : "border border-line bg-surface text-ink hover:bg-muted",
                 )}
               >
@@ -436,8 +436,8 @@ function MoneyTile({
 function GoalForm({ orgId, goalMinor, currency, label }: { orgId: string; goalMinor: number | null; currency: string; label: string }) {
   return (
     <details className="group relative shrink-0">
-      <summary className="inline-flex min-h-9 cursor-pointer list-none items-center gap-1.5 rounded-lg border border-white/15 px-3 text-sm font-medium text-chrome-ink hover:bg-white/10 [&::-webkit-details-marker]:hidden">
-        <Icon name="pencil" className="h-3.5 w-3.5" /> {label}
+      <summary className="inline-flex min-h-9 min-w-9 cursor-pointer list-none items-center justify-center gap-1.5 rounded-lg border border-white/15 px-2.5 sm:px-3 text-sm font-medium text-chrome-ink hover:bg-white/10 [&::-webkit-details-marker]:hidden">
+        <Icon name="pencil" className="h-3.5 w-3.5" /> <span className="sr-only sm:not-sr-only">{label}</span>
       </summary>
       <div className="absolute top-full right-0 z-10 mt-2 w-64 rounded-xl border border-line bg-surface p-4 text-ink shadow-raised">
         <ActionForm action={setMonthlyGoal} className="space-y-3">
@@ -480,7 +480,7 @@ function MonthChange({ months }: { months: MonthTotal[] }) {
   if (prev <= 0) return null;
   const change = Math.round(((last - prev) / prev) * 100);
   return (
-    <span className={change >= 0 ? "text-brand-300" : "text-clay-300"}>
+    <span className={change >= 0 ? "text-chrome-good" : "text-chrome-bad"}>
       {" · "}
       {change >= 0 ? "+" : "−"}
       {Math.abs(change)}% on last month

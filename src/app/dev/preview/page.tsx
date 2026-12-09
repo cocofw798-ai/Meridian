@@ -1,86 +1,13 @@
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import { Suspense } from "react";
-import { HubView, type HubData } from "@/components/hub/hub-view";
+import { HubView } from "@/components/hub/hub-view";
+import { DEMO_ORG as ORG, demoHubData as data } from "@/lib/demo/hub-data";
 import type { DayPart } from "@/components/hub/day-part";
 import { Logo } from "@/components/logo";
 import { BottomNav, SideNav } from "@/components/org/org-nav";
 
-/**
- * Local design preview of the home hub with made-up numbers, so the design
- * can be checked without a database. Never available in production.
- */
-const ORG = "00000000-0000-4000-8000-000000000000";
-const ago = (h: number) => new Date(Date.now() - h * 3_600_000).toISOString();
-
-function data(part: DayPart, empty: boolean): HubData {
-  const z = { draftCount: 0, openCount: 0, openTotalMinor: 0, wonMonthCount: 0, wonMonthTotalMinor: 0, currencyCode: "EUR" };
-  return {
-    orgId: ORG,
-    firstName: "Coco",
-    dayPart: part,
-    today: "Wednesday 9 December",
-    timeZone: "Europe/Amsterdam",
-    currency: "EUR",
-    quotes: empty ? z : { draftCount: 2, openCount: 4, openTotalMinor: 1_284_000, wonMonthCount: 3, wonMonthTotalMinor: 615_000, currencyCode: "EUR" },
-    invoices: empty
-      ? { draftCount: 0, unpaidCount: 0, unpaidTotalMinor: 0, overdueCount: 0, overdueTotalMinor: 0, paidMonthCount: 0, paidMonthTotalMinor: 0, currencyCode: "EUR" }
-      : { draftCount: 1, unpaidCount: 3, unpaidTotalMinor: 342_500, overdueCount: 1, overdueTotalMinor: 98_000, paidMonthCount: 5, paidMonthTotalMinor: 471_200, currencyCode: "EUR" },
-    goalMinor: empty ? null : 800_000,
-    canSetGoal: true,
-    followUps: empty
-      ? []
-      : [
-          { kind: "invoice", id: "1", number: 12, title: "Garden wall", customerName: "Tom Bakker", totalMinor: 98_000, currencyCode: "EUR", since: ago(24 * 6), viewCount: 2, lastViewedAt: ago(30) },
-          { kind: "quote", id: "2", number: 41, title: "Bathroom renovation", customerName: "Lisa de Vries", totalMinor: 485_000, currencyCode: "EUR", since: ago(72), viewCount: 3, lastViewedAt: ago(5) },
-          { kind: "quote", id: "3", number: 39, title: "New fence", customerName: "Ahmed Yilmaz", totalMinor: 126_000, currencyCode: "EUR", since: ago(96), viewCount: 0, lastViewedAt: null },
-        ],
-    newLeads: empty
-      ? []
-      : [
-          { id: "l1", name: "Sarah Koster", email: null, phone: "+31 6 1234 5678", company: null, message: "Can you redo our kitchen tiles before Christmas?", source: "form", status: "new", statusChangedAt: ago(2), contactId: null, createdAt: ago(2) },
-        ],
-    openLeads: empty
-      ? []
-      : [
-          { id: "l1", name: "Sarah Koster", email: null, phone: null, company: null, message: null, source: "form", status: "new", statusChangedAt: ago(2), contactId: null, createdAt: ago(2) },
-          { id: "l2", name: "Lisa de Vries", email: null, phone: null, company: null, message: null, source: "manual", status: "quoted", statusChangedAt: ago(72), contactId: null, createdAt: ago(120) },
-          { id: "l3", name: "Mark Peters", email: null, phone: null, company: "Peters BV", message: null, source: "manual", status: "contacted", statusChangedAt: ago(30), contactId: null, createdAt: ago(50) },
-        ],
-    leadCounts: empty ? { new: 0, contacted: 0, quoted: 0, won: 0, lost: 0 } : { new: 3, contacted: 2, quoted: 4, won: 6, lost: 1 },
-    recentQuotes: empty
-      ? []
-      : [
-          { id: "q1", number: 42, title: "Kitchen tiles", customerName: "Sarah Koster", status: "draft", totalMinor: 214_000, currencyCode: "EUR", createdAt: ago(1), statusChangedAt: ago(1), viewCount: 0 },
-          { id: "q2", number: 41, title: "Bathroom renovation", customerName: "Lisa de Vries", status: "sent", totalMinor: 485_000, currencyCode: "EUR", createdAt: ago(80), statusChangedAt: ago(72), viewCount: 3 },
-          { id: "q3", number: 40, title: "Roof repair", customerName: "Mark Peters", status: "accepted", totalMinor: 310_000, currencyCode: "EUR", createdAt: ago(140), statusChangedAt: ago(100), viewCount: 2 },
-          { id: "q4", number: 38, title: "Shed", customerName: "Eva Jansen", status: "declined", totalMinor: 89_000, currencyCode: "EUR", createdAt: ago(300), statusChangedAt: ago(200), viewCount: 1 },
-        ],
-    setup: [
-      { done: true, href: "#", label: "Turn on your inquiry form", icon: "link" },
-      { done: !empty, href: "#", label: "Send your first quote", icon: "send" },
-      { done: false, href: "#", label: "Add your business details", icon: "shield" },
-      { done: !empty, href: "#", label: "Add your payment details", icon: "receipt" },
-      { done: false, href: "#", label: "Invite a teammate", icon: "team" },
-    ],
-    actions: [
-      { href: "#", label: "New quote", icon: "quote" },
-      { href: "#", label: "Add lead", icon: "leads" },
-      { href: "#", label: "New invoice", icon: "receipt" },
-      { href: "#", label: "Add customer", icon: "customers" },
-      { href: "#", label: "Share form", icon: "link" },
-    ],
-    sample: empty ? "offer" : null,
-    contactCount: 14,
-    memberCount: 2,
-    months: ["Jul", "Aug", "Sep", "Oct", "Nov", "Dec"].map((label, i) => ({
-      month: String(i),
-      label,
-      totalMinor: empty ? 0 : [212_000, 348_000, 296_000, 451_000, 503_000, 615_000][i],
-    })),
-  };
-}
-
+/** Local design preview of the home hub. Never available in production. */
 async function Preview({ searchParams }: { searchParams: PageProps<"/dev/preview">["searchParams"] }) {
   await connection();
   const sp = await searchParams;
