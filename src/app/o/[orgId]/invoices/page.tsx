@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { Icon } from "@/components/icons";
 import { InvoiceRow } from "@/components/invoices/invoice-row";
-import { ButtonLink } from "@/components/ui/button";
+import { ButtonLink, buttonClasses } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { CountUp } from "@/components/ui/count-up";
 import { EmptyState } from "@/components/ui/empty-state";
@@ -10,6 +10,7 @@ import { cn } from "@/lib/cn";
 import { stagger } from "@/lib/motion";
 import { can } from "@/lib/permissions";
 import { getInvoiceSummary, listInvoices, parseInvoiceFilter } from "@/modules/invoices/queries";
+import { todayIn } from "@/modules/invoices/status";
 import { getOrganizationContext } from "@/modules/organizations/queries";
 
 const TABS = [
@@ -29,6 +30,7 @@ export default async function InvoicesPage({ params, searchParams }: PageProps<"
   const [invoices, summary] = await Promise.all([listInvoices(orgId, { status: filter }), getInvoiceSummary(orgId)]);
   const canWrite = can.writeInvoices(role);
   const cur = summary.currencyCode;
+  const thisYear = Number(todayIn(organization.timezone).slice(0, 4));
 
   return (
     <>
@@ -41,8 +43,7 @@ export default async function InvoicesPage({ params, searchParams }: PageProps<"
       />
 
       <div className="mb-5 grid grid-cols-2 gap-3">
-        <div className="animate-enter relative overflow-hidden rounded-2xl bg-chrome p-4 text-white shadow-raised" style={stagger(0)}>
-          <div aria-hidden className="absolute -top-10 -right-8 h-28 w-28 rounded-full bg-amber-400/20 blur-2xl" />
+        <div className="animate-enter relative overflow-hidden rounded-2xl hero-panel bg-chrome p-4 text-white shadow-raised" style={stagger(0)}>
           <p className="relative text-xs font-medium tracking-wide text-chrome-soft uppercase">To be paid</p>
           <p className="relative mt-1.5 text-2xl font-semibold tracking-tight tabular-nums sm:text-3xl">
             <CountUp value={summary.unpaidTotalMinor} currency={cur} compact />
@@ -100,6 +101,30 @@ export default async function InvoicesPage({ params, searchParams }: PageProps<"
           </ul>
         )}
       </Card>
+
+      {filter === "all" && invoices.length > 0 ? (
+        <section className="mt-6 flex items-start gap-3 rounded-2xl border border-line bg-surface p-4 sm:p-5">
+          <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-muted text-ink-soft">
+            <Icon name="list" className="h-[18px] w-[18px]" />
+          </span>
+          <div className="min-w-0">
+            <h2 className="font-semibold">For your accountant</h2>
+            <p className="mt-0.5 text-sm text-ink-soft">
+              Download your invoices as a spreadsheet (CSV), with net and tax per rate. Opens in Excel or Google Sheets.
+            </p>
+            <div className="mt-3 flex flex-wrap gap-2">
+              {[thisYear, thisYear - 1].map((y) => (
+                <a key={y} href={`/o/${orgId}/invoices/export?year=${y}`} download className={buttonClasses("secondary", "sm")}>
+                  {y}
+                </a>
+              ))}
+              <a href={`/o/${orgId}/invoices/export`} download className={buttonClasses("secondary", "sm")}>
+                All invoices
+              </a>
+            </div>
+          </div>
+        </section>
+      ) : null}
     </>
   );
 }
