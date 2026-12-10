@@ -75,7 +75,11 @@ async function Businesses() {
 export default function OrganizationsPage() {
   return (
     <>
-      <TopBar />
+      <TopBar>
+        <Link href="/markets" className="inline-flex min-h-11 items-center gap-2 rounded-xl px-3 text-sm font-semibold hover:bg-ink/5">
+          <Icon name="trendingUp" className="h-[18px] w-[18px]" /> Markets
+        </Link>
+      </TopBar>
       <main className="mx-auto max-w-5xl px-4 py-8 md:py-12">
         <Suspense fallback={<PageSkeleton />}>
           <Businesses />

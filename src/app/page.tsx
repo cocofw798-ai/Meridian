@@ -1,10 +1,11 @@
 import Image from "next/image";
 import Link from "next/link";
-import { Suspense, type ReactNode } from "react";
+import { Suspense, type CSSProperties, type ReactNode } from "react";
 import { redirect } from "next/navigation";
 import { Icon, type IconName } from "@/components/icons";
 import { Logo } from "@/components/logo";
 import { Reveal } from "@/components/reveal";
+import { SiteFooter } from "@/components/site-footer";
 import { ButtonLink } from "@/components/ui/button";
 import { getCurrentUser } from "@/lib/auth";
 import { stagger } from "@/lib/motion";
@@ -77,16 +78,21 @@ const FAQ: Array<{ q: string; a: string }> = [
 const TRADES = ["Tilers", "Painters", "Gardeners", "Electricians", "Cleaners", "Photographers", "Carpenters", "Studios"];
 
 function Eyebrow({ children }: { children: ReactNode }) {
-  return <p className="text-sm font-semibold text-brand-700">{children}</p>;
+  return (
+    <p className="flex items-center gap-2 font-mono text-xs tracking-[0.2em] uppercase">
+      <span aria-hidden className="h-2.5 w-2.5 border-2 border-ink bg-signal" />
+      {children}
+    </p>
+  );
 }
 
 /* ---------- Small, real-looking pieces of the product for the feature cards ---------- */
 
 function Feature({ title, body, children, className }: { title: string; body: string; children: ReactNode; className?: string }) {
   return (
-    <div className={`flex flex-col overflow-hidden rounded-2xl border border-line bg-surface ${className ?? ""}`}>
+    <div className={`lift flex flex-col overflow-hidden rounded-2xl border-2 border-ink bg-surface shadow-card ${className ?? ""}`}>
       <div className="p-6 pb-0 sm:p-7 sm:pb-0">
-        <h3 className="text-lg font-semibold tracking-tight">{title}</h3>
+        <h3 className="font-display text-xl leading-tight uppercase">{title}</h3>
         <p className="mt-1.5 max-w-md text-[15px] leading-relaxed text-ink-soft">{body}</p>
       </div>
       <div className="mt-6 flex flex-1 items-end px-6 sm:px-7">{children}</div>
@@ -101,8 +107,8 @@ function MiniQuote() {
     ["Walk-in shower set", "€649.00"],
   ];
   return (
-    <div className="w-full rounded-t-xl border border-b-0 border-line bg-canvas p-4 sm:p-5">
-      <div className="rounded-lg border border-line bg-surface p-4 shadow-card">
+    <div className="w-full rounded-t-xl border-2 border-b-0 border-ink bg-canvas p-4 sm:p-5">
+      <div className="rounded-lg border-2 border-ink bg-surface p-4 shadow-hard">
         <div className="flex items-baseline justify-between">
           <p className="text-sm font-semibold">Bathroom renovation</p>
           <p className="font-mono text-xs text-ink-faint">Q-0042</p>
@@ -119,7 +125,7 @@ function MiniQuote() {
           <span className="text-sm text-ink-soft">Total incl. VAT</span>
           <span className="text-lg font-semibold tabular-nums">€4,850.00</span>
         </div>
-        <span className="mt-3 flex h-10 items-center justify-center gap-2 rounded-lg bg-ink text-sm font-semibold text-white">
+        <span className="mt-3 flex h-10 items-center justify-center gap-2 rounded-lg border-2 border-ink bg-signal text-sm font-semibold text-ink">
           <Icon name="check" className="h-4 w-4" strokeWidth={2.5} /> Accept quote
         </span>
       </div>
@@ -136,7 +142,7 @@ function MiniActivity() {
   return (
     <ul className="w-full space-y-2 pb-6 sm:pb-7">
       {items.map((it, i) => (
-        <li key={i} className="flex items-center gap-3 rounded-xl border border-line bg-surface p-3 shadow-card" style={{ opacity: 1 - i * 0.18 }}>
+        <li key={i} className="flex items-center gap-3 rounded-xl border-2 border-ink bg-surface p-3" style={{ opacity: 1 - i * 0.18 }}>
           <span className={`grid h-8 w-8 shrink-0 place-items-center rounded-lg ${it.tone}`}>
             <Icon name={it.icon} className="h-4 w-4" />
           </span>
@@ -150,8 +156,8 @@ function MiniActivity() {
 
 function MiniInvoice() {
   return (
-    <div className="w-full rounded-t-xl border border-b-0 border-line bg-canvas p-4 sm:p-5">
-      <div className="flex items-center gap-4 rounded-lg border border-line bg-surface p-4 shadow-card">
+    <div className="w-full rounded-t-xl border-2 border-b-0 border-ink bg-canvas p-4 sm:p-5">
+      <div className="flex items-center gap-4 rounded-lg border-2 border-ink bg-surface p-4 shadow-hard">
         <span className="grid h-10 w-10 shrink-0 place-items-center rounded-lg bg-muted text-ink-soft">
           <Icon name="receipt" className="h-5 w-5" />
         </span>
@@ -175,12 +181,12 @@ function MiniMonth() {
   return (
     <div className="w-full pb-6 sm:pb-7">
       <div className="flex items-baseline justify-between">
-        <p className="text-2xl font-semibold tracking-tight tabular-nums">€6,150</p>
+        <p className="font-display text-3xl tabular-nums">€6,150</p>
         <p className="text-sm font-medium text-brand-700">+22%</p>
       </div>
       <div className="mt-4 flex h-24 items-end gap-2">
         {bars.map((h, i) => (
-          <span key={i} className={`flex-1 rounded-t-md rounded-b-sm ${i === bars.length - 1 ? "bg-brand-500" : "bg-ink/[.08]"}`} style={{ height: `${h}%` }} />
+          <span key={i} className={`flex-1 border-2 border-ink ${i === bars.length - 1 ? "bg-signal" : "bg-surface"}`} style={{ height: `${h}%` }} />
         ))}
       </div>
     </div>
@@ -190,14 +196,14 @@ function MiniMonth() {
 function MiniForm() {
   return (
     <div className="w-full pb-6 sm:pb-7">
-      <div className="flex items-center gap-2 rounded-xl border border-line bg-canvas p-1.5 pl-3">
+      <div className="flex items-center gap-2 rounded-xl border-2 border-ink bg-canvas p-1.5 pl-3">
         <Icon name="link" className="h-4 w-4 shrink-0 text-ink-faint" />
         <span className="min-w-0 flex-1 truncate font-mono text-xs text-ink-soft">…/f/koster-tiling</span>
-        <span className="rounded-lg bg-ink px-3 py-1.5 text-xs font-semibold text-white">Copy</span>
+        <span className="rounded-md border-2 border-ink bg-signal px-3 py-1 text-xs font-semibold">Copy</span>
       </div>
       <div className="mt-3 flex gap-2 text-xs text-ink-soft">
         {["Website", "Instagram", "WhatsApp"].map((t) => (
-          <span key={t} className="rounded-full border border-line px-2.5 py-1">{t}</span>
+          <span key={t} className="rounded-md border-2 border-ink px-2.5 py-1 font-medium text-ink">{t}</span>
         ))}
       </div>
     </div>
@@ -209,7 +215,7 @@ function MiniPrivacy() {
     <ul className="w-full space-y-2.5 pb-6 text-sm sm:pb-7">
       {["Your data is only visible to your team", "Roles for owners, admins and staff", "Database hosted in the EU"].map((t) => (
         <li key={t} className="flex items-center gap-2.5">
-          <span className="grid h-5 w-5 place-items-center rounded-full bg-brand-50 text-brand-700">
+          <span className="grid h-5 w-5 place-items-center rounded-sm border-2 border-ink bg-brand-400 text-ink">
             <Icon name="check" className="h-3 w-3" strokeWidth={3} />
           </span>
           {t}
@@ -221,73 +227,86 @@ function MiniPrivacy() {
 
 /* ---------- The page ---------- */
 
+const HERO_LINES = ["Turn inquiries", "into", "paid work."];
+const NOT_ANYMORE = ["No spreadsheets.", "No Word templates.", "No chasing in five apps."];
+
 export default function HomePage() {
   return (
-    <div className="min-h-dvh overflow-x-clip bg-surface">
+    <div className="min-h-dvh overflow-x-clip">
       <Suspense>
         <RedirectIfSignedIn />
       </Suspense>
 
       {/* Navigation */}
-      <header className="sticky top-0 z-40 border-b border-line/70 bg-surface/80 backdrop-blur-lg">
+      <header className="sticky top-0 z-40 border-b-2 border-ink bg-canvas/90 backdrop-blur-lg">
         <nav className="mx-auto flex h-16 max-w-6xl items-center gap-6 px-5">
           <Link href="/" aria-label="Meridian home">
             <Logo />
           </Link>
-          <div className="hidden items-center gap-6 text-sm text-ink-soft md:flex">
-            <a href="#features" className="hover:text-ink">Features</a>
-            <a href="#how" className="hover:text-ink">How it works</a>
-            <a href="#pricing" className="hover:text-ink">Pricing</a>
-            <a href="#faq" className="hover:text-ink">FAQ</a>
+          <div className="hidden items-center gap-6 font-mono text-xs tracking-[0.15em] uppercase md:flex">
+            <a href="#features" className="hover:underline hover:decoration-2 hover:underline-offset-4">Features</a>
+            <a href="#how" className="hover:underline hover:decoration-2 hover:underline-offset-4">How it works</a>
+            <a href="#pricing" className="hover:underline hover:decoration-2 hover:underline-offset-4">Pricing</a>
+            <a href="#faq" className="hover:underline hover:decoration-2 hover:underline-offset-4">FAQ</a>
           </div>
-          <div className="ml-auto flex items-center gap-1.5">
+          <div className="ml-auto flex items-center gap-2">
             <ButtonLink href="/login" variant="ghost" size="sm">Sign in</ButtonLink>
-            <ButtonLink href="/register" size="sm">Start free</ButtonLink>
+            <ButtonLink href="/register" variant="signal" size="sm">Start free</ButtonLink>
           </div>
         </nav>
       </header>
 
-      {/* Hero */}
+      {/* Hero: the headline rises into place once, on load */}
       <section className="relative">
-        <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 -z-0 h-[640px] bg-[radial-gradient(60%_60%_at_50%_0%,rgb(16_185_129/0.10),transparent_70%)]" />
-        <div className="relative mx-auto max-w-6xl px-5 pt-16 text-center sm:pt-24">
+        <div className="mx-auto max-w-6xl px-5 pt-10 sm:pt-16">
           <Link
             href="/register"
-            className="animate-enter inline-flex items-center gap-2 rounded-full border border-line bg-surface py-1 pr-3 pl-1 text-sm text-ink-soft shadow-card hover:border-ink-faint/40"
+            className="animate-enter inline-flex items-center gap-2 rounded-md border-2 border-ink bg-surface py-1 pr-3 pl-1 font-mono text-[11px] tracking-[0.15em] uppercase shadow-hard-sm transition-transform hover:-translate-y-px"
           >
-            <span className="rounded-full bg-brand-50 px-2 py-0.5 text-xs font-semibold text-brand-700">New</span>
+            <span className="rounded-sm bg-signal px-1.5 py-0.5">New</span>
             Free during early access
             <Icon name="arrowRight" className="h-3.5 w-3.5" />
           </Link>
-          <h1 className="animate-enter mx-auto mt-6 max-w-4xl text-balance text-[42px] leading-[1.02] sm:text-6xl lg:text-[76px]" style={stagger(1)}>
-            Turn inquiries into <span className="text-brand-600">paid work.</span>
+          <h1 aria-label={HERO_LINES.join(" ")} className="mt-6 text-[52px] leading-[0.86] uppercase sm:text-[88px] lg:text-[120px]">
+            {HERO_LINES.map((line, i) => (
+              <span key={line} aria-hidden className="build-line block overflow-hidden pb-[0.05em]">
+                <span
+                  className={i === HERO_LINES.length - 1 ? "inline-block bg-signal px-[0.12em]" : "block"}
+                  style={{ "--d": 120 + i * 130 } as CSSProperties}
+                >
+                  {line}
+                </span>
+              </span>
+            ))}
           </h1>
-          <p className="animate-enter mx-auto mt-6 max-w-2xl text-lg leading-relaxed text-ink-soft sm:text-xl" style={stagger(2)}>
-            Leads, quotes and invoices in one simple app for small businesses. Send a professional quote in a minute and get the yes on your phone.
-          </p>
-          <div className="animate-enter mt-9 flex flex-col justify-center gap-3 sm:flex-row" style={stagger(3)}>
-            <ButtonLink href="/register" className="min-h-12 px-7 text-base">
-              Start free <Icon name="arrowRight" className="h-4 w-4" />
-            </ButtonLink>
-            <ButtonLink href="/demo" variant="secondary" className="min-h-12 px-7 text-base">
-              See the live demo
-            </ButtonLink>
+          <div className="mt-8 grid gap-7 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-end">
+            <p className="animate-enter max-w-xl text-lg leading-relaxed sm:text-xl" style={stagger(4)}>
+              Leads, quotes and invoices in one simple app for small businesses. Send a professional quote in a minute and get the yes on your phone.
+            </p>
+            <div className="animate-enter flex flex-col gap-3 sm:flex-row" style={stagger(5)}>
+              <ButtonLink href="/register" variant="signal" className="min-h-13 px-7 text-base">
+                Start free <Icon name="arrowRight" className="h-4 w-4" />
+              </ButtonLink>
+              <ButtonLink href="/demo" variant="secondary" className="min-h-13 px-7 text-base">
+                See the live demo
+              </ButtonLink>
+            </div>
           </div>
-          <p className="animate-enter mt-5 text-sm text-ink-faint" style={stagger(4)}>
+          <p className="animate-enter mt-6 font-mono text-xs tracking-[0.12em] text-ink-soft uppercase" style={stagger(6)}>
             No credit card · Set up in minutes · Works on any phone
           </p>
         </div>
 
         {/* Product */}
-        <div className="animate-enter-scale relative mx-auto mt-14 max-w-6xl px-5 sm:mt-20" style={stagger(5)}>
-          {/* Desktop: the app in a browser window, the customer's quote on a phone */}
+        <div className="animate-enter-scale relative mx-auto mt-12 max-w-6xl px-5 sm:mt-16" style={stagger(7)}>
+          {/* Desktop: the app in a window, the customer's quote on a phone */}
           <div className="relative hidden md:block">
-            <div className="overflow-hidden rounded-2xl border border-line bg-surface shadow-[0_40px_100px_-30px_rgb(17_17_17/0.35)]">
-              <div className="flex h-10 items-center gap-2 border-b border-line bg-canvas px-4">
-                <span className="h-3 w-3 rounded-full bg-ink/10" />
-                <span className="h-3 w-3 rounded-full bg-ink/10" />
-                <span className="h-3 w-3 rounded-full bg-ink/10" />
-                <span className="mx-auto rounded-md bg-surface px-16 py-1 text-xs text-ink-faint ring-1 ring-line">Meridian · Home</span>
+            <div className="overflow-hidden rounded-2xl border-2 border-ink bg-surface shadow-[12px_12px_0_0_var(--color-ink)]">
+              <div className="flex h-10 items-center gap-2 border-b-2 border-ink bg-surface px-4">
+                <span className="h-3 w-3 border-2 border-ink bg-signal" />
+                <span className="h-3 w-3 border-2 border-ink" />
+                <span className="h-3 w-3 border-2 border-ink" />
+                <span className="mx-auto font-mono text-[11px] tracking-[0.2em] uppercase">Meridian · Home</span>
               </div>
               <Image src={appDesktop} alt="The Meridian home screen: this month's sales against the goal, money waiting and today's follow-ups" priority sizes="(min-width: 1152px) 1112px, 100vw" className="block h-auto w-full" />
             </div>
@@ -306,93 +325,106 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* Who it's for */}
-      <section className="mx-auto max-w-6xl px-5 pt-20 md:pt-32">
-        <p className="text-center text-sm text-ink-faint">Made for people who quote for a living</p>
-        <ul className="mx-auto mt-4 flex max-w-3xl flex-wrap justify-center gap-x-6 gap-y-2 text-[15px] font-medium text-ink-soft">
-          {TRADES.map((t) => (
-            <li key={t}>{t}</li>
-          ))}
-        </ul>
+      {/* Who it's for: a tilted band of trades */}
+      <section aria-labelledby="trades" className="mt-24 overflow-hidden py-6 md:mt-36">
+        <h2 id="trades" className="sr-only">Made for people who quote for a living: {TRADES.join(", ")}</h2>
+        <div className="-mx-[5%] w-[110%] -rotate-2 border-y-2 border-ink bg-signal py-3 sm:py-4">
+          <div aria-hidden className="marquee flex w-max">
+            {[0, 1].map((copy) => (
+              <ul key={copy} className="flex shrink-0 items-center">
+                {TRADES.map((t) => (
+                  <li key={t} className="flex items-center font-display text-3xl uppercase sm:text-5xl">
+                    <span className="px-5 sm:px-8">{t}</span>
+                    <span className="text-xl sm:text-3xl">✱</span>
+                  </li>
+                ))}
+              </ul>
+            ))}
+          </div>
+        </div>
       </section>
 
       {/* Features */}
-      <section id="features" className="mx-auto max-w-6xl scroll-mt-20 px-5 pt-24 md:pt-32">
-        <Reveal className="max-w-2xl">
+      <section id="features" className="mx-auto max-w-6xl scroll-mt-20 px-5 pt-20 md:pt-28">
+        <div className="max-w-3xl">
           <Eyebrow>Features</Eyebrow>
-          <h2 className="mt-3 font-display text-4xl leading-[1.08] md:text-5xl">Everything between “how much?” and “paid”.</h2>
-          <p className="mt-4 text-lg text-ink-soft">No spreadsheets, no Word templates, no chasing in five different apps.</p>
-        </Reveal>
-        <div className="mt-12 grid gap-4 md:grid-cols-6">
-          <Reveal className="md:col-span-4">
-            <Feature title="Quotes your customers say yes to" body="Clear lines, VAT and a total they understand. They open a link and accept with one tap, no app or login." className="h-full">
-              <MiniQuote />
-            </Feature>
-          </Reveal>
-          <Reveal className="md:col-span-2" delay={80}>
-            <Feature title="Know where everyone is" body="See who opened your quote, who said yes and who's new." className="h-full">
-              <MiniActivity />
-            </Feature>
-          </Reveal>
-          <Reveal className="md:col-span-2">
-            <Feature title="One link for every inquiry" body="Put it on your website, Instagram or van. Requests land in your leads." className="h-full">
-              <MiniForm />
-            </Feature>
-          </Reveal>
-          <Reveal className="md:col-span-4" delay={80}>
-            <Feature title="Invoices in one tap" body="Turn an accepted quote into an invoice with your payment details and due date, and see what's still owed." className="h-full">
-              <MiniInvoice />
-            </Feature>
-          </Reveal>
-          <Reveal className="md:col-span-3">
-            <Feature title="Your month at a glance" body="What you've won, what's waiting and how you compare to last month." className="h-full">
-              <MiniMonth />
-            </Feature>
-          </Reveal>
-          <Reveal className="md:col-span-3" delay={80}>
-            <Feature title="Private by design" body="Built for teams, with each business's data kept apart." className="h-full">
-              <MiniPrivacy />
-            </Feature>
-          </Reveal>
+          <h2 className="mt-4 font-display text-[40px] leading-[0.92] uppercase md:text-6xl">Everything between “how much?” and “paid”.</h2>
         </div>
-        <ul className="mt-4 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
-          {EXTRAS.map((x, i) => (
-            <li key={x.title}>
-              <Reveal delay={(i % 4) * 60} className="h-full rounded-2xl border border-line bg-surface p-4 sm:p-5">
-                <span className="grid h-9 w-9 place-items-center rounded-xl bg-brand-50 text-brand-700">
-                  <Icon name={x.icon} className="h-[18px] w-[18px]" />
-                </span>
-                <h3 className="mt-3.5 text-[15px] font-semibold tracking-tight">{x.title}</h3>
-                <p className="mt-1 text-sm leading-relaxed text-ink-soft">{x.body}</p>
-              </Reveal>
+        <div className="mt-12 grid gap-5 md:grid-cols-6">
+          <Feature title="Quotes your customers say yes to" body="Clear lines, VAT and a total they understand. They open a link and accept with one tap, no app or login." className="md:col-span-4">
+            <MiniQuote />
+          </Feature>
+          <Feature title="Know where everyone is" body="See who opened your quote, who said yes and who's new." className="md:col-span-2">
+            <MiniActivity />
+          </Feature>
+          <Feature title="One link for every inquiry" body="Put it on your website, Instagram or van. Requests land in your leads." className="md:col-span-2">
+            <MiniForm />
+          </Feature>
+          <Feature title="Invoices in one tap" body="Turn an accepted quote into an invoice with your payment details and due date, and see what's still owed." className="md:col-span-4">
+            <MiniInvoice />
+          </Feature>
+          <Feature title="Your month at a glance" body="What you've won, what's waiting and how you compare to last month." className="md:col-span-3">
+            <MiniMonth />
+          </Feature>
+          <Feature title="Private by design" body="Built for teams, with each business's data kept apart." className="md:col-span-3">
+            <MiniPrivacy />
+          </Feature>
+        </div>
+        <ul className="mt-5 grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4">
+          {EXTRAS.map((x) => (
+            <li key={x.title} className="lift rounded-2xl border-2 border-ink bg-surface p-4 shadow-card sm:p-5">
+              <span className="grid h-9 w-9 place-items-center rounded-md border-2 border-ink bg-signal">
+                <Icon name={x.icon} className="h-[18px] w-[18px]" />
+              </span>
+              <h3 className="mt-3.5 text-[15px] font-bold">{x.title}</h3>
+              <p className="mt-1 text-sm leading-relaxed text-ink-soft">{x.body}</p>
             </li>
           ))}
         </ul>
       </section>
 
-      {/* How it works */}
-      <section id="how" className="mx-auto max-w-6xl scroll-mt-20 px-5 pt-24 md:pt-32">
-        <Reveal className="max-w-2xl">
-          <Eyebrow>How it works</Eyebrow>
-          <h2 className="mt-3 font-display text-4xl leading-[1.08] md:text-5xl">From first message to money in the bank.</h2>
+      {/* The one scroll moment: what you stop doing */}
+      <section className="mt-24 bg-chrome text-chrome-ink md:mt-32">
+        <Reveal className="rise mx-auto max-w-6xl px-5 py-16 md:py-24">
+          <p className="font-mono text-xs tracking-[0.2em] text-chrome-soft uppercase">What changes</p>
+          <p aria-label={`${NOT_ANYMORE.join(" ")} Just paid.`} className="mt-5 font-display text-[38px] leading-[0.95] uppercase sm:text-6xl lg:text-[84px]">
+            {NOT_ANYMORE.map((line, i) => (
+              <span key={line} aria-hidden className="block overflow-hidden pb-[0.05em]">
+                <span className="block text-chrome-soft line-through decoration-signal decoration-[0.08em]" style={{ "--d": i * 110 } as CSSProperties}>
+                  {line}
+                </span>
+              </span>
+            ))}
+            <span aria-hidden className="block overflow-hidden pb-[0.05em]">
+              <span className="block text-signal" style={{ "--d": NOT_ANYMORE.length * 110 + 80 } as CSSProperties}>
+                Just paid.
+              </span>
+            </span>
+          </p>
         </Reveal>
-        <ol className="mt-12 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
+      </section>
+
+      {/* How it works */}
+      <section id="how" className="mx-auto max-w-6xl scroll-mt-20 px-5 pt-20 md:pt-28">
+        <div className="max-w-3xl">
+          <Eyebrow>How it works</Eyebrow>
+          <h2 className="mt-4 font-display text-[40px] leading-[0.92] uppercase md:text-6xl">From first message to money in the bank.</h2>
+        </div>
+        <ol className="mt-12 grid gap-0.5 overflow-hidden rounded-2xl border-2 border-ink bg-ink shadow-card sm:grid-cols-2 lg:grid-cols-4">
           {STEPS.map((s, i) => (
-            <li key={s.title}>
-              <Reveal delay={i * 70} className="h-full rounded-2xl border border-line bg-canvas p-4 sm:p-6">
-                <span className="grid h-8 w-8 place-items-center rounded-full bg-ink text-sm font-semibold text-white">{i + 1}</span>
-                <h3 className="mt-5 text-lg font-semibold tracking-tight">{s.title}</h3>
-                <p className="mt-1.5 text-[15px] leading-relaxed text-ink-soft">{s.body}</p>
-              </Reveal>
+            <li key={s.title} className="group bg-surface p-5 sm:p-7">
+              <span className="text-outline block font-display text-7xl leading-none transition-colors duration-200 group-hover:text-signal">0{i + 1}</span>
+              <h3 className="mt-6 font-display text-xl uppercase">{s.title}</h3>
+              <p className="mt-2 text-[15px] leading-relaxed text-ink-soft">{s.body}</p>
             </li>
           ))}
         </ol>
-        <Reveal className="mt-6 flex flex-col items-start gap-3 rounded-2xl border border-line p-5 sm:flex-row sm:items-center sm:justify-between">
+        <div className="mt-5 flex flex-col items-start gap-4 rounded-2xl border-2 border-dashed border-ink p-5 sm:flex-row sm:items-center sm:justify-between">
           <p className="text-[15px]">
-            <span className="font-semibold">Curious what your customer sees?</span> <span className="text-ink-soft">Open an example.</span>
+            <span className="font-bold">Curious what your customer sees?</span> <span className="text-ink-soft">Open an example.</span>
           </p>
           <div className="flex flex-col items-start gap-2 sm:items-end">
-            <div className="flex flex-wrap gap-2 sm:justify-end">
+            <div className="flex flex-wrap gap-3 sm:justify-end">
               <ButtonLink href="/demo/quote" variant="secondary" size="sm">
                 Example quote <Icon name="arrowRight" className="h-3.5 w-3.5" />
               </ButtonLink>
@@ -405,101 +437,88 @@ export default function HomePage() {
               {DEMO_LANGUAGES.map((l, i) => (
                 <span key={l.code}>
                   {i ? " · " : ""}
-                  <Link href={`/demo/quote?lang=${l.code}`} hrefLang={l.code} className="font-medium text-brand-700 hover:underline">
+                  <Link href={`/demo/quote?lang=${l.code}`} hrefLang={l.code} className="font-semibold text-ink underline decoration-signal decoration-2 underline-offset-2 hover:decoration-ink">
                     {l.name}
                   </Link>
                 </span>
               ))}
             </p>
           </div>
-        </Reveal>
+        </div>
       </section>
 
       {/* Pricing */}
-      <section id="pricing" className="mx-auto max-w-6xl scroll-mt-20 px-5 pt-24 md:pt-32">
-        <Reveal className="grid gap-10 rounded-3xl border border-line bg-canvas p-6 sm:p-10 lg:grid-cols-[1fr_1.1fr] lg:items-center lg:p-14">
+      <section id="pricing" className="mx-auto max-w-6xl scroll-mt-20 px-5 pt-20 md:pt-28">
+        <div className="grid gap-10 lg:grid-cols-[1fr_1.15fr] lg:items-center">
           <div>
             <Eyebrow>Pricing</Eyebrow>
-            <h2 className="mt-3 font-display text-4xl leading-[1.08] md:text-5xl">Free while we’re in early access.</h2>
-            <p className="mt-4 max-w-md text-lg leading-relaxed text-ink-soft">Use everything with your real customers. No card, no trial clock.</p>
+            <h2 className="mt-4 font-display text-[40px] leading-[0.92] uppercase md:text-6xl">Free while we’re in early access.</h2>
+            <p className="mt-5 max-w-md text-lg leading-relaxed text-ink-soft">Use everything with your real customers. No card, no trial clock.</p>
           </div>
-          <div className="rounded-2xl border border-line bg-surface p-6 shadow-card sm:p-8">
-            <div className="flex items-baseline gap-2">
-              <span className="font-display text-5xl leading-none font-semibold tracking-tight">€0</span>
-              <span className="text-ink-soft">during early access</span>
+          <div className="rounded-3xl border-2 border-ink bg-surface p-6 shadow-[10px_10px_0_0_var(--color-ink)] sm:p-8">
+            <div className="flex items-end gap-3">
+              <span className="bg-signal px-2 font-display text-8xl leading-[0.9]">€0</span>
+              <span className="pb-2 font-mono text-xs tracking-[0.15em] text-ink-soft uppercase">during early access</span>
             </div>
-            <ul className="mt-6 grid gap-3 sm:grid-cols-2">
+            <ul className="mt-7 grid gap-3 sm:grid-cols-2">
               {INCLUDED.map((t) => (
                 <li key={t} className="flex gap-2.5 text-[15px] leading-snug">
-                  <Icon name="check" className="mt-0.5 h-4 w-4 shrink-0 text-brand-600" strokeWidth={2.5} /> {t}
+                  <span className="mt-0.5 grid h-4.5 w-4.5 shrink-0 place-items-center rounded-sm border-2 border-ink bg-brand-400">
+                    <Icon name="check" className="h-3 w-3" strokeWidth={3} />
+                  </span>
+                  {t}
                 </li>
               ))}
             </ul>
-            <ButtonLink href="/register" className="mt-8 min-h-12 w-full text-base">
+            <ButtonLink href="/register" variant="signal" className="mt-8 min-h-13 w-full text-base">
               Start free <Icon name="arrowRight" className="h-4 w-4" />
             </ButtonLink>
           </div>
-        </Reveal>
+        </div>
       </section>
 
       {/* Questions */}
-      <section id="faq" className="mx-auto max-w-3xl scroll-mt-20 px-5 pt-24 md:pt-32">
-        <Reveal>
-          <Eyebrow>Questions</Eyebrow>
-          <h2 className="mt-3 font-display text-4xl leading-[1.08] md:text-5xl">Good to know.</h2>
-        </Reveal>
-        <Reveal className="mt-10 divide-y divide-line border-y border-line">
+      <section id="faq" className="mx-auto max-w-3xl scroll-mt-20 px-5 pt-20 md:pt-28">
+        <Eyebrow>Questions</Eyebrow>
+        <h2 className="mt-4 font-display text-[40px] leading-[0.92] uppercase md:text-6xl">Good to know.</h2>
+        <div className="mt-10 space-y-3">
           {FAQ.map((f) => (
-            <details key={f.q} className="group">
-              <summary className="flex min-h-16 cursor-pointer list-none items-center justify-between gap-4 py-4 text-[17px] font-medium [&::-webkit-details-marker]:hidden">
+            <details key={f.q} className="group rounded-xl border-2 border-ink bg-surface shadow-hard-sm open:shadow-hard">
+              <summary className="flex min-h-16 cursor-pointer list-none items-center justify-between gap-4 px-4 py-3 text-[16px] font-semibold sm:px-5 [&::-webkit-details-marker]:hidden">
                 {f.q}
-                <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full border border-line text-ink-soft transition-transform duration-300 group-open:rotate-45">
+                <span className="grid h-8 w-8 shrink-0 place-items-center rounded-md border-2 border-ink transition-transform duration-300 group-open:rotate-45 group-open:bg-signal">
                   <Icon name="plus" className="h-4 w-4" />
                 </span>
               </summary>
-              <p className="-mt-1 pr-12 pb-5 text-[15px] leading-relaxed text-ink-soft">{f.a}</p>
+              <p className="-mt-1 px-4 pr-14 pb-5 text-[15px] leading-relaxed text-ink-soft sm:px-5">{f.a}</p>
             </details>
           ))}
-        </Reveal>
+        </div>
       </section>
 
       {/* Final call */}
-      <section className="mx-auto max-w-6xl px-5 py-24 md:py-32">
-        <Reveal className="hero-panel relative overflow-hidden rounded-3xl bg-chrome px-6 py-14 text-center text-chrome-ink sm:px-12 sm:py-20">
-          <h2 className="mx-auto max-w-2xl font-display text-4xl leading-[1.08] md:text-5xl">Your next customer is already asking.</h2>
-          <p className="mx-auto mt-4 max-w-lg text-lg text-chrome-soft">Set up your inquiry link today and send your first quote before lunch.</p>
-          <div className="mt-9 flex flex-col justify-center gap-3 sm:flex-row">
-            <ButtonLink href="/register" variant="secondary" className="min-h-12 border-transparent px-7 text-base">
+      <section className="mt-24 border-y-2 border-ink bg-signal md:mt-32">
+        <div className="mx-auto max-w-6xl px-5 py-16 md:py-24">
+          <h2 className="max-w-4xl font-display text-[44px] leading-[0.9] uppercase sm:text-7xl lg:text-[96px]">Your next customer is already asking.</h2>
+          <p className="mt-6 max-w-lg text-lg">Set up your inquiry link today and send your first quote before lunch.</p>
+          <div className="mt-9 flex flex-col gap-3 sm:flex-row">
+            <ButtonLink href="/register" className="min-h-13 px-7 text-base">
               Start free <Icon name="arrowRight" className="h-4 w-4" />
             </ButtonLink>
-            <ButtonLink href="/demo" variant="onDark" className="min-h-12 px-7 text-base">See the live demo</ButtonLink>
+            <ButtonLink href="/demo" variant="secondary" className="min-h-13 px-7 text-base">See the live demo</ButtonLink>
           </div>
-        </Reveal>
+        </div>
       </section>
 
-      <footer className="border-t border-line">
-        <div className="mx-auto flex max-w-6xl flex-col gap-6 px-5 py-10 text-sm text-ink-soft sm:flex-row sm:items-center sm:justify-between">
-          <div>
-            <Logo />
-            <p className="mt-2">Leads, quotes and invoices for small businesses.</p>
-          </div>
-          <nav className="flex flex-wrap gap-x-6 gap-y-2">
-            <Link href="/demo" className="hover:text-ink">Live demo</Link>
-            <Link href="/demo/quote" className="hover:text-ink">Example quote</Link>
-            <Link href="/demo/invoice" className="hover:text-ink">Example invoice</Link>
-            <Link href="/login" className="hover:text-ink">Sign in</Link>
-            <Link href="/register" className="hover:text-ink">Start free</Link>
-          </nav>
-        </div>
-      </footer>
+      <SiteFooter />
     </div>
   );
 }
 
 function PhoneFrame({ children }: { children: ReactNode }) {
   return (
-    <div className="rounded-[2.4rem] bg-ink p-2 shadow-[0_30px_80px_-20px_rgb(17_17_17/0.45)]">
-      <div className="overflow-hidden rounded-[1.9rem] bg-surface">{children}</div>
+    <div className="rounded-[2.2rem] border-2 border-ink bg-ink p-2 shadow-[10px_10px_0_0_var(--color-signal)]">
+      <div className="overflow-hidden rounded-[1.75rem] bg-surface">{children}</div>
     </div>
   );
 }

@@ -32,17 +32,17 @@ export default function LoginPage({ searchParams }: PageProps<"/login">) {
         </Suspense>
         <TextField name="email" label="Email" type="email" autoComplete="email" inputMode="email" required />
         <TextField name="password" label="Password" type="password" autoComplete="current-password" required />
-        <SubmitButton className="w-full" pendingLabel="Signing in…">
+        <SubmitButton variant="signal" className="w-full" pendingLabel="Signing in…">
           Sign in
         </SubmitButton>
       </ActionForm>
       <div className="mt-5 flex flex-col gap-2 text-sm">
-        <Link href="/forgot-password" className="text-brand-700 hover:underline">
+        <Link href="/forgot-password" className="w-fit font-medium text-ink underline decoration-ink/30 underline-offset-2 hover:decoration-ink">
           Forgot your password?
         </Link>
         <p className="text-ink-soft">
           New to Meridian?{" "}
-          <Link href="/register" className="font-medium text-brand-700 hover:underline">
+          <Link href="/register" className="font-semibold text-ink underline decoration-signal decoration-2 underline-offset-2 hover:decoration-ink">
             Create an account
           </Link>
         </p>

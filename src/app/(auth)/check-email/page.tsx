@@ -13,7 +13,7 @@ export default function CheckEmailPage() {
       </p>
       <p className="mt-4 text-sm text-ink-soft">
         Nothing arrived after a few minutes? Check your spam folder, or{" "}
-        <Link href="/register" className="text-brand-700 hover:underline">
+        <Link href="/register" className="font-semibold text-ink underline decoration-signal decoration-2 underline-offset-2 hover:decoration-ink">
           try again
         </Link>
         .

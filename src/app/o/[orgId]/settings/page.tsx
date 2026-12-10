@@ -54,6 +54,15 @@ export default async function SettingsPage({ params }: PageProps<"/o/[orgId]/set
           </Link>
         ) : null}
 
+        <Link href="/markets" className="lift flex items-center gap-3 rounded-2xl border-2 border-ink bg-surface p-4 shadow-card">
+          <span className="grid h-10 w-10 place-items-center rounded-xl border-2 border-ink bg-signal"><Icon name="trendingUp" /></span>
+          <span className="flex-1">
+            <span className="block font-medium">Markets</span>
+            <span className="block text-sm text-ink-soft">Your watchlist of real share prices</span>
+          </span>
+          <Icon name="chevronRight" className="h-4 w-4 text-ink-faint" />
+        </Link>
+
         <Card id="logo">
           <CardHeader title="Logo" description="Shown at the top of your quotes, invoices and inquiry form. A square or wide image works best." />
           <CardBody>

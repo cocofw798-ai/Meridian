@@ -32,13 +32,24 @@ export default function RegisterPage({ searchParams }: PageProps<"/register">) {
           minLength={10}
           maxLength={72}
         />
-        <SubmitButton className="w-full" pendingLabel="Creating account…">
+        <SubmitButton variant="signal" className="w-full" pendingLabel="Creating account…">
           Create account
         </SubmitButton>
+        <p className="text-xs leading-relaxed text-ink-soft">
+          By creating an account you agree to the{" "}
+          <Link href="/terms" className="font-semibold text-ink underline underline-offset-2">
+            Terms
+          </Link>{" "}
+          and{" "}
+          <Link href="/privacy" className="font-semibold text-ink underline underline-offset-2">
+            Privacy policy
+          </Link>
+          .
+        </p>
       </ActionForm>
       <p className="mt-5 text-sm text-ink-soft">
         Already have an account?{" "}
-        <Link href="/login" className="font-medium text-brand-700 hover:underline">
+        <Link href="/login" className="font-semibold text-ink underline decoration-signal decoration-2 underline-offset-2 hover:decoration-ink">
           Sign in
         </Link>
       </p>

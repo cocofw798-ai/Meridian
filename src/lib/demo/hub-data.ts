@@ -24,7 +24,7 @@ export function demoHubData(
   };
   return {
     orgId: DEMO_ORG,
-    firstName: "Coco",
+    firstName: "Sam",
     dayPart: part,
     today,
     timeZone: "Europe/Amsterdam",

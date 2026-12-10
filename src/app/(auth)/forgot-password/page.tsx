@@ -16,7 +16,7 @@ export default function ForgotPasswordPage() {
           Send reset link
         </SubmitButton>
       </ActionForm>
-      <Link href="/login" className="mt-5 inline-block text-sm text-brand-700 hover:underline">
+      <Link href="/login" className="mt-5 inline-block text-sm font-semibold text-ink underline decoration-signal decoration-2 underline-offset-2 hover:decoration-ink">
         Back to sign in
       </Link>
     </>
