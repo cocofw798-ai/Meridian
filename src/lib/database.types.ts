@@ -63,8 +63,7 @@ isOneToOne: false
 isOneToOne: false
       referencedRelation: "profiles"
       referencedColumns: ["id"]
-    },
-                    {
+    },{
       foreignKeyName: "community_blocks_blocker_id_fkey"
       columns: ["blocker_id"]
 isOneToOne: false
@@ -110,8 +109,7 @@ isOneToOne: false
 isOneToOne: false
       referencedRelation: "profiles"
       referencedColumns: ["id"]
-    },
-                    {
+    },{
       foreignKeyName: "community_messages_thread_id_fkey"
       columns: ["thread_id"]
 isOneToOne: false
@@ -137,8 +135,7 @@ isOneToOne: false
 isOneToOne: false
       referencedRelation: "community_profiles"
       referencedColumns: ["user_id"]
-    },
-                    {
+    },{
       foreignKeyName: "community_posts_organization_id_fkey"
       columns: ["organization_id"]
 isOneToOne: false
@@ -184,15 +181,13 @@ isOneToOne: true
 isOneToOne: false
       referencedRelation: "community_posts"
       referencedColumns: ["id"]
-    },
-                    {
+    },{
       foreignKeyName: "community_reports_reported_user_id_fkey"
       columns: ["reported_user_id"]
 isOneToOne: false
       referencedRelation: "profiles"
       referencedColumns: ["id"]
-    },
-                    {
+    },{
       foreignKeyName: "community_reports_reporter_id_fkey"
       columns: ["reporter_id"]
 isOneToOne: false
@@ -218,15 +213,13 @@ isOneToOne: false
 isOneToOne: false
       referencedRelation: "profiles"
       referencedColumns: ["id"]
-    },
-                    {
+    },{
       foreignKeyName: "community_threads_user_high_fkey"
       columns: ["user_high"]
 isOneToOne: false
       referencedRelation: "profiles"
       referencedColumns: ["id"]
-    },
-                    {
+    },{
       foreignKeyName: "community_threads_user_low_fkey"
       columns: ["user_low"]
 isOneToOne: false
@@ -534,7 +527,7 @@ isOneToOne: false
 { Args: { "p_membership_id": string,"p_role": Database["public"]['Enums']["org_role"] }; Returns: undefined
                            },
 "community_inbox":
-{ Args: never; Returns: {
+{ Args: Record<PropertyKey, never>; Returns: {
               "last_from_me": boolean,"last_message": string,"last_message_at": string,"other_headline": string,"other_id": string,"other_name": string,"thread_id": string,"unread": boolean
             }[]
                            },
@@ -545,7 +538,7 @@ isOneToOne: false
 { Args: { "p_body": string,"p_to": string }; Returns: string
                            },
 "community_unread_count":
-{ Args: never; Returns: number
+{ Args: Record<PropertyKey, never>; Returns: number
                            },
 "configure_inquiry_form":
 { Args: { "p_enabled": boolean,"p_organization_id": string,"p_regenerate"?: boolean }; Returns: string
