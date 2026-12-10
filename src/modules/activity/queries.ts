@@ -59,7 +59,21 @@ const num = (v: unknown) => (typeof v === "number" ? v : null);
  * The log stores no customer details, so names are looked up live and
  * things that were deleted since are described without one.
  */
-export async function listActivity(orgId: string, before?: string): Promise<{ entries: ActivityEntry[]; more: string | null }> {
+/**
+ * The "show older" cursor: the time and id of the last entry shown. Many
+ * entries can share a time (one action that changes several things), so
+ * the id breaks ties and none are skipped between pages.
+ */
+export function parseActivityCursor(value: unknown): { at: string; id: string } | null {
+  if (typeof value !== "string") return null;
+  const cut = value.lastIndexOf("_");
+  const at = value.slice(0, cut);
+  const id = value.slice(cut + 1);
+  if (cut < 1 || Number.isNaN(Date.parse(at)) || !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.test(id)) return null;
+  return { at, id };
+}
+
+export async function listActivity(orgId: string, before?: { at: string; id: string } | null): Promise<{ entries: ActivityEntry[]; more: string | null }> {
   await getOrganizationContext(orgId);
   const supabase = await createClient();
   let query = supabase
@@ -67,12 +81,14 @@ export async function listActivity(orgId: string, before?: string): Promise<{ en
     .select("id, actor_id, action, entity_type, entity_id, metadata, created_at")
     .eq("organization_id", orgId)
     .order("created_at", { ascending: false })
+    .order("id", { ascending: false })
     .limit(PAGE + 1);
-  if (before) query = query.lt("created_at", before);
+  if (before) query = query.or(`created_at.lt."${before.at}",and(created_at.eq."${before.at}",id.lt.${before.id})`);
   const { data, error } = await query;
   if (error) throw new Error("Could not load activity");
   const rows = (data as Row[]).slice(0, PAGE);
-  const more = data.length > PAGE ? rows[rows.length - 1].created_at : null;
+  const last = rows[rows.length - 1];
+  const more = data.length > PAGE && last ? `${last.created_at}_${last.id}` : null;
 
   const idsOf = (type: string) => [...new Set(rows.filter((r) => r.entity_type === type && r.entity_id).map((r) => r.entity_id as string))];
   const [members, quotes, invoices, leads, contacts] = await Promise.all([

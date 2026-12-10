@@ -48,7 +48,7 @@ export function PublicQuoteView({
         </div>
       </header>
 
-      <div className="animate-enter-scale mt-8 overflow-hidden rounded-2xl bg-surface shadow-raised print:shadow-none" style={stagger(1)}>
+      <div className="animate-enter-scale mt-8 overflow-hidden rounded-2xl bg-surface shadow-raised print:mt-5 print:overflow-visible print:shadow-none" style={stagger(1)}>
         {/* Status banners */}
         {q.status === "accepted" ? (
           <div className="flex items-center gap-3 bg-brand-500 px-5 py-4 text-white sm:px-7">
@@ -94,7 +94,7 @@ export function PublicQuoteView({
           {/* Lines */}
           <ol className="mt-6 divide-y divide-line/70 border-y border-line/70">
             {q.items.map((item, i) => (
-              <li key={i} className="animate-enter flex items-start gap-3 py-3.5" style={stagger(i + 2)}>
+              <li key={i} className="animate-enter flex items-start gap-3 py-3.5 break-inside-avoid" style={stagger(i + 2)}>
                 <div className="min-w-0 flex-1">
                   <p className="font-medium break-words">{item.description}</p>
                   <p className="mt-0.5 text-sm text-ink-soft tabular-nums">
@@ -107,14 +107,14 @@ export function PublicQuoteView({
             ))}
           </ol>
 
-          <div className="mt-4 ml-auto max-w-xs space-y-1.5 text-sm">
+          <div className="mt-4 ml-auto max-w-xs space-y-1.5 text-sm break-inside-avoid">
             <p className="flex justify-between text-ink-soft"><span>{tr("Subtotal")}</span><span className="tabular-nums">{money(q.subtotal_minor)}</span></p>
             <p className="flex justify-between text-ink-soft"><span>{tr("Tax")}</span><span className="tabular-nums">{money(q.tax_minor)}</span></p>
             <p className="flex justify-between border-t border-line pt-2 font-display text-xl"><span>{tr("Total")}</span><span className="tabular-nums">{total}</span></p>
           </div>
 
           {q.notes ? (
-            <div className="mt-6 rounded-2xl border border-line p-4">
+            <div className="mt-6 rounded-2xl border border-line p-4 break-inside-avoid">
               <p className="text-xs font-medium tracking-wide text-ink-soft uppercase">{tr("Note from {business}", { business: q.organization_name })}</p>
               <p className="mt-1.5 text-[15px] leading-relaxed whitespace-pre-wrap break-words">{q.notes}</p>
             </div>

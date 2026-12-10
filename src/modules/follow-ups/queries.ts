@@ -33,6 +33,13 @@ const QUOTE_WAIT_MS = 2 * DAY_MS;
 const SNOOZE_MS = 3 * DAY_MS;
 /** Quotes this close to their "valid until" date are worth a nudge right away. */
 const EXPIRY_WARN_DAYS = 3;
+/** Expired quotes stay on the list this long, asking to be renewed. */
+const EXPIRED_SHOW_DAYS = 30;
+
+/** A YYYY-MM-DD date moved by whole days. */
+function shiftDate(date: string, days: number): string {
+  return new Date(Date.parse(`${date}T12:00:00Z`) + days * DAY_MS).toISOString().slice(0, 10);
+}
 
 function daysBetween(fromDate: string, toDate: string): number {
   return Math.round((Date.parse(`${toDate}T12:00:00Z`) - Date.parse(`${fromDate}T12:00:00Z`)) / DAY_MS);
@@ -142,39 +149,59 @@ async function phones(supabase: Supabase, orgId: string, contactIds: string[], l
 
 /**
  * What needs the owner today: customer questions waiting on a reply first,
- * then invoices past their due date, then quotes sent 2+ days ago (or
- * already opened) without an answer. Oldest first within each group.
+ * then invoices past their due date, then quotes: about to expire (or
+ * expired in the last month) first, then sent 2+ days ago (or already
+ * opened) without an answer. Oldest first within each group.
  * Anything reminded in the last three days waits.
  */
 export async function listFollowUps(orgId: string): Promise<FollowUp[]> {
   const { organization } = await getOrganizationContext(orgId);
   const supabase = await createClient();
-  const [questions, quotes, invoices] = await Promise.all([
+  const today = todayIn(organization.timezone);
+  const quoteColumns =
+    "id, number, title, customer_name, total_minor, currency_code, sent_at, valid_until, view_count, last_viewed_at, public_key, contact_id, lead_id";
+  const [questions, oldestQuotes, expiringQuotes, invoices] = await Promise.all([
     unansweredQuestions(supabase, orgId),
+    // Quotes that expired long ago are history, not today's work.
     supabase
       .from("quotes")
-      .select("id, number, title, customer_name, total_minor, currency_code, sent_at, valid_until, view_count, last_viewed_at, public_key, contact_id, lead_id")
+      .select(quoteColumns)
       .eq("organization_id", orgId)
       .eq("status", "sent")
+      .or(`valid_until.is.null,valid_until.gte.${shiftDate(today, -EXPIRED_SHOW_DAYS)}`)
       .order("sent_at", { ascending: true })
+      .limit(20),
+    // Fetched on their own so newer quotes about to expire are never crowded out by old ones.
+    supabase
+      .from("quotes")
+      .select(quoteColumns)
+      .eq("organization_id", orgId)
+      .eq("status", "sent")
+      .gte("valid_until", today)
+      .lte("valid_until", shiftDate(today, EXPIRY_WARN_DAYS))
+      .order("valid_until", { ascending: true })
       .limit(20),
     supabase
       .from("invoices")
       .select("id, number, title, customer_name, total_minor, currency_code, due_date, view_count, last_viewed_at, public_key, contact_id")
       .eq("organization_id", orgId)
       .eq("status", "sent")
-      .lt("due_date", todayIn(organization.timezone))
+      .lt("due_date", today)
       .order("due_date", { ascending: true })
       .limit(20),
   ]);
-  if (quotes.error || invoices.error) throw new Error("Could not load follow-ups");
+  if (oldestQuotes.error || expiringQuotes.error || invoices.error) throw new Error("Could not load follow-ups");
 
   const now = Date.now();
-  const today = todayIn(organization.timezone);
   const asked = new Set(questions.map((f) => f.id));
   const daysLeft = (r: { valid_until: string | null }) => (r.valid_until ? daysBetween(today, r.valid_until) : null);
-  const waitingQuotes = quotes.data
-    .filter((r) => !asked.has(r.id))
+  const seen = new Set<string>();
+  const waitingQuotes = [...expiringQuotes.data, ...oldestQuotes.data]
+    .filter((r) => {
+      if (seen.has(r.id)) return false;
+      seen.add(r.id);
+      return !asked.has(r.id);
+    })
     .filter((r) => {
       const left = daysLeft(r);
       if (left !== null && left <= EXPIRY_WARN_DAYS) return true;

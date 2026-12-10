@@ -56,7 +56,7 @@ async function InvoiceDocument({ params, searchParams }: PageProps<"/i/[key]">) 
         </div>
       </header>
 
-      <div className="animate-enter-scale mt-8 overflow-hidden rounded-2xl bg-surface shadow-raised print:shadow-none" style={stagger(1)}>
+      <div className="animate-enter-scale mt-8 overflow-hidden rounded-2xl bg-surface shadow-raised print:mt-5 print:overflow-visible print:shadow-none" style={stagger(1)}>
         {inv.status === "paid" ? (
           <div className="flex items-center gap-3 bg-brand-500 px-5 py-4 text-white sm:px-7">
             <span className="animate-pop grid h-9 w-9 shrink-0 place-items-center rounded-full bg-white text-brand-600">
@@ -95,7 +95,7 @@ async function InvoiceDocument({ params, searchParams }: PageProps<"/i/[key]">) 
 
           <ol className="mt-6 divide-y divide-line/70 border-y border-line/70">
             {inv.items.map((item, i) => (
-              <li key={i} className="animate-enter flex items-start gap-3 py-3.5" style={stagger(i + 2)}>
+              <li key={i} className="animate-enter flex items-start gap-3 py-3.5 break-inside-avoid" style={stagger(i + 2)}>
                 <div className="min-w-0 flex-1">
                   <p className="font-medium break-words">{item.description}</p>
                   <p className="mt-0.5 text-sm text-ink-soft tabular-nums">
@@ -108,14 +108,14 @@ async function InvoiceDocument({ params, searchParams }: PageProps<"/i/[key]">) 
             ))}
           </ol>
 
-          <div className="mt-4 ml-auto max-w-xs space-y-1.5 text-sm">
+          <div className="mt-4 ml-auto max-w-xs space-y-1.5 text-sm break-inside-avoid">
             <p className="flex justify-between text-ink-soft"><span>{tr("Subtotal")}</span><span className="tabular-nums">{money(inv.subtotal_minor)}</span></p>
             <p className="flex justify-between text-ink-soft"><span>{tr("Tax")}</span><span className="tabular-nums">{money(inv.tax_minor)}</span></p>
             <p className="flex justify-between border-t border-line pt-2 font-display text-xl"><span>{tr("Total")}</span><span className="tabular-nums">{total}</span></p>
           </div>
 
           {inv.status === "sent" && inv.payment_details ? (
-            <div className="mt-7 rounded-2xl bg-chrome p-5 text-white print:bg-white print:text-ink print:ring-1 print:ring-line">
+            <div className="mt-7 rounded-2xl bg-chrome p-5 text-white break-inside-avoid print:bg-white print:text-ink print:ring-1 print:ring-line">
               <div className="flex items-start justify-between gap-3">
                 <p className="text-xs font-medium tracking-wide text-chrome-soft uppercase print:text-ink-soft">{tr("How to pay")}</p>
                 <CopyButton value={inv.payment_details} label={tr("Copy")} copiedLabel={tr("Copied")} />
@@ -130,7 +130,7 @@ async function InvoiceDocument({ params, searchParams }: PageProps<"/i/[key]">) 
           ) : null}
 
           {inv.notes ? (
-            <div className="mt-6 rounded-2xl border border-line/80 p-4">
+            <div className="mt-6 rounded-2xl border border-line/80 p-4 break-inside-avoid">
               <p className="text-xs font-medium tracking-wide text-ink-soft uppercase">{tr("Note from {business}", { business: inv.organization_name })}</p>
               <p className="mt-1.5 text-[15px] leading-relaxed whitespace-pre-wrap break-words">{inv.notes}</p>
             </div>

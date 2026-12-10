@@ -261,7 +261,11 @@ export async function duplicateInvoice(_prev: ActionState, formData: FormData): 
         tax_rate_bp: i.tax_rate_bp,
       })),
     );
-    if (copyError) return errorState(friendlyDbError(copyError));
+    if (copyError) {
+      // Don't leave a half-copied draft behind.
+      await supabase.from("invoices").delete().eq("organization_id", organizationId).eq("id", copy.id);
+      return errorState(friendlyDbError(copyError));
+    }
   }
 
   redirect(`/o/${organizationId}/invoices/${copy.id}`);

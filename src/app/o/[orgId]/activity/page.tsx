@@ -7,7 +7,7 @@ import { Card } from "@/components/ui/card";
 import { EmptyState } from "@/components/ui/empty-state";
 import { PageHeader } from "@/components/ui/page-header";
 import { can } from "@/lib/permissions";
-import { listActivity, type ActivityEntry } from "@/modules/activity/queries";
+import { type ActivityEntry, listActivity, parseActivityCursor } from "@/modules/activity/queries";
 import { getOrganizationContext } from "@/modules/organizations/queries";
 
 export const metadata: Metadata = { title: "Activity" };
@@ -66,8 +66,7 @@ export default async function ActivityPage({ params, searchParams }: PageProps<"
   const { before } = await searchParams;
   const { role, organization } = await getOrganizationContext(orgId);
   if (!can.viewActivity(role)) notFound();
-  const cursor = typeof before === "string" && !Number.isNaN(Date.parse(before)) ? before : undefined;
-  const { entries, more } = await listActivity(orgId, cursor);
+  const { entries, more } = await listActivity(orgId, parseActivityCursor(before));
 
   const tz = organization.timezone;
   const { today, yesterday } = recentDays(tz);

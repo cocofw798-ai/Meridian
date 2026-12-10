@@ -80,7 +80,7 @@ export function DemoBar({ current }: { current: "app" | "quote" }) {
   return (
     <div
       data-demo-allow
-      className="sticky top-0 z-40 bg-primary text-primary-ink"
+      className="sticky top-0 z-40 bg-primary text-primary-ink print:hidden"
     >
       <div className="mx-auto flex h-11 max-w-6xl items-center gap-3 px-3 text-sm">
         <span className="rounded-md bg-primary-ink/10 px-2 py-0.5 text-xs font-semibold tracking-wider uppercase">

@@ -5,7 +5,7 @@ import { Logo } from "@/components/logo";
 export function PublicShell({ children }: { children: ReactNode }) {
   return (
     <div className="relative min-h-dvh">
-      <main className="px-4 pt-8 pb-12 sm:pt-14">{children}</main>
+      <main className="px-4 pt-8 pb-12 sm:pt-14 print:p-0">{children}</main>
     </div>
   );
 }
