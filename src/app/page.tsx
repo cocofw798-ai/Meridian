@@ -3,7 +3,7 @@ import Link from "next/link";
 import { Suspense, type CSSProperties, type ReactNode } from "react";
 import { redirect } from "next/navigation";
 import { Icon, type IconName } from "@/components/icons";
-import { Logo } from "@/components/logo";
+import { CommunityLogo, Logo } from "@/components/logo";
 import { Reveal } from "@/components/reveal";
 import { SiteFooter } from "@/components/site-footer";
 import { ButtonLink } from "@/components/ui/button";
@@ -92,10 +92,23 @@ function SectionTitle({ children }: { children: ReactNode }) {
 
 /* ---------- Small, real-looking pieces of the product for the feature cards ---------- */
 
-function Feature({ title, body, children, className }: { title: string; body: string; children: ReactNode; className?: string }) {
+function Feature({
+  title,
+  body,
+  children,
+  className,
+  mark,
+}: {
+  title: string;
+  body: string;
+  children: ReactNode;
+  className?: string;
+  mark?: ReactNode;
+}) {
   return (
     <div className={`spotlight lift flex flex-col overflow-hidden rounded-3xl border border-line bg-surface shadow-card ${className ?? ""}`}>
       <div className="p-6 pb-0 sm:p-7 sm:pb-0">
+        {mark ? <div className="mb-4">{mark}</div> : null}
         <h3 className="text-xl font-semibold tracking-tight">{title}</h3>
         <p className="mt-1.5 max-w-md text-[15px] leading-relaxed text-ink-soft">{body}</p>
       </div>
@@ -230,6 +243,48 @@ function MiniPrivacy() {
         </li>
       ))}
     </ul>
+  );
+}
+
+function MiniCommunity() {
+  return (
+    <div className="grid w-full gap-3 rounded-t-2xl border border-b-0 border-line bg-gradient-to-b from-muted to-surface p-4 sm:grid-cols-[1.4fr_1fr] sm:p-5">
+      <div className="rounded-xl border border-line bg-surface p-4 shadow-soft">
+        <div className="flex items-center gap-3">
+          <span className="grid h-9 w-9 place-items-center rounded-full bg-brand-100 text-xs font-semibold text-brand-800">SK</span>
+          <div className="min-w-0">
+            <p className="text-sm font-semibold">Sam Koster</p>
+            <p className="truncate text-xs text-ink-soft">Owner · bathrooms and kitchens</p>
+          </div>
+          <span className="ml-auto shrink-0 text-xs whitespace-nowrap text-ink-faint">2 h</span>
+        </div>
+        <p className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-muted px-2.5 py-1 text-xs font-semibold">
+          <Icon name="building" className="h-3.5 w-3.5 text-ink-soft" /> At Koster Tiling
+        </p>
+        <p className="mt-2.5 text-sm leading-relaxed">We do full bathrooms in three days. Looking for a plumber nearby to team up with.</p>
+        <span className="mt-3 inline-flex h-8 items-center gap-1.5 rounded-lg border border-line px-3 text-xs font-medium shadow-soft-sm">
+          <Icon name="message" className="h-3.5 w-3.5" /> Message
+        </span>
+      </div>
+      <div className="flex flex-col gap-3">
+        <div className="rounded-xl border border-line bg-surface p-4 shadow-soft">
+          <div className="flex items-center gap-3">
+            <span className="grid h-9 w-9 place-items-center rounded-full bg-saffron-100 text-xs font-semibold text-saffron-800">PN</span>
+            <div className="min-w-0">
+              <p className="text-sm font-semibold">Priya Nair</p>
+              <p className="truncate text-xs text-ink-soft">Electrician · solar</p>
+            </div>
+          </div>
+          <p className="mt-3 flex items-center gap-2 text-xs text-ink">
+            <Icon name="graduation" className="h-4 w-4 text-ink-faint" /> Electrical Engineering, graduated
+          </p>
+          <span className="mt-2.5 inline-flex items-center gap-1.5 rounded-full bg-brand-50 px-2.5 py-0.5 text-[11px] font-semibold text-brand-800 ring-1 ring-brand-200 ring-inset">
+            <span className="h-1.5 w-1.5 rounded-full bg-brand-500" /> Open to work
+          </span>
+        </div>
+        <p className="ml-auto max-w-[85%] rounded-2xl rounded-br-md bg-ink px-3.5 py-2 text-xs leading-relaxed text-white">Free Thursday to look at the job?</p>
+      </div>
+    </div>
   );
 }
 
@@ -400,6 +455,14 @@ export default function HomePage() {
           </Feature>
           <Feature title="Private by design" body="Built for teams, with each business's data kept apart." className="md:col-span-3">
             <MiniPrivacy />
+          </Feature>
+          <Feature
+            title="Meet the people behind the work"
+            body="A community inside Meridian: say what your business does, list where you studied and worked, find people by trade, town or school, and message them."
+            className="md:col-span-6"
+            mark={<CommunityLogo />}
+          >
+            <MiniCommunity />
           </Feature>
         </div>
         <ul className="mt-4 grid grid-cols-2 gap-3 sm:gap-4 md:mt-5 md:gap-5 lg:grid-cols-4">

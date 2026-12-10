@@ -109,7 +109,7 @@ export default function OrganizationLayout({ children, params }: LayoutProps<"/o
         </div>
         <div className="space-y-0.5 border-t border-line pt-3">
           <Link href="/community" className="group flex min-h-10 items-center gap-3 rounded-xl px-3 text-sm font-medium text-ink-soft transition-colors hover:bg-muted hover:text-ink">
-            <Icon name="customers" className="h-[18px] w-[18px] text-ink-faint group-hover:text-ink-soft" />
+            <Icon name="community" className="h-[18px] w-[18px] text-ink-faint group-hover:text-ink-soft" />
             Community
           </Link>
           <Link href="/messages" className="group flex min-h-10 items-center gap-3 rounded-xl px-3 text-sm font-medium text-ink-soft transition-colors hover:bg-muted hover:text-ink">

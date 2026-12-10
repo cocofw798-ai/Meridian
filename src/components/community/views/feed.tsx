@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { OpenToWorkBadge, PostCard, ProfileCta, credentialSummary } from "@/components/community/parts";
 import { Icon } from "@/components/icons";
+import { CommunityMark } from "@/components/logo";
 import { ActionForm, SelectField, SubmitButton, TextAreaField } from "@/components/ui/action-form";
 import { Alert } from "@/components/ui/alert";
 import { Avatar } from "@/components/ui/avatar";
@@ -56,11 +57,28 @@ export function FeedView({ userId, me, orgs, posts, nextBefore, faces, before: v
   return (
     <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">
       <div className="min-w-0 space-y-4">
-        <header className="animate-enter mb-2">
-          <h1 className="text-[34px] leading-[1.04] sm:text-5xl">Meet the people behind the work.</h1>
-          <p className="mt-2 max-w-xl text-[15px] text-ink-soft">
-            Say what you and your business do, find people by trade or school, and message them directly.
-          </p>
+        <header className="hero-panel animate-enter relative overflow-hidden rounded-3xl bg-chrome p-6 text-chrome-ink shadow-glow sm:p-8">
+          <div aria-hidden className="grid-lines absolute inset-0" />
+          <div aria-hidden className="aurora -right-24 -bottom-40 h-72 w-[520px] opacity-60" />
+          <div className="relative flex items-center gap-6">
+            <div className="min-w-0 flex-1">
+              <p className="flex items-center gap-2.5 text-xs font-medium tracking-[0.14em] text-chrome-soft uppercase">
+                <span className="grid h-8 w-8 place-items-center rounded-lg bg-white/[.06] ring-1 ring-white/10 sm:hidden">
+                  <CommunityMark animated className="h-5 w-5" />
+                </span>
+                Meridian Community
+              </p>
+              <h1 className="mt-4 text-[32px] leading-[1.04] sm:text-5xl">
+                Meet the people <span className="text-glow">behind the work.</span>
+              </h1>
+              <p className="mt-3 max-w-md text-sm text-chrome-soft sm:text-[15px]">
+                Say what you and your business do, find people by trade or school, and message them directly.
+              </p>
+            </div>
+            <span aria-hidden className="hidden h-32 w-32 shrink-0 place-items-center rounded-[30px] bg-white/[.04] ring-1 ring-white/10 sm:grid">
+              <CommunityMark animated className="h-20 w-20" />
+            </span>
+          </div>
         </header>
 
         {reported ? <Alert tone="success">Thanks. That post is hidden for you, and we&apos;ll review it.</Alert> : null}
@@ -71,7 +89,7 @@ export function FeedView({ userId, me, orgs, posts, nextBefore, faces, before: v
         {posts.length === 0 ? (
           <div className="rounded-2xl border border-dashed border-ink/20">
             <EmptyState
-              icon="sparkles"
+              icon="community"
               title={validBefore ? "That's everything." : "No posts yet."}
               description={validBefore ? "You've reached the first post." : "Be the first: say what you do and who you'd like to meet."}
             />

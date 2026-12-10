@@ -6,6 +6,7 @@ import { connection } from "next/server";
 import { Suspense } from "react";
 import { TopBar } from "@/components/top-bar";
 import { Icon } from "@/components/icons";
+import { CommunityMark } from "@/components/logo";
 import { BusinessTile, FirstBusiness, plural } from "@/components/org/business-tile";
 import { PageSkeleton } from "@/components/ui/skeleton";
 import { getMyDisplayName } from "@/modules/auth/queries";
@@ -76,8 +77,8 @@ async function Businesses() {
       >
         <span aria-hidden className="grid-lines absolute inset-0" />
         <span aria-hidden className="aurora -right-24 -bottom-40 h-72 w-[520px] opacity-60" />
-        <span className="relative grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-white/10 text-signal">
-          <Icon name="customers" className="h-6 w-6" />
+        <span className="relative grid h-14 w-14 shrink-0 place-items-center rounded-2xl bg-white/[.06] ring-1 ring-white/10">
+          <CommunityMark className="h-9 w-9" />
         </span>
         <span className="relative min-w-0 flex-1">
           <span className="block font-display text-2xl leading-tight">Community</span>

@@ -8,7 +8,7 @@ import { cn } from "@/lib/cn";
 
 const ITEMS: Array<{ href: string; label: string; icon: IconName; match: (p: string) => boolean }> = [
   { href: "/organizations", label: "Businesses", icon: "building", match: (p) => p.startsWith("/organizations") },
-  { href: "/community", label: "Community", icon: "customers", match: (p) => p.startsWith("/community") },
+  { href: "/community", label: "Community", icon: "community", match: (p) => p.startsWith("/community") },
   { href: "/messages", label: "Messages", icon: "message", match: (p) => p.startsWith("/messages") },
   { href: "/markets", label: "Markets", icon: "trendingUp", match: (p) => p.startsWith("/markets") },
 ];

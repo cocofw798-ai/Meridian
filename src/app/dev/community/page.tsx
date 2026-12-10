@@ -11,7 +11,7 @@ import { InboxView } from "@/components/community/views/inbox";
 import { PeopleView } from "@/components/community/views/people";
 import { ProfileView } from "@/components/community/views/profile";
 import { ThreadView } from "@/components/community/views/thread";
-import { Logo } from "@/components/logo";
+import { CommunityLogo, Logo } from "@/components/logo";
 import type { CommunityProfile, Credential, FeedPost, PersonCard } from "@/modules/community/queries";
 
 const ME = "00000000-0000-4000-8000-0000000000a1";
@@ -200,7 +200,9 @@ async function Preview({ searchParams }: { searchParams: PageProps<"/dev/communi
         <main className="mx-auto max-w-3xl px-4 pt-6 pb-16 md:pt-10">{body}</main>
       ) : (
         <>
-          <div className="mx-auto max-w-5xl px-4 pt-5 md:pt-8">
+          <div className="mx-auto flex max-w-5xl items-center gap-4 px-4 pt-5 md:pt-8">
+            <CommunityLogo className="hidden shrink-0 md:inline-flex" />
+            <span aria-hidden className="hidden h-6 w-px bg-line md:block" />
             <CommunityTabsView pathname={pathname} />
           </div>
           <main className="mx-auto max-w-5xl px-4 pt-5 pb-16 md:pt-7">{body}</main>
