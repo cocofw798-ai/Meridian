@@ -1,0 +1,42 @@
+/**
+ * English texts of the forms customers fill in. The page translates them
+ * (translateAll) and hands them to the form, so the browser never loads
+ * the dictionaries.
+ */
+
+export const RESPOND_TEXTS = {
+  accept: "Accept quote",
+  decline: "Decline",
+  accepting: "You're accepting this quote for {total}. Your answer goes straight to the business.",
+  signature: "Your full name, as your signature",
+  acceptAndSign: "Accept and sign",
+  goBack: "Go back",
+  declineConfirm: "Decline this quote? You can still contact the business if you change your mind.",
+  why: "Why? (optional)",
+  whyPlaceholder: "For example: the price, the timing, or we went with someone else.",
+  yesDecline: "Yes, decline",
+  sending: "Sending…",
+};
+export type RespondTexts = typeof RESPOND_TEXTS;
+
+export const ASK_TEXTS = {
+  label: "Message {business}",
+  placeholder: "Ask a question or for a change, for example a different start date.",
+  send: "Send message",
+  sending: "Sending…",
+};
+export type AskTexts = typeof ASK_TEXTS;
+
+export const INQUIRY_TEXTS = {
+  thanks: "Thanks, your message was sent.",
+  soon: "They'll get back to you as soon as they can.",
+  name: "Your name",
+  email: "Email",
+  phone: "Phone",
+  phoneHint: "Email or phone, whichever you prefer.",
+  company: "Company (optional)",
+  message: "How can they help?",
+  send: "Send message",
+  sending: "Sending…",
+};
+export type InquiryTexts = typeof INQUIRY_TEXTS;

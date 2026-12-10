@@ -3,10 +3,12 @@ import { Suspense } from "react";
 import { Parties } from "@/components/documents/parties";
 import { RecordView } from "@/components/documents/record-view";
 import { Icon } from "@/components/icons";
-import { BusinessMark, PublicShell } from "@/components/documents/public-shell";
+import { BusinessMark, PublicShell, SentWith } from "@/components/documents/public-shell";
 import { PrintButton } from "@/components/quotes/respond";
 import { CopyButton } from "@/components/ui/copy-button";
 import { Skeleton } from "@/components/ui/skeleton";
+import { intlLocale, longDate, t } from "@/lib/i18n/public";
+import { customerLocale } from "@/lib/i18n/server";
 import { formatMoney, formatPercent, formatQuantity } from "@/lib/money";
 import { stagger } from "@/lib/motion";
 import { getPublicInvoice } from "@/modules/invoices/queries";
@@ -20,35 +22,36 @@ export const metadata: Metadata = {
   openGraph: { title: "Your invoice", description: "View the invoice and how to pay.", images: ["/og.png"] },
 };
 
-function day(iso: string): string {
-  return new Date(iso.length === 10 ? `${iso}T12:00:00Z` : iso).toLocaleDateString("en", { dateStyle: "long" });
-}
-
-async function InvoiceDocument({ params }: { params: PageProps<"/i/[key]">["params"] }) {
+async function InvoiceDocument({ params, searchParams }: PageProps<"/i/[key]">) {
   const { key } = await params;
-  const [inv, logo] = await Promise.all([getPublicInvoice(key), getPublicLogo(key)]);
+  const [inv, logo, locale] = await Promise.all([getPublicInvoice(key), getPublicLogo(key), customerLocale(searchParams)]);
+  const tr = (text: string, vars?: Record<string, string | number>) => t(locale, text, vars);
+  const day = (iso: string) => longDate(iso, locale);
 
   if (!inv) {
     return (
-      <div className="mx-auto max-w-md rounded-3xl bg-surface p-8 text-center shadow-raised">
+      <div lang={locale} className="mx-auto max-w-md rounded-3xl bg-surface p-8 text-center shadow-raised">
         <span className="mx-auto grid h-12 w-12 place-items-center rounded-2xl bg-muted text-ink-soft"><Icon name="receipt" /></span>
-        <p className="mt-4 text-lg font-semibold">This invoice isn&apos;t available</p>
-        <p className="mt-1 text-sm text-ink-soft">The link may be old, or the business is revising it. Please contact them for an up-to-date link.</p>
+        <p className="mt-4 text-lg font-semibold">{tr("This invoice isn't available")}</p>
+        <p className="mt-1 text-sm text-ink-soft">{tr("The link may be old, or the business is revising it. Please contact them for an up-to-date link.")}</p>
       </div>
     );
   }
 
-  const cur = inv.currency_code;
-  const total = formatMoney(inv.total_minor, cur);
+  const L = intlLocale(locale);
+  const money = (minor: number) => formatMoney(minor, inv.currency_code, { locale: L });
+  const total = money(inv.total_minor);
   const number = invoiceNumber(inv.number);
+  const [payBefore, payAfter = ""] = tr("Please mention {number} with your payment.").split("{number}");
 
   return (
-    <article className="mx-auto max-w-2xl">
+    <>
+    <article lang={locale} className="mx-auto max-w-2xl">
       <RecordView kind="invoice" publicKey={key} />
       <header className="animate-enter flex items-center gap-3.5 px-1 text-ink">
         <BusinessMark name={inv.organization_name} logo={logo} />
         <div className="min-w-0">
-          <p className="text-sm text-ink-soft">An invoice from</p>
+          <p className="text-sm text-ink-soft">{tr("An invoice from")}</p>
           <h1 className="truncate text-[28px] leading-tight sm:text-4xl">{inv.organization_name}</h1>
         </div>
       </header>
@@ -60,14 +63,14 @@ async function InvoiceDocument({ params }: { params: PageProps<"/i/[key]">["para
               <Icon name="check" className="h-5 w-5" strokeWidth={2.5} />
             </span>
             <div>
-              <p className="font-semibold">Paid, thank you!</p>
+              <p className="font-semibold">{tr("Paid, thank you!")}</p>
               {inv.paid_at ? <p className="text-sm text-brand-50/90">{day(inv.paid_at)}</p> : null}
             </div>
           </div>
         ) : inv.status === "void" ? (
-          <div className="bg-muted px-5 py-4 text-sm text-ink-soft sm:px-7">This invoice has been cancelled. Nothing is due.</div>
+          <div className="bg-muted px-5 py-4 text-sm text-ink-soft sm:px-7">{tr("This invoice has been cancelled. Nothing is due.")}</div>
         ) : inv.overdue ? (
-          <div className="bg-red-50 px-5 py-4 text-sm text-red-900 sm:px-7">This invoice was due on {inv.due_date ? day(inv.due_date) : ""}.</div>
+          <div className="bg-red-50 px-5 py-4 text-sm text-red-900 sm:px-7">{tr("This invoice was due on {date}.", { date: inv.due_date ? day(inv.due_date) : "" })}</div>
         ) : null}
 
         <div className="px-5 py-6 sm:px-7">
@@ -75,20 +78,20 @@ async function InvoiceDocument({ params }: { params: PageProps<"/i/[key]">["para
             <div className="min-w-0">
               <p className="font-mono text-xs text-ink-faint">{number}</p>
               <h2 className="mt-1 font-display text-2xl leading-tight break-words">{inv.title}</h2>
-              <p className="mt-1 text-sm text-ink-soft">For {inv.customer_name}</p>
+              <p className="mt-1 text-sm text-ink-soft">{tr("For {name}", { name: inv.customer_name })}</p>
             </div>
             <div className="text-left sm:text-right">
-              <p className="text-xs text-ink-soft">{inv.status === "sent" ? "Amount due" : "Total"}</p>
+              <p className="text-xs text-ink-soft">{inv.status === "sent" ? tr("Amount due") : tr("Total")}</p>
               <p className={`font-display text-4xl tabular-nums ${inv.status === "void" ? "text-ink-faint line-through" : ""}`}>{total}</p>
             </div>
           </div>
 
           <dl className="mt-5 grid grid-cols-2 gap-3 rounded-2xl bg-muted p-4 text-sm">
-            <div><dt className="text-ink-soft">Invoice date</dt><dd className="font-medium">{inv.issue_date ? day(inv.issue_date) : "—"}</dd></div>
-            <div><dt className="text-ink-soft">Due date</dt><dd className="font-medium">{inv.due_date ? day(inv.due_date) : "—"}</dd></div>
+            <div><dt className="text-ink-soft">{tr("Invoice date")}</dt><dd className="font-medium">{inv.issue_date ? day(inv.issue_date) : "—"}</dd></div>
+            <div><dt className="text-ink-soft">{tr("Due date")}</dt><dd className="font-medium">{inv.due_date ? day(inv.due_date) : "—"}</dd></div>
           </dl>
 
-          <Parties organizationName={inv.organization_name} business={inv.business} customer={{ name: inv.customer_name, address: inv.customer_address }} />
+          <Parties organizationName={inv.organization_name} business={inv.business} customer={{ name: inv.customer_name, address: inv.customer_address }} locale={locale} />
 
           <ol className="mt-6 divide-y divide-line/70 border-y border-line/70">
             {inv.items.map((item, i) => (
@@ -96,35 +99,39 @@ async function InvoiceDocument({ params }: { params: PageProps<"/i/[key]">["para
                 <div className="min-w-0 flex-1">
                   <p className="font-medium break-words">{item.description}</p>
                   <p className="mt-0.5 text-sm text-ink-soft tabular-nums">
-                    {formatQuantity(item.quantity)} × {formatMoney(item.unit_price_minor, cur)}
-                    {item.tax_rate_bp ? ` · ${formatPercent(item.tax_rate_bp)} tax` : ""}
+                    {formatQuantity(item.quantity, L)} × {money(item.unit_price_minor)}
+                    {item.tax_rate_bp ? ` · ${tr("{rate} tax", { rate: formatPercent(item.tax_rate_bp, L) })}` : ""}
                   </p>
                 </div>
-                <span className="font-medium tabular-nums">{formatMoney(item.subtotal_minor, cur)}</span>
+                <span className="font-medium tabular-nums">{money(item.subtotal_minor)}</span>
               </li>
             ))}
           </ol>
 
           <div className="mt-4 ml-auto max-w-xs space-y-1.5 text-sm">
-            <p className="flex justify-between text-ink-soft"><span>Subtotal</span><span className="tabular-nums">{formatMoney(inv.subtotal_minor, cur)}</span></p>
-            <p className="flex justify-between text-ink-soft"><span>Tax</span><span className="tabular-nums">{formatMoney(inv.tax_minor, cur)}</span></p>
-            <p className="flex justify-between border-t border-line pt-2 font-display text-xl"><span>Total</span><span className="tabular-nums">{total}</span></p>
+            <p className="flex justify-between text-ink-soft"><span>{tr("Subtotal")}</span><span className="tabular-nums">{money(inv.subtotal_minor)}</span></p>
+            <p className="flex justify-between text-ink-soft"><span>{tr("Tax")}</span><span className="tabular-nums">{money(inv.tax_minor)}</span></p>
+            <p className="flex justify-between border-t border-line pt-2 font-display text-xl"><span>{tr("Total")}</span><span className="tabular-nums">{total}</span></p>
           </div>
 
           {inv.status === "sent" && inv.payment_details ? (
             <div className="mt-7 rounded-2xl bg-chrome p-5 text-white print:bg-white print:text-ink print:ring-1 print:ring-line">
               <div className="flex items-start justify-between gap-3">
-                <p className="text-xs font-medium tracking-wide text-chrome-soft uppercase print:text-ink-soft">How to pay</p>
-                <CopyButton value={inv.payment_details} />
+                <p className="text-xs font-medium tracking-wide text-chrome-soft uppercase print:text-ink-soft">{tr("How to pay")}</p>
+                <CopyButton value={inv.payment_details} label={tr("Copy")} copiedLabel={tr("Copied")} />
               </div>
               <p className="mt-2 font-mono text-[15px] leading-relaxed whitespace-pre-wrap break-words">{inv.payment_details}</p>
-              <p className="mt-3 text-sm text-chrome-soft print:text-ink-soft">Please mention <strong className="text-white print:text-ink">{number}</strong> with your payment.</p>
+              <p className="mt-3 text-sm text-chrome-soft print:text-ink-soft">
+                {payBefore}
+                <strong className="text-white print:text-ink">{number}</strong>
+                {payAfter}
+              </p>
             </div>
           ) : null}
 
           {inv.notes ? (
             <div className="mt-6 rounded-2xl border border-line/80 p-4">
-              <p className="text-xs font-medium tracking-wide text-ink-soft uppercase">Note from {inv.organization_name}</p>
+              <p className="text-xs font-medium tracking-wide text-ink-soft uppercase">{tr("Note from {business}", { business: inv.organization_name })}</p>
               <p className="mt-1.5 text-[15px] leading-relaxed whitespace-pre-wrap break-words">{inv.notes}</p>
             </div>
           ) : null}
@@ -132,14 +139,16 @@ async function InvoiceDocument({ params }: { params: PageProps<"/i/[key]">["para
       </div>
 
       <div className="mt-4 flex flex-wrap items-center justify-between gap-2 px-1">
-        <PrintButton />
-        <span className="text-xs text-ink-faint print:hidden">Secure link · only people with this link can see it</span>
+        <PrintButton label={tr("Print or save as PDF")} />
+        <span className="text-xs text-ink-faint print:hidden">{tr("Secure link · only people with this link can see it")}</span>
       </div>
     </article>
+    <SentWith label={tr("Sent with")} />
+    </>
   );
 }
 
-export default function PublicInvoicePage({ params }: PageProps<"/i/[key]">) {
+export default function PublicInvoicePage(props: PageProps<"/i/[key]">) {
   return (
     <PublicShell>
         <Suspense
@@ -150,7 +159,7 @@ export default function PublicInvoicePage({ params }: PageProps<"/i/[key]">) {
             </div>
           }
         >
-          <InvoiceDocument params={params} />
+          <InvoiceDocument {...props} />
         </Suspense>
     </PublicShell>
   );

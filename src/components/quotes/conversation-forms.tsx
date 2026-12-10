@@ -1,23 +1,35 @@
 "use client";
 
 import { ActionForm, SubmitButton, TextAreaField } from "@/components/ui/action-form";
+import { ASK_TEXTS, type AskTexts } from "@/lib/i18n/texts";
 import { askAboutQuote, replyToQuote } from "@/modules/quotes/actions";
 
 /** On the quote link: the customer asks a question or for a change. */
-export function AskForm({ publicKey, businessName }: { publicKey: string; businessName: string }) {
+export function AskForm({
+  publicKey,
+  businessName,
+  lang = "en",
+  texts: x = ASK_TEXTS,
+}: {
+  publicKey: string;
+  businessName: string;
+  lang?: string;
+  texts?: AskTexts;
+}) {
   return (
     <ActionForm action={askAboutQuote} className="space-y-3">
       <input type="hidden" name="key" value={publicKey} />
+      <input type="hidden" name="lang" value={lang} />
       <TextAreaField
         name="body"
-        label={`Message ${businessName}`}
-        placeholder="Ask a question or for a change, for example a different start date."
+        label={x.label.replace("{business}", businessName)}
+        placeholder={x.placeholder}
         rows={3}
         maxLength={2000}
         required
       />
-      <SubmitButton variant="secondary" pendingLabel="Sending…" className="w-full sm:w-auto">
-        Send message
+      <SubmitButton variant="secondary" pendingLabel={x.sending} className="w-full sm:w-auto">
+        {x.send}
       </SubmitButton>
     </ActionForm>
   );

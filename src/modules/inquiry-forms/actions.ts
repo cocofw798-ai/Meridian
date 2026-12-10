@@ -6,6 +6,7 @@ import { requireUser } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { errorState, formValues, type ActionState } from "@/lib/action-state";
 import { friendlyDbError } from "@/lib/db-errors";
+import { pickLocale, translateState } from "@/lib/i18n/public";
 import { inquiryInput } from "@/modules/leads/schema";
 
 /** Owners/admins: turn the public form on or off, or replace its link. */
@@ -37,7 +38,11 @@ export async function configureInquiryForm(_prev: ActionState, formData: FormDat
 }
 
 /** Public, unauthenticated: submit an inquiry to an organization's form. */
-export async function submitInquiry(_prev: ActionState, formData: FormData): Promise<ActionState> {
+export async function submitInquiry(prev: ActionState, formData: FormData): Promise<ActionState> {
+  return translateState(await sendInquiry(prev, formData), pickLocale(null, formData.get("lang")));
+}
+
+async function sendInquiry(_prev: ActionState, formData: FormData): Promise<ActionState> {
   const values = formValues(formData, ["key", "name", "email", "phone", "company", "message", "website"]);
 
   // Honeypot: real people never see or fill the "website" field.

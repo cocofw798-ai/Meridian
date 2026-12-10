@@ -1,9 +1,11 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { Icon } from "@/components/icons";
-import { PublicShell } from "@/components/documents/public-shell";
+import { PublicShell, SentWith } from "@/components/documents/public-shell";
 import { PublicQuoteView } from "@/components/quotes/public-quote-view";
 import { Skeleton } from "@/components/ui/skeleton";
+import { t } from "@/lib/i18n/public";
+import { customerLocale } from "@/lib/i18n/server";
 import { getPublicLogo } from "@/modules/organizations/queries";
 import { getPublicQuote } from "@/modules/quotes/queries";
 
@@ -14,24 +16,31 @@ export const metadata: Metadata = {
   openGraph: { title: "Your quote", description: "View the details and accept it in one tap.", images: ["/og.png"] },
 };
 
-async function QuoteDocument({ params }: { params: PageProps<"/q/[key]">["params"] }) {
+async function QuoteDocument({ params, searchParams }: PageProps<"/q/[key]">) {
   const { key } = await params;
-  const [q, logo] = await Promise.all([getPublicQuote(key), getPublicLogo(key)]);
+  const [q, logo, locale] = await Promise.all([getPublicQuote(key), getPublicLogo(key), customerLocale(searchParams)]);
 
   if (!q) {
     return (
-      <div className="mx-auto max-w-md rounded-3xl bg-surface p-8 text-center shadow-raised">
+      <div lang={locale} className="mx-auto max-w-md rounded-3xl bg-surface p-8 text-center shadow-raised">
         <span className="mx-auto grid h-12 w-12 place-items-center rounded-2xl bg-muted text-ink-soft"><Icon name="quote" /></span>
-        <p className="mt-4 text-lg font-semibold">This quote isn&apos;t available</p>
-        <p className="mt-1 text-sm text-ink-soft">The link may be old, or the business is revising it. Please contact them for an up-to-date link.</p>
+        <p className="mt-4 text-lg font-semibold">{t(locale, "This quote isn't available")}</p>
+        <p className="mt-1 text-sm text-ink-soft">
+          {t(locale, "The link may be old, or the business is revising it. Please contact them for an up-to-date link.")}
+        </p>
       </div>
     );
   }
 
-  return <PublicQuoteView q={q} publicKey={key} logo={logo} />;
+  return (
+    <>
+      <PublicQuoteView q={q} publicKey={key} logo={logo} locale={locale} />
+      <SentWith label={t(locale, "Sent with")} />
+    </>
+  );
 }
 
-export default function PublicQuotePage({ params }: PageProps<"/q/[key]">) {
+export default function PublicQuotePage(props: PageProps<"/q/[key]">) {
   return (
     <PublicShell>
         <Suspense
@@ -42,7 +51,7 @@ export default function PublicQuotePage({ params }: PageProps<"/q/[key]">) {
             </div>
           }
         >
-          <QuoteDocument params={params} />
+          <QuoteDocument {...props} />
         </Suspense>
     </PublicShell>
   );

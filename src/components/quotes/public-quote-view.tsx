@@ -5,41 +5,45 @@ import { Icon } from "@/components/icons";
 import { MessageThread } from "@/components/quotes/conversation";
 import { AskForm } from "@/components/quotes/conversation-forms";
 import { PrintButton, RespondToQuote } from "@/components/quotes/respond";
+import { intlLocale, longDate, t, translateAll, type Locale } from "@/lib/i18n/public";
+import { ASK_TEXTS, RESPOND_TEXTS } from "@/lib/i18n/texts";
 import { formatMoney, formatPercent, formatQuantity } from "@/lib/money";
 import { stagger } from "@/lib/motion";
 import type { PublicQuote } from "@/modules/quotes/queries";
 import { quoteNumber } from "@/modules/quotes/status";
 
-
-function day(iso: string): string {
-  return new Date(iso.length === 10 ? `${iso}T12:00:00Z` : iso).toLocaleDateString("en", { dateStyle: "long" });
-}
-
-/** The quote as the customer sees it. */
-/** `demo` leaves out view tracking, for the public example. */
+/**
+ * The quote as the customer sees it, in their language (`locale`).
+ * `demo` leaves out view tracking, for the public example.
+ */
 export function PublicQuoteView({
   q,
   publicKey: key,
   logo = null,
   demo = false,
+  locale = "en",
 }: {
   q: PublicQuote;
   publicKey: string;
   logo?: string | null;
   demo?: boolean;
+  locale?: Locale;
 }) {
-  const cur = q.currency_code;
-  const total = formatMoney(q.total_minor, cur);
+  const L = intlLocale(locale);
+  const tr = (text: string, vars?: Record<string, string | number>) => t(locale, text, vars);
+  const day = (iso: string) => longDate(iso, locale);
+  const money = (minor: number) => formatMoney(minor, q.currency_code, { locale: L });
+  const total = money(q.total_minor);
   const answered = q.status === "accepted" || q.status === "declined";
 
   return (
-    <article className="mx-auto max-w-2xl">
+    <article lang={locale} className="mx-auto max-w-2xl">
       {demo ? null : <RecordView kind="quote" publicKey={key} />}
       {/* Header */}
       <header className="animate-enter flex items-center gap-3.5 px-1 text-ink">
         <BusinessMark name={q.organization_name} logo={logo} />
         <div className="min-w-0">
-          <p className="text-sm text-ink-soft">A quote from</p>
+          <p className="text-sm text-ink-soft">{tr("A quote from")}</p>
           <h1 className="truncate text-[28px] leading-tight sm:text-4xl">{q.organization_name}</h1>
         </div>
       </header>
@@ -52,17 +56,19 @@ export function PublicQuoteView({
               <Icon name="check" className="h-5 w-5" strokeWidth={2.5} />
             </span>
             <div>
-              <p className="font-semibold">{q.accepted_name ? `Accepted and signed by ${q.accepted_name}` : "You accepted this quote"}</p>
-              {q.responded_at ? <p className="text-sm text-brand-50/90">{day(q.responded_at)} · Your answer has gone straight to {q.organization_name}.</p> : null}
+              <p className="font-semibold">{q.accepted_name ? tr("Accepted and signed by {name}", { name: q.accepted_name }) : tr("You accepted this quote")}</p>
+              {q.responded_at ? <p className="text-sm text-brand-50/90">{tr("{date} · Your answer has gone straight to {business}.", { date: day(q.responded_at), business: q.organization_name })}</p> : null}
             </div>
           </div>
         ) : q.status === "declined" ? (
           <div className="bg-muted px-5 py-4 text-sm text-ink-soft sm:px-7">
-            You declined this quote{q.responded_at ? ` on ${day(q.responded_at)}` : ""}.
+            {q.responded_at ? tr("You declined this quote on {date}.", { date: day(q.responded_at) }) : tr("You declined this quote.")}
             {q.decline_reason ? <span className="mt-1 block text-ink">“{q.decline_reason}”</span> : null}
           </div>
         ) : q.expired ? (
-          <div className="bg-amber-50 px-5 py-4 text-sm text-amber-900 sm:px-7">This quote expired on {q.valid_until ? day(q.valid_until) : ""}. Please ask {q.organization_name} for a new one.</div>
+          <div className="bg-amber-50 px-5 py-4 text-sm text-amber-900 sm:px-7">
+            {tr("This quote expired on {date}. Please ask {business} for a new one.", { date: q.valid_until ? day(q.valid_until) : "", business: q.organization_name })}
+          </div>
         ) : null}
 
         <div className="px-5 py-6 sm:px-7">
@@ -70,20 +76,20 @@ export function PublicQuoteView({
             <div className="min-w-0">
               <p className="font-mono text-xs text-ink-faint">{quoteNumber(q.number)}</p>
               <h2 className="mt-1 font-display text-2xl leading-tight break-words">{q.title}</h2>
-              <p className="mt-1 text-sm text-ink-soft">For {q.customer_name}</p>
+              <p className="mt-1 text-sm text-ink-soft">{tr("For {name}", { name: q.customer_name })}</p>
             </div>
             <div className="text-left sm:text-right">
-              <p className="text-xs text-ink-soft">Total</p>
+              <p className="text-xs text-ink-soft">{tr("Total")}</p>
               <p className="font-display text-4xl tabular-nums">{total}</p>
             </div>
           </div>
 
           <dl className="mt-5 grid grid-cols-2 gap-3 rounded-2xl bg-muted p-4 text-sm">
-            <div><dt className="text-ink-soft">Date</dt><dd className="font-medium">{q.sent_at ? day(q.sent_at) : "—"}</dd></div>
-            <div><dt className="text-ink-soft">Valid until</dt><dd className="font-medium">{q.valid_until ? day(q.valid_until) : "No end date"}</dd></div>
+            <div><dt className="text-ink-soft">{tr("Date")}</dt><dd className="font-medium">{q.sent_at ? day(q.sent_at) : "—"}</dd></div>
+            <div><dt className="text-ink-soft">{tr("Valid until")}</dt><dd className="font-medium">{q.valid_until ? day(q.valid_until) : tr("No end date")}</dd></div>
           </dl>
 
-          <Parties organizationName={q.organization_name} business={q.business} />
+          <Parties organizationName={q.organization_name} business={q.business} locale={locale} />
 
           {/* Lines */}
           <ol className="mt-6 divide-y divide-line/70 border-y border-line/70">
@@ -92,41 +98,49 @@ export function PublicQuoteView({
                 <div className="min-w-0 flex-1">
                   <p className="font-medium break-words">{item.description}</p>
                   <p className="mt-0.5 text-sm text-ink-soft tabular-nums">
-                    {formatQuantity(item.quantity)} × {formatMoney(item.unit_price_minor, cur)}
-                    {item.tax_rate_bp ? ` · ${formatPercent(item.tax_rate_bp)} tax` : ""}
+                    {formatQuantity(item.quantity, L)} × {money(item.unit_price_minor)}
+                    {item.tax_rate_bp ? ` · ${tr("{rate} tax", { rate: formatPercent(item.tax_rate_bp, L) })}` : ""}
                   </p>
                 </div>
-                <span className="font-medium tabular-nums">{formatMoney(item.subtotal_minor, cur)}</span>
+                <span className="font-medium tabular-nums">{money(item.subtotal_minor)}</span>
               </li>
             ))}
           </ol>
 
           <div className="mt-4 ml-auto max-w-xs space-y-1.5 text-sm">
-            <p className="flex justify-between text-ink-soft"><span>Subtotal</span><span className="tabular-nums">{formatMoney(q.subtotal_minor, cur)}</span></p>
-            <p className="flex justify-between text-ink-soft"><span>Tax</span><span className="tabular-nums">{formatMoney(q.tax_minor, cur)}</span></p>
-            <p className="flex justify-between border-t border-line pt-2 font-display text-xl"><span>Total</span><span className="tabular-nums">{total}</span></p>
+            <p className="flex justify-between text-ink-soft"><span>{tr("Subtotal")}</span><span className="tabular-nums">{money(q.subtotal_minor)}</span></p>
+            <p className="flex justify-between text-ink-soft"><span>{tr("Tax")}</span><span className="tabular-nums">{money(q.tax_minor)}</span></p>
+            <p className="flex justify-between border-t border-line pt-2 font-display text-xl"><span>{tr("Total")}</span><span className="tabular-nums">{total}</span></p>
           </div>
 
           {q.notes ? (
             <div className="mt-6 rounded-2xl border border-line p-4">
-              <p className="text-xs font-medium tracking-wide text-ink-soft uppercase">Note from {q.organization_name}</p>
+              <p className="text-xs font-medium tracking-wide text-ink-soft uppercase">{tr("Note from {business}", { business: q.organization_name })}</p>
               <p className="mt-1.5 text-[15px] leading-relaxed whitespace-pre-wrap break-words">{q.notes}</p>
             </div>
           ) : null}
 
           {q.status === "sent" && !q.expired ? (
             <div className="mt-7 print:hidden">
-              <RespondToQuote publicKey={key} totalLabel={total} customerName={q.customer_name} />
+              <RespondToQuote
+                publicKey={key}
+                totalLabel={total}
+                customerName={q.customer_name}
+                lang={locale}
+                texts={translateAll(locale, RESPOND_TEXTS)}
+              />
             </div>
           ) : null}
         </div>
 
         {/* Conversation */}
         {q.messages.length || (q.status === "sent" && !q.expired) || q.status === "accepted" ? (
-          <section className="border-t border-line bg-canvas/60 px-5 py-6 sm:px-7 print:hidden" aria-label="Messages">
-            <h2 className="text-[15px] font-semibold">{q.messages.length ? "Messages" : "Questions about this quote?"}</h2>
+          <section className="border-t border-line bg-canvas/60 px-5 py-6 sm:px-7 print:hidden" aria-label={tr("Messages")}>
+            <h2 className="text-[15px] font-semibold">{q.messages.length ? tr("Messages") : tr("Questions about this quote?")}</h2>
             {q.messages.length ? null : (
-              <p className="mt-1 text-sm text-ink-soft">Ask {q.organization_name} here. Your message and their answer stay on this page.</p>
+              <p className="mt-1 text-sm text-ink-soft">
+                {tr("Ask {business} here. Your message and their answer stay on this page.", { business: q.organization_name })}
+              </p>
             )}
             <div className="mt-4">
               <MessageThread
@@ -134,13 +148,15 @@ export function PublicQuoteView({
                 viewer="customer"
                 businessName={q.organization_name}
                 customerName={q.customer_name}
+                locale={L}
+                youLabel={tr("You")}
               />
             </div>
             {(q.status === "sent" && !q.expired) || q.status === "accepted" ? (
               <div className={q.messages.length ? "mt-5" : "mt-1"}>
                 {/* In the demo the field works; sending is stopped by the demo guard. */}
                 <div data-demo-allow={demo ? "" : undefined}>
-                  <AskForm publicKey={key} businessName={q.organization_name} />
+                  <AskForm publicKey={key} businessName={q.organization_name} lang={locale} texts={translateAll(locale, ASK_TEXTS)} />
                 </div>
               </div>
             ) : null}
@@ -149,8 +165,8 @@ export function PublicQuoteView({
       </div>
 
       <div className="mt-4 flex flex-wrap items-center justify-between gap-2 px-1">
-        <PrintButton />
-        {!answered ? <span className="text-xs text-ink-faint print:hidden">Secure link · only people with this link can see it</span> : null}
+        <PrintButton label={tr("Print or save as PDF")} />
+        {!answered ? <span className="text-xs text-ink-faint print:hidden">{tr("Secure link · only people with this link can see it")}</span> : null}
       </div>
     </article>
   );

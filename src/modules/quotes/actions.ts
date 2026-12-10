@@ -7,6 +7,7 @@ import { requireUser } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { errorState, formValues, type ActionState } from "@/lib/action-state";
 import { friendlyDbError } from "@/lib/db-errors";
+import { pickLocale, translateState } from "@/lib/i18n/public";
 import { LINE_ITEM_FIELDS, parseLineItem } from "@/lib/line-items";
 import { quoteInput, statusInput } from "./schema";
 
@@ -213,7 +214,11 @@ function answerError(message: string): string {
 }
 
 /** Public: the customer accepts (signing with their name) or declines (optionally saying why). */
-export async function respondToQuote(_prev: ActionState, formData: FormData): Promise<ActionState> {
+export async function respondToQuote(prev: ActionState, formData: FormData): Promise<ActionState> {
+  return translateState(await answerQuote(prev, formData), pickLocale(null, formData.get("lang")));
+}
+
+async function answerQuote(_prev: ActionState, formData: FormData): Promise<ActionState> {
   const values = formValues(formData, ["key", "answer", "name", "reason"]);
   const parsed = z
     .object({
@@ -254,7 +259,11 @@ export async function respondToQuote(_prev: ActionState, formData: FormData): Pr
 }
 
 /** Public: the customer asks a question or for a change, from the quote link. */
-export async function askAboutQuote(_prev: ActionState, formData: FormData): Promise<ActionState> {
+export async function askAboutQuote(prev: ActionState, formData: FormData): Promise<ActionState> {
+  return translateState(await postQuestion(prev, formData), pickLocale(null, formData.get("lang")));
+}
+
+async function postQuestion(_prev: ActionState, formData: FormData): Promise<ActionState> {
   const values = formValues(formData, ["key", "body"]);
   const parsed = z
     .object({

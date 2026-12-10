@@ -1,17 +1,21 @@
 import type { ReactNode } from "react";
 import { Logo } from "@/components/logo";
 
-/** Backdrop for pages customers open. */
+/** Backdrop for pages customers open. The page puts <SentWith> at the end, in the customer's language. */
 export function PublicShell({ children }: { children: ReactNode }) {
   return (
     <div className="relative min-h-dvh">
-      <main className="px-4 pt-8 pb-12 sm:pt-14">
-        {children}
-        <p className="mt-8 flex items-center justify-center gap-2 text-xs text-ink-faint print:hidden">
-          Sent with <Logo className="text-sm" />
-        </p>
-      </main>
+      <main className="px-4 pt-8 pb-12 sm:pt-14">{children}</main>
     </div>
+  );
+}
+
+/** "Sent with Meridian" under the document. */
+export function SentWith({ label = "Sent with" }: { label?: string }) {
+  return (
+    <p className="mt-8 flex items-center justify-center gap-2 text-xs text-ink-faint print:hidden">
+      {label} <Logo className="text-sm" />
+    </p>
   );
 }
 

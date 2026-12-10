@@ -13,11 +13,12 @@ export function fractionDigits(currency: string): number {
   }
 }
 
-export function formatMoney(minor: number, currency: string, opts: { compact?: boolean } = {}): string {
+/** `locale` is for pages in the customer's language ("nl-NL" gives "€ 4.850,00"). */
+export function formatMoney(minor: number, currency: string, opts: { compact?: boolean; locale?: string } = {}): string {
   const digits = fractionDigits(currency);
   const major = minor / 10 ** digits; // display only
   try {
-    return new Intl.NumberFormat("en", {
+    return new Intl.NumberFormat(opts.locale ?? "en", {
       style: "currency",
       currency,
       // Compact (summaries): "€12.8K", or whole amounts like "€6,150" below that.
@@ -92,12 +93,14 @@ export function parsePercentToBp(input: string): number | null {
   return bp <= 10000 ? bp : null;
 }
 
-export function formatQuantity(q: number | string): string {
-  return String(Number(q));
+export function formatQuantity(q: number | string, locale?: string): string {
+  if (!locale || locale === "en") return String(Number(q));
+  return new Intl.NumberFormat(locale, { maximumFractionDigits: 2, useGrouping: false }).format(Number(q));
 }
 
-export function formatPercent(bp: number): string {
-  return `${bp / 100}%`;
+export function formatPercent(bp: number, locale?: string): string {
+  if (!locale || locale === "en") return `${bp / 100}%`;
+  return new Intl.NumberFormat(locale, { style: "percent", maximumFractionDigits: 2 }).format(bp / 10000);
 }
 
 /** Minor units to the plain text people type, for form defaults. */

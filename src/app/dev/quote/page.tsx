@@ -1,7 +1,7 @@
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import { Suspense } from "react";
-import { PublicShell } from "@/components/documents/public-shell";
+import { PublicShell, SentWith } from "@/components/documents/public-shell";
 import { PublicQuoteView } from "@/components/quotes/public-quote-view";
 import { DEMO_QUOTE_KEY, demoQuote } from "@/lib/demo/quote-data";
 
@@ -18,6 +18,7 @@ export default function QuotePreview() {
       <Suspense>
         <Quote />
       </Suspense>
+      <SentWith />
     </PublicShell>
   );
 }

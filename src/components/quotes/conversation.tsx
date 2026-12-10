@@ -2,8 +2,8 @@ import { cn } from "@/lib/cn";
 
 export type ThreadMessage = { author: "customer" | "business"; body: string; createdAt: string };
 
-function when(iso: string, timeZone?: string) {
-  return new Date(iso).toLocaleString("en", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", timeZone: timeZone ?? "UTC" });
+function when(iso: string, timeZone?: string, locale = "en") {
+  return new Date(iso).toLocaleString(locale, { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", timeZone: timeZone ?? "UTC" });
 }
 
 /**
@@ -16,19 +16,24 @@ export function MessageThread({
   businessName,
   customerName,
   timeZone,
+  locale,
+  youLabel = "You",
 }: {
   messages: ThreadMessage[];
   viewer: "customer" | "business";
   businessName: string;
   customerName: string;
   timeZone?: string;
+  /** Intl locale for the times, on pages in the customer's language. */
+  locale?: string;
+  youLabel?: string;
 }) {
   if (!messages.length) return null;
   return (
     <ol className="space-y-3">
       {messages.map((m, i) => {
         const mine = m.author === viewer;
-        const who = mine ? "You" : m.author === "business" ? businessName : customerName;
+        const who = mine ? youLabel : m.author === "business" ? businessName : customerName;
         return (
           <li key={i} className={cn("flex flex-col", mine ? "items-end" : "items-start")}>
             <p
@@ -40,7 +45,7 @@ export function MessageThread({
               {m.body}
             </p>
             <p className="mt-1 px-1 text-xs text-ink-faint">
-              {who} · {when(m.createdAt, timeZone)}
+              {who} · {when(m.createdAt, timeZone, locale)}
             </p>
           </li>
         );
