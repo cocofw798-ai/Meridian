@@ -76,7 +76,7 @@ export default async function CustomersPage({ params, searchParams }: PageProps<
           download
           className="mt-4 inline-flex min-h-10 items-center gap-1.5 text-sm text-ink-soft hover:text-ink"
         >
-          <Icon name="list" className="h-4 w-4" /> Download all customers (CSV)
+          <Icon name="download" className="h-4 w-4" /> Download all customers (CSV)
         </a>
       ) : null}
     </>

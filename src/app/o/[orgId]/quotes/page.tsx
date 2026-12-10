@@ -104,6 +104,15 @@ export default async function QuotesPage({ params, searchParams }: PageProps<"/o
           </ul>
         )}
       </Card>
+      {quotes.length > 0 && filter === "all" ? (
+        <a
+          href={`/o/${orgId}/quotes/export`}
+          download
+          className="mt-4 inline-flex min-h-10 items-center gap-1.5 text-sm text-ink-soft hover:text-ink"
+        >
+          <Icon name="download" className="h-4 w-4" /> Download all quotes (CSV)
+        </a>
+      ) : null}
     </>
   );
 }
