@@ -28,9 +28,32 @@ const INCLUDED = [
   "Unlimited leads, quotes and invoices",
   "Your own inquiry form link",
   "See when customers open a quote",
-  "Saved prices and tax per line",
+  "Signed acceptance and questions on quotes",
+  "WhatsApp reminders in one tap",
+  "Your logo on everything you send",
+  "Customer pages in 5 languages",
+  "Spreadsheet export for your accountant",
   "Invite your team",
   "Works on any phone",
+];
+
+/** The smaller things that make the day easier, shown as a grid of tiles. */
+const EXTRAS: Array<{ icon: IconName; title: string; body: string }> = [
+  { icon: "message", title: "Questions on the quote", body: "Customers ask right on the quote. You answer from the app." },
+  { icon: "pencil", title: "Signed with their name", body: "Accepting asks for their full name, saved with the date." },
+  { icon: "send", title: "WhatsApp reminders", body: "One tap sends a friendly nudge about a quote or an unpaid invoice." },
+  { icon: "image", title: "Your logo", body: "On every quote, invoice and contact form you send." },
+  { icon: "globe", title: "Their language", body: "Customers read your quote in English, Dutch, German, French or Spanish." },
+  { icon: "download", title: "Ready for your accountant", body: "A year of invoices as a spreadsheet, with VAT split per rate." },
+  { icon: "search", title: "Find anything", body: "Search customers, quotes and invoices by name, number or phone." },
+  { icon: "clock", title: "Who did what", body: "An activity log shows every change your team made, and when." },
+];
+
+const DEMO_LANGUAGES = [
+  { code: "nl", name: "Nederlands" },
+  { code: "de", name: "Deutsch" },
+  { code: "fr", name: "Français" },
+  { code: "es", name: "Español" },
 ];
 
 const FAQ: Array<{ q: string; a: string }> = [
@@ -40,6 +63,11 @@ const FAQ: Array<{ q: string; a: string }> = [
   { q: "Is my data safe?", a: "Each business's data is kept separate at the database level, and those rules are tested automatically on every change. The database is hosted in the EU." },
   { q: "Can I use my own prices and VAT?", a: "Yes. Save the prices you use often, set the tax per line, and quotes and invoices add it up for you." },
   { q: "What happens after a customer says yes?", a: "You see it straight away. One tap turns the accepted quote into an invoice with your payment details and due date." },
+  {
+    q: "Can my customers read it in their own language?",
+    a: "Yes. Quote, invoice and contact pages follow the language of your customer's phone: English, Dutch, German, French or Spanish. Your own lines and notes stay as you wrote them.",
+  },
+  { q: "Can I give the numbers to my accountant?", a: "Yes. Download a year of invoices as a spreadsheet (CSV), with VAT split per rate, and your full customer list." },
 ];
 
 const TRADES = ["Tilers", "Painters", "Gardeners", "Electricians", "Cleaners", "Photographers", "Carpenters", "Studios"];
@@ -323,6 +351,19 @@ export default function HomePage() {
             </Feature>
           </Reveal>
         </div>
+        <ul className="mt-4 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
+          {EXTRAS.map((x, i) => (
+            <li key={x.title}>
+              <Reveal delay={(i % 4) * 60} className="h-full rounded-2xl border border-line bg-surface p-4 sm:p-5">
+                <span className="grid h-9 w-9 place-items-center rounded-xl bg-brand-50 text-brand-700">
+                  <Icon name={x.icon} className="h-[18px] w-[18px]" />
+                </span>
+                <h3 className="mt-3.5 text-[15px] font-semibold tracking-tight">{x.title}</h3>
+                <p className="mt-1 text-sm leading-relaxed text-ink-soft">{x.body}</p>
+              </Reveal>
+            </li>
+          ))}
+        </ul>
       </section>
 
       {/* How it works */}
@@ -346,9 +387,22 @@ export default function HomePage() {
           <p className="text-[15px]">
             <span className="font-semibold">Curious what your customer sees?</span> <span className="text-ink-soft">Open an example quote.</span>
           </p>
-          <ButtonLink href="/demo/quote" variant="secondary" size="sm">
-            See an example quote <Icon name="arrowRight" className="h-3.5 w-3.5" />
-          </ButtonLink>
+          <div className="flex flex-col items-start gap-2 sm:items-end">
+            <ButtonLink href="/demo/quote" variant="secondary" size="sm">
+              See an example quote <Icon name="arrowRight" className="h-3.5 w-3.5" />
+            </ButtonLink>
+            <p className="text-sm text-ink-soft">
+              Also in{" "}
+              {DEMO_LANGUAGES.map((l, i) => (
+                <span key={l.code}>
+                  {i ? " · " : ""}
+                  <Link href={`/demo/quote?lang=${l.code}`} hrefLang={l.code} className="font-medium text-brand-700 hover:underline">
+                    {l.name}
+                  </Link>
+                </span>
+              ))}
+            </p>
+          </div>
         </Reveal>
       </section>
 
