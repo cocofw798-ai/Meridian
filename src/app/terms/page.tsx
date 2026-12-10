@@ -141,6 +141,12 @@ const SECTIONS: LegalSection[] = [
           anything: your people, quotes and invoices stay, and only new ones are limited. We&apos;ll tell you at least 30 days before we raise
           the price of a plan you&apos;re on, and you can cancel before it applies.
         </p>
+        <p id="invites">
+          Invite links: each business has a link it can share. While a business has early access, each other business that joins through its
+          link and sends its first real quote or invoice adds one month to its early access after paid plans start, up to 12 months. A person
+          counts once, and joining a business you&apos;re already part of doesn&apos;t count. Invites that are faked or bought don&apos;t count,
+          and we may remove months earned that way.
+        </p>
       </>
     ),
   },

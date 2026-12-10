@@ -3,6 +3,7 @@ import { connection } from "next/server";
 import { Suspense } from "react";
 import { BillingView } from "@/components/billing/billing-view";
 import { InsightsView } from "@/components/insights/insights-view";
+import { InviteView } from "@/components/referrals/invite-view";
 import type { PlanInfo } from "@/modules/billing/queries";
 import type { Insights } from "@/modules/insights/queries";
 
@@ -88,6 +89,33 @@ async function Preview({ searchParams }: { searchParams: PageProps<"/dev/plans">
       return <BillingView orgId={ORG} timeZone="Europe/Lisbon" info={PRO} isOwner payments />;
     case "billing-early":
       return <BillingView orgId={ORG} timeZone="Europe/Lisbon" info={EARLY} isOwner payments={false} />;
+    case "invite":
+      return (
+        <InviteView
+          orgName="Koster Tiling"
+          timeZone="Europe/Lisbon"
+          earning
+          referrals={{
+            url: "https://meridian.example/r/k7mq2xpa",
+            total: 3,
+            months: 2,
+            joined: [
+              { name: "Studio Linde", joinedAt: "2026-12-08T10:00:00Z", counts: false },
+              { name: "Van Dam Bakery", joinedAt: "2026-12-01T10:00:00Z", counts: true },
+              { name: "Café De Hoek", joinedAt: "2026-11-20T10:00:00Z", counts: true },
+            ],
+          }}
+        />
+      );
+    case "invite-empty":
+      return (
+        <InviteView
+          orgName="Koster Tiling"
+          timeZone="Europe/Lisbon"
+          earning
+          referrals={{ url: "https://meridian.example/r/k7mq2xpa", total: 0, months: 0, joined: [] }}
+        />
+      );
     case "billing-off":
       return <BillingView orgId={ORG} timeZone="Europe/Lisbon" info={FREE} isOwner payments={false} />;
     case "insights":

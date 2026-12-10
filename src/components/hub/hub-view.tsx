@@ -409,6 +409,21 @@ export function HubView({ data: d }: { data: HubData }) {
           )}
         </Card>
       </div>
+
+      <Link
+        href={`/o/${d.orgId}/invite`}
+        className="animate-enter lift mt-5 flex items-center gap-3 rounded-2xl border border-line bg-surface p-4 shadow-card"
+        style={stagger(8)}
+      >
+        <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-ink text-white">
+          <Icon name="share" className="h-[18px] w-[18px] text-signal" />
+        </span>
+        <span className="min-w-0 flex-1">
+          <span className="block font-medium">Know a business that could use this?</span>
+          <span className="block text-sm text-ink-soft">Send them your invite link.</span>
+        </span>
+        <Icon name="chevronRight" className="h-4 w-4 text-ink-faint" />
+      </Link>
     </>
   );
 }

@@ -54,6 +54,11 @@ const SECTIONS: LegalSection[] = [
           <b className="text-ink">An activity log:</b> which teammate changed what in your business, and when.
         </li>
         <li>
+          <b className="text-ink">Invite links:</b> if you sign up through another business&apos;s invite link, we keep its code with your account.
+          That business then sees your business&apos;s name, the day it joined and whether it has sent its first quote or invoice, and nothing
+          else.
+        </li>
+        <li>
           <b className="text-ink">Community, only if you join it:</b> your profile (name, headline, about, town, website, education and work), your
           posts, the messages you send and receive, and the people you block or report. Your profile and posts are visible to everyone signed in to
           Meridian; messages only to the two people in the conversation. We look at reported content to keep the community safe.

@@ -1,19 +1,47 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
+import { Icon } from "@/components/icons";
 import { ActionForm, SubmitButton, TextField } from "@/components/ui/action-form";
+import { isReferralCode } from "@/lib/referral";
+import { getReferralInvite } from "@/modules/referrals/queries";
 import { signUp } from "@/modules/auth/actions";
 
 export const metadata: Metadata = { title: "Create account" };
 
 async function NextField({ searchParams }: { searchParams: PageProps<"/register">["searchParams"] }) {
-  const { next } = await searchParams;
-  return <input type="hidden" name="next" value={typeof next === "string" ? next : ""} />;
+  const { next, ref } = await searchParams;
+  return (
+    <>
+      <input type="hidden" name="next" value={typeof next === "string" ? next : ""} />
+      {isReferralCode(ref) ? <input type="hidden" name="ref" value={ref} /> : null}
+    </>
+  );
+}
+
+/** "Invited by …" when they came through a business's invite link. */
+async function InvitedBy({ searchParams }: { searchParams: PageProps<"/register">["searchParams"] }) {
+  const { ref } = await searchParams;
+  const name = await getReferralInvite(ref);
+  if (!name) return null;
+  return (
+    <p className="mb-4 inline-flex max-w-full items-center gap-2 rounded-full bg-brand-50 py-1 pr-3 pl-1 text-sm text-brand-800 ring-1 ring-brand-100">
+      <span className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-brand-600 text-white">
+        <Icon name="sparkles" className="h-3.5 w-3.5" />
+      </span>
+      <span className="truncate">
+        Invited by <span className="font-semibold">{name}</span>
+      </span>
+    </p>
+  );
 }
 
 export default function RegisterPage({ searchParams }: PageProps<"/register">) {
   return (
     <>
+      <Suspense>
+        <InvitedBy searchParams={searchParams} />
+      </Suspense>
       <h1 className="text-[30px] leading-[1.04]">Create your account</h1>
       <p className="mt-1 mb-5 text-sm text-ink-soft">You&apos;ll confirm your email before signing in.</p>
       <ActionForm action={signUp}>

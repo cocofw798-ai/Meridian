@@ -7,6 +7,7 @@ import { env } from "@/lib/env";
 import { requireUser, safeNextPath } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { errorState, formValues, type ActionState } from "@/lib/action-state";
+import { isReferralCode } from "@/lib/referral";
 import { newPasswordInput, profileInput, resetRequestInput, signInInput, signUpInput } from "./schema";
 
 function invalid(error: z.ZodError, values: Record<string, string>): ActionState {
@@ -17,9 +18,9 @@ function invalid(error: z.ZodError, values: Record<string, string>): ActionState
 }
 
 export async function signUp(_prev: ActionState, formData: FormData): Promise<ActionState> {
-  const values = formValues(formData, ["displayName", "email", "password", "next"]);
+  const values = formValues(formData, ["displayName", "email", "password", "next", "ref"]);
   const parsed = signUpInput.safeParse(values);
-  const echo = { displayName: values.displayName ?? "", email: values.email ?? "", next: values.next ?? "" };
+  const echo = { displayName: values.displayName ?? "", email: values.email ?? "", next: values.next ?? "", ref: values.ref ?? "" };
   if (!parsed.success) return invalid(parsed.error, echo);
 
   const next = safeNextPath(values.next);
@@ -29,7 +30,8 @@ export async function signUp(_prev: ActionState, formData: FormData): Promise<Ac
     password: parsed.data.password,
     options: {
       emailRedirectTo: `${env.siteUrl}/auth/confirm?next=${encodeURIComponent(next)}`,
-      data: { display_name: parsed.data.displayName },
+      // An invite link's code: the first business they build counts as invited.
+      data: { display_name: parsed.data.displayName, ...(isReferralCode(values.ref) ? { ref: values.ref } : {}) },
     },
   });
 

@@ -1849,6 +1849,77 @@ select pg_temp.throws(format($q$select public.run_invoice_schedules(%L)$q$, pg_t
 reset role;
 
 -- =============================================================================
+-- Invite a business
+-- =============================================================================
+select pg_temp.login('aaaaaaaa-0000-4000-8000-000000000001');
+select pg_temp.put('ref_code', public.get_referrals(pg_temp.get('org_a')::uuid) ->> 'code');
+select pg_temp.ok(pg_temp.get('ref_code') ~ '^[a-hjkmnp-z2-9]{8}$'
+                  and (public.get_referrals(pg_temp.get('org_a')::uuid) ->> 'code') = pg_temp.get('ref_code')
+                  and (public.get_referrals(pg_temp.get('org_a')::uuid) ->> 'total')::int = 0,
+  'Invite. A business gets one link that stays the same');
+select pg_temp.throws($q$select count(*) from private.referrals$q$,
+  'Invite. Nobody reads the invite records directly', '%permission denied%');
+select pg_temp.login('99999999-0000-4000-8000-000000000007');
+select pg_temp.ok(public.get_referrals(pg_temp.get('org_a')::uuid) is null,
+  'Invite. Outsiders see no one''s invites');
+reset role;
+select pg_temp.put('org_a_name', (select name from public.organizations where id = pg_temp.get('org_a')::uuid));
+set local role anon;
+select pg_temp.ok(public.get_referral_invite(pg_temp.get('ref_code')) = pg_temp.get('org_a_name')
+                  and public.get_referral_invite('not a code') is null
+                  and public.get_referral_invite(null) is null,
+  'Invite. The link shows only the inviting business''s name');
+select pg_temp.throws(format($q$select public.get_referrals(%L)$q$, pg_temp.get('org_a')),
+  'Invite. Anonymous visitors cannot list invites', '%permission denied%');
+reset role;
+
+-- Someone who signed up through the link builds a business: it's recorded
+-- once per person. Members of the inviting business and unknown codes don't count.
+insert into auth.users (id, email, email_confirmed_at, raw_user_meta_data) values
+  ('77777777-0000-4000-8000-000000000011', 'r1@test.meridian', now(), jsonb_build_object('display_name', 'Rita', 'ref', pg_temp.get('ref_code'))),
+  ('77777777-0000-4000-8000-000000000012', 'r2@test.meridian', now(), '{"ref":"zzzzzzzz"}');
+update auth.users set raw_user_meta_data = raw_user_meta_data || jsonb_build_object('ref', pg_temp.get('ref_code'))
+ where id = 'dddddddd-0000-4000-8000-000000000004';
+select pg_temp.login('77777777-0000-4000-8000-000000000011');
+select pg_temp.put('org_ref', public.create_organization('Rita''s Gardens', 'EUR', 'Europe/Lisbon')::text);
+select public.create_organization('Rita Two', 'EUR', 'Europe/Lisbon');
+select pg_temp.login('77777777-0000-4000-8000-000000000012');
+select public.create_organization('Unknown Code Co', 'EUR', 'Europe/Lisbon');
+select pg_temp.login('dddddddd-0000-4000-8000-000000000004');
+select public.create_organization('Side Business', 'EUR', 'Europe/Lisbon');
+select pg_temp.login('aaaaaaaa-0000-4000-8000-000000000001');
+select pg_temp.ok((public.get_referrals(pg_temp.get('org_a')::uuid) ->> 'total')::int = 1
+                  and (public.get_referrals(pg_temp.get('org_a')::uuid) -> 'joined' -> 0 ->> 'name') = 'Rita''s Gardens'
+                  and not (public.get_referrals(pg_temp.get('org_a')::uuid) -> 'joined' -> 0 ->> 'counts')::boolean
+                  and (public.get_referrals(pg_temp.get('org_a')::uuid) ->> 'months')::int = 0,
+  'Invite. A business built through the link shows up, once per person, and not for members');
+
+-- It counts once the invited business sends its first quote.
+select pg_temp.login('77777777-0000-4000-8000-000000000011');
+insert into public.quotes (organization_id, title, customer_name) values (pg_temp.get('org_ref')::uuid, 'Hedge', 'Customer');
+insert into public.quote_items (organization_id, quote_id, position, description, quantity, unit_price_minor, tax_rate_bp)
+select organization_id, id, 0, 'Work', 1, 1000, 0 from public.quotes where organization_id = pg_temp.get('org_ref')::uuid;
+update public.quotes set status = 'sent' where organization_id = pg_temp.get('org_ref')::uuid;
+select pg_temp.ok(public.get_referrals(pg_temp.get('org_a')::uuid) is null,
+  'Invite. The invited business cannot see the inviter''s list');
+select pg_temp.login('aaaaaaaa-0000-4000-8000-000000000001');
+select pg_temp.ok((public.get_referrals(pg_temp.get('org_a')::uuid) -> 'joined' -> 0 ->> 'counts')::boolean
+                  and (public.get_referrals(pg_temp.get('org_a')::uuid) ->> 'months')::int = 1,
+  'Invite. It counts once their first quote is sent');
+reset role;
+
+-- After paid plans start, each one that counts adds a month of early access.
+update private.plan_launch set started_at = now() - interval '45 days';
+update public.organizations set created_at = now() - interval '50 days'
+ where id in (pg_temp.get('org_a')::uuid, pg_temp.get('org_b')::uuid);
+select pg_temp.ok(private.early_access_until(pg_temp.get('org_a')::uuid) > now()
+                  and private.early_access_until(pg_temp.get('org_b')::uuid) is null,
+  'Invite. Each business that counts adds a month of early access');
+update private.plan_launch set started_at = now();
+update public.organizations set created_at = now()
+ where id in (pg_temp.get('org_a')::uuid, pg_temp.get('org_b')::uuid);
+
+-- =============================================================================
 -- Summary
 -- =============================================================================
 reset role;

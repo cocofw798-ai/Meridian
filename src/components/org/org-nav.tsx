@@ -15,6 +15,7 @@ const ITEMS: Array<{ key: string; label: string; href: string; icon: IconName }>
   { key: "members", label: "Team", href: "/members", icon: "team" },
   { key: "settings", label: "Settings", href: "/settings", icon: "settings" },
   { key: "billing", label: "Plan", href: "/billing", icon: "sparkles" },
+  { key: "invite", label: "Invite a business", href: "/invite", icon: "share" },
 ];
 
 /** Bottom bar on phones: the five everyday places. The rest are in Settings. */

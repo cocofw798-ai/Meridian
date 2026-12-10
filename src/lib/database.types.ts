@@ -636,6 +636,12 @@ isOneToOne: false
 "get_public_quote":
 { Args: { "p_public_key": string }; Returns: Json
                            },
+"get_referral_invite":
+{ Args: { "p_code": string }; Returns: string
+                           },
+"get_referrals":
+{ Args: { "p_organization_id": string }; Returns: Json
+                           },
 "has_sample_data":
 { Args: { "p_organization_id": string }; Returns: boolean
                            },
