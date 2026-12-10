@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { Suspense } from "react";
 import { BusinessMark } from "@/components/documents/public-shell";
 import { PublicInquiryForm } from "@/components/inquiry/inquiry-form";
@@ -60,8 +61,14 @@ export default function PublicFormPage(props: PageProps<"/f/[key]">) {
             <FormCard {...props} />
           </Suspense>
         </div>
-        <p className="mt-6 flex items-center justify-center gap-2 text-xs text-ink-faint">
-          Powered by <Logo className="text-xs" />
+        <p className="mt-6 flex justify-center">
+          <Link
+            href="/"
+            title="Quotes and invoices for small businesses"
+            className="flex min-h-11 items-center gap-2 rounded-full px-3 text-xs text-ink-faint transition-colors hover:bg-muted hover:text-ink-soft"
+          >
+            Powered by <Logo className="text-xs" />
+          </Link>
         </p>
       </main>
     </div>

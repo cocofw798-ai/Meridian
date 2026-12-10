@@ -1,3 +1,4 @@
+import Link from "next/link";
 import type { ReactNode } from "react";
 import { Logo } from "@/components/logo";
 
@@ -10,11 +11,17 @@ export function PublicShell({ children }: { children: ReactNode }) {
   );
 }
 
-/** "Sent with Meridian" under the document. */
+/** "Sent with Meridian" under the document: a link, so customers who run a business can find it too. */
 export function SentWith({ label = "Sent with" }: { label?: string }) {
   return (
-    <p className="mt-8 flex items-center justify-center gap-2 text-xs text-ink-faint print:hidden">
-      {label} <Logo className="text-sm" />
+    <p className="mt-8 flex justify-center print:hidden">
+      <Link
+        href="/"
+        title="Quotes and invoices for small businesses"
+        className="flex min-h-11 items-center gap-2 rounded-full px-3 text-xs text-ink-faint transition-colors hover:bg-muted hover:text-ink-soft"
+      >
+        {label} <Logo className="text-sm" />
+      </Link>
     </p>
   );
 }

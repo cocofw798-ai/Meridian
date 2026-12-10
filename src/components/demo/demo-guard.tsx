@@ -76,7 +76,7 @@ export function DemoGuard({ children }: { children: ReactNode }) {
 }
 
 /** Thin strip on top of every demo page. */
-export function DemoBar({ current }: { current: "app" | "quote" }) {
+export function DemoBar({ current }: { current: "app" | "quote" | "invoice" }) {
   return (
     <div
       data-demo-allow
@@ -90,6 +90,14 @@ export function DemoBar({ current }: { current: "app" | "quote" }) {
           Example data. Tap around, nothing is saved.
         </span>
         <span className="ml-auto flex items-center gap-1">
+          {current === "app" ? null : (
+            <Link
+              href={current === "quote" ? "/demo/invoice" : "/demo/quote"}
+              className="hidden rounded-lg px-2.5 py-1.5 font-medium hover:bg-primary-ink/10 min-[400px]:inline-block"
+            >
+              {current === "quote" ? "Invoice" : "Quote"}
+            </Link>
+          )}
           <Link
             href={current === "app" ? "/demo/quote" : "/demo"}
             className="rounded-lg px-2.5 py-1.5 font-medium hover:bg-primary-ink/10"

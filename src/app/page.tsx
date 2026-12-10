@@ -389,12 +389,17 @@ export default function HomePage() {
         </ol>
         <Reveal className="mt-6 flex flex-col items-start gap-3 rounded-2xl border border-line p-5 sm:flex-row sm:items-center sm:justify-between">
           <p className="text-[15px]">
-            <span className="font-semibold">Curious what your customer sees?</span> <span className="text-ink-soft">Open an example quote.</span>
+            <span className="font-semibold">Curious what your customer sees?</span> <span className="text-ink-soft">Open an example.</span>
           </p>
           <div className="flex flex-col items-start gap-2 sm:items-end">
-            <ButtonLink href="/demo/quote" variant="secondary" size="sm">
-              See an example quote <Icon name="arrowRight" className="h-3.5 w-3.5" />
-            </ButtonLink>
+            <div className="flex flex-wrap gap-2 sm:justify-end">
+              <ButtonLink href="/demo/quote" variant="secondary" size="sm">
+                Example quote <Icon name="arrowRight" className="h-3.5 w-3.5" />
+              </ButtonLink>
+              <ButtonLink href="/demo/invoice" variant="secondary" size="sm">
+                Example invoice <Icon name="arrowRight" className="h-3.5 w-3.5" />
+              </ButtonLink>
+            </div>
             <p className="text-sm text-ink-soft">
               Also in{" "}
               {DEMO_LANGUAGES.map((l, i) => (
@@ -481,6 +486,7 @@ export default function HomePage() {
           <nav className="flex flex-wrap gap-x-6 gap-y-2">
             <Link href="/demo" className="hover:text-ink">Live demo</Link>
             <Link href="/demo/quote" className="hover:text-ink">Example quote</Link>
+            <Link href="/demo/invoice" className="hover:text-ink">Example invoice</Link>
             <Link href="/login" className="hover:text-ink">Sign in</Link>
             <Link href="/register" className="hover:text-ink">Start free</Link>
           </nav>
