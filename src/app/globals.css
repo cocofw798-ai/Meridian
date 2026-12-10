@@ -297,6 +297,18 @@ body {
 
 .animate-ring { animation: ring-fill 1.6s 0.2s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
 
+/* Pages customers open (quotes, invoices, the inquiry form) keep quiet form
+ * fields: they carry the business's brand, not ours. */
+.doc :is(input, textarea, select):not([type="hidden"]) {
+  border-width: 1px;
+  border-color: var(--color-line);
+}
+.doc :is(input, textarea, select):focus {
+  border-color: var(--color-brand-500);
+  background-color: var(--color-surface);
+  box-shadow: 0 0 0 4px rgb(16 185 129 / 0.15);
+}
+
 /* A band that scrolls sideways forever; it rests with reduced motion. */
 @keyframes marquee { to { transform: translateX(-50%); } }
 .marquee { animation: marquee 38s linear infinite; }

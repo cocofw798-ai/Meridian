@@ -13,14 +13,14 @@ import { getOrganizationPulse, listMyOrganizations } from "@/modules/organizatio
 
 export const metadata: Metadata = { title: "Your businesses" };
 
-function firstNameOf(name: string | null) {
+function firstNameOf(name: string | null | undefined) {
   return name?.split(/\s+/)[0] ?? null;
 }
 
 async function Businesses() {
   await connection();
   const [orgs, name] = await Promise.all([listMyOrganizations(), getMyDisplayName()]);
-  if (!name) redirect("/welcome?next=/organizations");
+  if (name === null) redirect("/welcome?next=/organizations");
   const firstName = firstNameOf(name);
 
   if (orgs.length === 0) return <FirstBusiness firstName={firstName} />;

@@ -141,11 +141,12 @@ export async function saveWelcomeName(_prev: ActionState, formData: FormData): P
   if (!parsed.success) return invalid(parsed.error, values);
 
   const supabase = await createClient();
-  const { error } = await supabase
+  const { data, error } = await supabase
     .from("profiles")
     .update({ display_name: parsed.data.displayName })
-    .eq("id", user.id);
+    .eq("id", user.id)
+    .select("id");
 
-  if (error) return errorState("We couldn't save your name. Please try again.", { values });
+  if (error || !data?.length) return errorState("We couldn't save your name. Please try again.", { values });
   redirect(safeNextPath(values.next));
 }
