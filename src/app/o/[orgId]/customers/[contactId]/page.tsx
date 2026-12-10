@@ -34,7 +34,7 @@ export default async function CustomerPage({ params }: PageProps<"/o/[orgId]/cus
       <div className="mb-5 flex items-center gap-4">
         <Avatar name={contact.name} size="lg" />
         <div className="min-w-0">
-          <h1 className="text-[26px] leading-tight font-semibold tracking-tight break-words sm:text-3xl">{contact.name}</h1>
+          <h1 className="text-[26px] leading-tight break-words sm:text-3xl">{contact.name}</h1>
           <p className="mt-0.5 text-sm text-ink-soft">Customer since {fmt(contact.createdAt)}</p>
         </div>
       </div>

@@ -41,7 +41,7 @@ async function Invitation({ params }: { params: PageProps<"/invite/[token]">["pa
 
   return (
     <>
-      <h1 className="text-xl font-semibold">Join {invite.organizationName}</h1>
+      <h1 className="text-2xl">Join {invite.organizationName}</h1>
       <p className="mt-2 text-sm text-ink-soft">
         You&apos;ve been invited as <strong className="text-ink">{ROLE_LABELS[invite.role]}</strong>. The invitation
         expires {new Date(invite.expiresAt).toLocaleDateString("en", { dateStyle: "medium" })}.

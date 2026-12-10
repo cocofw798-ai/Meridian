@@ -132,3 +132,20 @@ export async function updateProfile(_prev: ActionState, formData: FormData): Pro
   refresh();
   return { status: "success", message: "Profile saved." };
 }
+
+/** The name step after signing in: save the name, then carry on. */
+export async function saveWelcomeName(_prev: ActionState, formData: FormData): Promise<ActionState> {
+  const user = await requireUser();
+  const values = formValues(formData, ["displayName", "next"]);
+  const parsed = profileInput.safeParse(values);
+  if (!parsed.success) return invalid(parsed.error, values);
+
+  const supabase = await createClient();
+  const { error } = await supabase
+    .from("profiles")
+    .update({ display_name: parsed.data.displayName })
+    .eq("id", user.id);
+
+  if (error) return errorState("We couldn't save your name. Please try again.", { values });
+  redirect(safeNextPath(values.next));
+}

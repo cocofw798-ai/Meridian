@@ -2,5 +2,5 @@
   <rect width="64" height="64" rx="15" fill="#111111"/>
   <circle cx="32" cy="34" r="17" fill="none" stroke="#ffffff" stroke-opacity=".4" stroke-width="3"/>
   <path d="M32 17v34" stroke="#ffffff" stroke-width="3" stroke-linecap="round"/>
-  <circle cx="32" cy="17" r="5.5" fill="#34d399"/>
+  <circle cx="32" cy="17" r="5.5" fill="#ffd23f"/>
 </svg>

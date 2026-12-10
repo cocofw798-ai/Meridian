@@ -6,7 +6,7 @@ import { loadSampleData, removeSampleData } from "@/modules/sample-data/actions"
 export function SampleDataCard({ organizationId, mode }: { organizationId: string; mode: "offer" | "loaded" }) {
   if (mode === "loaded") {
     return (
-      <div className="animate-enter mb-4 flex flex-wrap items-center gap-3 rounded-2xl border border-amber-200 bg-amber-50 p-3.5 pl-4 text-sm text-amber-900">
+      <div className="animate-enter mb-4 flex flex-wrap items-center gap-3 rounded-2xl border-2 border-ink bg-signal-soft p-3.5 pl-4 text-sm text-ink">
         <Icon name="sparkles" className="h-5 w-5 shrink-0" />
         <span className="min-w-0 flex-1">You&apos;re looking at <strong>example data</strong>. Remove it when you&apos;re ready to start for real.</span>
         <ActionForm action={removeSampleData} hideSuccess className="space-y-1">
@@ -17,11 +17,11 @@ export function SampleDataCard({ organizationId, mode }: { organizationId: strin
     );
   }
   return (
-    <section className="animate-enter-scale mb-4 overflow-hidden rounded-2xl border border-brand-200 bg-gradient-to-br from-brand-50 to-surface p-5">
+    <section className="animate-enter-scale mb-4 overflow-hidden rounded-2xl border-2 border-ink bg-surface p-5 shadow-card">
       <div className="flex items-start gap-3">
-        <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-brand-500 text-white"><Icon name="sparkles" /></span>
+        <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl border-2 border-ink bg-brand-400 text-ink"><Icon name="sparkles" /></span>
         <div className="min-w-0 flex-1">
-          <p className="font-semibold">See Meridian in action</p>
+          <p className="font-bold">See Meridian in action</p>
           <p className="mt-0.5 text-sm text-ink-soft">
             Fill your account with example leads, quotes and an invoice to explore everything, or to show someone how it works. Remove it with one tap.
           </p>

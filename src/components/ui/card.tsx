@@ -2,14 +2,14 @@ import type { ComponentProps, ReactNode } from "react";
 import { cn } from "@/lib/cn";
 
 export function Card({ className, ...props }: ComponentProps<"section">) {
-  return <section className={cn("rounded-2xl border border-line bg-surface shadow-card", className)} {...props} />;
+  return <section className={cn("rounded-2xl border-2 border-ink bg-surface shadow-card", className)} {...props} />;
 }
 
 export function CardHeader({ title, description, action }: { title: ReactNode; description?: ReactNode; action?: ReactNode }) {
   return (
-    <div className="flex flex-wrap items-start justify-between gap-3 border-b border-line/70 px-4 py-3.5 sm:px-5">
+    <div className="flex flex-wrap items-start justify-between gap-3 border-b-2 border-ink px-4 py-3.5 sm:px-5">
       <div className="min-w-0">
-        <h2 className="text-[15px] font-semibold text-ink">{title}</h2>
+        <h2 className="text-[15px] font-bold text-ink">{title}</h2>
         {description ? <p className="mt-0.5 text-sm text-ink-soft">{description}</p> : null}
       </div>
       {action}

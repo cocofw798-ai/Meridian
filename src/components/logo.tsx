@@ -17,7 +17,7 @@ export function LogoMark({ className }: { className?: string }) {
     <svg viewBox="0 0 24 24" aria-hidden className={className} fill="none">
       <circle cx="12" cy="12.5" r="8" stroke="#ffffff" strokeOpacity=".4" strokeWidth="1.5" />
       <path d="M12 4.5v16" stroke="#ffffff" strokeWidth="1.5" strokeLinecap="round" />
-      <circle cx="12" cy="4.5" r="2.6" fill="#34d399" />
+      <circle cx="12" cy="4.5" r="2.6" fill="#ffd23f" />
     </svg>
   );
 }

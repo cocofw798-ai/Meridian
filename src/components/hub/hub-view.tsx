@@ -1,3 +1,4 @@
+import type { CSSProperties } from "react";
 import Link from "next/link";
 import { Icon, type IconName } from "@/components/icons";
 import { SampleDataCard } from "@/components/org/sample-data-card";
@@ -29,6 +30,8 @@ export type HubAction = { href: string; label: string; icon: IconName };
 export type HubData = {
   orgId: string;
   firstName: string | null;
+  /** The business's name while it is brand new (its first minutes), for the "it's live" moment. */
+  justBuilt?: string | null;
   dayPart: DayPart;
   today: string;
   timeZone: string;
@@ -101,6 +104,7 @@ export function HubView({ data: d }: { data: HubData }) {
 
   return (
     <>
+      {d.justBuilt ? <JustBuilt name={d.justBuilt} /> : null}
       {d.sample ? <SampleDataCard organizationId={d.orgId} mode={d.sample} /> : null}
 
       {/* Greeting */}
@@ -114,7 +118,7 @@ export function HubView({ data: d }: { data: HubData }) {
       </header>
 
       {/* This month, against the goal */}
-      <section className="hero-panel animate-enter relative mt-5 overflow-hidden rounded-2xl bg-chrome p-5 text-chrome-ink sm:p-6" style={stagger(1)}>
+      <section className="hero-panel animate-enter relative mt-5 overflow-hidden rounded-2xl bg-chrome p-5 text-chrome-ink shadow-signal sm:p-6" style={stagger(1)}>
         <div className="flex items-start justify-between gap-4">
           <div className="min-w-0">
             <p className="text-xs font-medium tracking-[0.12em] text-chrome-soft uppercase">Won this month</p>
@@ -139,11 +143,11 @@ export function HubView({ data: d }: { data: HubData }) {
               <Link
                 href={a.href}
                 className={cn(
-                  "flex h-full min-h-16 flex-col items-center justify-center gap-1.5 rounded-xl px-1 py-2 text-center text-[11px] leading-tight font-medium transition-colors sm:min-h-11 sm:flex-row sm:gap-2 sm:px-3.5 sm:py-0 sm:text-sm sm:whitespace-nowrap",
-                  i === 0 ? "bg-primary text-primary-ink hover:bg-primary-hover" : "border border-line bg-surface text-ink hover:bg-muted",
+                  "lift flex h-full min-h-16 flex-col items-center justify-center gap-1.5 rounded-xl border-2 border-ink px-1 py-2 text-center text-[11px] leading-tight font-semibold shadow-card sm:min-h-11 sm:flex-row sm:gap-2 sm:px-3.5 sm:py-0 sm:text-sm sm:whitespace-nowrap",
+                  i === 0 ? "bg-signal text-ink" : "bg-surface text-ink",
                 )}
               >
-                <Icon name={a.icon} className={cn("h-4 w-4", i === 0 ? "text-white/70" : "text-ink-soft")} />
+                <Icon name={a.icon} className={cn("h-4 w-4", i === 0 ? "text-ink" : "text-ink-soft")} />
                 {a.label}
               </Link>
             </li>
@@ -351,7 +355,7 @@ export function HubView({ data: d }: { data: HubData }) {
               { href: `/o/${d.orgId}/customers`, label: "Customers", value: d.contactCount, icon: "customers" as IconName },
               { href: `/o/${d.orgId}/members`, label: "Team", value: d.memberCount, icon: "team" as IconName },
             ].map((s, i) => (
-              <Link key={s.label} href={s.href} className="animate-enter group rounded-2xl border border-line bg-surface p-4" style={stagger(i + 5)}>
+              <Link key={s.label} href={s.href} className="animate-enter lift group rounded-2xl border-2 border-ink bg-surface p-4 shadow-card" style={stagger(i + 5)}>
                 <span className="flex items-center justify-between text-sm text-ink-soft">
                   {s.label}
                   <Icon name={s.icon} className="h-[18px] w-[18px] text-ink-faint group-hover:text-brand-600" />
@@ -447,7 +451,7 @@ function MoneyTile({
 }) {
   const t = TILE_TONES[tone];
   return (
-    <Link href={href} className="animate-enter group rounded-2xl border border-line bg-surface p-4 transition-colors hover:border-ink-faint/50" style={stagger(i)}>
+    <Link href={href} className="animate-enter lift group rounded-2xl border-2 border-ink bg-surface p-4 shadow-card" style={stagger(i)}>
       <span className="flex items-center gap-2 text-[13px] leading-tight text-ink-soft">
         <span aria-hidden className={cn("h-2 w-2 shrink-0 rounded-full", t)} />
         {label}
@@ -469,7 +473,7 @@ function GoalForm({ orgId, goalMinor, currency, label }: { orgId: string; goalMi
       <summary className="inline-flex min-h-9 min-w-9 cursor-pointer list-none items-center justify-center gap-1.5 rounded-lg border border-white/15 px-2.5 sm:px-3 text-sm font-medium text-chrome-ink hover:bg-white/10 [&::-webkit-details-marker]:hidden">
         <Icon name="pencil" className="h-3.5 w-3.5" /> <span className="sr-only sm:not-sr-only">{label}</span>
       </summary>
-      <div className="absolute top-full right-0 z-10 mt-2 w-64 rounded-xl border border-line bg-surface p-4 text-ink shadow-raised">
+      <div className="absolute top-full right-0 z-10 mt-2 w-64 rounded-xl border-2 border-ink bg-surface p-4 text-ink shadow-raised">
         <ActionForm action={setMonthlyGoal} className="space-y-3">
           <input type="hidden" name="organizationId" value={orgId} />
           <TextField
@@ -515,5 +519,38 @@ function MonthChange({ months }: { months: MonthTotal[] }) {
       {change >= 0 ? "+" : "−"}
       {Math.abs(change)}% on last month
     </span>
+  );
+}
+
+/** A brand-new business announces itself: its name rises into place on a yellow block. */
+function JustBuilt({ name }: { name: string }) {
+  const words = name.trim().split(/\s+/);
+  return (
+    <section aria-label={`${name} is live`} className="build-card relative mb-6 overflow-hidden rounded-3xl border-2 border-ink bg-signal p-5 shadow-raised sm:p-7">
+      <p className="flex items-center gap-2 font-mono text-[11px] tracking-[0.2em] uppercase">
+        <span className="relative flex h-2 w-2">
+          <span className="animate-ping-soft absolute inline-flex h-full w-full rounded-full bg-ink" />
+          <span className="relative inline-flex h-2 w-2 rounded-full bg-ink" />
+        </span>
+        Live now
+      </p>
+      <p aria-hidden className="mt-3 font-display text-[40px] leading-[0.9] break-words uppercase sm:text-6xl">
+        {words.map((word, i) => (
+          <span key={`${word}-${i}`} className="build-line mr-[0.25em] inline-block overflow-hidden pb-[0.04em] align-bottom">
+            <span className="inline-block" style={{ "--d": 250 + i * 110 } as CSSProperties}>
+              {word}
+            </span>
+          </span>
+        ))}
+        <span className="build-line inline-block overflow-hidden pb-[0.04em] align-bottom">
+          <span className="inline-block" style={{ "--d": 250 + words.length * 110 } as CSSProperties}>
+            is live.
+          </span>
+        </span>
+      </p>
+      <p className="mt-4 max-w-lg text-[15px]">
+        Built. Work through the checklist below to start catching inquiries, or try everything with example data first.
+      </p>
+    </section>
   );
 }

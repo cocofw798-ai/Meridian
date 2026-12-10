@@ -24,7 +24,7 @@ async function OrgSwitcher({ params, variant }: { params: Params; variant: "side
     );
   }
   return (
-    <Link href="/organizations" title="Switch organization" className="flex items-center gap-3 rounded-xl border border-line bg-surface px-3 py-2.5 shadow-card transition-colors hover:border-ink-faint/40">
+    <Link href="/organizations" title="Switch organization" className="flex items-center gap-3 rounded-xl border-2 border-ink bg-surface px-3 py-2.5 shadow-card transition-colors hover:border-ink-faint/40">
       <span className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-ink text-sm font-semibold text-white">
         {organization.name.trim().charAt(0).toUpperCase()}
       </span>
@@ -60,7 +60,7 @@ async function SidebarSearch({ params }: { params: Params }) {
           maxLength={100}
           placeholder="Search"
           aria-label="Search customers, inquiries, quotes and invoices"
-          className="peer block min-h-10 w-full rounded-xl border border-line bg-surface pr-9 pl-9 text-sm text-ink placeholder:text-ink-faint focus:border-brand-500 focus:outline-4 focus:outline-brand-500/15"
+          className="peer block min-h-10 w-full rounded-xl border-2 border-ink bg-surface pr-9 pl-9 text-sm text-ink placeholder:text-ink-faint focus:bg-signal-soft/40 focus:shadow-hard focus:outline-none"
         />
         <kbd className="pointer-events-none absolute top-1/2 right-2.5 -translate-y-1/2 rounded border border-line px-1.5 font-mono text-[11px] text-ink-faint peer-focus:hidden">
           /

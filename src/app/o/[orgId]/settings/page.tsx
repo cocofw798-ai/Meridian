@@ -34,7 +34,7 @@ export default async function SettingsPage({ params }: PageProps<"/o/[orgId]/set
     <>
       <PageHeader title="Settings" />
       <div className="max-w-lg space-y-4">
-        <Link href={`/o/${orgId}/members`} className="lift flex items-center gap-3 rounded-2xl border border-line/80 bg-surface p-4 shadow-card">
+        <Link href={`/o/${orgId}/members`} className="lift flex items-center gap-3 rounded-2xl border-2 border-ink bg-surface p-4 shadow-card">
           <span className="grid h-10 w-10 place-items-center rounded-xl bg-brand-50 text-brand-700"><Icon name="team" /></span>
           <span className="flex-1">
             <span className="block font-medium">Team</span>
@@ -44,7 +44,7 @@ export default async function SettingsPage({ params }: PageProps<"/o/[orgId]/set
         </Link>
 
         {can.viewActivity(role) ? (
-          <Link href={`/o/${orgId}/activity`} className="lift flex items-center gap-3 rounded-2xl border border-line/80 bg-surface p-4 shadow-card">
+          <Link href={`/o/${orgId}/activity`} className="lift flex items-center gap-3 rounded-2xl border-2 border-ink bg-surface p-4 shadow-card">
             <span className="grid h-10 w-10 place-items-center rounded-xl bg-muted text-ink-soft"><Icon name="list" /></span>
             <span className="flex-1">
               <span className="block font-medium">Activity</span>

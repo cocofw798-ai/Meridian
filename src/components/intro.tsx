@@ -35,7 +35,7 @@ export function Intro() {
             cx="32"
             cy="13"
             r="6.5"
-            fill="#10b981"
+            fill="#f5b800"
           />
         </svg>
         <span className="intro-word font-display text-3xl font-medium tracking-tight">

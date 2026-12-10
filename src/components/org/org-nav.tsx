@@ -36,7 +36,7 @@ export function SideNav({ orgId, badges = {} }: { orgId: string; badges?: Record
                 aria-current={active ? "page" : undefined}
                 className={cn(
                   "group flex min-h-10 items-center gap-3 rounded-xl px-3 text-sm font-medium transition-colors",
-                  active ? "bg-surface text-ink shadow-card ring-1 ring-line" : "text-ink-soft hover:bg-muted hover:text-ink",
+                  active ? "bg-surface text-ink shadow-hard-sm ring-2 ring-ink" : "text-ink-soft hover:bg-muted hover:text-ink",
                 )}
               >
                 <Icon name={item.icon} className={cn("h-[18px] w-[18px]", active ? "text-ink" : "text-ink-faint group-hover:text-ink-soft")} />

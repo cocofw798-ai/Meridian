@@ -85,7 +85,7 @@ export default async function QuotePage({ params }: PageProps<"/o/[orgId]/quotes
 
       <header className="mb-5">
         <p className="font-mono text-xs text-ink-faint">{quoteNumber(quote.number)}</p>
-        <h1 className="mt-0.5 text-[26px] leading-tight font-semibold tracking-tight break-words sm:text-3xl">{quote.title}</h1>
+        <h1 className="mt-0.5 text-[26px] leading-tight break-words sm:text-3xl">{quote.title}</h1>
         <div className="mt-2 flex flex-wrap items-center gap-2 text-sm text-ink-soft">
           <Badge tone={meta.tone} dot>{meta.label}</Badge>
           <span>for {quote.customerName}</span>
@@ -105,7 +105,7 @@ export default async function QuotePage({ params }: PageProps<"/o/[orgId]/quotes
       <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_340px]">
         <div className="space-y-4">
           {/* Total */}
-          <section className="animate-enter relative overflow-hidden rounded-2xl bg-chrome p-5 text-white shadow-raised" style={stagger(0)}>
+          <section className="animate-enter relative overflow-hidden rounded-2xl bg-chrome p-5 text-white shadow-signal" style={stagger(0)}>
             <div aria-hidden className="bg-grid absolute inset-0 opacity-60" />
             <div aria-hidden className="animate-drift absolute -top-20 -right-16 h-56 w-56 rounded-full bg-brand-500/25 blur-3xl" />
             <div className="relative">
@@ -165,7 +165,7 @@ export default async function QuotePage({ params }: PageProps<"/o/[orgId]/quotes
           ) : null}
 
           {quote.status === "sent" ? (
-            <section className="animate-enter-scale relative overflow-hidden rounded-2xl hero-panel bg-chrome p-5 text-white shadow-raised">
+            <section className="animate-enter-scale relative overflow-hidden rounded-2xl hero-panel bg-chrome p-5 text-white shadow-signal">
               <div className="relative">
                 <p className="flex items-center gap-2 font-semibold">
                   <span className="relative flex h-2.5 w-2.5">
@@ -193,7 +193,7 @@ export default async function QuotePage({ params }: PageProps<"/o/[orgId]/quotes
           ) : null}
 
           {quote.status === "accepted" ? (
-            <section id="invoice" className="animate-enter-scale relative scroll-mt-20 overflow-hidden rounded-2xl hero-panel bg-chrome p-5 text-white shadow-raised">
+            <section id="invoice" className="animate-enter-scale relative scroll-mt-20 overflow-hidden rounded-2xl hero-panel bg-chrome p-5 text-white shadow-signal">
               <span className="animate-pop relative grid h-12 w-12 place-items-center rounded-full bg-brand-500 text-white shadow-lg">
                 <Icon name="check" className="h-6 w-6" strokeWidth={2.5} />
               </span>

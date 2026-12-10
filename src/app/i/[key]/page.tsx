@@ -23,7 +23,7 @@ async function InvoiceDocument({ params, searchParams }: PageProps<"/i/[key]">) 
 
   if (!inv) {
     return (
-      <div lang={locale} className="mx-auto max-w-md rounded-3xl bg-surface p-8 text-center shadow-raised">
+      <div lang={locale} className="mx-auto max-w-md rounded-3xl bg-surface p-8 text-center shadow-paper">
         <span className="mx-auto grid h-12 w-12 place-items-center rounded-2xl bg-muted text-ink-soft"><Icon name="receipt" /></span>
         <p className="mt-4 text-lg font-semibold">{tr("This invoice isn't available")}</p>
         <p className="mt-1 text-sm text-ink-soft">{tr("The link may be old, or the business is revising it. Please contact them for an up-to-date link.")}</p>

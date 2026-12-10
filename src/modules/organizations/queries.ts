@@ -165,3 +165,36 @@ export async function hasLogo(orgId: string): Promise<boolean> {
   const { data, error } = await supabase.from("organizations").select("id").eq("id", orgId).not("logo", "is", null).maybeSingle();
   return !error && data !== null;
 }
+
+export type OrganizationPulse = {
+  newLeads: number;
+  quotesOut: number;
+  quotesOutMinor: number;
+  unpaid: number;
+  unpaidMinor: number;
+  overdue: number;
+};
+
+const PULSE_ROWS = 1000;
+
+/** A business's vital signs for the businesses page: what's waiting and what's owed. */
+export async function getOrganizationPulse(org: { id: string; timezone: string }): Promise<OrganizationPulse> {
+  const supabase = await createClient();
+  const today = new Date().toLocaleDateString("en-CA", { timeZone: org.timezone });
+  const [leads, quotes, invoices] = await Promise.all([
+    supabase.from("leads").select("id", { count: "exact", head: true }).eq("organization_id", org.id).eq("status", "new"),
+    supabase.from("quotes").select("total_minor").eq("organization_id", org.id).eq("status", "sent").limit(PULSE_ROWS),
+    supabase.from("invoices").select("total_minor, due_date").eq("organization_id", org.id).eq("status", "sent").limit(PULSE_ROWS),
+  ]);
+  if (leads.error || quotes.error || invoices.error) throw new Error("Could not load business summary");
+
+  const sum = (rows: Array<{ total_minor: number | null }>) => rows.reduce((n, r) => n + (r.total_minor ?? 0), 0);
+  return {
+    newLeads: leads.count ?? 0,
+    quotesOut: quotes.data.length,
+    quotesOutMinor: sum(quotes.data),
+    unpaid: invoices.data.length,
+    unpaidMinor: sum(invoices.data),
+    overdue: invoices.data.filter((i) => i.due_date !== null && i.due_date < today).length,
+  };
+}

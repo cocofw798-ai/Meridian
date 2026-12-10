@@ -48,9 +48,10 @@ export function useFormResult() {
 }
 
 const inputClasses =
-  "block w-full min-h-12 rounded-xl border border-line bg-surface px-3.5 text-base text-ink shadow-[inset_0_1px_1px_rgb(16_24_40/0.03)] sm:min-h-11 sm:text-sm " +
-  "placeholder:text-ink-faint focus:border-brand-500 focus:outline-4 focus:outline-brand-500/15 " +
-  "aria-invalid:border-red-400 disabled:bg-muted disabled:text-ink-soft";
+  "block w-full min-h-12 rounded-xl border-2 border-ink bg-surface px-3.5 text-base text-ink sm:min-h-11 sm:text-sm " +
+  "transition-[box-shadow,background-color] duration-150 placeholder:text-ink-faint " +
+  "focus:bg-signal-soft/40 focus:shadow-hard focus:outline-none " +
+  "aria-invalid:border-brick-600 aria-invalid:shadow-[3px_3px_0_0_var(--color-brick-600)] disabled:bg-muted disabled:text-ink-soft";
 
 function FieldShell({
   id,
@@ -67,7 +68,7 @@ function FieldShell({
 }) {
   return (
     <div className="space-y-1.5">
-      <label htmlFor={id} className="block text-[13px] font-medium text-ink">
+      <label htmlFor={id} className="block text-[13px] font-semibold text-ink">
         {label}
       </label>
       {children}
@@ -197,7 +198,7 @@ export function SubmitButton({
 }: {
   children: ReactNode;
   pendingLabel?: string;
-  variant?: "primary" | "secondary" | "ghost" | "danger" | "accent" | "onDark";
+  variant?: "primary" | "secondary" | "ghost" | "danger" | "accent" | "signal" | "onDark";
   size?: "md" | "sm";
   className?: string;
 }) {

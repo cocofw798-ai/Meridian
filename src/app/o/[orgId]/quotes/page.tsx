@@ -46,7 +46,7 @@ export default async function QuotesPage({ params, searchParams }: PageProps<"/o
       />
 
       <div className="mb-5 grid grid-cols-2 gap-3">
-        <div className="animate-enter relative overflow-hidden rounded-2xl bg-chrome p-4 text-white shadow-raised" style={stagger(0)}>
+        <div className="animate-enter relative overflow-hidden rounded-2xl bg-chrome p-4 text-white shadow-signal" style={stagger(0)}>
           <div aria-hidden className="absolute -top-10 -right-8 h-28 w-28 rounded-full bg-amber-400/20 blur-2xl" />
           <p className="relative text-xs font-medium tracking-wide text-chrome-soft uppercase">Waiting on customers</p>
           <p className="relative mt-1.5 text-2xl font-semibold tracking-tight tabular-nums sm:text-3xl">
@@ -54,7 +54,7 @@ export default async function QuotesPage({ params, searchParams }: PageProps<"/o
           </p>
           <p className="relative mt-0.5 text-xs text-chrome-soft">{summary.openCount} sent {summary.openCount === 1 ? "quote" : "quotes"}</p>
         </div>
-        <div className="animate-enter relative overflow-hidden rounded-2xl hero-panel bg-chrome p-4 text-white shadow-raised" style={stagger(1)}>
+        <div className="animate-enter relative overflow-hidden rounded-2xl hero-panel bg-chrome p-4 text-white shadow-signal" style={stagger(1)}>
           <p className="relative text-xs font-medium tracking-wide text-chrome-soft uppercase">Won this month</p>
           <p className="relative mt-1.5 text-2xl font-semibold tracking-tight tabular-nums sm:text-3xl">
             <CountUp value={summary.wonMonthTotalMinor} currency={summary.currencyCode} compact />
@@ -74,7 +74,7 @@ export default async function QuotesPage({ params, searchParams }: PageProps<"/o
                   aria-current={active ? "page" : undefined}
                   className={cn(
                     "inline-flex min-h-9 items-center gap-1.5 rounded-full px-3.5 text-sm font-medium whitespace-nowrap transition",
-                    active ? "bg-chrome text-white" : "bg-surface text-ink-soft shadow-card ring-1 ring-line hover:text-ink",
+                    active ? "bg-chrome text-white" : "bg-surface text-ink-soft shadow-hard-sm ring-2 ring-ink hover:text-ink",
                   )}
                 >
                   {t.label}

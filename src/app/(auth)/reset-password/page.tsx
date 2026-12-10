@@ -9,7 +9,7 @@ export const metadata: Metadata = { title: "Choose a new password" };
 export default function ResetPasswordPage() {
   return (
     <>
-      <h1 className="text-2xl font-semibold tracking-tight">Choose a new password</h1>
+      <h1 className="text-[30px] leading-[0.95] uppercase">Choose a new password</h1>
       <p className="mt-1 mb-5 text-sm text-ink-soft">Use at least 10 characters.</p>
       <ActionForm action={updatePassword}>
         <TextField name="password" label="New password" type="password" autoComplete="new-password" required />

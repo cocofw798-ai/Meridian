@@ -55,7 +55,7 @@ export function DemoGuard({ children }: { children: ReactNode }) {
           key={shown}
           role="status"
           data-demo-allow
-          className="animate-enter-scale fixed inset-x-3 bottom-24 z-50 mx-auto flex max-w-md items-center gap-3 rounded-2xl border border-line bg-surface p-3 pl-4 shadow-raised md:bottom-6"
+          className="animate-enter-scale fixed inset-x-3 bottom-24 z-50 mx-auto flex max-w-md items-center gap-3 rounded-2xl border-2 border-ink bg-surface p-3 pl-4 shadow-raised md:bottom-6"
         >
           <p className="min-w-0 flex-1 text-sm">
             <span className="font-semibold">This is a demo.</span>{" "}

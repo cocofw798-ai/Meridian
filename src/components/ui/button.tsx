@@ -2,23 +2,35 @@ import Link from "next/link";
 import type { ComponentProps } from "react";
 import { cn } from "@/lib/cn";
 
-type Variant = "primary" | "secondary" | "ghost" | "danger" | "accent" | "onDark";
+type Variant = "primary" | "secondary" | "ghost" | "danger" | "accent" | "signal" | "onDark";
 type Size = "md" | "sm";
 
+// Outlined blocks with a hard shadow: they step up under the pointer and
+// press flat when tapped. Motion is transform and shadow only.
 const base =
-  "inline-flex items-center justify-center gap-2 rounded-xl font-medium transition " +
-  "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500 " +
-  "active:scale-[.98] disabled:cursor-not-allowed disabled:opacity-60 select-none whitespace-nowrap";
+  "inline-flex items-center justify-center gap-2 rounded-xl font-semibold select-none whitespace-nowrap " +
+  "transition-[transform,box-shadow,background-color,color] duration-150 ease-[cubic-bezier(.2,.8,.2,1)] " +
+  "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink " +
+  "disabled:cursor-not-allowed disabled:opacity-60";
+
+const block =
+  "border-2 border-ink shadow-hard hover:-translate-x-px hover:-translate-y-px hover:shadow-[4px_4px_0_0_var(--color-ink)] " +
+  "active:translate-x-[3px] active:translate-y-[3px] active:shadow-none " +
+  "disabled:translate-x-0 disabled:translate-y-0 disabled:shadow-hard";
 
 const variants: Record<Variant, string> = {
-  primary: "bg-primary text-primary-ink shadow-sm hover:bg-primary-hover",
-  secondary: "border border-line bg-surface text-ink shadow-card hover:bg-muted",
-  ghost: "text-ink-soft hover:bg-muted hover:text-ink",
-  danger: "border border-red-200 bg-surface text-red-700 hover:bg-red-50",
-  /** Moss-green call to action. */
-  accent: "bg-brand-600 text-white shadow-sm hover:bg-brand-700",
-  /** Quiet outlined button for dark backgrounds. */
-  onDark: "border border-white/20 text-white hover:bg-white/10",
+  primary: `${block} bg-primary text-primary-ink`,
+  secondary: `${block} bg-surface text-ink hover:bg-signal-soft`,
+  ghost: "text-ink-soft hover:bg-ink/5 hover:text-ink active:bg-ink/10",
+  danger: `${block} bg-surface text-brick-700 hover:bg-brick-50`,
+  /** Green: money coming in ("Mark paid"). */
+  accent: `${block} bg-brand-500 text-ink`,
+  /** Signal yellow: the one big call to action on a screen. */
+  signal: `${block} bg-signal text-ink`,
+  /** Outlined button for dark backgrounds. */
+  onDark:
+    "border-2 border-white text-white shadow-[3px_3px_0_0_var(--color-signal)] hover:-translate-x-px hover:-translate-y-px " +
+    "hover:shadow-[4px_4px_0_0_var(--color-signal)] active:translate-x-[3px] active:translate-y-[3px] active:shadow-none",
 };
 
 // Minimum 44px tall on touch screens for comfortable tapping.

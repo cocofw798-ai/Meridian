@@ -6,7 +6,7 @@ export const metadata: Metadata = { title: "Check your email" };
 export default function CheckEmailPage() {
   return (
     <>
-      <h1 className="text-2xl font-semibold tracking-tight">Check your email</h1>
+      <h1 className="text-[30px] leading-[0.95] uppercase">Check your email</h1>
       <p className="mt-2 text-sm text-ink-soft">
         If this address can be registered, we&apos;ve sent a confirmation link to it. Open the link on this device to
         finish creating your account.

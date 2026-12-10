@@ -41,7 +41,7 @@ export default async function LeadPage({ params }: PageProps<"/o/[orgId]/leads/[
       <div className="mb-5 flex items-start gap-4">
         <Avatar name={lead.name} size="lg" />
         <div className="min-w-0 flex-1">
-          <h1 className="text-[26px] leading-tight font-semibold tracking-tight break-words sm:text-3xl">{lead.name}</h1>
+          <h1 className="text-[26px] leading-tight break-words sm:text-3xl">{lead.name}</h1>
           <div className="mt-1.5 flex flex-wrap items-center gap-2 text-sm text-ink-soft">
             <Badge tone={meta.tone} dot>{meta.label}</Badge>
             {lead.company ? <span className="inline-flex items-center gap-1"><Icon name="building" className="h-4 w-4" />{lead.company}</span> : null}

@@ -11,6 +11,9 @@ import { getBusinessDetails, getMonthlyGoal, getOrganizationContext, getPaymentS
 import { getQuoteSummary, listQuotes, wonByMonth } from "@/modules/quotes/queries";
 import { hasSampleData } from "@/modules/sample-data/queries";
 
+/** How long a new business shows its "it's live" moment. */
+const JUST_BUILT_MS = 15 * 60_000;
+
 export default async function HomePage({ params }: PageProps<"/o/[orgId]">) {
   const { orgId } = await params;
   const { organization, role, userId } = await getOrganizationContext(orgId);
@@ -66,6 +69,7 @@ export default async function HomePage({ params }: PageProps<"/o/[orgId]">) {
       data={{
         orgId,
         firstName: me?.displayName?.split(" ")[0] ?? null,
+        justBuilt: now.getTime() - Date.parse(organization.createdAt) < JUST_BUILT_MS ? organization.name : null,
         dayPart: dayPartFor(hour),
         today: now.toLocaleDateString("en", { weekday: "long", day: "numeric", month: "long", timeZone: tz }),
         timeZone: tz,

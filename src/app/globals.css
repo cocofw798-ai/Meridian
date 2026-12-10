@@ -1,11 +1,13 @@
 @import "tailwindcss";
 
 /*
- * Meridian design tokens.
- * Quiet neutrals, near-black ink and buttons, emerald green for money and
- * progress. Amber means waiting, orange new, red late. Status names used in
- * the code (saffron, clay, plum, brick) point at those colours. Text and
- * background pairs meet WCAG AA.
+ * Meridian design tokens: workshop brutalism.
+ * Paper ground, black ink, 2px black outlines and hard offset shadows, a
+ * wide heavy display face, and one loud colour: signal yellow, the colour
+ * of site signage. Emerald still means money and progress; amber waiting,
+ * orange new, red late, blue in contact. Status names used in the code
+ * (saffron, clay, plum, brick) point at those colours. Text and background
+ * pairs meet WCAG AA.
  */
 @theme {
   --color-brand-50: #ecfdf5;
@@ -41,16 +43,16 @@
   --color-clay-800: #9a3412;
   --color-clay-900: #7c2d12;
 
-  --color-plum-50: #f5f3ff;
-  --color-plum-100: #ede9fe;
-  --color-plum-200: #ddd6fe;
-  --color-plum-300: #c4b5fd;
-  --color-plum-400: #a78bfa;
-  --color-plum-500: #8b5cf6;
-  --color-plum-600: #7c3aed;
-  --color-plum-700: #6d28d9;
-  --color-plum-800: #5b21b6;
-  --color-plum-900: #4c1d95;
+  --color-plum-50: #eff4ff;
+  --color-plum-100: #dbe6fe;
+  --color-plum-200: #bfd3fe;
+  --color-plum-300: #93b4fd;
+  --color-plum-400: #608bfa;
+  --color-plum-500: #3b66f6;
+  --color-plum-600: #2547eb;
+  --color-plum-700: #1d35d8;
+  --color-plum-800: #1e2daf;
+  --color-plum-900: #1e2b8a;
 
   --color-brick-50: #fef2f2;
   --color-brick-100: #fee2e2;
@@ -63,13 +65,18 @@
   --color-brick-800: #991b1b;
   --color-brick-900: #7f1d1d;
 
-  --color-primary: #111111;
+  /* The one loud colour. Black text on it, never white. */
+  --color-signal: #ffd23f;
+  --color-signal-soft: #fff1b8;
+  --color-signal-deep: #f5b800;
+
+  --color-primary: #0c0c0c;
   --color-primary-ink: #ffffff;
-  --color-primary-hover: #2a2a2a;
+  --color-primary-hover: #262626;
 
   /* Dark panels used sparingly for emphasis. */
-  --color-chrome: #111111;
-  --color-chrome-2: #1c1c1c;
+  --color-chrome: #0c0c0c;
+  --color-chrome-2: #1a1a1a;
   --color-chrome-line: #2b2b2b;
   --color-chrome-ink: #fafafa;
   --color-chrome-soft: #a3a3a3;
@@ -77,27 +84,38 @@
   --color-chrome-good: #6ee7b7;
   --color-chrome-bad: #fdba74;
 
-  --color-canvas: #f7f7f6;
+  --color-canvas: #f3f1ea;
   --color-surface: #ffffff;
-  --color-muted: #f2f2f0;
-  --color-line: #e7e7e4;
-  --color-ink: #111111;
-  --color-ink-soft: #5c5c58;
-  --color-ink-faint: #8f8f8a;
+  --color-muted: #eeebe2;
+  --color-line: #e2ded3;
+  --color-ink: #0c0c0c;
+  --color-ink-soft: #55534d;
+  --color-ink-faint: #85827a;
 
-  --radius-xl: 0.625rem;
-  --radius-2xl: 0.875rem;
-  --radius-3xl: 1.25rem;
+  /* Sharp corners: the outline and the shadow do the work. */
+  --radius-md: 0.1875rem;
+  --radius-lg: 0.25rem;
+  --radius-xl: 0.25rem;
+  --radius-2xl: 0.375rem;
+  --radius-3xl: 0.5rem;
 
-  --shadow-card: 0 1px 2px rgb(17 17 17 / 0.04);
-  --shadow-raised: 0 16px 40px -16px rgb(17 17 17 / 0.22), 0 0 0 1px rgb(17 17 17 / 0.05);
+  /* Hard offset shadows, no blur. */
+  --shadow-card: 4px 4px 0 0 var(--color-ink);
+  --shadow-raised: 6px 6px 0 0 var(--color-ink);
+  --shadow-hard-sm: 2px 2px 0 0 var(--color-ink);
+  --shadow-hard: 3px 3px 0 0 var(--color-ink);
+  --shadow-hard-lg: 8px 8px 0 0 var(--color-ink);
+  /* Black panels cast a yellow shadow. */
+  --shadow-signal: 6px 6px 0 0 var(--color-signal);
+  /* Soft paper shadow for the documents customers receive. */
+  --shadow-paper: 0 16px 40px -16px rgb(17 17 17 / 0.22), 0 0 0 1px rgb(17 17 17 / 0.05);
 
   --font-mono: var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
 }
 
 @theme inline {
   --font-sans: var(--font-geist), ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  --font-display: var(--font-geist), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-archivo), ui-sans-serif, system-ui, sans-serif;
 }
 
 /* Scroll reveal: hidden only once scripts run, so content never gets lost. */
@@ -111,9 +129,12 @@
   .js .reveal { opacity: 1; transform: none; }
 }
 
-/* The one dark panel on a page: a faint green light in its corner. */
+/* The one dark panel on a page: a fine grid, like squared paper in reverse. */
 .hero-panel {
-  background-image: radial-gradient(90% 140% at 100% 0%, rgb(16 185 129 / 0.16), transparent 55%);
+  background-image:
+    linear-gradient(rgb(255 255 255 / 0.05) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(255 255 255 / 0.05) 1px, transparent 1px);
+  background-size: 22px 22px;
 }
 
 /* Opening screen ("by coco"): the mark draws itself, then it all fades. */
@@ -149,14 +170,23 @@ body {
 @layer base {
   h1, .font-display {
     font-family: var(--font-display);
-    font-weight: 600;
-    letter-spacing: -0.035em;
+    font-weight: 800;
+    font-stretch: 112%;
+    letter-spacing: -0.025em;
   }
   h2 {
     letter-spacing: -0.015em;
   }
   ::selection {
-    background: var(--color-brand-100);
+    background: var(--color-signal);
+    color: var(--color-ink);
+  }
+  /* Documents customers receive carry the business's brand, not ours. */
+  .doc h1, .doc .font-display {
+    font-family: var(--font-sans);
+    font-weight: 600;
+    font-stretch: 100%;
+    letter-spacing: -0.035em;
   }
 }
 
@@ -243,13 +273,14 @@ body {
   animation: shimmer 1.6s linear infinite;
 }
 
-/* Interactive surfaces lift slightly under the pointer. */
+/* Interactive surfaces step up and toward you under the pointer, and press flat. */
 .lift {
-  transition: transform 0.2s cubic-bezier(0.2, 0.7, 0.2, 1), box-shadow 0.2s, border-color 0.2s;
+  transition: transform 0.16s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.16s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 @media (hover: hover) {
-  .lift:hover { transform: translateY(-2px); box-shadow: var(--shadow-raised); }
+  .lift:hover { transform: translate(-2px, -2px); box-shadow: var(--shadow-raised); }
 }
+.lift:active { transform: translate(2px, 2px); box-shadow: var(--shadow-hard-sm); }
 
 .text-gradient {
   background: linear-gradient(100deg, var(--color-saffron-200) 0%, var(--color-saffron-300) 100%);
@@ -265,6 +296,52 @@ body {
 }
 
 .animate-ring { animation: ring-fill 1.6s 0.2s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+
+/* -------------------------------------------------------------------------
+ * Sign-in screens assemble themselves: guide lines draw, the headline rises
+ * out of its rules, the card lands and casts its shadow, then each field
+ * slots in. Transform, translate and opacity only. Fill mode is backwards
+ * so hover and press effects work once a piece has arrived. With reduced
+ * motion everything is simply there.
+ * ---------------------------------------------------------------------- */
+@keyframes build-x { from { transform: scaleX(0); } }
+@keyframes build-y { from { transform: scaleY(0); } }
+@keyframes build-rise { from { transform: translateY(105%); } }
+@keyframes build-land { from { opacity: 0; transform: translateY(32px); } }
+@keyframes build-cast {
+  from { opacity: 0; translate: 0 0; }
+  30% { opacity: 1; translate: 0 0; }
+}
+@keyframes build-slot { from { opacity: 0; transform: translateY(12px); } }
+@keyframes build-fade { from { opacity: 0.2; } }
+/* Times the whole build; when it ends the card is marked data-built. */
+@keyframes build-clock { from, to { --build-clock: 1; } }
+
+.build-guide-x { transform-origin: left; animation: build-x 0.8s cubic-bezier(0.65, 0, 0.35, 1) backwards; }
+.build-guide-y { transform-origin: top; animation: build-y 0.8s 0.1s cubic-bezier(0.65, 0, 0.35, 1) backwards; }
+.build-line > span { animation: build-rise 0.8s cubic-bezier(0.22, 1, 0.36, 1) backwards; animation-delay: calc(var(--d, 0) * 1ms); }
+.build-bar { transform-origin: left; animation: build-x 0.55s 0.62s cubic-bezier(0.22, 1, 0.36, 1) backwards; }
+.build-step { animation: build-fade 0.4s cubic-bezier(0.2, 0.8, 0.2, 1) backwards; animation-delay: calc(var(--d, 0) * 1ms); }
+.build-card {
+  animation: build-land 0.65s 0.4s cubic-bezier(0.22, 1, 0.36, 1) backwards, build-clock 2.4s linear;
+}
+.build-shadow { animation: build-cast 0.5s 0.8s cubic-bezier(0.22, 1, 0.36, 1) backwards; }
+/* On first load the fields wait for the card to land; once it is built,
+ * fields on the next screen (sign in to register, say) slot in at once. */
+.build-card:not([data-built]) { --build-base: 820ms; }
+.assemble > :not(form),
+.assemble form > :not([type="hidden"]) {
+  animation: build-slot 0.5s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  animation-delay: calc(var(--build-base, 0ms) + var(--n, 0) * 70ms);
+}
+.assemble > :nth-child(2) { --n: 1; }
+.assemble > :nth-child(3) { --n: 2; }
+.assemble > :nth-child(n + 4) { --n: 7; }
+.assemble form > :nth-child(1 of :not([type="hidden"])) { --n: 2; }
+.assemble form > :nth-child(2 of :not([type="hidden"])) { --n: 3; }
+.assemble form > :nth-child(3 of :not([type="hidden"])) { --n: 4; }
+.assemble form > :nth-child(4 of :not([type="hidden"])) { --n: 5; }
+.assemble form > :nth-child(n + 5 of :not([type="hidden"])) { --n: 6; }
 
 @media (prefers-reduced-motion: reduce) {
   *, ::before, ::after {

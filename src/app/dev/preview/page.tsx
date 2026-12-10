@@ -11,7 +11,8 @@ async function Preview({ searchParams }: { searchParams: PageProps<"/dev/preview
   await connection();
   const sp = await searchParams;
   const part = (["morning", "afternoon", "evening"].includes(String(sp.part)) ? sp.part : "morning") as DayPart;
-  return <HubView data={data(part, sp.state === "empty")} />;
+  const d = data(part, sp.state === "empty" || sp.state === "new");
+  return <HubView data={sp.state === "new" ? { ...d, justBuilt: "Koster Tiling" } : d} />;
 }
 
 export default function PreviewPage(props: PageProps<"/dev/preview">) {

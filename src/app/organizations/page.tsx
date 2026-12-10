@@ -1,60 +1,74 @@
 import type { Metadata } from "next";
+import type { CSSProperties } from "react";
 import Link from "next/link";
+import { redirect } from "next/navigation";
+import { connection } from "next/server";
 import { Suspense } from "react";
 import { TopBar } from "@/components/top-bar";
 import { Icon } from "@/components/icons";
-import { Badge } from "@/components/ui/badge";
-import { ButtonLink } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
-import { EmptyState } from "@/components/ui/empty-state";
-import { PageHeader } from "@/components/ui/page-header";
+import { BusinessTile, FirstBusiness, plural } from "@/components/org/business-tile";
 import { PageSkeleton } from "@/components/ui/skeleton";
-import { ROLE_LABELS } from "@/lib/permissions";
-import { listMyOrganizations } from "@/modules/organizations/queries";
+import { getMyDisplayName } from "@/modules/auth/queries";
+import { getOrganizationPulse, listMyOrganizations } from "@/modules/organizations/queries";
 
-export const metadata: Metadata = { title: "Your organizations" };
+export const metadata: Metadata = { title: "Your businesses" };
 
-async function OrganizationList() {
-  const orgs = await listMyOrganizations();
+function firstNameOf(name: string | null) {
+  return name?.split(/\s+/)[0] ?? null;
+}
 
-  if (orgs.length === 0) {
-    return (
-      <Card>
-        <EmptyState
-          icon="building"
-          title="You're not part of an organization yet"
-          description="Create one for your business. If a colleague invited you, open the invitation link they sent."
-          action={<ButtonLink href="/organizations/new">Create organization</ButtonLink>}
-        />
-      </Card>
-    );
-  }
+async function Businesses() {
+  await connection();
+  const [orgs, name] = await Promise.all([listMyOrganizations(), getMyDisplayName()]);
+  if (!name) redirect("/welcome?next=/organizations");
+  const firstName = firstNameOf(name);
+
+  if (orgs.length === 0) return <FirstBusiness firstName={firstName} />;
+
+  const pulses = await Promise.all(orgs.map((org) => getOrganizationPulse(org)));
+  const today = new Intl.DateTimeFormat("en-GB", { weekday: "long", day: "numeric", month: "long", timeZone: orgs[0].timezone }).format(new Date());
+  const newLeads = pulses.reduce((n, p) => n + p.newLeads, 0);
+  const overdue = pulses.reduce((n, p) => n + p.overdue, 0);
+
+  const summary = [
+    newLeads ? plural(newLeads, "new inquiry", "new inquiries") : null,
+    overdue ? plural(overdue, "overdue invoice", "overdue invoices") : null,
+  ].filter(Boolean);
 
   return (
-    <Card>
-      <ul className="divide-y divide-line/70">
-        {orgs.map((org) => (
-          <li key={org.id}>
-            <Link
-              href={`/o/${org.id}`}
-              className="flex min-h-16 items-center gap-3 px-4 py-3.5 hover:bg-muted/60 sm:px-5"
-            >
-              <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-chrome font-bold text-brand-400">
-                {org.name.trim().charAt(0).toUpperCase()}
-              </span>
-              <span className="min-w-0 flex-1">
-                <span className="block truncate font-medium">{org.name}</span>
-                <span className="block text-sm text-ink-soft">
-                  {org.currencyCode} · {org.timezone.replaceAll("_", " ")}
-                </span>
-              </span>
-              <Badge tone={org.role === "owner" ? "brand" : "neutral"}>{ROLE_LABELS[org.role]}</Badge>
-              <Icon name="chevronRight" className="h-4 w-4 text-ink-faint" />
-            </Link>
+    <>
+      <header className="animate-enter">
+        <p className="font-mono text-xs tracking-[0.2em] text-ink-soft uppercase">{today}</p>
+        <h1 className="mt-2 text-[40px] leading-[0.92] uppercase sm:text-6xl">
+          {firstName ? `Hey ${firstName}.` : "Your businesses."}
+        </h1>
+        <p className="mt-3 max-w-xl text-[15px] text-ink-soft">
+          {summary.length
+            ? `${summary.join(" and ")} across ${plural(orgs.length, "business", "businesses")}.`
+            : `All quiet across ${plural(orgs.length, "business", "businesses")}. A good moment to send a quote.`}
+        </p>
+      </header>
+
+      <ul className="mt-8 grid gap-5 sm:grid-cols-2">
+        {orgs.map((org, i) => (
+          <li key={org.id} className="animate-enter" style={{ "--i": i + 1 } as CSSProperties}>
+            <BusinessTile org={org} pulse={pulses[i]} />
           </li>
         ))}
+        <li className="animate-enter" style={{ "--i": orgs.length + 1 } as CSSProperties}>
+          <Link
+            href="/organizations/new"
+            className="lift group flex h-full min-h-56 flex-col items-center justify-center gap-3 rounded-3xl border-2 border-dashed border-ink p-6 text-center hover:border-solid hover:bg-surface"
+          >
+            <span className="grid h-14 w-14 place-items-center rounded-xl border-2 border-ink bg-signal shadow-hard transition-transform group-hover:rotate-90">
+              <Icon name="plus" className="h-6 w-6" />
+            </span>
+            <span className="font-display text-xl uppercase">Build another business</span>
+            <span className="max-w-60 text-sm text-ink-soft">A second trade, a new shop: each gets its own quotes, invoices and team.</span>
+          </Link>
+        </li>
       </ul>
-    </Card>
+    </>
   );
 }
 
@@ -62,17 +76,9 @@ export default function OrganizationsPage() {
   return (
     <>
       <TopBar />
-      <main className="mx-auto max-w-2xl px-4 py-8 md:py-12">
-        <PageHeader
-          title="Your organizations"
-          action={
-            <ButtonLink href="/organizations/new" variant="secondary">
-              New organization
-            </ButtonLink>
-          }
-        />
+      <main className="mx-auto max-w-5xl px-4 py-8 md:py-12">
         <Suspense fallback={<PageSkeleton />}>
-          <OrganizationList />
+          <Businesses />
         </Suspense>
       </main>
     </>
