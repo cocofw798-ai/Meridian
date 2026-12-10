@@ -118,7 +118,7 @@ export function HubView({ data: d }: { data: HubData }) {
       </header>
 
       {/* This month, against the goal */}
-      <section className="hero-panel animate-enter relative mt-5 overflow-hidden rounded-2xl bg-chrome p-5 text-chrome-ink shadow-signal sm:p-6" style={stagger(1)}>
+      <section className="hero-panel animate-enter relative mt-5 overflow-hidden rounded-2xl bg-chrome p-5 text-chrome-ink shadow-glow sm:p-6" style={stagger(1)}>
         <div className="flex items-start justify-between gap-4">
           <div className="min-w-0">
             <p className="text-xs font-medium tracking-[0.12em] text-chrome-soft uppercase">Won this month</p>
@@ -143,11 +143,11 @@ export function HubView({ data: d }: { data: HubData }) {
               <Link
                 href={a.href}
                 className={cn(
-                  "lift flex h-full min-h-16 flex-col items-center justify-center gap-1.5 rounded-xl border-2 border-ink px-1 py-2 text-center text-[11px] leading-tight font-semibold shadow-card sm:min-h-11 sm:flex-row sm:gap-2 sm:px-3.5 sm:py-0 sm:text-sm sm:whitespace-nowrap",
-                  i === 0 ? "bg-signal text-ink" : "bg-surface text-ink",
+                  "lift flex h-full min-h-16 flex-col items-center justify-center gap-1.5 rounded-xl border border-line px-1 py-2 text-center text-[11px] leading-tight font-semibold shadow-card sm:min-h-11 sm:flex-row sm:gap-2 sm:px-3.5 sm:py-0 sm:text-sm sm:whitespace-nowrap",
+                  i === 0 ? "border-transparent bg-ink text-white" : "bg-surface text-ink",
                 )}
               >
-                <Icon name={a.icon} className={cn("h-4 w-4", i === 0 ? "text-ink" : "text-ink-soft")} />
+                <Icon name={a.icon} className={cn("h-4 w-4", i === 0 ? "text-signal" : "text-ink-soft")} />
                 {a.label}
               </Link>
             </li>
@@ -355,7 +355,7 @@ export function HubView({ data: d }: { data: HubData }) {
               { href: `/o/${d.orgId}/customers`, label: "Customers", value: d.contactCount, icon: "customers" as IconName },
               { href: `/o/${d.orgId}/members`, label: "Team", value: d.memberCount, icon: "team" as IconName },
             ].map((s, i) => (
-              <Link key={s.label} href={s.href} className="animate-enter lift group rounded-2xl border-2 border-ink bg-surface p-4 shadow-card" style={stagger(i + 5)}>
+              <Link key={s.label} href={s.href} className="animate-enter lift group rounded-2xl border border-line bg-surface p-4 shadow-card" style={stagger(i + 5)}>
                 <span className="flex items-center justify-between text-sm text-ink-soft">
                   {s.label}
                   <Icon name={s.icon} className="h-[18px] w-[18px] text-ink-faint group-hover:text-brand-600" />
@@ -451,7 +451,7 @@ function MoneyTile({
 }) {
   const t = TILE_TONES[tone];
   return (
-    <Link href={href} className="animate-enter lift group rounded-2xl border-2 border-ink bg-surface p-4 shadow-card" style={stagger(i)}>
+    <Link href={href} className="animate-enter lift group rounded-2xl border border-line bg-surface p-4 shadow-card" style={stagger(i)}>
       <span className="flex items-center gap-2 text-[13px] leading-tight text-ink-soft">
         <span aria-hidden className={cn("h-2 w-2 shrink-0 rounded-full", t)} />
         {label}
@@ -473,7 +473,7 @@ function GoalForm({ orgId, goalMinor, currency, label }: { orgId: string; goalMi
       <summary className="inline-flex min-h-9 min-w-9 cursor-pointer list-none items-center justify-center gap-1.5 rounded-lg border border-white/15 px-2.5 sm:px-3 text-sm font-medium text-chrome-ink hover:bg-white/10 [&::-webkit-details-marker]:hidden">
         <Icon name="pencil" className="h-3.5 w-3.5" /> <span className="sr-only sm:not-sr-only">{label}</span>
       </summary>
-      <div className="absolute top-full right-0 z-10 mt-2 w-64 rounded-xl border-2 border-ink bg-surface p-4 text-ink shadow-raised">
+      <div className="absolute top-full right-0 z-10 mt-2 w-64 rounded-xl border border-line bg-surface p-4 text-ink shadow-raised">
         <ActionForm action={setMonthlyGoal} className="space-y-3">
           <input type="hidden" name="organizationId" value={orgId} />
           <TextField
@@ -522,33 +522,29 @@ function MonthChange({ months }: { months: MonthTotal[] }) {
   );
 }
 
-/** A brand-new business announces itself: its name rises into place on a yellow block. */
+/** A brand-new business announces itself: its name comes into focus, word by word, on a glowing panel. */
 function JustBuilt({ name }: { name: string }) {
-  const words = name.trim().split(/\s+/);
+  const words = [...name.trim().split(/\s+/), "is", "live."];
+  const own = words.length - 2;
   return (
-    <section aria-label={`${name} is live`} className="build-card relative mb-6 overflow-hidden rounded-3xl border-2 border-ink bg-signal p-5 shadow-raised sm:p-7">
-      <p className="flex items-center gap-2 font-mono text-[11px] tracking-[0.2em] uppercase">
+    <section aria-label={`${name} is live`} className="build-card hero-panel relative mb-6 overflow-hidden rounded-3xl bg-chrome p-5 text-chrome-ink shadow-glow sm:p-7">
+      <div aria-hidden className="grid-lines absolute inset-0" />
+      <div aria-hidden className="aurora -right-24 -bottom-40 h-72 w-[520px] opacity-60" />
+      <p className="relative flex items-center gap-2 text-xs font-medium text-chrome-soft">
         <span className="relative flex h-2 w-2">
-          <span className="animate-ping-soft absolute inline-flex h-full w-full rounded-full bg-ink" />
-          <span className="relative inline-flex h-2 w-2 rounded-full bg-ink" />
+          <span className="animate-ping-soft absolute inline-flex h-full w-full rounded-full bg-signal" />
+          <span className="relative inline-flex h-2 w-2 rounded-full bg-signal" />
         </span>
         Live now
       </p>
-      <p aria-hidden className="mt-3 font-display text-[40px] leading-[0.9] break-words uppercase sm:text-6xl">
+      <p aria-hidden className="relative mt-3 font-display text-[40px] leading-[1.04] break-words sm:text-6xl">
         {words.map((word, i) => (
-          <span key={`${word}-${i}`} className="build-line mr-[0.25em] inline-block overflow-hidden pb-[0.04em] align-bottom">
-            <span className="inline-block" style={{ "--d": 250 + i * 110 } as CSSProperties}>
-              {word}
-            </span>
+          <span key={`${word}-${i}`} className={cn("build-word mr-[0.22em] pb-[0.08em]", i >= own && "text-glow")} style={{ "--d": 300 + i * 110 } as CSSProperties}>
+            {word}
           </span>
         ))}
-        <span className="build-line inline-block overflow-hidden pb-[0.04em] align-bottom">
-          <span className="inline-block" style={{ "--d": 250 + words.length * 110 } as CSSProperties}>
-            is live.
-          </span>
-        </span>
       </p>
-      <p className="mt-4 max-w-lg text-[15px]">
+      <p className="relative mt-4 max-w-lg text-[15px] text-chrome-soft">
         Built. Work through the checklist below to start catching inquiries, or try everything with example data first.
       </p>
     </section>

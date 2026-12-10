@@ -76,7 +76,7 @@ export default async function InvoicePage({ params }: PageProps<"/o/[orgId]/invo
 
       <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_340px]">
         <div className="space-y-4">
-          <section className="animate-enter relative overflow-hidden rounded-2xl bg-chrome p-5 text-white shadow-signal" style={stagger(0)}>
+          <section className="animate-enter relative overflow-hidden rounded-2xl bg-chrome p-5 text-white shadow-glow" style={stagger(0)}>
             <div aria-hidden className="bg-grid absolute inset-0 opacity-60" />
             <div aria-hidden className={`animate-drift absolute -top-20 -right-16 h-56 w-56 rounded-full blur-3xl ${status === "overdue" ? "bg-red-500/25" : "bg-brand-500/25"}`} />
             <div className="relative">
@@ -149,7 +149,7 @@ export default async function InvoicePage({ params }: PageProps<"/o/[orgId]/invo
           ) : null}
 
           {invoice.status === "sent" ? (
-            <section className="animate-enter-scale relative overflow-hidden rounded-2xl bg-chrome p-5 text-white shadow-signal">
+            <section className="animate-enter-scale relative overflow-hidden rounded-2xl bg-chrome p-5 text-white shadow-glow">
               <div aria-hidden className="absolute -bottom-16 -left-10 h-40 w-40 rounded-full bg-amber-400/20 blur-3xl" />
               <div className="relative">
                 <p className="flex items-center gap-2 font-semibold">
@@ -185,7 +185,7 @@ export default async function InvoicePage({ params }: PageProps<"/o/[orgId]/invo
           ) : null}
 
           {invoice.status === "paid" ? (
-            <section className="animate-enter-scale relative overflow-hidden rounded-2xl hero-panel bg-chrome p-5 text-white shadow-signal">
+            <section className="animate-enter-scale relative overflow-hidden rounded-2xl hero-panel bg-chrome p-5 text-white shadow-glow">
               <span className="animate-pop relative grid h-12 w-12 place-items-center rounded-full bg-brand-500 text-white shadow-lg">
                 <Icon name="check" className="h-6 w-6" strokeWidth={2.5} />
               </span>

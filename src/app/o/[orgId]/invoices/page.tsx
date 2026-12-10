@@ -43,7 +43,7 @@ export default async function InvoicesPage({ params, searchParams }: PageProps<"
       />
 
       <div className="mb-5 grid grid-cols-2 gap-3">
-        <div className="animate-enter relative overflow-hidden rounded-2xl hero-panel bg-chrome p-4 text-white shadow-signal" style={stagger(0)}>
+        <div className="animate-enter relative overflow-hidden rounded-2xl hero-panel bg-chrome p-4 text-white shadow-glow" style={stagger(0)}>
           <p className="relative text-xs font-medium tracking-wide text-chrome-soft uppercase">To be paid</p>
           <p className="relative mt-1.5 text-2xl font-semibold tracking-tight tabular-nums sm:text-3xl">
             <CountUp value={summary.unpaidTotalMinor} currency={cur} compact />
@@ -52,7 +52,7 @@ export default async function InvoicesPage({ params, searchParams }: PageProps<"
             {summary.overdueCount ? `${summary.overdueCount} overdue` : `${summary.unpaidCount} unpaid`}
           </p>
         </div>
-        <div className="animate-enter relative overflow-hidden rounded-2xl hero-panel bg-chrome p-4 text-white shadow-signal" style={stagger(1)}>
+        <div className="animate-enter relative overflow-hidden rounded-2xl hero-panel bg-chrome p-4 text-white shadow-glow" style={stagger(1)}>
           <p className="relative text-xs font-medium tracking-wide text-chrome-soft uppercase">Paid this month</p>
           <p className="relative mt-1.5 text-2xl font-semibold tracking-tight tabular-nums sm:text-3xl">
             <CountUp value={summary.paidMonthTotalMinor} currency={cur} compact />
@@ -72,7 +72,7 @@ export default async function InvoicesPage({ params, searchParams }: PageProps<"
                   aria-current={active ? "page" : undefined}
                   className={cn(
                     "inline-flex min-h-9 items-center rounded-full px-3.5 text-sm font-medium whitespace-nowrap transition",
-                    active ? "bg-chrome text-white" : "bg-surface text-ink-soft shadow-hard-sm ring-2 ring-ink hover:text-ink",
+                    active ? "bg-chrome text-white" : "bg-surface text-ink-soft shadow-soft-sm ring-1 ring-line hover:text-ink",
                   )}
                 >
                   {t.label}

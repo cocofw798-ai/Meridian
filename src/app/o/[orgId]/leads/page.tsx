@@ -64,7 +64,7 @@ export default async function LeadsPage({ params, searchParams }: PageProps<"/o/
                     aria-current={active ? "page" : undefined}
                     className={cn(
                       "inline-flex min-h-9 items-center gap-1.5 rounded-full px-3.5 text-sm font-medium whitespace-nowrap transition",
-                      active ? "bg-chrome text-white" : "bg-surface text-ink-soft shadow-hard-sm ring-2 ring-ink hover:text-ink",
+                      active ? "bg-chrome text-white" : "bg-surface text-ink-soft shadow-soft-sm ring-1 ring-line hover:text-ink",
                     )}
                   >
                     {t.label}

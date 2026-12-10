@@ -35,7 +35,7 @@ export default async function SearchPage({
           maxLength={100}
           placeholder="Name, phone, email, Q-0041…"
           aria-label="Search customers, inquiries, quotes and invoices"
-          className="block min-h-14 w-full rounded-2xl border-2 border-ink bg-surface pr-4 pl-12 text-base text-ink placeholder:text-ink-faint focus:bg-signal-soft/40 focus:shadow-hard focus:outline-none"
+          className="block min-h-14 w-full rounded-2xl border border-line bg-surface pr-4 pl-12 text-base text-ink placeholder:text-ink-faint transition-[border-color,box-shadow] focus:border-brand-500 focus:shadow-[0_0_0_4px_rgb(16_185_129/0.15)] focus:outline-none"
         />
       </form>
 

@@ -57,7 +57,7 @@ export function BusinessBuilder({ fields }: { fields: ReactNode }) {
     <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] lg:items-start">
       <div
         ref={formBox}
-        className="build-card order-2 rounded-3xl border-2 border-ink bg-surface p-5 shadow-raised sm:p-7 lg:order-1"
+        className="build-card order-2 rounded-3xl border border-line bg-surface p-5 shadow-raised sm:p-7 lg:order-1"
         onChange={(e) => {
           const field = e.target as HTMLInputElement | HTMLSelectElement;
           if (field.name === "name") setName(field.value);
@@ -91,8 +91,8 @@ function BusinessPreview({ name, currency, timezone }: { name: string; currency:
 
   return (
     <section aria-label="Preview" className="order-1 lg:sticky lg:top-24 lg:order-2">
-      <div className="build-card relative rounded-3xl border-2 border-ink bg-surface shadow-[8px_8px_0_0_var(--color-ink)]" style={{ animationDelay: "150ms" }}>
-        <div className="flex items-center justify-between border-b-2 border-ink px-5 py-2.5 font-mono text-[11px] tracking-[0.18em] uppercase">
+      <div className="build-card relative rounded-3xl border border-line bg-surface shadow-soft-lg" style={{ animationDelay: "150ms" }}>
+        <div className="flex items-center justify-between border-b border-line px-5 py-2.5 font-mono text-[11px] tracking-[0.18em] uppercase">
           <span>Preview</span>
           <span className="inline-flex items-center gap-1.5">
             <span className="relative flex h-2 w-2">
@@ -106,12 +106,12 @@ function BusinessPreview({ name, currency, timezone }: { name: string; currency:
           <span
             key={letter}
             aria-hidden
-            className="animate-enter-scale grid h-16 w-16 shrink-0 place-items-center rounded-xl border-2 border-ink bg-signal font-display text-3xl"
+            className="animate-enter-scale grid h-16 w-16 shrink-0 place-items-center rounded-2xl bg-gradient-to-br from-brand-400 via-brand-500 to-plum-500 text-white shadow-[inset_0_1px_0_rgb(255_255_255/0.3),0_8px_18px_-8px_rgb(16_185_129/0.7)] font-display text-3xl"
           >
             {letter}
           </span>
           <div className="min-w-0">
-            <p className={`font-display text-2xl leading-none break-words uppercase sm:text-3xl ${shown ? "" : "text-ink-faint"}`}>
+            <p className={`font-display text-2xl leading-none break-words sm:text-3xl ${shown ? "" : "text-ink-faint"}`}>
               {shown || "Your business"}
             </p>
             <p className="mt-1.5 text-sm text-ink-soft">
@@ -120,7 +120,7 @@ function BusinessPreview({ name, currency, timezone }: { name: string; currency:
             </p>
           </div>
         </div>
-        <div className="mx-5 mb-5 rounded-xl border-2 border-dashed border-ink/40 p-4">
+        <div className="mx-5 mb-5 rounded-xl border border-dashed border-line p-4">
           <div className="flex items-baseline justify-between gap-3">
             <p className="font-mono text-[11px] tracking-[0.18em] text-ink-soft uppercase">Your first quote</p>
             <p className="font-mono text-xs text-ink-soft">Q-0001</p>
@@ -131,9 +131,9 @@ function BusinessPreview({ name, currency, timezone }: { name: string; currency:
             <span className="font-display text-xl tabular-nums">{sample}</span>
           </div>
         </div>
-        <ol className="grid grid-cols-3 border-t-2 border-ink text-center font-mono text-[11px] tracking-[0.12em] uppercase">
+        <ol className="grid grid-cols-3 border-t border-line text-center font-mono text-[11px] tracking-[0.12em] uppercase">
           {["Catch leads", "Send quotes", "Get paid"].map((step, i) => (
-            <li key={step} className={`px-2 py-3 ${i < 2 ? "border-r-2 border-ink" : "bg-signal"}`}>
+            <li key={step} className={`px-2 py-3 ${i < 2 ? "border-r border-line" : "bg-brand-50 text-brand-800"}`}>
               <span className="block text-ink-soft">0{i + 1}</span>
               {step}
             </li>

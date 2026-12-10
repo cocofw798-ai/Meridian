@@ -12,7 +12,7 @@ export default function NewOrganizationPage() {
       <main className="mx-auto max-w-5xl px-4 py-8 md:py-12">
         <header className="animate-enter">
           <p className="font-mono text-xs tracking-[0.2em] text-ink-soft uppercase">New business</p>
-          <h1 className="mt-2 text-[40px] leading-[0.92] uppercase sm:text-6xl">Build it.</h1>
+          <h1 className="mt-2 text-[40px] leading-[1.04] sm:text-6xl">Build it.</h1>
           <p className="mt-3 max-w-xl text-[15px] text-ink-soft">
             Each business gets its own inquiries, quotes, invoices and team. Watch it come together as you type.
           </p>

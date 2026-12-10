@@ -91,7 +91,7 @@ export function MarketWatch() {
   return (
     <div className="space-y-6">
       <form
-        className="rounded-2xl border-2 border-ink bg-surface p-4 shadow-card sm:p-5"
+        className="rounded-2xl border border-line bg-surface p-4 shadow-card sm:p-5"
         onSubmit={(e) => {
           e.preventDefault();
           add();
@@ -114,7 +114,7 @@ export function MarketWatch() {
             spellCheck={false}
             aria-invalid={error ? true : undefined}
             aria-describedby={error ? "symbol-error" : "symbol-hint"}
-            className="block min-h-12 w-full min-w-0 rounded-xl border-2 border-ink bg-surface px-3.5 font-mono text-base uppercase placeholder:normal-case placeholder:text-ink-faint focus:bg-signal-soft/40 focus:shadow-hard focus:outline-none sm:min-h-11 sm:text-sm"
+            className="block min-h-12 w-full min-w-0 rounded-xl border border-line bg-surface px-3.5 font-mono text-base uppercase placeholder:normal-case placeholder:text-ink-faint transition-[border-color,box-shadow] focus:border-brand-500 focus:shadow-[0_0_0_4px_rgb(16_185_129/0.15)] focus:outline-none sm:min-h-11 sm:text-sm"
           />
           <Button type="submit" variant="signal" className="shrink-0">
             <Icon name="plus" className="h-4 w-4" /> Add
@@ -131,7 +131,7 @@ export function MarketWatch() {
         )}
         <ul aria-label="Your watchlist" className="mt-4 flex flex-wrap gap-2">
           {symbols.map((s) => (
-            <li key={s} className="inline-flex items-center gap-1 rounded-md border-2 border-ink bg-canvas py-1 pr-1 pl-2.5 font-mono text-xs">
+            <li key={s} className="inline-flex items-center gap-1 rounded-md border border-line bg-canvas py-1 pr-1 pl-2.5 font-mono text-xs">
               {s}
               <button
                 type="button"
@@ -152,7 +152,7 @@ export function MarketWatch() {
           <Widget
             key={`tape-${symbols.join(",")}`}
             script="ticker-tape"
-            className="h-[76px] overflow-hidden rounded-2xl border-2 border-ink bg-surface"
+            className="h-[76px] overflow-hidden rounded-2xl border border-line bg-surface"
             config={{
               symbols: symbols.map((s) => ({ proName: s, title: tickerOf(s) })),
               showSymbolLogo: true,
@@ -164,8 +164,8 @@ export function MarketWatch() {
           />
           <ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
             {symbols.map((s) => (
-              <li key={s} className="overflow-hidden rounded-2xl border-2 border-ink bg-surface shadow-card">
-                <p className="flex items-center justify-between border-b-2 border-ink px-4 py-2 font-mono text-xs tracking-[0.12em] uppercase">
+              <li key={s} className="overflow-hidden rounded-2xl border border-line bg-surface shadow-card">
+                <p className="flex items-center justify-between border-b border-line px-4 py-2 font-mono text-xs tracking-[0.12em] uppercase">
                   <span>{s}</span>
                   <span className="text-ink-soft">12 months</span>
                 </p>
@@ -199,8 +199,8 @@ export function MarketWatch() {
           </p>
         </>
       ) : (
-        <section className="rounded-2xl border-2 border-dashed border-ink p-5 sm:p-6">
-          <h2 className="font-display text-xl uppercase">Live prices come from TradingView</h2>
+        <section className="rounded-2xl border border-dashed border-ink/20 p-5 sm:p-6">
+          <h2 className="font-display text-xl">Live prices come from TradingView</h2>
           <p className="mt-2 max-w-xl text-[15px] text-ink-soft">
             Showing them loads TradingView&apos;s charts in your browser, so TradingView receives your IP address and may set its own cookies.
             Nothing is loaded until you say so.

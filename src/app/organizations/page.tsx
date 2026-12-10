@@ -39,7 +39,7 @@ async function Businesses() {
     <>
       <header className="animate-enter">
         <p className="font-mono text-xs tracking-[0.2em] text-ink-soft uppercase">{today}</p>
-        <h1 className="mt-2 text-[40px] leading-[0.92] uppercase sm:text-6xl">
+        <h1 className="mt-2 text-[40px] leading-[1.04] sm:text-6xl">
           {firstName ? `Hey ${firstName}.` : "Your businesses."}
         </h1>
         <p className="mt-3 max-w-xl text-[15px] text-ink-soft">
@@ -58,12 +58,12 @@ async function Businesses() {
         <li className="animate-enter" style={{ "--i": orgs.length + 1 } as CSSProperties}>
           <Link
             href="/organizations/new"
-            className="lift group flex h-full min-h-56 flex-col items-center justify-center gap-3 rounded-3xl border-2 border-dashed border-ink p-6 text-center hover:border-solid hover:bg-surface"
+            className="lift group flex h-full min-h-56 flex-col items-center justify-center gap-3 rounded-3xl border border-dashed border-ink/20 p-6 text-center hover:border-solid hover:bg-surface"
           >
-            <span className="grid h-14 w-14 place-items-center rounded-xl border-2 border-ink bg-signal shadow-hard transition-transform group-hover:rotate-90">
+            <span className="grid h-14 w-14 place-items-center rounded-2xl bg-ink text-white shadow-soft transition-transform duration-300 group-hover:rotate-90">
               <Icon name="plus" className="h-6 w-6" />
             </span>
-            <span className="font-display text-xl uppercase">Build another business</span>
+            <span className="font-display text-xl">Build another business</span>
             <span className="max-w-60 text-sm text-ink-soft">A second trade, a new shop: each gets its own quotes, invoices and team.</span>
           </Link>
         </li>

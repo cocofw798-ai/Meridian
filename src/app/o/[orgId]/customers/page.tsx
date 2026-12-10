@@ -34,7 +34,7 @@ export default async function CustomersPage({ params, searchParams }: PageProps<
           type="search"
           defaultValue={search}
           placeholder="Search name, email or phone"
-          className="block min-h-12 w-full rounded-xl border-2 border-ink bg-surface pr-3 pl-10 text-base focus:bg-signal-soft/40 focus:shadow-hard focus:outline-none sm:text-sm"
+          className="block min-h-12 w-full rounded-xl border border-line bg-surface pr-3 pl-10 text-base transition-[border-color,box-shadow] focus:border-brand-500 focus:shadow-[0_0_0_4px_rgb(16_185_129/0.15)] focus:outline-none sm:text-sm"
         />
       </form>
 

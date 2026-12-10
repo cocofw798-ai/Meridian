@@ -24,13 +24,13 @@ export function BusinessTile({ org, pulse }: { org: OrganizationSummary; pulse: 
   const step = nextStep(org, pulse);
   const city = org.timezone.split("/").pop()?.replaceAll("_", " ") ?? org.timezone;
   return (
-    <article className="lift relative flex h-full flex-col overflow-hidden rounded-3xl border-2 border-ink bg-surface shadow-card">
+    <article className="spotlight lift relative flex h-full flex-col overflow-hidden rounded-3xl border border-line bg-surface shadow-card">
       <div className="flex items-center gap-4 p-5">
-        <span aria-hidden className="grid h-14 w-14 shrink-0 place-items-center rounded-xl border-2 border-ink bg-signal font-display text-2xl">
+        <span aria-hidden className="grid h-14 w-14 shrink-0 place-items-center rounded-2xl bg-gradient-to-br from-brand-400 via-brand-500 to-plum-500 text-white shadow-[inset_0_1px_0_rgb(255_255_255/0.3),0_8px_18px_-8px_rgb(16_185_129/0.7)] font-display text-2xl">
           {org.name.trim().charAt(0).toUpperCase()}
         </span>
         <div className="min-w-0 flex-1">
-          <h2 className="truncate font-display text-xl leading-tight uppercase">
+          <h2 className="truncate font-display text-xl leading-tight">
             <Link href={`/o/${org.id}`} className="after:absolute after:inset-0 focus-visible:outline-none">
               {org.name}
             </Link>
@@ -39,11 +39,11 @@ export function BusinessTile({ org, pulse }: { org: OrganizationSummary; pulse: 
             {org.currencyCode} · {city}
           </p>
         </div>
-        <span className="shrink-0 rounded-md border-2 border-ink px-2 py-0.5 font-mono text-[10px] tracking-[0.15em] uppercase">
+        <span className="shrink-0 rounded-full border border-line bg-muted/60 px-2.5 py-0.5 text-xs font-medium text-ink-soft">
           {ROLE_LABELS[org.role]}
         </span>
       </div>
-      <dl className="grid grid-cols-3 border-y-2 border-ink">
+      <dl className="grid grid-cols-3 border-y border-line">
         <Stat label="New leads" value={<CountUp value={pulse.newLeads} />} />
         <Stat label="Quotes out" value={<CountUp value={pulse.quotesOutMinor} currency={org.currencyCode} compact />} border />
         <Stat label="Unpaid" value={<CountUp value={pulse.unpaidMinor} currency={org.currencyCode} compact />} border />
@@ -51,8 +51,8 @@ export function BusinessTile({ org, pulse }: { org: OrganizationSummary; pulse: 
       <Link
         href={step.href}
         className={cn(
-          "relative z-10 mt-auto flex min-h-14 items-center gap-3 px-5 text-sm font-semibold transition-colors",
-          step.tone === "late" ? "bg-brick-600 text-white hover:bg-brick-700" : step.tone === "act" ? "bg-signal hover:bg-signal-deep" : "hover:bg-signal-soft",
+          "relative z-10 mt-auto flex min-h-14 items-center gap-3 px-5 text-sm font-medium transition-colors",
+          step.tone === "late" ? "bg-brick-50 text-brick-700 hover:bg-brick-100" : step.tone === "act" ? "bg-brand-50 text-brand-800 hover:bg-brand-100" : "text-ink-soft hover:bg-muted hover:text-ink",
         )}
       >
         <Icon name={step.icon} className="h-4 w-4 shrink-0" />
@@ -65,8 +65,8 @@ export function BusinessTile({ org, pulse }: { org: OrganizationSummary; pulse: 
 
 function Stat({ label, value, border }: { label: string; value: ReactNode; border?: boolean }) {
   return (
-    <div className={cn("min-w-0 px-4 py-3.5", border && "border-l-2 border-ink")}>
-      <dt className="truncate font-mono text-[10px] tracking-[0.15em] text-ink-soft uppercase">{label}</dt>
+    <div className={cn("min-w-0 px-4 py-3.5", border && "border-l border-line")}>
+      <dt className="truncate text-xs text-ink-soft">{label}</dt>
       <dd className="mt-1 truncate font-display text-[22px] leading-none tabular-nums sm:text-2xl">{value}</dd>
     </div>
   );
@@ -78,10 +78,10 @@ export function FirstBusiness({ firstName }: { firstName: string | null }) {
     <>
       <header>
         <p className="font-mono text-xs tracking-[0.2em] text-ink-soft uppercase">{firstName ? `Welcome, ${firstName}` : "Welcome"}</p>
-        <h1 aria-label={lines.join(" ")} className="mt-2 text-[40px] leading-[0.92] uppercase sm:text-6xl lg:text-7xl">
+        <h1 aria-label={lines.join(" ")} className="mt-2 text-[40px] leading-[1.04] sm:text-6xl lg:text-7xl">
           {lines.map((line, i) => (
-            <span key={line} aria-hidden className="build-line block overflow-hidden pb-[0.04em]">
-              <span className={i === 1 ? "inline-block bg-signal px-2" : "block"} style={{ "--d": 80 + i * 130 } as CSSProperties}>
+            <span key={line} aria-hidden className="block">
+              <span className={`build-word pb-[0.08em] ${i === 1 ? "text-glow-dark" : ""}`} style={{ "--d": 80 + i * 160 } as CSSProperties}>
                 {line}
               </span>
             </span>

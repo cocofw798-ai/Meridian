@@ -14,7 +14,7 @@ export function BuildCard({ children }: { children: ReactNode }) {
       onAnimationEnd={(e) => {
         if (e.target === e.currentTarget && e.animationName === "build-clock") setBuilt(true);
       }}
-      className="build-card assemble relative rounded-3xl border-2 border-ink bg-surface p-6 sm:p-8"
+      className="build-card beam assemble relative rounded-3xl border border-line bg-surface p-6 shadow-soft-lg sm:p-8"
     >
       {children}
     </div>

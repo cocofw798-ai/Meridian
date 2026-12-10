@@ -31,7 +31,7 @@ export default function WelcomePage({ searchParams }: PageProps<"/welcome">) {
   return (
     <>
       <p className="font-mono text-xs tracking-[0.2em] text-ink-soft uppercase">Signed in</p>
-      <h1 className="mt-2 text-[30px] leading-[0.95] uppercase">What should we call you?</h1>
+      <h1 className="mt-2 text-[30px] leading-[1.04]">What should we call you?</h1>
       <p className="mt-2 mb-5 text-sm text-ink-soft">One quick thing before your businesses.</p>
       <Suspense>
         <NameForm searchParams={searchParams} />

@@ -29,7 +29,7 @@ async function Preview({ searchParams }: { searchParams: PageProps<"/dev/busines
     <>
       <header className="animate-enter">
         <p className="font-mono text-xs tracking-[0.2em] text-ink-soft uppercase">Thursday 10 December</p>
-        <h1 className="mt-2 text-[40px] leading-[0.92] uppercase sm:text-6xl">Hey Sam.</h1>
+        <h1 className="mt-2 text-[40px] leading-[1.04] sm:text-6xl">Hey Sam.</h1>
         <p className="mt-3 max-w-xl text-[15px] text-ink-soft">5 new inquiries and 1 overdue invoice across 3 businesses.</p>
       </header>
       <ul className="mt-8 grid gap-5 sm:grid-cols-2">

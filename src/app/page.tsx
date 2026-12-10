@@ -79,20 +79,24 @@ const TRADES = ["Tilers", "Painters", "Gardeners", "Electricians", "Cleaners", "
 
 function Eyebrow({ children }: { children: ReactNode }) {
   return (
-    <p className="flex items-center gap-2 font-mono text-xs tracking-[0.2em] uppercase">
-      <span aria-hidden className="h-2.5 w-2.5 border-2 border-ink bg-signal" />
+    <p className="inline-flex items-center gap-2 rounded-full border border-line bg-surface px-3 py-1 text-xs font-medium text-ink-soft shadow-soft-sm">
+      <span aria-hidden className="h-1.5 w-1.5 rounded-full bg-gradient-to-r from-brand-400 to-plum-400" />
       {children}
     </p>
   );
+}
+
+function SectionTitle({ children }: { children: ReactNode }) {
+  return <h2 className="mt-5 font-display text-[38px] leading-[1.05] tracking-[-0.04em] sm:text-5xl md:text-6xl">{children}</h2>;
 }
 
 /* ---------- Small, real-looking pieces of the product for the feature cards ---------- */
 
 function Feature({ title, body, children, className }: { title: string; body: string; children: ReactNode; className?: string }) {
   return (
-    <div className={`lift flex flex-col overflow-hidden rounded-2xl border-2 border-ink bg-surface shadow-card ${className ?? ""}`}>
+    <div className={`spotlight lift flex flex-col overflow-hidden rounded-3xl border border-line bg-surface shadow-card ${className ?? ""}`}>
       <div className="p-6 pb-0 sm:p-7 sm:pb-0">
-        <h3 className="font-display text-xl leading-tight uppercase">{title}</h3>
+        <h3 className="text-xl font-semibold tracking-tight">{title}</h3>
         <p className="mt-1.5 max-w-md text-[15px] leading-relaxed text-ink-soft">{body}</p>
       </div>
       <div className="mt-6 flex flex-1 items-end px-6 sm:px-7">{children}</div>
@@ -107,8 +111,8 @@ function MiniQuote() {
     ["Walk-in shower set", "€649.00"],
   ];
   return (
-    <div className="w-full rounded-t-xl border-2 border-b-0 border-ink bg-canvas p-4 sm:p-5">
-      <div className="rounded-lg border-2 border-ink bg-surface p-4 shadow-hard">
+    <div className="w-full rounded-t-2xl border border-b-0 border-line bg-gradient-to-b from-muted to-surface p-4 sm:p-5">
+      <div className="rounded-xl border border-line bg-surface p-4 shadow-soft">
         <div className="flex items-baseline justify-between">
           <p className="text-sm font-semibold">Bathroom renovation</p>
           <p className="font-mono text-xs text-ink-faint">Q-0042</p>
@@ -125,7 +129,7 @@ function MiniQuote() {
           <span className="text-sm text-ink-soft">Total incl. VAT</span>
           <span className="text-lg font-semibold tabular-nums">€4,850.00</span>
         </div>
-        <span className="mt-3 flex h-10 items-center justify-center gap-2 rounded-lg border-2 border-ink bg-signal text-sm font-semibold text-ink">
+        <span className="mt-3 flex h-10 items-center justify-center gap-2 rounded-lg bg-brand-600 text-sm font-medium text-white shadow-[inset_0_1px_0_rgb(255_255_255/0.2)]">
           <Icon name="check" className="h-4 w-4" strokeWidth={2.5} /> Accept quote
         </span>
       </div>
@@ -142,7 +146,7 @@ function MiniActivity() {
   return (
     <ul className="w-full space-y-2 pb-6 sm:pb-7">
       {items.map((it, i) => (
-        <li key={i} className="flex items-center gap-3 rounded-xl border-2 border-ink bg-surface p-3" style={{ opacity: 1 - i * 0.18 }}>
+        <li key={i} className="flex items-center gap-3 rounded-xl border border-line bg-surface p-3 shadow-soft-sm" style={{ opacity: 1 - i * 0.2 }}>
           <span className={`grid h-8 w-8 shrink-0 place-items-center rounded-lg ${it.tone}`}>
             <Icon name={it.icon} className="h-4 w-4" />
           </span>
@@ -156,8 +160,8 @@ function MiniActivity() {
 
 function MiniInvoice() {
   return (
-    <div className="w-full rounded-t-xl border-2 border-b-0 border-ink bg-canvas p-4 sm:p-5">
-      <div className="flex items-center gap-4 rounded-lg border-2 border-ink bg-surface p-4 shadow-hard">
+    <div className="w-full rounded-t-2xl border border-b-0 border-line bg-gradient-to-b from-muted to-surface p-4 sm:p-5">
+      <div className="flex items-center gap-4 rounded-xl border border-line bg-surface p-4 shadow-soft">
         <span className="grid h-10 w-10 shrink-0 place-items-center rounded-lg bg-muted text-ink-soft">
           <Icon name="receipt" className="h-5 w-5" />
         </span>
@@ -182,11 +186,15 @@ function MiniMonth() {
     <div className="w-full pb-6 sm:pb-7">
       <div className="flex items-baseline justify-between">
         <p className="font-display text-3xl tabular-nums">€6,150</p>
-        <p className="text-sm font-medium text-brand-700">+22%</p>
+        <p className="rounded-full bg-brand-50 px-2 py-0.5 text-sm font-medium text-brand-700">+22%</p>
       </div>
       <div className="mt-4 flex h-24 items-end gap-2">
         {bars.map((h, i) => (
-          <span key={i} className={`flex-1 border-2 border-ink ${i === bars.length - 1 ? "bg-signal" : "bg-surface"}`} style={{ height: `${h}%` }} />
+          <span
+            key={i}
+            className={`flex-1 rounded-md bg-gradient-to-t ${i === bars.length - 1 ? "from-brand-600 to-brand-400" : "from-brand-500/15 to-brand-400/35"}`}
+            style={{ height: `${h}%` }}
+          />
         ))}
       </div>
     </div>
@@ -196,14 +204,14 @@ function MiniMonth() {
 function MiniForm() {
   return (
     <div className="w-full pb-6 sm:pb-7">
-      <div className="flex items-center gap-2 rounded-xl border-2 border-ink bg-canvas p-1.5 pl-3">
+      <div className="flex items-center gap-2 rounded-xl border border-line bg-muted/60 p-1.5 pl-3">
         <Icon name="link" className="h-4 w-4 shrink-0 text-ink-faint" />
         <span className="min-w-0 flex-1 truncate font-mono text-xs text-ink-soft">…/f/koster-tiling</span>
-        <span className="rounded-md border-2 border-ink bg-signal px-3 py-1 text-xs font-semibold">Copy</span>
+        <span className="rounded-lg bg-ink px-3 py-1 text-xs font-medium text-white">Copy</span>
       </div>
       <div className="mt-3 flex gap-2 text-xs text-ink-soft">
         {["Website", "Instagram", "WhatsApp"].map((t) => (
-          <span key={t} className="rounded-md border-2 border-ink px-2.5 py-1 font-medium text-ink">{t}</span>
+          <span key={t} className="rounded-full border border-line bg-surface px-2.5 py-1 font-medium text-ink">{t}</span>
         ))}
       </div>
     </div>
@@ -215,7 +223,7 @@ function MiniPrivacy() {
     <ul className="w-full space-y-2.5 pb-6 text-sm sm:pb-7">
       {["Your data is only visible to your team", "Roles for owners, admins and staff", "Database hosted in the EU"].map((t) => (
         <li key={t} className="flex items-center gap-2.5">
-          <span className="grid h-5 w-5 place-items-center rounded-sm border-2 border-ink bg-brand-400 text-ink">
+          <span className="grid h-5 w-5 place-items-center rounded-full bg-brand-100 text-brand-700">
             <Icon name="check" className="h-3 w-3" strokeWidth={3} />
           </span>
           {t}
@@ -227,115 +235,137 @@ function MiniPrivacy() {
 
 /* ---------- The page ---------- */
 
-const HERO_LINES = ["Turn inquiries", "into", "paid work."];
+const HERO_LINES = [["Turn", "inquiries", "into"], ["paid", "work."]];
 const NOT_ANYMORE = ["No spreadsheets.", "No Word templates.", "No chasing in five apps."];
 
+const delay = (ms: number) => ({ "--d": ms }) as CSSProperties;
+
 export default function HomePage() {
+  let word = 0;
   return (
-    <div className="min-h-dvh overflow-x-clip">
+    // The strip behind the sticky header starts dark, so it never shows grey.
+    <div className="min-h-dvh overflow-x-clip bg-[linear-gradient(var(--color-chrome)_0_4rem,transparent_4rem)]">
       <Suspense>
         <RedirectIfSignedIn />
       </Suspense>
 
-      {/* Navigation */}
-      <header className="sticky top-0 z-40 border-b-2 border-ink bg-canvas/90 backdrop-blur-lg">
+      {/* Navigation: dark glass that stays on top */}
+      <header className="sticky top-0 z-40 border-b border-white/10 bg-chrome/90 text-chrome-ink backdrop-blur-xl">
         <nav className="mx-auto flex h-16 max-w-6xl items-center gap-6 px-5">
           <Link href="/" aria-label="Meridian home">
-            <Logo />
+            <Logo tone="light" />
           </Link>
-          <div className="hidden items-center gap-6 font-mono text-xs tracking-[0.15em] uppercase md:flex">
-            <a href="#features" className="hover:underline hover:decoration-2 hover:underline-offset-4">Features</a>
-            <a href="#how" className="hover:underline hover:decoration-2 hover:underline-offset-4">How it works</a>
-            <a href="#pricing" className="hover:underline hover:decoration-2 hover:underline-offset-4">Pricing</a>
-            <a href="#faq" className="hover:underline hover:decoration-2 hover:underline-offset-4">FAQ</a>
+          <div className="hidden items-center gap-6 text-sm text-chrome-soft md:flex">
+            <a href="#features" className="transition-colors hover:text-white">Features</a>
+            <a href="#how" className="transition-colors hover:text-white">How it works</a>
+            <a href="#pricing" className="transition-colors hover:text-white">Pricing</a>
+            <a href="#faq" className="transition-colors hover:text-white">FAQ</a>
           </div>
           <div className="ml-auto flex items-center gap-2">
-            <ButtonLink href="/login" variant="ghost" size="sm">Sign in</ButtonLink>
-            <ButtonLink href="/register" variant="signal" size="sm">Start free</ButtonLink>
+            <Link href="/login" className="rounded-lg px-3 py-2 text-sm text-chrome-soft transition-colors hover:bg-white/10 hover:text-white">
+              Sign in
+            </Link>
+            <ButtonLink href="/register" variant="onDark" size="sm">Start free</ButtonLink>
           </div>
         </nav>
       </header>
 
-      {/* Hero: the headline rises into place once, on load */}
-      <section className="relative">
-        <div className="mx-auto max-w-6xl px-5 pt-10 sm:pt-16">
+      {/* Hero: dark, with a slow glow; the headline comes into focus word by word */}
+      <section className="relative isolate">
+        <div aria-hidden className="hero-panel absolute inset-x-0 top-0 bottom-[150px] -z-10 overflow-hidden bg-chrome md:bottom-[260px]">
+          <div className="grid-lines absolute inset-0" />
+          <div className="aurora top-[-160px] left-1/2 h-[520px] w-[min(1000px,140vw)] -translate-x-1/2 opacity-45" />
+        </div>
+        <div className="mx-auto max-w-5xl px-5 pt-14 text-center text-chrome-ink sm:pt-24">
           <Link
             href="/register"
-            className="animate-enter inline-flex items-center gap-2 rounded-md border-2 border-ink bg-surface py-1 pr-3 pl-1 font-mono text-[11px] tracking-[0.15em] uppercase shadow-hard-sm transition-transform hover:-translate-y-px"
+            className="animate-blur-in inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 py-1 pr-3 pl-1 text-[13px] text-chrome-soft backdrop-blur transition-colors hover:border-white/25 hover:text-white"
           >
-            <span className="rounded-sm bg-signal px-1.5 py-0.5">New</span>
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-2 py-0.5 text-white">
+              <span className="relative flex h-1.5 w-1.5">
+                <span className="animate-ping-soft absolute inline-flex h-full w-full rounded-full bg-signal" />
+                <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-signal" />
+              </span>
+              New
+            </span>
             Free during early access
             <Icon name="arrowRight" className="h-3.5 w-3.5" />
           </Link>
-          <h1 aria-label={HERO_LINES.join(" ")} className="mt-6 text-[52px] leading-[0.86] uppercase sm:text-[88px] lg:text-[120px]">
-            {HERO_LINES.map((line, i) => (
-              <span key={line} aria-hidden className="build-line block overflow-hidden pb-[0.05em]">
-                <span
-                  className={i === HERO_LINES.length - 1 ? "inline-block bg-signal px-[0.12em]" : "block"}
-                  style={{ "--d": 120 + i * 130 } as CSSProperties}
-                >
-                  {line}
-                </span>
+          <h1 aria-label={HERO_LINES.map((l) => l.join(" ")).join(" ")} className="mt-7 text-[46px] leading-[1.02] tracking-[-0.05em] sm:text-7xl lg:text-[96px]">
+            {HERO_LINES.map((words, line) => (
+              <span key={line} aria-hidden className="block">
+                {words.map((w) => (
+                  <span key={w} className={`build-word mr-[0.2em] pb-[0.08em] last:mr-0 ${line === 1 ? "text-glow" : ""}`} style={delay(100 + word++ * 80)}>
+                    {w}
+                  </span>
+                ))}
               </span>
             ))}
           </h1>
-          <div className="mt-8 grid gap-7 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-end">
-            <p className="animate-enter max-w-xl text-lg leading-relaxed sm:text-xl" style={stagger(4)}>
-              Leads, quotes and invoices in one simple app for small businesses. Send a professional quote in a minute and get the yes on your phone.
-            </p>
-            <div className="animate-enter flex flex-col gap-3 sm:flex-row" style={stagger(5)}>
-              <ButtonLink href="/register" variant="signal" className="min-h-13 px-7 text-base">
-                Start free <Icon name="arrowRight" className="h-4 w-4" />
-              </ButtonLink>
-              <ButtonLink href="/demo" variant="secondary" className="min-h-13 px-7 text-base">
-                See the live demo
-              </ButtonLink>
-            </div>
-          </div>
-          <p className="animate-enter mt-6 font-mono text-xs tracking-[0.12em] text-ink-soft uppercase" style={stagger(6)}>
-            No credit card · Set up in minutes · Works on any phone
+          <p className="animate-blur-in mx-auto mt-6 max-w-xl text-lg leading-relaxed text-chrome-soft sm:text-xl" style={stagger(6)}>
+            Leads, quotes and invoices in one simple app for small businesses. Send a professional quote in a minute and get the yes on your phone.
           </p>
+          <div className="animate-blur-in mt-9 flex flex-col justify-center gap-3 sm:flex-row" style={stagger(7)}>
+            <ButtonLink href="/register" variant="onDark" className="min-h-12 px-6 text-base">
+              Start free <Icon name="arrowRight" className="h-4 w-4" />
+            </ButtonLink>
+            <ButtonLink href="/demo" variant="glass" className="min-h-12 px-6 text-base">
+              See the live demo
+            </ButtonLink>
+          </div>
+          <ul className="animate-blur-in mt-6 flex flex-wrap justify-center gap-x-5 gap-y-2 text-[13px] text-chrome-soft" style={stagger(8)}>
+            {["No credit card", "Set up in minutes", "Works on any phone"].map((t) => (
+              <li key={t} className="flex items-center gap-1.5">
+                <Icon name="check" className="h-3.5 w-3.5 text-signal" strokeWidth={2.5} /> {t}
+              </li>
+            ))}
+          </ul>
         </div>
 
-        {/* Product */}
-        <div className="animate-enter-scale relative mx-auto mt-12 max-w-6xl px-5 sm:mt-16" style={stagger(7)}>
-          {/* Desktop: the app in a window, the customer's quote on a phone */}
-          <div className="relative hidden md:block">
-            <div className="overflow-hidden rounded-2xl border-2 border-ink bg-surface shadow-[12px_12px_0_0_var(--color-ink)]">
-              <div className="flex h-10 items-center gap-2 border-b-2 border-ink bg-surface px-4">
-                <span className="h-3 w-3 border-2 border-ink bg-signal" />
-                <span className="h-3 w-3 border-2 border-ink" />
-                <span className="h-3 w-3 border-2 border-ink" />
-                <span className="mx-auto font-mono text-[11px] tracking-[0.2em] uppercase">Meridian · Home</span>
+        {/* Product: leans back, then straightens as it scrolls into view */}
+        <div className="animate-blur-in relative mx-auto mt-14 max-w-6xl px-5 sm:mt-20" style={stagger(9)}>
+          <div aria-hidden className="absolute inset-x-[10%] top-[6%] bottom-[20%] -z-10 rounded-full bg-[radial-gradient(closest-side,rgb(16_185_129/0.5),rgb(59_102_246/0.25),transparent)] blur-3xl" />
+          <div className="tilt-in">
+            <div className="relative hidden md:block">
+              <div className="rounded-[1.4rem] border border-white/10 bg-white/[0.06] p-2 shadow-soft-lg backdrop-blur">
+                <div className="overflow-hidden rounded-2xl border border-line bg-surface">
+                  <div className="flex h-10 items-center gap-2 border-b border-line bg-muted/70 px-4">
+                    <span className="h-2.5 w-2.5 rounded-full bg-ink/15" />
+                    <span className="h-2.5 w-2.5 rounded-full bg-ink/15" />
+                    <span className="h-2.5 w-2.5 rounded-full bg-ink/15" />
+                    <span className="mx-auto rounded-md bg-surface px-10 py-0.5 text-[11px] text-ink-faint ring-1 ring-line">meridian · Home</span>
+                  </div>
+                  <Image src={appDesktop} alt="The Meridian home screen: this month's sales against the goal, money waiting and today's follow-ups" priority sizes="(min-width: 1152px) 1112px, 100vw" className="block h-auto w-full" />
+                </div>
               </div>
-              <Image src={appDesktop} alt="The Meridian home screen: this month's sales against the goal, money waiting and today's follow-ups" priority sizes="(min-width: 1152px) 1112px, 100vw" className="block h-auto w-full" />
+              <div className="absolute -right-2 -bottom-16 w-[230px] lg:-right-8">
+                <PhoneFrame>
+                  <Image src={quotePhone} alt="The quote as a customer sees it, with an Accept button" sizes="230px" className="block h-auto w-full" />
+                </PhoneFrame>
+              </div>
             </div>
-            <div className="absolute -right-2 -bottom-16 w-[230px] lg:-right-8">
+            <div className="mx-auto w-[280px] md:hidden">
               <PhoneFrame>
-                <Image src={quotePhone} alt="The quote as a customer sees it, with an Accept button" sizes="230px" className="block h-auto w-full" />
+                <Image src={appPhone} alt="The Meridian home screen on a phone" priority sizes="280px" className="block h-auto w-full" />
               </PhoneFrame>
             </div>
-          </div>
-          {/* Phone */}
-          <div className="mx-auto w-[280px] md:hidden">
-            <PhoneFrame>
-              <Image src={appPhone} alt="The Meridian home screen on a phone" priority sizes="280px" className="block h-auto w-full" />
-            </PhoneFrame>
           </div>
         </div>
       </section>
 
-      {/* Who it's for: a tilted band of trades */}
-      <section aria-labelledby="trades" className="mt-24 overflow-hidden py-6 md:mt-36">
-        <h2 id="trades" className="sr-only">Made for people who quote for a living: {TRADES.join(", ")}</h2>
-        <div className="-mx-[5%] w-[110%] -rotate-2 border-y-2 border-ink bg-signal py-3 sm:py-4">
-          <div aria-hidden className="marquee flex w-max">
+      {/* Who it's for: trades drifting past, edges fading out */}
+      <section aria-labelledby="trades" className="mt-20 md:mt-36">
+        <h2 id="trades" className="text-center text-sm text-ink-faint">
+          Made for people who quote for a living<span className="sr-only">: {TRADES.join(", ")}</span>
+        </h2>
+        <div aria-hidden className="fade-x mt-6 overflow-hidden">
+          <div className="marquee flex w-max">
             {[0, 1].map((copy) => (
               <ul key={copy} className="flex shrink-0 items-center">
                 {TRADES.map((t) => (
-                  <li key={t} className="flex items-center font-display text-3xl uppercase sm:text-5xl">
-                    <span className="px-5 sm:px-8">{t}</span>
-                    <span className="text-xl sm:text-3xl">✱</span>
+                  <li key={t} className="flex items-center text-2xl font-semibold tracking-tight text-ink/30 sm:text-4xl">
+                    <span className="px-6 sm:px-10">{t}</span>
+                    <span className="h-1.5 w-1.5 rounded-full bg-gradient-to-r from-brand-400 to-plum-400" />
                   </li>
                 ))}
               </ul>
@@ -345,12 +375,14 @@ export default function HomePage() {
       </section>
 
       {/* Features */}
-      <section id="features" className="mx-auto max-w-6xl scroll-mt-20 px-5 pt-20 md:pt-28">
-        <div className="max-w-3xl">
+      <section id="features" className="mx-auto max-w-6xl scroll-mt-20 px-5 pt-24 md:pt-32">
+        <Reveal className="max-w-3xl">
           <Eyebrow>Features</Eyebrow>
-          <h2 className="mt-4 font-display text-[40px] leading-[0.92] uppercase md:text-6xl">Everything between “how much?” and “paid”.</h2>
-        </div>
-        <div className="mt-12 grid gap-5 md:grid-cols-6">
+          <SectionTitle>
+            Everything between “how much?” and <span className="text-glow-dark">“paid”.</span>
+          </SectionTitle>
+        </Reveal>
+        <div className="mt-12 grid gap-4 md:grid-cols-6 md:gap-5">
           <Feature title="Quotes your customers say yes to" body="Clear lines, VAT and a total they understand. They open a link and accept with one tap, no app or login." className="md:col-span-4">
             <MiniQuote />
           </Feature>
@@ -370,13 +402,13 @@ export default function HomePage() {
             <MiniPrivacy />
           </Feature>
         </div>
-        <ul className="mt-5 grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4">
+        <ul className="mt-4 grid grid-cols-2 gap-3 sm:gap-4 md:mt-5 md:gap-5 lg:grid-cols-4">
           {EXTRAS.map((x) => (
-            <li key={x.title} className="lift rounded-2xl border-2 border-ink bg-surface p-4 shadow-card sm:p-5">
-              <span className="grid h-9 w-9 place-items-center rounded-md border-2 border-ink bg-signal">
+            <li key={x.title} className="spotlight lift rounded-2xl border border-line bg-surface p-4 shadow-card sm:p-5">
+              <span className="grid h-9 w-9 place-items-center rounded-xl bg-gradient-to-br from-brand-50 to-plum-50 text-brand-700 ring-1 ring-ink/5">
                 <Icon name={x.icon} className="h-[18px] w-[18px]" />
               </span>
-              <h3 className="mt-3.5 text-[15px] font-bold">{x.title}</h3>
+              <h3 className="mt-3.5 text-[15px] font-semibold">{x.title}</h3>
               <p className="mt-1 text-sm leading-relaxed text-ink-soft">{x.body}</p>
             </li>
           ))}
@@ -384,19 +416,21 @@ export default function HomePage() {
       </section>
 
       {/* The one scroll moment: what you stop doing */}
-      <section className="mt-24 bg-chrome text-chrome-ink md:mt-32">
-        <Reveal className="rise mx-auto max-w-6xl px-5 py-16 md:py-24">
-          <p className="font-mono text-xs tracking-[0.2em] text-chrome-soft uppercase">What changes</p>
-          <p aria-label={`${NOT_ANYMORE.join(" ")} Just paid.`} className="mt-5 font-display text-[38px] leading-[0.95] uppercase sm:text-6xl lg:text-[84px]">
+      <section className="hero-panel relative mt-24 overflow-hidden bg-chrome text-chrome-ink md:mt-32">
+        <div aria-hidden className="grid-lines absolute inset-0" />
+        <div aria-hidden className="aurora right-[-10%] bottom-[-40%] h-[420px] w-[620px] opacity-40" />
+        <Reveal className="rise relative mx-auto max-w-6xl px-5 py-20 md:py-28">
+          <p className="text-sm text-chrome-soft">What changes</p>
+          <p aria-label={`${NOT_ANYMORE.join(" ")} Just paid.`} className="mt-5 font-display text-[40px] leading-[1.06] tracking-[-0.045em] sm:text-6xl lg:text-[80px]">
             {NOT_ANYMORE.map((line, i) => (
-              <span key={line} aria-hidden className="block overflow-hidden pb-[0.05em]">
-                <span className="block text-chrome-soft line-through decoration-signal decoration-[0.08em]" style={{ "--d": i * 110 } as CSSProperties}>
+              <span key={line} aria-hidden className="block overflow-hidden pb-[0.06em]">
+                <span className="block text-chrome-soft/60 line-through decoration-signal/60 decoration-[0.05em]" style={delay(i * 110)}>
                   {line}
                 </span>
               </span>
             ))}
-            <span aria-hidden className="block overflow-hidden pb-[0.05em]">
-              <span className="block text-signal" style={{ "--d": NOT_ANYMORE.length * 110 + 80 } as CSSProperties}>
+            <span aria-hidden className="block overflow-hidden pb-[0.08em]">
+              <span className="text-glow block w-fit" style={delay(NOT_ANYMORE.length * 110 + 80)}>
                 Just paid.
               </span>
             </span>
@@ -405,23 +439,23 @@ export default function HomePage() {
       </section>
 
       {/* How it works */}
-      <section id="how" className="mx-auto max-w-6xl scroll-mt-20 px-5 pt-20 md:pt-28">
-        <div className="max-w-3xl">
+      <section id="how" className="mx-auto max-w-6xl scroll-mt-20 px-5 pt-24 md:pt-32">
+        <Reveal className="max-w-3xl">
           <Eyebrow>How it works</Eyebrow>
-          <h2 className="mt-4 font-display text-[40px] leading-[0.92] uppercase md:text-6xl">From first message to money in the bank.</h2>
-        </div>
-        <ol className="mt-12 grid gap-0.5 overflow-hidden rounded-2xl border-2 border-ink bg-ink shadow-card sm:grid-cols-2 lg:grid-cols-4">
+          <SectionTitle>From first message to money in the bank.</SectionTitle>
+        </Reveal>
+        <ol className="mt-12 grid gap-4 sm:grid-cols-2 md:gap-5 lg:grid-cols-4">
           {STEPS.map((s, i) => (
-            <li key={s.title} className="group bg-surface p-5 sm:p-7">
-              <span className="text-outline block font-display text-7xl leading-none transition-colors duration-200 group-hover:text-signal">0{i + 1}</span>
-              <h3 className="mt-6 font-display text-xl uppercase">{s.title}</h3>
+            <li key={s.title} className="spotlight group relative rounded-3xl border border-line bg-surface p-6 shadow-card sm:p-7">
+              <span className="num-fade block font-display text-7xl leading-none tracking-[-0.06em]">0{i + 1}</span>
+              <h3 className="mt-6 text-lg font-semibold tracking-tight">{s.title}</h3>
               <p className="mt-2 text-[15px] leading-relaxed text-ink-soft">{s.body}</p>
             </li>
           ))}
         </ol>
-        <div className="mt-5 flex flex-col items-start gap-4 rounded-2xl border-2 border-dashed border-ink p-5 sm:flex-row sm:items-center sm:justify-between">
+        <div className="mt-5 flex flex-col items-start gap-4 rounded-3xl border border-dashed border-ink/20 p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6">
           <p className="text-[15px]">
-            <span className="font-bold">Curious what your customer sees?</span> <span className="text-ink-soft">Open an example.</span>
+            <span className="font-semibold">Curious what your customer sees?</span> <span className="text-ink-soft">Open an example.</span>
           </p>
           <div className="flex flex-col items-start gap-2 sm:items-end">
             <div className="flex flex-wrap gap-3 sm:justify-end">
@@ -437,7 +471,7 @@ export default function HomePage() {
               {DEMO_LANGUAGES.map((l, i) => (
                 <span key={l.code}>
                   {i ? " · " : ""}
-                  <Link href={`/demo/quote?lang=${l.code}`} hrefLang={l.code} className="font-semibold text-ink underline decoration-signal decoration-2 underline-offset-2 hover:decoration-ink">
+                  <Link href={`/demo/quote?lang=${l.code}`} hrefLang={l.code} className="font-medium text-ink underline decoration-ink/20 underline-offset-2 hover:decoration-ink">
                     {l.name}
                   </Link>
                 </span>
@@ -448,29 +482,29 @@ export default function HomePage() {
       </section>
 
       {/* Pricing */}
-      <section id="pricing" className="mx-auto max-w-6xl scroll-mt-20 px-5 pt-20 md:pt-28">
+      <section id="pricing" className="mx-auto max-w-6xl scroll-mt-20 px-5 pt-24 md:pt-32">
         <div className="grid gap-10 lg:grid-cols-[1fr_1.15fr] lg:items-center">
-          <div>
+          <Reveal>
             <Eyebrow>Pricing</Eyebrow>
-            <h2 className="mt-4 font-display text-[40px] leading-[0.92] uppercase md:text-6xl">Free while we’re in early access.</h2>
+            <SectionTitle>Free while we’re in early access.</SectionTitle>
             <p className="mt-5 max-w-md text-lg leading-relaxed text-ink-soft">Use everything with your real customers. No card, no trial clock.</p>
-          </div>
-          <div className="rounded-3xl border-2 border-ink bg-surface p-6 shadow-[10px_10px_0_0_var(--color-ink)] sm:p-8">
+          </Reveal>
+          <div className="beam relative rounded-3xl border border-line bg-surface p-6 shadow-soft-lg sm:p-8">
             <div className="flex items-end gap-3">
-              <span className="bg-signal px-2 font-display text-8xl leading-[0.9]">€0</span>
-              <span className="pb-2 font-mono text-xs tracking-[0.15em] text-ink-soft uppercase">during early access</span>
+              <span className="text-glow-dark font-display text-8xl leading-[0.9] tracking-[-0.06em]">€0</span>
+              <span className="pb-2 text-sm text-ink-soft">during early access</span>
             </div>
             <ul className="mt-7 grid gap-3 sm:grid-cols-2">
               {INCLUDED.map((t) => (
                 <li key={t} className="flex gap-2.5 text-[15px] leading-snug">
-                  <span className="mt-0.5 grid h-4.5 w-4.5 shrink-0 place-items-center rounded-sm border-2 border-ink bg-brand-400">
+                  <span className="mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full bg-brand-100 text-brand-700">
                     <Icon name="check" className="h-3 w-3" strokeWidth={3} />
                   </span>
                   {t}
                 </li>
               ))}
             </ul>
-            <ButtonLink href="/register" variant="signal" className="mt-8 min-h-13 w-full text-base">
+            <ButtonLink href="/register" variant="signal" className="mt-8 min-h-12 w-full text-base">
               Start free <Icon name="arrowRight" className="h-4 w-4" />
             </ButtonLink>
           </div>
@@ -478,36 +512,40 @@ export default function HomePage() {
       </section>
 
       {/* Questions */}
-      <section id="faq" className="mx-auto max-w-3xl scroll-mt-20 px-5 pt-20 md:pt-28">
+      <section id="faq" className="mx-auto max-w-3xl scroll-mt-20 px-5 pt-24 md:pt-32">
         <Eyebrow>Questions</Eyebrow>
-        <h2 className="mt-4 font-display text-[40px] leading-[0.92] uppercase md:text-6xl">Good to know.</h2>
-        <div className="mt-10 space-y-3">
+        <SectionTitle>Good to know.</SectionTitle>
+        <div className="mt-10 divide-y divide-line border-y border-line">
           {FAQ.map((f) => (
-            <details key={f.q} className="group rounded-xl border-2 border-ink bg-surface shadow-hard-sm open:shadow-hard">
-              <summary className="flex min-h-16 cursor-pointer list-none items-center justify-between gap-4 px-4 py-3 text-[16px] font-semibold sm:px-5 [&::-webkit-details-marker]:hidden">
+            <details key={f.q} className="group">
+              <summary className="flex min-h-16 cursor-pointer list-none items-center justify-between gap-4 py-4 text-[16px] font-medium [&::-webkit-details-marker]:hidden">
                 {f.q}
-                <span className="grid h-8 w-8 shrink-0 place-items-center rounded-md border-2 border-ink transition-transform duration-300 group-open:rotate-45 group-open:bg-signal">
+                <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full border border-line text-ink-soft transition-[transform,background-color,color] duration-300 group-open:rotate-45 group-open:bg-ink group-open:text-white">
                   <Icon name="plus" className="h-4 w-4" />
                 </span>
               </summary>
-              <p className="-mt-1 px-4 pr-14 pb-5 text-[15px] leading-relaxed text-ink-soft sm:px-5">{f.a}</p>
+              <p className="-mt-1 pr-12 pb-5 text-[15px] leading-relaxed text-ink-soft">{f.a}</p>
             </details>
           ))}
         </div>
       </section>
 
       {/* Final call */}
-      <section className="mt-24 border-y-2 border-ink bg-signal md:mt-32">
-        <div className="mx-auto max-w-6xl px-5 py-16 md:py-24">
-          <h2 className="max-w-4xl font-display text-[44px] leading-[0.9] uppercase sm:text-7xl lg:text-[96px]">Your next customer is already asking.</h2>
-          <p className="mt-6 max-w-lg text-lg">Set up your inquiry link today and send your first quote before lunch.</p>
-          <div className="mt-9 flex flex-col gap-3 sm:flex-row">
-            <ButtonLink href="/register" className="min-h-13 px-7 text-base">
+      <section className="hero-panel relative mt-24 overflow-hidden bg-chrome text-chrome-ink md:mt-32">
+        <div aria-hidden className="grid-lines absolute inset-0" />
+        <div aria-hidden className="aurora top-[30%] left-1/2 h-[380px] w-[min(900px,140vw)] -translate-x-1/2 opacity-40" />
+        <Reveal className="relative mx-auto max-w-4xl px-5 py-20 text-center md:py-28">
+          <h2 className="font-display text-[40px] leading-[1.04] tracking-[-0.045em] sm:text-6xl lg:text-7xl">
+            Your next customer is <span className="text-glow">already asking.</span>
+          </h2>
+          <p className="mx-auto mt-6 max-w-lg text-lg text-chrome-soft">Set up your inquiry link today and send your first quote before lunch.</p>
+          <div className="mt-9 flex flex-col justify-center gap-3 sm:flex-row">
+            <ButtonLink href="/register" variant="onDark" className="min-h-12 px-6 text-base">
               Start free <Icon name="arrowRight" className="h-4 w-4" />
             </ButtonLink>
-            <ButtonLink href="/demo" variant="secondary" className="min-h-13 px-7 text-base">See the live demo</ButtonLink>
+            <ButtonLink href="/demo" variant="glass" className="min-h-12 px-6 text-base">See the live demo</ButtonLink>
           </div>
-        </div>
+        </Reveal>
       </section>
 
       <SiteFooter />
@@ -517,8 +555,10 @@ export default function HomePage() {
 
 function PhoneFrame({ children }: { children: ReactNode }) {
   return (
-    <div className="rounded-[2.2rem] border-2 border-ink bg-ink p-2 shadow-[10px_10px_0_0_var(--color-signal)]">
-      <div className="overflow-hidden rounded-[1.75rem] bg-surface">{children}</div>
+    <div className="rounded-[2.3rem] bg-gradient-to-b from-zinc-700 to-zinc-900 p-[3px] shadow-soft-lg">
+      <div className="rounded-[2.2rem] bg-chrome p-2">
+        <div className="overflow-hidden rounded-[1.75rem] bg-surface">{children}</div>
+      </div>
     </div>
   );
 }

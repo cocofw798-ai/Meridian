@@ -96,7 +96,9 @@ const SECTIONS: LegalSection[] = [
     body: (
       <p>
         Meridian sets only the cookies needed to keep you signed in. Your browser also remembers that you&apos;ve seen the opening screen (for this
-        visit) and, if you use it, your Markets watchlist. Both stay on your device. There are no advertising or tracking cookies.
+        visit) and, if you use it, your Markets watchlist. Both stay on your device. There are no advertising or tracking cookies. If you follow
+        a partner link on the Markets page, you leave Meridian and the partner may record that you came from us, which is how a referral fee
+        works, under its own privacy policy. We don&apos;t send partners your account details.
       </p>
     ),
   },

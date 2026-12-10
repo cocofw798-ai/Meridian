@@ -14,7 +14,7 @@ async function NextField({ searchParams }: { searchParams: PageProps<"/register"
 export default function RegisterPage({ searchParams }: PageProps<"/register">) {
   return (
     <>
-      <h1 className="text-[30px] leading-[0.95] uppercase">Create your account</h1>
+      <h1 className="text-[30px] leading-[1.04]">Create your account</h1>
       <p className="mt-1 mb-5 text-sm text-ink-soft">You&apos;ll confirm your email before signing in.</p>
       <ActionForm action={signUp}>
         <Suspense>

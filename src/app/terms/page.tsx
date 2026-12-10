@@ -94,6 +94,16 @@ const SECTIONS: LegalSection[] = [
     ),
   },
   {
+    title: "Partner links",
+    body: (
+      <p>
+        Some pages link to partners, such as a licensed broker. If you open an account through one of those links, we may receive a fee from
+        the partner; it costs you nothing extra and we mark these links as partner links. The partner&apos;s own terms apply to anything you do
+        with them, and we aren&apos;t responsible for their services.
+      </p>
+    ),
+  },
+  {
     title: "Price",
     body: (
       <p>

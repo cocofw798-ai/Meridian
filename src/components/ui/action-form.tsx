@@ -48,10 +48,10 @@ export function useFormResult() {
 }
 
 const inputClasses =
-  "block w-full min-h-12 rounded-xl border-2 border-ink bg-surface px-3.5 text-base text-ink sm:min-h-11 sm:text-sm " +
-  "transition-[box-shadow,background-color] duration-150 placeholder:text-ink-faint " +
-  "focus:bg-signal-soft/40 focus:shadow-hard focus:outline-none " +
-  "aria-invalid:border-brick-600 aria-invalid:shadow-[3px_3px_0_0_var(--color-brick-600)] disabled:bg-muted disabled:text-ink-soft";
+  "block w-full min-h-12 rounded-xl border border-line bg-surface px-3.5 text-base text-ink shadow-[inset_0_1px_2px_rgb(9_9_11/0.04)] sm:min-h-11 sm:text-sm " +
+  "transition-[border-color,box-shadow] duration-200 placeholder:text-ink-faint hover:border-ink/20 " +
+  "focus:border-brand-500 focus:shadow-[0_0_0_4px_rgb(16_185_129/0.15)] focus:outline-none " +
+  "aria-invalid:border-brick-500 aria-invalid:focus:shadow-[0_0_0_4px_rgb(239_68_68/0.15)] disabled:bg-muted disabled:text-ink-soft";
 
 function FieldShell({
   id,
@@ -68,7 +68,7 @@ function FieldShell({
 }) {
   return (
     <div className="space-y-1.5">
-      <label htmlFor={id} className="block text-[13px] font-semibold text-ink">
+      <label htmlFor={id} className="block text-[13px] font-medium text-ink">
         {label}
       </label>
       {children}
@@ -198,7 +198,7 @@ export function SubmitButton({
 }: {
   children: ReactNode;
   pendingLabel?: string;
-  variant?: "primary" | "secondary" | "ghost" | "danger" | "accent" | "signal" | "onDark";
+  variant?: "primary" | "secondary" | "ghost" | "danger" | "accent" | "signal" | "onDark" | "glass";
   size?: "md" | "sm";
   className?: string;
 }) {

@@ -20,7 +20,7 @@ export function InquiryFormCard({
   if (!live && !canManage) return null;
 
   return (
-    <section className="relative overflow-hidden rounded-2xl bg-chrome p-5 text-white shadow-signal">
+    <section className="relative overflow-hidden rounded-2xl bg-chrome p-5 text-white shadow-glow">
       <div aria-hidden className="pointer-events-none absolute -top-16 -right-10 h-48 w-48 rounded-full bg-brand-500/25 blur-3xl" />
       <div className="relative flex items-start gap-3">
         <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-white/10 text-brand-400">

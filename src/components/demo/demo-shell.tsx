@@ -11,7 +11,7 @@ export function DemoShell({ orgId, top = 0, children }: { orgId: string; top?: 0
         <div className="mb-5 px-2">
           <Logo />
         </div>
-        <div className="flex items-center gap-3 rounded-xl border-2 border-ink bg-surface px-3 py-2.5 shadow-card">
+        <div className="flex items-center gap-3 rounded-xl border border-line bg-surface px-3 py-2.5 shadow-card">
           <span className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-ink text-sm font-semibold text-white">K</span>
           <span className="min-w-0 flex-1">
             <span className="block truncate text-sm font-semibold">Koster Tiling</span>
@@ -26,7 +26,7 @@ export function DemoShell({ orgId, top = 0, children }: { orgId: string; top?: 0
             readOnly
             placeholder="Search"
             aria-label="Search"
-            className="block min-h-10 w-full rounded-xl border-2 border-ink bg-surface pr-9 pl-9 text-sm placeholder:text-ink-faint"
+            className="block min-h-10 w-full rounded-xl border border-line bg-surface pr-9 pl-9 text-sm placeholder:text-ink-faint"
           />
           <kbd className="pointer-events-none absolute top-1/2 right-2.5 -translate-y-1/2 rounded border border-line px-1.5 font-mono text-[11px] text-ink-faint">/</kbd>
         </div>
