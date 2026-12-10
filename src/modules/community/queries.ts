@@ -3,6 +3,7 @@ import { cache } from "react";
 import { requireUser } from "@/lib/auth";
 import type { Tables } from "@/lib/database.types";
 import { createClient } from "@/lib/supabase/server";
+import { expandSchoolQuery } from "@/lib/suggest";
 
 export type CommunityProfile = Tables<"community_profiles">;
 export type Credential = Tables<"community_credentials">;
@@ -158,7 +159,19 @@ export async function listPeople({ q = "", openToWork = false }: { q?: string; o
         .select("user_id")
         .or(`name.ilike.${pattern},headline.ilike.${pattern},location.ilike.${pattern}`)
         .limit(100),
-      supabase.from("community_credentials").select("user_id").or(`place.ilike.${pattern},title.ilike.${pattern}`).limit(200),
+      supabase
+        .from("community_credentials")
+        .select("user_id")
+        .or(
+          [
+            `place.ilike.${pattern}`,
+            `title.ilike.${pattern}`,
+            // "MIT" also finds "Massachusetts Institute of Technology". Commas and
+            // brackets would end the filter, so they become wildcards.
+            ...expandSchoolQuery(term).map((name) => `place.ilike.%${name.replace(/[,()"\\]/g, "%")}%`),
+          ].join(","),
+        )
+        .limit(200),
     ]);
     if (direct.error) fail("people", direct.error);
     if (viaCredentials.error) fail("people", viaCredentials.error);

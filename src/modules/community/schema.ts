@@ -51,11 +51,52 @@ const year = z
   .transform((v) => (v === "" ? null : Number(v)))
   .pipe(z.number().int("Use a year like 2021.").min(1940, "Use a year after 1940.").max(2100, "Use a year before 2100.").nullable());
 
+/**
+ * Degrees offered in the education form. `title` turns the degree and the
+ * field of study into the line shown on the profile: "BSc Mechanical Engineering".
+ */
+export const DEGREES: Array<{ value: string; label: string; title: (field: string) => string }> = [
+  { value: "", label: "No degree / not listed", title: (f) => f },
+  { value: "high_school", label: "High school", title: (f) => (f ? `High school, ${f}` : "High school") },
+  { value: "vocational", label: "Vocational or trade qualification", title: (f) => (f ? `${f} (vocational)` : "Vocational qualification") },
+  { value: "apprenticeship", label: "Apprenticeship", title: (f) => (f ? `${f} apprenticeship` : "Apprenticeship") },
+  { value: "certificate", label: "Certificate or course", title: (f) => (f ? `Certificate in ${f}` : "Certificate") },
+  { value: "diploma", label: "Diploma", title: (f) => (f ? `Diploma in ${f}` : "Diploma") },
+  { value: "associate", label: "Associate degree", title: (f) => (f ? `Associate degree in ${f}` : "Associate degree") },
+  ...(
+    [
+      ["ba", "Bachelor of Arts (BA)", "BA"],
+      ["bsc", "Bachelor of Science (BSc)", "BSc"],
+      ["beng", "Bachelor of Engineering (BEng)", "BEng"],
+      ["bba", "Bachelor of Business (BBA)", "BBA"],
+      ["llb", "Bachelor of Laws (LLB)", "LLB"],
+      ["ma", "Master of Arts (MA)", "MA"],
+      ["msc", "Master of Science (MSc)", "MSc"],
+      ["meng", "Master of Engineering (MEng)", "MEng"],
+      ["mba", "Master of Business (MBA)", "MBA"],
+      ["llm", "Master of Laws (LLM)", "LLM"],
+      ["phd", "Doctorate (PhD)", "PhD"],
+      ["md", "Doctor of Medicine (MD)", "MD"],
+    ] as const
+  ).map(([value, label, short]) => ({ value, label, title: (f: string) => (f ? `${short} ${f}` : short) })),
+];
+
+const text = (max: number, message: string) =>
+  z
+    .string()
+    .optional()
+    .transform((v) => (v ?? "").trim())
+    .pipe(z.string().max(max, message));
+
 export const credentialInput = z
   .object({
     kind: z.enum(["education", "work"]),
     place: z.string().trim().min(1, "Enter the school or company.").max(120, "Use at most 120 characters."),
-    title: z.string().trim().min(1, "Enter what you studied or your role.").max(120, "Use at most 120 characters."),
+    /** Work: the role. */
+    title: text(120, "Use at most 120 characters."),
+    /** Education: the degree and what was studied. */
+    degree: text(20, "Choose one."),
+    field: text(90, "Use at most 90 characters."),
     status: z.string(),
     start_year: year,
     end_year: year,
@@ -68,7 +109,21 @@ export const credentialInput = z
     if (value.start_year !== null && value.end_year !== null && value.end_year < value.start_year) {
       ctx.addIssue({ code: "custom", path: ["end_year"], message: "The end year can't be before the start year." });
     }
-  });
+    if (value.kind === "work" && !value.title) {
+      ctx.addIssue({ code: "custom", path: ["title"], message: "Enter your role." });
+    }
+    if (value.kind === "education") {
+      if (!DEGREES.some((d) => d.value === value.degree)) {
+        ctx.addIssue({ code: "custom", path: ["degree"], message: "Choose one." });
+      } else if (!value.degree && !value.field) {
+        ctx.addIssue({ code: "custom", path: ["field"], message: "Enter what you studied, or choose a degree." });
+      }
+    }
+  })
+  .transform(({ degree, field, title, ...rest }) => ({
+    ...rest,
+    title: rest.kind === "education" ? (DEGREES.find((d) => d.value === degree) ?? DEGREES[0]).title(field) : title,
+  }));
 
 export type CredentialInput = z.infer<typeof credentialInput>;
 

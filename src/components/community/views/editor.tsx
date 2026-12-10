@@ -5,6 +5,7 @@ import { ActionForm, CheckboxField, SelectField, SubmitButton, TextAreaField, Te
 import { Alert } from "@/components/ui/alert";
 import { Card, CardBody, CardHeader } from "@/components/ui/card";
 import { Confirm } from "@/components/ui/confirm";
+import { SuggestField } from "@/components/ui/suggest-field";
 import {
   addCredential,
   deleteCommunityProfile,
@@ -13,7 +14,7 @@ import {
   unblockPerson,
 } from "@/modules/community/actions";
 import type { CommunityProfile, Credential } from "@/modules/community/queries";
-import { EDUCATION_STATUSES, WORK_STATUSES } from "@/modules/community/schema";
+import { DEGREES, EDUCATION_STATUSES, WORK_STATUSES } from "@/modules/community/schema";
 
 const options = (map: Record<string, string>) => Object.entries(map).map(([value, label]) => ({ value, label }));
 
@@ -39,20 +40,26 @@ function AddCredential({ kind }: { kind: "education" | "work" }) {
       </summary>
       <ActionForm action={addCredential} className="border-t border-line p-4">
         <input type="hidden" name="kind" value={kind} />
-        <TextField
-          name="place"
-          label={education ? "School, college or course provider" : "Company or business"}
-          placeholder={education ? "MIT" : "Ann's Tiling"}
-          maxLength={120}
-          required
-        />
-        <TextField
-          name="title"
-          label={education ? "What you studied" : "Your role"}
-          placeholder={education ? "BSc Computer Science" : "Owner, tiler"}
-          maxLength={120}
-          required
-        />
+        {education ? (
+          <>
+            <SuggestField
+              name="place"
+              kind="school"
+              label="School, college or course provider"
+              placeholder="Start typing, e.g. MIT"
+              hint="Pick from the list, or type any school."
+              maxLength={120}
+              required
+            />
+            <SelectField name="degree" label="Degree" options={DEGREES.map(({ value, label }) => ({ value, label }))} defaultValue="" />
+            <SuggestField name="field" kind="field" label="Field of study" placeholder="e.g. Mechanical Engineering" maxLength={90} />
+          </>
+        ) : (
+          <>
+            <SuggestField name="place" kind="company" label="Company or business" placeholder="Start typing" maxLength={120} required />
+            <SuggestField name="title" kind="role" label="Your role" placeholder="e.g. Owner, Electrician" maxLength={120} required />
+          </>
+        )}
         <SelectField
           name="status"
           label={education ? "Where are you with it?" : "Still there?"}
@@ -174,8 +181,9 @@ export function EditorView({ userId, me, displayName, credentials, blocked, welc
               </ul>
             ) : null}
             <div className="grid gap-3">
-              <AddCredential kind="education" />
-              <AddCredential kind="work" />
+              {/* Re-mounted after each add, so the form starts empty again. */}
+              <AddCredential key={`education-${credentials.length}`} kind="education" />
+              <AddCredential key={`work-${credentials.length}`} kind="work" />
             </div>
           </section>
 

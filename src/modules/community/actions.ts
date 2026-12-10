@@ -47,7 +47,7 @@ export async function deleteCommunityProfile(): Promise<ActionState> {
   redirect("/community");
 }
 
-const CREDENTIAL_FIELDS = ["kind", "place", "title", "status", "start_year", "end_year"];
+const CREDENTIAL_FIELDS = ["kind", "place", "title", "degree", "field", "status", "start_year", "end_year"];
 
 export async function addCredential(_prev: ActionState, formData: FormData): Promise<ActionState> {
   const user = await requireUser();
