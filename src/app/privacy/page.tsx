@@ -49,6 +49,11 @@ const SECTIONS: LegalSection[] = [
         <li>
           <b className="text-ink">An activity log:</b> which teammate changed what in your business, and when.
         </li>
+        <li>
+          <b className="text-ink">Community, only if you join it:</b> your profile (name, headline, about, town, website, education and work), your
+          posts, the messages you send and receive, and the people you block or report. Your profile and posts are visible to everyone signed in to
+          Meridian; messages only to the two people in the conversation. We look at reported content to keep the community safe.
+        </li>
       </ul>
     ),
   },
@@ -117,7 +122,8 @@ const SECTIONS: LegalSection[] = [
       <>
         <p>
           You can ask to see, correct, download or delete your data, or object to how we use it. Many of these you can do yourself in Meridian:
-          edit your details, and download invoices, quotes and customers as spreadsheets. For anything else, email {mail}.
+          edit your details, download invoices, quotes and customers as spreadsheets, and delete your community profile and posts. For anything
+          else, email {mail}.
         </p>
         <p>You can also complain to the data protection authority in your country.</p>
       </>

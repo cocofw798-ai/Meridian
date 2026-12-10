@@ -68,6 +68,28 @@ async function Businesses() {
           </Link>
         </li>
       </ul>
+
+      <Link
+        href="/community"
+        className="hero-panel lift group animate-enter relative mt-8 flex flex-col gap-4 overflow-hidden rounded-3xl bg-chrome p-6 text-chrome-ink shadow-glow sm:flex-row sm:items-center sm:p-7"
+        style={{ "--i": orgs.length + 2 } as CSSProperties}
+      >
+        <span aria-hidden className="grid-lines absolute inset-0" />
+        <span aria-hidden className="aurora -right-24 -bottom-40 h-72 w-[520px] opacity-60" />
+        <span className="relative grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-white/10 text-signal">
+          <Icon name="customers" className="h-6 w-6" />
+        </span>
+        <span className="relative min-w-0 flex-1">
+          <span className="block font-display text-2xl leading-tight">Community</span>
+          <span className="mt-1 block text-sm text-chrome-soft">
+            Post what your business does, find people by trade or school, and message them.
+          </span>
+        </span>
+        <span className="relative inline-flex items-center gap-2 text-sm font-semibold">
+          Open
+          <Icon name="arrowRight" className="h-4 w-4 transition-transform group-hover:translate-x-1" />
+        </span>
+      </Link>
     </>
   );
 }
@@ -75,11 +97,7 @@ async function Businesses() {
 export default function OrganizationsPage() {
   return (
     <>
-      <TopBar>
-        <Link href="/markets" className="inline-flex min-h-11 items-center gap-2 rounded-xl px-3 text-sm font-semibold hover:bg-ink/5">
-          <Icon name="trendingUp" className="h-[18px] w-[18px]" /> Markets
-        </Link>
-      </TopBar>
+      <TopBar />
       <main className="mx-auto max-w-5xl px-4 py-8 md:py-12">
         <Suspense fallback={<PageSkeleton />}>
           <Businesses />

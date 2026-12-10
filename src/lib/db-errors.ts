@@ -37,6 +37,16 @@ const SAFE_MESSAGES = [
   "send the invoice first, or delete the draft",
   "an invoice can have at most 100 lines",
   "example data can only be added to an empty organization",
+  "you cannot message yourself",
+  "messages are 1 to 2000 characters",
+  "create your community profile first",
+  "this person has left the community",
+  "you can't message this person",
+  "this person isn't taking new messages",
+  "slow down: you can post 10 times a day",
+  "slow down: you can start 20 conversations a day",
+  "slow down: too many messages in the last hour",
+  "you can add up to 20 entries",
 ];
 
 export function friendlyDbError(error: PostgrestLikeError, fallback = "Something went wrong. Please try again."): string {

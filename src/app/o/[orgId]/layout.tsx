@@ -4,7 +4,7 @@ import { Icon } from "@/components/icons";
 import { Logo } from "@/components/logo";
 import { BottomNav, SideNav } from "@/components/org/org-nav";
 import { SearchShortcut } from "@/components/org/search-shortcut";
-import { SignOutButton } from "@/components/top-bar";
+import { SignOutButton, UnreadCount } from "@/components/top-bar";
 import { PageSkeleton } from "@/components/ui/skeleton";
 import { ROLE_LABELS } from "@/lib/permissions";
 import { countNewLeads } from "@/modules/leads/queries";
@@ -107,7 +107,18 @@ export default function OrganizationLayout({ children, params }: LayoutProps<"/o
             <Navigation params={params} variant="side" />
           </Suspense>
         </div>
-        <div className="border-t border-line pt-3">
+        <div className="space-y-0.5 border-t border-line pt-3">
+          <Link href="/community" className="group flex min-h-10 items-center gap-3 rounded-xl px-3 text-sm font-medium text-ink-soft transition-colors hover:bg-muted hover:text-ink">
+            <Icon name="customers" className="h-[18px] w-[18px] text-ink-faint group-hover:text-ink-soft" />
+            Community
+          </Link>
+          <Link href="/messages" className="group flex min-h-10 items-center gap-3 rounded-xl px-3 text-sm font-medium text-ink-soft transition-colors hover:bg-muted hover:text-ink">
+            <Icon name="message" className="h-[18px] w-[18px] text-ink-faint group-hover:text-ink-soft" />
+            <span className="flex-1">Messages</span>
+            <Suspense>
+              <UnreadCount />
+            </Suspense>
+          </Link>
           <SignOutButton />
         </div>
       </aside>
@@ -122,6 +133,12 @@ export default function OrganizationLayout({ children, params }: LayoutProps<"/o
             <OrgSwitcher params={params} variant="top" />
           </Suspense>
           <div className="ml-auto flex items-center">
+            <Link href="/messages" aria-label="Messages" className="relative grid h-11 w-11 place-items-center rounded-xl text-ink-soft hover:bg-muted hover:text-ink">
+              <Icon name="message" className="h-5 w-5" />
+              <Suspense>
+                <UnreadCount />
+              </Suspense>
+            </Link>
             <Suspense>
               <SearchLink params={params} />
               <SettingsLink params={params} />

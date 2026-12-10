@@ -189,6 +189,40 @@ export function SelectField({
   );
 }
 
+/** A checkbox that keeps its state when the form comes back with an error. */
+export function CheckboxField({
+  name,
+  label,
+  hint,
+  defaultChecked,
+}: {
+  name: string;
+  label: string;
+  hint?: string;
+  defaultChecked?: boolean;
+}) {
+  const state = useFormResult();
+  const id = useId();
+  // After an error the echoed values say whether it was ticked (absent = not ticked).
+  const checked = state.values ? state.values[name] === "on" : Boolean(defaultChecked);
+  return (
+    <label htmlFor={id} className="flex cursor-pointer items-start gap-3 rounded-xl border border-line bg-surface px-3.5 py-3 transition-colors hover:bg-muted/50">
+      <input
+        key={`${name}-${String(checked)}`}
+        id={id}
+        type="checkbox"
+        name={name}
+        defaultChecked={checked}
+        className="mt-0.5 h-5 w-5 shrink-0 cursor-pointer rounded accent-brand-600"
+      />
+      <span className="min-w-0">
+        <span className="block text-sm font-medium text-ink">{label}</span>
+        {hint ? <span className="mt-0.5 block text-xs text-ink-soft">{hint}</span> : null}
+      </span>
+    </label>
+  );
+}
+
 export function SubmitButton({
   children,
   pendingLabel,

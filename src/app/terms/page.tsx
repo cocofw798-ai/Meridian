@@ -70,6 +70,23 @@ const SECTIONS: LegalSection[] = [
     ),
   },
   {
+    title: "Community",
+    body: (
+      <>
+        <p>
+          The Community lets people signed in to Meridian make a profile, post about their work and message each other. You&apos;re responsible
+          for what you post and send. Be honest about who you are and what you&apos;ve done: education and work on a profile are written by its
+          owner and Meridian doesn&apos;t check them, so treat them as claims, not proof.
+        </p>
+        <p>
+          No spam, scams, harassment, hate, adult content, fake profiles or other people&apos;s private details. Anyone can block or report a person
+          or post. A post reported by several people is hidden automatically, and we may remove content or close accounts that break these rules.
+          Meridian isn&apos;t a party to any deal you make with someone you meet there.
+        </p>
+      </>
+    ),
+  },
+  {
     title: "Quotes, invoices and payments",
     body: (
       <>

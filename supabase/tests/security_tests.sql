@@ -1427,6 +1427,170 @@ select pg_temp.throws(format($q$select * from public.search_organization(%L, 'se
 reset role;
 
 -- =============================================================================
+-- Community: profiles, posts, messages, blocks and reports
+-- =============================================================================
+-- Ann, Ben, Cat and Dan use the community. Ann is also the owner of Org A's
+-- neighbour "Ann's Tiling"; Org B is someone else's business.
+insert into auth.users (id, email, email_confirmed_at, raw_user_meta_data) values
+  ('c0000000-0000-4000-8000-0000000000a1', 'ann@test.meridian', now(), '{"display_name":"Ann"}'),
+  ('c0000000-0000-4000-8000-0000000000b2', 'ben@test.meridian', now(), '{"display_name":"Ben"}'),
+  ('c0000000-0000-4000-8000-0000000000c3', 'cat@test.meridian', now(), '{"display_name":"Cat"}'),
+  ('c0000000-0000-4000-8000-0000000000d4', 'dan@test.meridian', now(), '{"display_name":"Dan"}');
+
+select pg_temp.login(null);
+select pg_temp.throws('select * from public.community_posts', 'Community. An anonymous visitor cannot read posts', '%permission denied%');
+select pg_temp.throws('select * from public.community_profiles', 'Community. An anonymous visitor cannot read profiles', '%permission denied%');
+
+select pg_temp.login('c0000000-0000-4000-8000-0000000000a1');
+select pg_temp.put('ann_org', public.create_organization('Ann''s Tiling', 'EUR', 'Europe/Amsterdam')::text);
+select pg_temp.throws($q$insert into public.community_posts (author_id, body) values ('c0000000-0000-4000-8000-0000000000a1', 'Hello')$q$,
+  'Community. You need a profile before you can post', '%create your community profile first%');
+select pg_temp.throws($q$insert into public.community_profiles (user_id, name, headline) values ('c0000000-0000-4000-8000-0000000000b2', 'Fake Ben', 'Not Ben')$q$,
+  'Community. You cannot create a profile for someone else', '%row-level security%');
+insert into public.community_profiles (user_id, name, headline, website)
+values ('c0000000-0000-4000-8000-0000000000a1', '  Ann de Wit ', 'Tiler at Ann''s Tiling', 'https://ann.example');
+select pg_temp.ok((select name from public.community_profiles where user_id = 'c0000000-0000-4000-8000-0000000000a1') = 'Ann de Wit',
+  'Community. Names are trimmed');
+select pg_temp.throws($q$update public.community_profiles set website = 'javascript:alert(1)' where user_id = 'c0000000-0000-4000-8000-0000000000a1'$q$,
+  'Community. A website must be an https link', '%check constraint%');
+insert into public.community_credentials (user_id, kind, place, title, status, start_year, end_year)
+values ('c0000000-0000-4000-8000-0000000000a1', 'education', 'MIT', 'BSc Civil Engineering', 'graduated', 2016, 2020);
+select pg_temp.throws($q$insert into public.community_credentials (user_id, kind, place, title, status) values ('c0000000-0000-4000-8000-0000000000a1', 'work', 'Ann''s Tiling', 'Owner', 'graduated')$q$,
+  'Community. Work entries use work statuses only', '%check constraint%');
+insert into public.community_posts (author_id, body, organization_id)
+values ('c0000000-0000-4000-8000-0000000000a1', 'At Ann''s Tiling we do bathrooms.', pg_temp.get('ann_org')::uuid);
+select pg_temp.put('ann_post', (select id::text from public.community_posts where author_id = 'c0000000-0000-4000-8000-0000000000a1'));
+select pg_temp.ok((select business_name from public.community_posts where id = pg_temp.get('ann_post')::uuid) = 'Ann''s Tiling',
+  'Community. A post about your business carries its name');
+select pg_temp.throws(format($q$insert into public.community_posts (author_id, body, organization_id) values ('c0000000-0000-4000-8000-0000000000a1', 'Not mine', %L)$q$, pg_temp.get('org_b')),
+  'Community. You cannot post as a business you are not in', '%insufficient permissions%');
+select pg_temp.throws($q$insert into public.community_posts (author_id, body, business_name) values ('c0000000-0000-4000-8000-0000000000a1', 'Hi', 'Apple')$q$,
+  'Community. You cannot set the business name yourself', '%permission denied%');
+select pg_temp.throws($q$insert into public.community_posts (author_id, body) values ('c0000000-0000-4000-8000-0000000000b2', 'Pretending to be Ben')$q$,
+  'Community. You cannot post as someone else', '%row-level security%');
+
+select pg_temp.login('c0000000-0000-4000-8000-0000000000b2');
+select pg_temp.ok((select count(*) from public.community_profiles where user_id = 'c0000000-0000-4000-8000-0000000000a1') = 1,
+  'Community. Signed-in people can see each other''s profiles');
+select pg_temp.ok((select count(*) from public.community_credentials where user_id = 'c0000000-0000-4000-8000-0000000000a1') = 1,
+  'Community. Signed-in people can see each other''s education and work');
+select pg_temp.ok((select count(*) from public.community_posts where id = pg_temp.get('ann_post')::uuid) = 1,
+  'Community. Signed-in people can see each other''s posts');
+select pg_temp.ok(pg_temp.affected($q$update public.community_profiles set headline = 'Hacked' where user_id = 'c0000000-0000-4000-8000-0000000000a1'$q$) = 0,
+  'Community. You cannot change someone else''s profile');
+select pg_temp.ok(pg_temp.affected(format($q$delete from public.community_posts where id = %L$q$, pg_temp.get('ann_post'))) = 0,
+  'Community. You cannot delete someone else''s post');
+select pg_temp.ok(pg_temp.affected($q$delete from public.community_credentials where user_id = 'c0000000-0000-4000-8000-0000000000a1'$q$) = 0,
+  'Community. You cannot delete someone else''s education or work');
+select pg_temp.throws($q$select public.community_send_message('c0000000-0000-4000-8000-0000000000a1', 'Hi Ann')$q$,
+  'Community. You need a profile before you can message', '%create your community profile first%');
+insert into public.community_profiles (user_id, name, headline) values ('c0000000-0000-4000-8000-0000000000b2', 'Ben', 'Painter');
+select pg_temp.put('thread_ab', public.community_send_message('c0000000-0000-4000-8000-0000000000a1', 'Hi Ann, do you also do kitchens?')::text);
+select pg_temp.ok(public.community_send_message('c0000000-0000-4000-8000-0000000000a1', 'Second message')::text = pg_temp.get('thread_ab'),
+  'Community. Messages between the same two people share one conversation');
+select pg_temp.throws($q$select public.community_send_message('c0000000-0000-4000-8000-0000000000b2', 'Me')$q$,
+  'Community. You cannot message yourself', '%cannot message yourself%');
+select pg_temp.throws(format($q$insert into public.community_messages (thread_id, sender_id, body) values (%L, 'c0000000-0000-4000-8000-0000000000b2', 'Direct')$q$, pg_temp.get('thread_ab')),
+  'Community. Messages cannot be written directly', '%permission denied%');
+select pg_temp.ok(public.community_unread_count() = 0, 'Community. Your own messages are not unread for you');
+
+select pg_temp.login('c0000000-0000-4000-8000-0000000000a1');
+select pg_temp.ok(public.community_unread_count() = 1, 'Community. The recipient has one unread conversation');
+select pg_temp.ok((select other_name = 'Ben' and unread and not last_from_me and last_message = 'Second message' from public.community_inbox()),
+  'Community. The inbox shows who wrote, the last message and that it is unread');
+select public.community_mark_read(pg_temp.get('thread_ab')::uuid);
+select pg_temp.ok(public.community_unread_count() = 0, 'Community. Opening a conversation marks it read');
+select pg_temp.ok((select count(*) from public.community_messages where thread_id = pg_temp.get('thread_ab')::uuid) = 2,
+  'Community. Both people can read their conversation');
+
+select pg_temp.login('c0000000-0000-4000-8000-0000000000c3');
+insert into public.community_profiles (user_id, name, headline, accepts_messages)
+values ('c0000000-0000-4000-8000-0000000000c3', 'Cat', 'Student', false);
+select pg_temp.ok((select count(*) from public.community_threads where id = pg_temp.get('thread_ab')::uuid) = 0,
+  'Community. Others cannot see a conversation');
+select pg_temp.ok((select count(*) from public.community_messages where thread_id = pg_temp.get('thread_ab')::uuid) = 0,
+  'Community. Others cannot read a conversation''s messages');
+select pg_temp.ok((select count(*) from public.community_inbox()) = 0, 'Community. Others'' conversations are not in your inbox');
+reset role;
+select pg_temp.put('ab_read', (select concat_ws('|', low_read_at, high_read_at) from public.community_threads where id = pg_temp.get('thread_ab')::uuid));
+select pg_temp.login('c0000000-0000-4000-8000-0000000000c3');
+select public.community_mark_read(pg_temp.get('thread_ab')::uuid);
+reset role;
+select pg_temp.ok((select concat_ws('|', low_read_at, high_read_at) from public.community_threads where id = pg_temp.get('thread_ab')::uuid) = pg_temp.get('ab_read'),
+  'Community. Marking someone else''s conversation read does nothing');
+
+select pg_temp.login('c0000000-0000-4000-8000-0000000000a1');
+select pg_temp.throws($q$select public.community_send_message('c0000000-0000-4000-8000-0000000000c3', 'Hi Cat')$q$,
+  'Community. You cannot start a conversation with someone who turned messages off', '%isn''t taking new messages%');
+
+-- Blocking: Ann blocks Ben.
+insert into public.community_blocks (blocker_id, blocked_id) values ('c0000000-0000-4000-8000-0000000000a1', 'c0000000-0000-4000-8000-0000000000b2');
+select pg_temp.login('c0000000-0000-4000-8000-0000000000b2');
+insert into public.community_posts (author_id, body) values ('c0000000-0000-4000-8000-0000000000b2', 'Ben''s painting post');
+select pg_temp.ok((select count(*) from public.community_profiles where user_id = 'c0000000-0000-4000-8000-0000000000a1') = 0,
+  'Community. A blocked person cannot see the blocker''s profile');
+select pg_temp.ok((select count(*) from public.community_posts where author_id = 'c0000000-0000-4000-8000-0000000000a1') = 0,
+  'Community. A blocked person cannot see the blocker''s posts');
+select pg_temp.throws($q$select public.community_send_message('c0000000-0000-4000-8000-0000000000a1', 'Why?')$q$,
+  'Community. A blocked person cannot message the blocker', '%can''t message this person%');
+select pg_temp.ok((select count(*) from public.community_blocks) = 0, 'Community. You cannot see who blocked you');
+select pg_temp.ok(public.community_unread_count() = 0 and (select count(*) from public.community_inbox()) = 0,
+  'Community. A blocked conversation leaves the inbox');
+select pg_temp.login('c0000000-0000-4000-8000-0000000000a1');
+select pg_temp.ok((select count(*) from public.community_posts where author_id = 'c0000000-0000-4000-8000-0000000000b2') = 0,
+  'Community. The blocker no longer sees the blocked person''s posts');
+delete from public.community_blocks where blocked_id = 'c0000000-0000-4000-8000-0000000000b2';
+select pg_temp.ok((select count(*) from public.community_posts where author_id = 'c0000000-0000-4000-8000-0000000000b2') = 1,
+  'Community. Unblocking shows their posts again');
+
+-- Reports: one hides the post for the reporter; three hide it for everyone.
+select pg_temp.put('ben_post', (select id::text from public.community_posts where author_id = 'c0000000-0000-4000-8000-0000000000b2'));
+insert into public.community_reports (reporter_id, post_id, reason)
+values ('c0000000-0000-4000-8000-0000000000a1', pg_temp.get('ben_post')::uuid, 'spam');
+select pg_temp.ok((select count(*) from public.community_posts where id = pg_temp.get('ben_post')::uuid) = 0,
+  'Community. A post you reported disappears for you');
+select pg_temp.throws(format($q$insert into public.community_reports (reporter_id, post_id, reason) values ('c0000000-0000-4000-8000-0000000000c3', %L, 'spam')$q$, pg_temp.get('ben_post')),
+  'Community. You cannot report in someone else''s name', '%row-level security%');
+select pg_temp.login('c0000000-0000-4000-8000-0000000000c3');
+select pg_temp.ok((select count(*) from public.community_reports) = 0, 'Community. You cannot see other people''s reports');
+select pg_temp.ok((select count(*) from public.community_posts where id = pg_temp.get('ben_post')::uuid) = 1,
+  'Community. One report does not hide a post from others');
+insert into public.community_reports (reporter_id, post_id, reason)
+values ('c0000000-0000-4000-8000-0000000000c3', pg_temp.get('ben_post')::uuid, 'spam');
+select pg_temp.login('c0000000-0000-4000-8000-0000000000d4');
+insert into public.community_profiles (user_id, name, headline) values ('c0000000-0000-4000-8000-0000000000d4', 'Dan', 'Gardener');
+insert into public.community_reports (reporter_id, post_id, reason)
+values ('c0000000-0000-4000-8000-0000000000d4', pg_temp.get('ben_post')::uuid, 'harassment');
+select pg_temp.login('aaaaaaaa-0000-4000-8000-000000000001');
+select pg_temp.ok((select count(*) from public.community_posts where id = pg_temp.get('ben_post')::uuid) = 0,
+  'Community. Three reports hide a post from everyone');
+select pg_temp.login('c0000000-0000-4000-8000-0000000000b2');
+select pg_temp.ok((select count(*) from public.community_posts where id = pg_temp.get('ben_post')::uuid) = 1,
+  'Community. The author still sees their hidden post');
+
+-- Limits.
+select pg_temp.login('c0000000-0000-4000-8000-0000000000d4');
+select pg_temp.throws($q$insert into public.community_posts (author_id, body) values ('c0000000-0000-4000-8000-0000000000d4', '   ')$q$,
+  'Community. An empty post is refused', '%check constraint%');
+insert into public.community_posts (author_id, body)
+select 'c0000000-0000-4000-8000-0000000000d4', 'Post ' || g from generate_series(1, 10) g;
+select pg_temp.throws($q$insert into public.community_posts (author_id, body) values ('c0000000-0000-4000-8000-0000000000d4', 'Eleventh')$q$,
+  'Community. At most 10 posts a day', '%slow down%');
+select pg_temp.throws($q$select public.community_send_message('c0000000-0000-4000-8000-0000000000b2', repeat('x', 2001))$q$,
+  'Community. A message longer than 2000 characters is refused', '%1 to 2000 characters%');
+
+-- Leaving: deleting your profile removes your posts and entries.
+select pg_temp.login('c0000000-0000-4000-8000-0000000000a1');
+delete from public.community_profiles where user_id = 'c0000000-0000-4000-8000-0000000000a1';
+select pg_temp.ok((select count(*) from public.community_posts where author_id = 'c0000000-0000-4000-8000-0000000000a1') = 0
+                  and (select count(*) from public.community_credentials where user_id = 'c0000000-0000-4000-8000-0000000000a1') = 0,
+  'Community. Deleting your profile removes your posts and entries');
+select pg_temp.login('c0000000-0000-4000-8000-0000000000b2');
+select pg_temp.throws($q$select public.community_send_message('c0000000-0000-4000-8000-0000000000a1', 'Still there?')$q$,
+  'Community. You cannot message someone who left the community', '%left the community%');
+reset role;
+
+-- =============================================================================
 -- Summary
 -- =============================================================================
 reset role;

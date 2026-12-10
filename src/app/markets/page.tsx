@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { TopBar } from "@/components/top-bar";
 import { BrokerCard } from "@/components/markets/broker-card";
 import { MarketWatch } from "@/components/markets/market-watch";
@@ -9,11 +8,7 @@ export const metadata: Metadata = { title: "Markets" };
 export default function MarketsPage() {
   return (
     <>
-      <TopBar>
-        <Link href="/organizations" className="inline-flex min-h-11 items-center rounded-xl px-3 text-sm font-semibold hover:bg-ink/5">
-          Businesses
-        </Link>
-      </TopBar>
+      <TopBar />
       <main className="mx-auto max-w-5xl px-4 py-8 md:py-12">
         <header className="animate-enter">
           <p className="font-mono text-xs tracking-[0.2em] text-ink-soft uppercase">Markets</p>

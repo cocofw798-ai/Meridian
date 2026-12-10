@@ -45,6 +45,195 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"community_blocks": {
+                  Row: {
+                    "blocked_id": string,"blocker_id": string,"created_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "blocked_id": string,"blocker_id": string,"created_at"?: string
+                  }
+                  Update: {
+                    "blocked_id"?: string,"blocker_id"?: string,"created_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "community_blocks_blocked_id_fkey"
+      columns: ["blocked_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },
+                    {
+      foreignKeyName: "community_blocks_blocker_id_fkey"
+      columns: ["blocker_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"community_credentials": {
+                  Row: {
+                    "created_at": string,"end_year": number | null,"id": string,"kind": string,"place": string,"start_year": number | null,"status": string,"title": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"end_year"?: number | null,"id"?: string,"kind": string,"place": string,"start_year"?: number | null,"status": string,"title": string,"user_id": string
+                  }
+                  Update: {
+                    "created_at"?: string,"end_year"?: number | null,"id"?: string,"kind"?: string,"place"?: string,"start_year"?: number | null,"status"?: string,"title"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "community_credentials_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: false
+      referencedRelation: "community_profiles"
+      referencedColumns: ["user_id"]
+    }
+                  ]
+                },"community_messages": {
+                  Row: {
+                    "body": string,"created_at": string,"id": string,"sender_id": string,"thread_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "body": string,"created_at"?: string,"id"?: string,"sender_id": string,"thread_id": string
+                  }
+                  Update: {
+                    "body"?: string,"created_at"?: string,"id"?: string,"sender_id"?: string,"thread_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "community_messages_sender_id_fkey"
+      columns: ["sender_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },
+                    {
+      foreignKeyName: "community_messages_thread_id_fkey"
+      columns: ["thread_id"]
+isOneToOne: false
+      referencedRelation: "community_threads"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"community_posts": {
+                  Row: {
+                    "author_id": string,"body": string,"business_name": string | null,"created_at": string,"id": string,"organization_id": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "author_id": string,"body": string,"business_name"?: string | null,"created_at"?: string,"id"?: string,"organization_id"?: string | null
+                  }
+                  Update: {
+                    "author_id"?: string,"body"?: string,"business_name"?: string | null,"created_at"?: string,"id"?: string,"organization_id"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "community_posts_author_id_fkey"
+      columns: ["author_id"]
+isOneToOne: false
+      referencedRelation: "community_profiles"
+      referencedColumns: ["user_id"]
+    },
+                    {
+      foreignKeyName: "community_posts_organization_id_fkey"
+      columns: ["organization_id"]
+isOneToOne: false
+      referencedRelation: "organizations"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"community_profiles": {
+                  Row: {
+                    "about": string | null,"accepts_messages": boolean,"created_at": string,"headline": string,"location": string | null,"name": string,"open_to_work": boolean,"updated_at": string,"user_id": string,"website": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "about"?: string | null,"accepts_messages"?: boolean,"created_at"?: string,"headline": string,"location"?: string | null,"name": string,"open_to_work"?: boolean,"updated_at"?: string,"user_id": string,"website"?: string | null
+                  }
+                  Update: {
+                    "about"?: string | null,"accepts_messages"?: boolean,"created_at"?: string,"headline"?: string,"location"?: string | null,"name"?: string,"open_to_work"?: boolean,"updated_at"?: string,"user_id"?: string,"website"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "community_profiles_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: true
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"community_reports": {
+                  Row: {
+                    "created_at": string,"details": string | null,"id": string,"post_id": string | null,"reason": string,"reported_user_id": string | null,"reporter_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"details"?: string | null,"id"?: string,"post_id"?: string | null,"reason": string,"reported_user_id"?: string | null,"reporter_id": string
+                  }
+                  Update: {
+                    "created_at"?: string,"details"?: string | null,"id"?: string,"post_id"?: string | null,"reason"?: string,"reported_user_id"?: string | null,"reporter_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "community_reports_post_id_fkey"
+      columns: ["post_id"]
+isOneToOne: false
+      referencedRelation: "community_posts"
+      referencedColumns: ["id"]
+    },
+                    {
+      foreignKeyName: "community_reports_reported_user_id_fkey"
+      columns: ["reported_user_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },
+                    {
+      foreignKeyName: "community_reports_reporter_id_fkey"
+      columns: ["reporter_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"community_threads": {
+                  Row: {
+                    "created_at": string,"high_read_at": string | null,"id": string,"last_message_at": string,"last_sender_id": string | null,"low_read_at": string | null,"started_by": string,"user_high": string,"user_low": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"high_read_at"?: string | null,"id"?: string,"last_message_at"?: string,"last_sender_id"?: string | null,"low_read_at"?: string | null,"started_by": string,"user_high": string,"user_low": string
+                  }
+                  Update: {
+                    "created_at"?: string,"high_read_at"?: string | null,"id"?: string,"last_message_at"?: string,"last_sender_id"?: string | null,"low_read_at"?: string | null,"started_by"?: string,"user_high"?: string,"user_low"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "community_threads_started_by_fkey"
+      columns: ["started_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },
+                    {
+      foreignKeyName: "community_threads_user_high_fkey"
+      columns: ["user_high"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },
+                    {
+      foreignKeyName: "community_threads_user_low_fkey"
+      columns: ["user_low"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"contacts": {
                   Row: {
                     "created_at": string,"created_by": string | null,"email": string | null,"id": string,"name": string,"organization_id": string,"phone": string | null,"updated_at": string
@@ -343,6 +532,20 @@ isOneToOne: false
                            },
 "change_member_role":
 { Args: { "p_membership_id": string,"p_role": Database["public"]['Enums']["org_role"] }; Returns: undefined
+                           },
+"community_inbox":
+{ Args: never; Returns: {
+              "last_from_me": boolean,"last_message": string,"last_message_at": string,"other_headline": string,"other_id": string,"other_name": string,"thread_id": string,"unread": boolean
+            }[]
+                           },
+"community_mark_read":
+{ Args: { "p_thread_id": string }; Returns: undefined
+                           },
+"community_send_message":
+{ Args: { "p_body": string,"p_to": string }; Returns: string
+                           },
+"community_unread_count":
+{ Args: never; Returns: number
                            },
 "configure_inquiry_form":
 { Args: { "p_enabled": boolean,"p_organization_id": string,"p_regenerate"?: boolean }; Returns: string

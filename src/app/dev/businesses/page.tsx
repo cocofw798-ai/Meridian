@@ -47,7 +47,7 @@ export default function BusinessesPreview(props: PageProps<"/dev/businesses">) {
   if (process.env.NODE_ENV === "production") notFound();
   return (
     <>
-      <TopBar />
+      <TopBar nav={false} />
       <main className="mx-auto max-w-5xl px-4 py-8 md:py-12">
         <Suspense>
           <Preview searchParams={props.searchParams} />
