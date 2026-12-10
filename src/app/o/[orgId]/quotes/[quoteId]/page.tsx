@@ -193,7 +193,7 @@ export default async function QuotePage({ params }: PageProps<"/o/[orgId]/quotes
           ) : null}
 
           {quote.status === "accepted" ? (
-            <section className="animate-enter-scale relative overflow-hidden rounded-2xl hero-panel bg-chrome p-5 text-white shadow-raised">
+            <section id="invoice" className="animate-enter-scale relative scroll-mt-20 overflow-hidden rounded-2xl hero-panel bg-chrome p-5 text-white shadow-raised">
               <span className="animate-pop relative grid h-12 w-12 place-items-center rounded-full bg-brand-500 text-white shadow-lg">
                 <Icon name="check" className="h-6 w-6" strokeWidth={2.5} />
               </span>

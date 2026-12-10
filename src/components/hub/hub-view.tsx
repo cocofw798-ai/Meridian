@@ -69,8 +69,10 @@ function todayLine(d: HubData): string {
   const parts: string[] = [];
   if (d.newLeads.length) parts.push(`${plural(d.newLeads.length, "new inquiry", "new inquiries")} to answer`);
   const questions = d.followUps.filter((f) => f.question).length;
-  const reminders = d.followUps.length - questions;
+  const toInvoice = d.followUps.filter((f) => f.toInvoice).length;
+  const reminders = d.followUps.length - questions - toInvoice;
   if (questions) parts.push(`${plural(questions, "question", "questions")} to reply to`);
+  if (toInvoice) parts.push(`${plural(toInvoice, "accepted quote", "accepted quotes")} to invoice`);
   if (reminders) parts.push(`${plural(reminders, "customer", "customers")} to remind`);
   if (d.invoices.unpaidTotalMinor > 0) parts.push(`${formatMoney(d.invoices.unpaidTotalMinor, d.currency, { compact: true })} on its way to you`);
   if (parts.length === 0) return d.quotes.openCount ? "All caught up. Your quotes are with your customers." : "A clear day. A good one to send a quote.";
@@ -80,6 +82,7 @@ function todayLine(d: HubData): string {
 
 function followUpReason(f: FollowUp, tz: string): string {
   if (f.question) return `“${f.question}”`;
+  if (f.toInvoice) return "Accepted · no invoice yet";
   if (f.kind === "invoice") {
     const days = Math.max(1, Math.floor((Date.now() - new Date(f.since).getTime()) / 86_400_000));
     return `Payment ${plural(days, "day", "days")} late`;
@@ -228,7 +231,7 @@ export function HubView({ data: d }: { data: HubData }) {
             {d.followUps.slice(0, 5).map((f, i) => {
               const hot = f.kind === "quote" && f.viewCount > 0;
               const asked = f.question !== null;
-              const href = `/o/${d.orgId}/${f.kind === "quote" ? "quotes" : "invoices"}/${f.id}${asked ? "#messages" : ""}`;
+              const href = `/o/${d.orgId}/${f.kind === "quote" ? "quotes" : "invoices"}/${f.id}${asked ? "#messages" : f.toInvoice ? "#invoice" : ""}`;
               // The name links the whole row (after:inset-0); the Remind button sits above it.
               return (
                 <li
@@ -241,14 +244,16 @@ export function HubView({ data: d }: { data: HubData }) {
                       "grid h-10 w-10 shrink-0 place-items-center rounded-xl",
                       asked
                         ? "bg-plum-100 text-plum-700"
-                        : f.kind === "invoice"
+                        : f.toInvoice
+                          ? "bg-brand-100 text-brand-700"
+                          : f.kind === "invoice"
                           ? "bg-brick-100 text-brick-700"
                           : hot
                             ? "bg-brand-100 text-brand-700"
                             : "bg-saffron-100 text-saffron-800",
                     )}
                   >
-                    <Icon name={asked ? "message" : f.kind === "invoice" ? "receipt" : hot ? "eye" : "clock"} className="h-[18px] w-[18px]" />
+                    <Icon name={asked ? "message" : f.toInvoice ? "check" : f.kind === "invoice" ? "receipt" : hot ? "eye" : "clock"} className="h-[18px] w-[18px]" />
                   </span>
                   <span className="min-w-0 flex-1">
                     <Link href={href} className="block truncate font-medium after:absolute after:inset-0">
@@ -263,6 +268,8 @@ export function HubView({ data: d }: { data: HubData }) {
                     <span className="font-semibold tabular-nums">{formatMoney(f.totalMinor, f.currencyCode, { compact: true })}</span>
                     {asked ? (
                       <span className="text-xs font-semibold text-brand-700">Reply →</span>
+                    ) : f.toInvoice ? (
+                      <span className="text-xs font-semibold text-brand-700">Invoice →</span>
                     ) : !f.reminder ? (
                       <span className="text-xs font-semibold text-brand-700">Open →</span>
                     ) : (

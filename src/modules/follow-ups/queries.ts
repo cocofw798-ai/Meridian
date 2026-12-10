@@ -25,6 +25,8 @@ export type FollowUp = {
   reminder: string | null;
   /** For quotes with a "valid until" date that is close or past. */
   expiry: { label: string; expired: boolean } | null;
+  /** An accepted quote with no invoice yet: money ready to ask for. */
+  toInvoice: boolean;
 };
 
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -35,6 +37,8 @@ const SNOOZE_MS = 3 * DAY_MS;
 const EXPIRY_WARN_DAYS = 3;
 /** Expired quotes stay on the list this long, asking to be renewed. */
 const EXPIRED_SHOW_DAYS = 30;
+/** Accepted quotes without an invoice are pointed out this long after the yes. */
+const ACCEPTED_SHOW_DAYS = 60;
 
 /** A YYYY-MM-DD date moved by whole days. */
 function shiftDate(date: string, days: number): string {
@@ -111,6 +115,7 @@ async function unansweredQuestions(supabase: Supabase, orgId: string): Promise<F
         phone: null,
         reminder: null,
         expiry: null,
+        toInvoice: false,
       };
     })
     .sort((a, b) => b.since.localeCompare(a.since));
@@ -160,7 +165,7 @@ export async function listFollowUps(orgId: string): Promise<FollowUp[]> {
   const today = todayIn(organization.timezone);
   const quoteColumns =
     "id, number, title, customer_name, total_minor, currency_code, sent_at, valid_until, view_count, last_viewed_at, public_key, contact_id, lead_id";
-  const [questions, oldestQuotes, expiringQuotes, invoices] = await Promise.all([
+  const [questions, oldestQuotes, expiringQuotes, invoices, accepted] = await Promise.all([
     unansweredQuestions(supabase, orgId),
     // Quotes that expired long ago are history, not today's work.
     supabase
@@ -189,6 +194,7 @@ export async function listFollowUps(orgId: string): Promise<FollowUp[]> {
       .lt("due_date", today)
       .order("due_date", { ascending: true })
       .limit(20),
+    acceptedNotInvoiced(supabase, orgId),
   ]);
   if (oldestQuotes.error || expiringQuotes.error || invoices.error) throw new Error("Could not load follow-ups");
 
@@ -253,6 +259,7 @@ export async function listFollowUps(orgId: string): Promise<FollowUp[]> {
             : `Hi ${firstName(r.customer_name)}, just checking in about the quote for "${r.title}". ` +
               `You can see it and accept it here: ${link}\n\nHappy to answer any questions.\n${organization.name}`,
         expiry: r.valid_until && (expired || expiring) ? { label: expiryLabel(r.valid_until, left ?? 0), expired } : null,
+        toInvoice: false,
       };
     });
 
@@ -273,6 +280,7 @@ export async function listFollowUps(orgId: string): Promise<FollowUp[]> {
         lastViewedAt: r.last_viewed_at,
         question: null,
         expiry: null,
+        toInvoice: false,
         phone: (r.contact_id && phoneById.get(r.contact_id)) || null,
         reminder:
           `Hi ${firstName(r.customer_name)}, a friendly reminder that invoice ${invoiceNumber(r.number)} ` +
@@ -281,5 +289,48 @@ export async function listFollowUps(orgId: string): Promise<FollowUp[]> {
       };
     });
 
-  return [...questions, ...i, ...q].slice(0, 8);
+  // Questions first, then money ready to ask for, then late payments, then quotes.
+  // A question on an accepted quote shows once, as the question.
+  return [...questions, ...accepted.filter((f) => !asked.has(f.id)), ...i, ...q].slice(0, 8);
+}
+
+/** Quotes accepted in the last two months that nobody has invoiced yet, oldest yes first. */
+async function acceptedNotInvoiced(supabase: Supabase, orgId: string): Promise<FollowUp[]> {
+  const since = new Date(Date.now() - ACCEPTED_SHOW_DAYS * DAY_MS).toISOString();
+  const { data: quotes, error } = await supabase
+    .from("quotes")
+    .select("id, number, title, customer_name, total_minor, currency_code, status_changed_at")
+    .eq("organization_id", orgId)
+    .eq("status", "accepted")
+    .gte("status_changed_at", since)
+    .order("status_changed_at", { ascending: true })
+    .limit(20);
+  if (error || !quotes.length) return [];
+  const { data: invoiced, error: invoicedError } = await supabase
+    .from("invoices")
+    .select("quote_id")
+    .eq("organization_id", orgId)
+    .in("quote_id", quotes.map((q) => q.id));
+  // Unsure which are invoiced: better to say nothing than to nag wrongly.
+  if (invoicedError) return [];
+  const done = new Set(invoiced.map((r) => r.quote_id));
+  return quotes
+    .filter((q) => !done.has(q.id))
+    .map((q) => ({
+      kind: "quote",
+      id: q.id,
+      number: q.number,
+      title: q.title,
+      customerName: q.customer_name,
+      totalMinor: q.total_minor,
+      currencyCode: q.currency_code,
+      since: q.status_changed_at,
+      viewCount: 0,
+      lastViewedAt: null,
+      question: null,
+      phone: null,
+      reminder: null,
+      expiry: null,
+      toInvoice: true,
+    }));
 }
