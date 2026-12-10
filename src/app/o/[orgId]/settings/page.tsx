@@ -179,6 +179,7 @@ export default async function SettingsPage({ params }: PageProps<"/o/[orgId]/set
                 name="paymentDetails"
                 label="Payment details"
                 placeholder={"Bank transfer to:\nAcme Renovations\nIBAN NL00 BANK 0123 4567 89"}
+                hint="With an IBAN in here, invoices in euros get a QR code customers can scan to pay."
                 defaultValue={payment.details}
                 rows={4}
                 maxLength={1000}

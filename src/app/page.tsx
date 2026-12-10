@@ -46,7 +46,7 @@ const EXTRAS: Array<{ icon: IconName; title: string; body: string }> = [
   { icon: "globe", title: "Their language", body: "Customers read your quote in English, Dutch, German, French or Spanish." },
   { icon: "download", title: "Ready for your accountant", body: "A year of invoices as a spreadsheet, with VAT split per rate." },
   { icon: "search", title: "Find anything", body: "Search customers, quotes and invoices by name, number or phone." },
-  { icon: "clock", title: "Who did what", body: "An activity log shows every change your team made, and when." },
+  { icon: "qr", title: "Scan to pay", body: "Euro invoices show a QR code many banking apps can scan, amount filled in." },
 ];
 
 const DEMO_LANGUAGES = [
@@ -66,6 +66,10 @@ const FAQ: Array<{ q: string; a: string }> = [
   {
     q: "Can my customers read it in their own language?",
     a: "Yes. Quote, invoice and contact pages follow the language of your customer's phone: English, Dutch, German, French or Spanish. Your own lines and notes stay as you wrote them.",
+  },
+  {
+    q: "How do my customers pay?",
+    a: "By bank transfer to the details you set. Invoices in euros also show a QR code that many European banking apps can scan, with the amount and invoice number filled in. Card payments aren't built in yet.",
   },
   { q: "Can I give the numbers to my accountant?", a: "Yes. Download a year of invoices as a spreadsheet (CSV), with VAT split per rate, and your full customer list." },
 ];
