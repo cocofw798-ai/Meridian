@@ -270,3 +270,56 @@ export async function duplicateInvoice(_prev: ActionState, formData: FormData): 
 
   redirect(`/o/${organizationId}/invoices/${copy.id}`);
 }
+
+const scheduleInput = z.object({
+  organizationId: z.uuid(),
+  invoiceId: z.uuid(),
+  everyMonths: z.coerce.number().pipe(z.union([z.literal(1), z.literal(3), z.literal(6), z.literal(12)])),
+  startDate: z.iso.date("Choose a date."),
+});
+
+/** Pro: copy this invoice as a new draft every 1, 3, 6 or 12 months. */
+export async function saveInvoiceSchedule(_prev: ActionState, formData: FormData): Promise<ActionState> {
+  await requireUser();
+  const values = formValues(formData, ["organizationId", "invoiceId", "everyMonths", "startDate"]);
+  const parsed = scheduleInput.safeParse(values);
+  if (!parsed.success) {
+    return errorState("Please fix the highlighted fields.", { fieldErrors: z.flattenError(parsed.error).fieldErrors, values });
+  }
+  const { organizationId, invoiceId, everyMonths, startDate } = parsed.data;
+  const supabase = await createClient();
+  const { data: existing } = await supabase
+    .from("invoice_schedules")
+    .select("id")
+    .eq("organization_id", organizationId)
+    .eq("invoice_id", invoiceId)
+    .maybeSingle();
+  const { error } = existing
+    ? await supabase.from("invoice_schedules").update({ every_months: everyMonths, start_date: startDate }).eq("id", existing.id)
+    : await supabase.from("invoice_schedules").insert({
+        organization_id: organizationId,
+        invoice_id: invoiceId,
+        every_months: everyMonths,
+        start_date: startDate,
+        // Set by the database from the start date.
+        next_date: startDate,
+      });
+  if (error) return errorState(friendlyDbError(error), { values });
+  refresh();
+  return { status: "success", message: "Repeat saved. The copy waits for you as a draft on the day." };
+}
+
+export async function stopInvoiceSchedule(_prev: ActionState, formData: FormData): Promise<ActionState> {
+  await requireUser();
+  const parsed = z.object({ organizationId: z.uuid(), invoiceId: z.uuid() }).safeParse(formValues(formData, ["organizationId", "invoiceId"]));
+  if (!parsed.success) return errorState("Something went wrong. Please try again.");
+  const supabase = await createClient();
+  const { error } = await supabase
+    .from("invoice_schedules")
+    .delete()
+    .eq("organization_id", parsed.data.organizationId)
+    .eq("invoice_id", parsed.data.invoiceId);
+  if (error) return errorState(friendlyDbError(error));
+  refresh();
+  return { status: "success", message: "Repeat stopped." };
+}

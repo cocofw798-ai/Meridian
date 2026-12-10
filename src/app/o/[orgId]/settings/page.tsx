@@ -11,8 +11,12 @@ import { PageHeader } from "@/components/ui/page-header";
 import { can } from "@/lib/permissions";
 import { createClient } from "@/lib/supabase/server";
 import { updateProfile } from "@/modules/auth/actions";
-import { updateBusinessDetails, updateDocumentDefaults, updateOrganization, updatePaymentSettings } from "@/modules/organizations/actions";
-import { getBusinessDetails, getDocumentDefaults, getOrganizationContext, getPaymentSettings } from "@/modules/organizations/queries";
+import { updateBranding, updateBusinessDetails, updateDocumentDefaults, updateOrganization, updatePaymentSettings } from "@/modules/organizations/actions";
+import { getBranding, getBusinessDetails, getDocumentDefaults, getOrganizationContext, getPaymentSettings } from "@/modules/organizations/queries";
+import { BrandColorField } from "@/components/org/brand-color-field";
+import { PlanBadge, UpgradeNote } from "@/components/billing/upgrade-note";
+import { getPlan, isPaid } from "@/lib/plans";
+import { getPlanInfo } from "@/modules/billing/queries";
 
 export default async function SettingsPage({ params }: PageProps<"/o/[orgId]/settings">) {
   const { orgId } = await params;
@@ -20,12 +24,15 @@ export default async function SettingsPage({ params }: PageProps<"/o/[orgId]/set
   const editable = can.editSettings(role);
 
   const canPrice = can.writeQuotes(role);
-  const [payment, catalog, business, defaults] = await Promise.all([
+  const [payment, catalog, business, defaults, branding, plan] = await Promise.all([
     getPaymentSettings(orgId),
     listCatalog(orgId),
     getBusinessDetails(orgId),
     getDocumentDefaults(orgId),
+    getBranding(orgId),
+    getPlanInfo(orgId),
   ]);
+  const paid = isPaid(plan.plan);
   const cur = organization.currencyCode;
   const supabase = await createClient();
   const { data: profile } = await supabase.from("profiles").select("display_name").eq("id", userId).maybeSingle();
@@ -34,6 +41,26 @@ export default async function SettingsPage({ params }: PageProps<"/o/[orgId]/set
     <>
       <PageHeader title="Settings" />
       <div className="max-w-lg space-y-4">
+        <Link href={`/o/${orgId}/billing`} className="lift flex items-center gap-3 rounded-2xl border border-line bg-surface p-4 shadow-card">
+          <span className="grid h-10 w-10 place-items-center rounded-xl bg-ink text-white"><Icon name="sparkles" /></span>
+          <span className="flex-1">
+            <span className="block font-medium">Plan: {getPlan(plan.plan).name}</span>
+            <span className="block text-sm text-ink-soft">
+              {paid ? "Manage your plan and billing" : plan.documentLimit !== null ? `${plan.quotesThisMonth} of ${plan.documentLimit} quotes used this month` : "See what Pro and Team add"}
+            </span>
+          </span>
+          <Icon name="chevronRight" className="h-4 w-4 text-ink-faint" />
+        </Link>
+
+        <Link href={`/o/${orgId}/insights`} className="lift flex items-center gap-3 rounded-2xl border border-line bg-surface p-4 shadow-card">
+          <span className="grid h-10 w-10 place-items-center rounded-xl bg-brand-50 text-brand-700"><Icon name="chart" /></span>
+          <span className="flex-1">
+            <span className="block font-medium">Insights</span>
+            <span className="block text-sm text-ink-soft">Money in, win rate and your best customers</span>
+          </span>
+          <Icon name="chevronRight" className="h-4 w-4 text-ink-faint" />
+        </Link>
+
         <Link href={`/o/${orgId}/members`} className="lift flex items-center gap-3 rounded-2xl border border-line bg-surface p-4 shadow-card">
           <span className="grid h-10 w-10 place-items-center rounded-xl bg-brand-50 text-brand-700"><Icon name="team" /></span>
           <span className="flex-1">
@@ -175,6 +202,42 @@ export default async function SettingsPage({ params }: PageProps<"/o/[orgId]/set
             </CardBody>
           ) : null}
         </Card>
+
+        {branding.available ? (
+          <Card id="brand">
+            <CardHeader
+              title={
+                <span className="flex items-center gap-2">
+                  Brand <PlanBadge plan="pro" />
+                </span>
+              }
+              description="Your colour on quotes and invoices, and a Pay online button on invoices."
+            />
+            <CardBody className="space-y-4">
+              {!paid ? (
+                <UpgradeNote orgId={orgId} plan="pro" title="Make documents look like yours">
+                  Pro adds your colour, removes the &ldquo;Sent with Meridian&rdquo; line and puts a Pay online button on invoices.
+                </UpgradeNote>
+              ) : null}
+              <ActionForm action={updateBranding}>
+                <input type="hidden" name="organizationId" value={orgId} />
+                <BrandColorField defaultValue={branding.brandColor} disabled={!editable || !paid} />
+                <TextField
+                  name="paymentLink"
+                  label="Pay-online link"
+                  type="url"
+                  inputMode="url"
+                  placeholder="https://buy.stripe.com/…"
+                  hint="A payment link from Stripe, PayPal, Revolut, Wise or your bank. Customers get a Pay online button on invoices."
+                  defaultValue={branding.paymentLink ?? ""}
+                  maxLength={500}
+                  disabled={!editable || !paid}
+                />
+                {editable && paid ? <SubmitButton>Save brand</SubmitButton> : null}
+              </ActionForm>
+            </CardBody>
+          </Card>
+        ) : null}
 
         <Card id="payments">
           <CardHeader

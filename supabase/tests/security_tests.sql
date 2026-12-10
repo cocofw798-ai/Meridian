@@ -139,6 +139,11 @@ select pg_temp.ok(
      and user_id = 'aaaaaaaa-0000-4000-8000-000000000001'),
   'create_organization makes the creator the owner (atomic)');
 
+-- Org A is on Team so it can have several people (Free and Pro are tested
+-- under "Plans" at the end).
+insert into public.organization_billing (organization_id, plan, status, current_period_end)
+values (pg_temp.get('org_a')::uuid, 'team', 'active', now() + interval '20 days');
+
 -- Add V (viewer), M (member), D (admin) to Org A directly, as setup.
 insert into public.organization_memberships (organization_id, user_id, role) values
   (pg_temp.get('org_a')::uuid, 'cccccccc-0000-4000-8000-000000000003', 'viewer'),
@@ -1588,6 +1593,235 @@ select pg_temp.ok((select count(*) from public.community_posts where author_id =
 select pg_temp.login('c0000000-0000-4000-8000-0000000000b2');
 select pg_temp.throws($q$select public.community_send_message('c0000000-0000-4000-8000-0000000000a1', 'Still there?')$q$,
   'Community. You cannot message someone who left the community', '%left the community%');
+reset role;
+
+-- =============================================================================
+-- Plans
+-- =============================================================================
+-- Nobody but the server writes the subscription.
+select pg_temp.login('aaaaaaaa-0000-4000-8000-000000000001');
+select pg_temp.throws(
+  format($q$update public.organization_billing set plan = 'team' where organization_id = %L$q$, pg_temp.get('org_a')),
+  'Plans. An owner cannot change their own subscription', '%permission denied%');
+select pg_temp.throws(
+  format($q$insert into public.organization_billing (organization_id, plan, status) values (%L, 'team', 'active')$q$, pg_temp.get('org_b')),
+  'Plans. Nobody can give a business a plan', '%permission denied%');
+select pg_temp.ok((public.get_organization_plan(pg_temp.get('org_a')::uuid) ->> 'plan') = 'team',
+  'Plans. Members see their plan');
+select pg_temp.ok(public.get_organization_plan(pg_temp.get('org_b')::uuid) is null,
+  'Plans. Outsiders get nothing');
+select pg_temp.ok((select count(*) from public.organization_billing where organization_id = pg_temp.get('org_b')::uuid) = 0
+                  and (select count(*) from public.organization_billing where organization_id = pg_temp.get('org_a')::uuid) = 1,
+  'Plans. Members read only their own business''s subscription');
+select pg_temp.login('bbbbbbbb-0000-4000-8000-000000000002');
+select pg_temp.ok((public.get_organization_plan(pg_temp.get('org_b')::uuid) ->> 'plan') = 'free',
+  'Plans. A business without a subscription is on Free');
+
+-- Free: 10 quotes and 10 invoices a month, one person.
+select pg_temp.put('org_free', public.create_organization('Free Org', 'EUR', 'Europe/Lisbon')::text);
+insert into public.quotes (organization_id, title, customer_name)
+select pg_temp.get('org_free')::uuid, 'Quote ' || g, 'Customer' from generate_series(1, 10) g;
+select pg_temp.throws(
+  format($q$insert into public.quotes (organization_id, title, customer_name) values (%L, 'Eleventh', 'Customer')$q$, pg_temp.get('org_free')),
+  'Plans. Free allows 10 quotes a month', '%10 quotes a month%');
+insert into public.invoices (organization_id, title, customer_name)
+select pg_temp.get('org_free')::uuid, 'Invoice ' || g, 'Customer' from generate_series(1, 10) g;
+select pg_temp.throws(
+  format($q$insert into public.invoices (organization_id, title, customer_name) values (%L, 'Eleventh', 'Customer')$q$, pg_temp.get('org_free')),
+  'Plans. Free allows 10 invoices a month', '%10 invoices a month%');
+select pg_temp.ok((public.get_organization_plan(pg_temp.get('org_free')::uuid) ->> 'quotes_this_month')::int = 10,
+  'Plans. Usage this month is counted');
+select pg_temp.throws(
+  format($q$select * from public.create_invitation(%L, 'x@test.meridian', 'member')$q$, pg_temp.get('org_free')),
+  'Plans. Free is for one person', '%one person%');
+select pg_temp.ok(public.get_insights(pg_temp.get('org_free')::uuid) is null,
+  'Plans. Insights are not on Free');
+
+-- Businesses that existed before plans launched keep early access for 30 days.
+reset role;
+update public.organizations set created_at = (select started_at from private.plan_launch) - interval '1 day'
+ where id = pg_temp.get('org_free')::uuid;
+select pg_temp.login('bbbbbbbb-0000-4000-8000-000000000002');
+select pg_temp.ok(pg_temp.affected(
+  format($q$insert into public.quotes (organization_id, title, customer_name) values (%L, 'Early bird', 'Customer')$q$, pg_temp.get('org_free'))) = 1
+  and (public.get_organization_plan(pg_temp.get('org_free')::uuid) ->> 'early_access_until') is not null
+  and (public.get_organization_plan(pg_temp.get('org_free')::uuid) ->> 'document_limit') is null,
+  'Plans. Existing businesses keep early access for 30 days');
+reset role;
+update private.plan_launch set started_at = now() - interval '31 days';
+update public.organizations set created_at = now() - interval '40 days' where id = pg_temp.get('org_free')::uuid;
+select pg_temp.login('bbbbbbbb-0000-4000-8000-000000000002');
+select pg_temp.throws(
+  format($q$insert into public.quotes (organization_id, title, customer_name) values (%L, 'Too late', 'Customer')$q$, pg_temp.get('org_free')),
+  'Plans. Early access ends after 30 days', '%10 quotes a month%');
+reset role;
+update private.plan_launch set started_at = now();
+update public.organizations set created_at = now() where id = pg_temp.get('org_free')::uuid;
+delete from public.quotes where organization_id = pg_temp.get('org_free')::uuid and title = 'Early bird';
+
+-- Last month's documents don't count.
+reset role;
+update public.quotes set created_at = now() - interval '40 days' where organization_id = pg_temp.get('org_free')::uuid;
+select pg_temp.login('bbbbbbbb-0000-4000-8000-000000000002');
+select pg_temp.ok(pg_temp.affected(
+  format($q$insert into public.quotes (organization_id, title, customer_name) values (%L, 'New month', 'Customer')$q$, pg_temp.get('org_free'))) = 1,
+  'Plans. The quote allowance starts again each month');
+
+-- Pro: unlimited documents, three people.
+reset role;
+insert into public.organization_billing (organization_id, plan, status, current_period_end, stripe_customer_id, stripe_subscription_id)
+values (pg_temp.get('org_free')::uuid, 'pro', 'active', now() + interval '1 month', 'cus_Test1', 'sub_Test1');
+select pg_temp.login('bbbbbbbb-0000-4000-8000-000000000002');
+select pg_temp.ok(pg_temp.affected(
+  format($q$insert into public.invoices (organization_id, title, customer_name) values (%L, 'Eleventh', 'Customer')$q$, pg_temp.get('org_free'))) = 1,
+  'Plans. Pro has no monthly limit');
+select pg_temp.put('pro_inv1', (select token from public.create_invitation(pg_temp.get('org_free')::uuid, 'p1@test.meridian', 'member')));
+select pg_temp.put('pro_inv2', (select token from public.create_invitation(pg_temp.get('org_free')::uuid, 'p2@test.meridian', 'member')));
+select pg_temp.throws(
+  format($q$select * from public.create_invitation(%L, 'p3@test.meridian', 'member')$q$, pg_temp.get('org_free')),
+  'Plans. Pro includes 3 people, open invitations included', '%3 people%');
+select pg_temp.ok((public.get_insights(pg_temp.get('org_free')::uuid) -> 'months') is not null
+                  and (public.get_insights(pg_temp.get('org_free')::uuid) -> 'people') = 'null'::jsonb,
+  'Plans. Pro has insights, without results per person');
+
+-- Brand colour and payment link: only valid values, shown only on paid plans.
+select pg_temp.throws(
+  format($q$update public.organizations set brand_color = 'red' where id = %L$q$, pg_temp.get('org_free')),
+  'Plans. A brand colour must be a hex colour', '%check constraint%');
+select pg_temp.throws(
+  format($q$update public.organizations set payment_link = 'javascript:alert(1)' where id = %L$q$, pg_temp.get('org_free')),
+  'Plans. A payment link must be https', '%check constraint%');
+update public.organizations set brand_color = '#0ea5e9', payment_link = 'https://buy.stripe.com/test_123'
+ where id = pg_temp.get('org_free')::uuid;
+reset role;
+insert into public.invoice_items (organization_id, invoice_id, position, description, quantity, unit_price_minor, tax_rate_bp)
+select organization_id, id, 1, 'Work', 1, 1000, 0 from public.invoices where organization_id = pg_temp.get('org_free')::uuid and title = 'Invoice 1';
+update public.invoices set status = 'sent' where organization_id = pg_temp.get('org_free')::uuid and title = 'Invoice 1';
+select pg_temp.put('pro_inv_key', (select public_key from public.invoices
+  where organization_id = pg_temp.get('org_free')::uuid and title = 'Invoice 1'));
+select pg_temp.put('pro_draft_key', (select public_key from public.invoices
+  where organization_id = pg_temp.get('org_free')::uuid and title = 'Invoice 2'));
+set local role anon;
+select pg_temp.ok(
+  (public.get_public_branding(pg_temp.get('pro_inv_key')) ->> 'brand_color') = '#0ea5e9'
+  and (public.get_public_branding(pg_temp.get('pro_inv_key')) ->> 'payment_link') = 'https://buy.stripe.com/test_123'
+  and (public.get_public_branding(pg_temp.get('pro_inv_key')) ->> 'sent_with')::boolean = false,
+  'Plans. Pro invoices carry the brand colour and payment link');
+select pg_temp.ok(public.get_public_branding(pg_temp.get('pro_draft_key')) is null,
+  'Plans. Nothing is shown for a draft');
+select pg_temp.throws($q$select public.get_organization_plan(gen_random_uuid())$q$,
+  'Plans. Anonymous visitors cannot read plans', '%permission denied%');
+select pg_temp.throws($q$select public.get_insights(gen_random_uuid())$q$,
+  'Plans. Anonymous visitors cannot read insights', '%permission denied%');
+reset role;
+
+-- When a subscription ends (or lapses past three days' grace) the business is
+-- back on Free, its people and documents kept.
+update public.organization_billing set current_period_end = now() - interval '4 days'
+ where organization_id = pg_temp.get('org_free')::uuid;
+set local role anon;
+select pg_temp.ok(
+  (public.get_public_branding(pg_temp.get('pro_inv_key')) ->> 'sent_with')::boolean = true
+  and (public.get_public_branding(pg_temp.get('pro_inv_key')) ->> 'payment_link') is null,
+  'Plans. A lapsed subscription is back on Free');
+reset role;
+update public.organization_billing set status = 'canceled', current_period_end = now() + interval '5 days'
+ where organization_id = pg_temp.get('org_free')::uuid;
+select pg_temp.login('bbbbbbbb-0000-4000-8000-000000000002');
+select pg_temp.ok((public.get_organization_plan(pg_temp.get('org_free')::uuid) ->> 'plan') = 'free',
+  'Plans. A canceled subscription is on Free');
+-- The invitations sent on Pro can still be accepted only if there's room: none on Free.
+select pg_temp.ok((select count(*) from public.organization_invitations
+                    where organization_id = pg_temp.get('org_free')::uuid and revoked_at is null) = 2,
+  'Plans. Open invitations are kept when a plan ends');
+reset role;
+
+-- Team: results per person.
+select pg_temp.login('aaaaaaaa-0000-4000-8000-000000000001');
+select pg_temp.ok(jsonb_typeof(public.get_insights(pg_temp.get('org_a')::uuid) -> 'people') = 'array',
+  'Plans. Team has results per person');
+select pg_temp.login('99999999-0000-4000-8000-000000000007');
+select pg_temp.ok(public.get_insights(pg_temp.get('org_a')::uuid) is null,
+  'Plans. Outsiders get no insights');
+reset role;
+
+-- =============================================================================
+-- Team: assigning leads
+-- =============================================================================
+select pg_temp.login('aaaaaaaa-0000-4000-8000-000000000001');
+insert into public.leads (organization_id, name, email, source)
+values (pg_temp.get('org_a')::uuid, 'Assign Me', 'assign@test.meridian', 'manual');
+select pg_temp.put('lead_assign', (select id::text from public.leads where organization_id = pg_temp.get('org_a')::uuid and name = 'Assign Me'));
+select pg_temp.ok(pg_temp.affected(format(
+  $q$update public.leads set assigned_to = 'dddddddd-0000-4000-8000-000000000004' where id = %L$q$, pg_temp.get('lead_assign'))) = 1,
+  'Team. A lead can be given to someone in the business');
+select pg_temp.ok(exists (select 1 from public.audit_logs where action = 'lead.assigned' and entity_id = pg_temp.get('lead_assign')::uuid),
+  'Team. Assigning is in the activity log');
+select pg_temp.throws(format(
+  $q$update public.leads set assigned_to = '99999999-0000-4000-8000-000000000007' where id = %L$q$, pg_temp.get('lead_assign')),
+  'Team. A lead cannot be given to an outsider', '%someone in this business%');
+select pg_temp.login('cccccccc-0000-4000-8000-000000000003');
+select pg_temp.ok(pg_temp.affected(format(
+  $q$update public.leads set assigned_to = null where id = %L$q$, pg_temp.get('lead_assign'))) = 0,
+  'Team. Viewers cannot reassign leads');
+select pg_temp.login('bbbbbbbb-0000-4000-8000-000000000002');
+insert into public.leads (organization_id, name, email, source)
+values (pg_temp.get('org_free')::uuid, 'Free Lead', 'free@test.meridian', 'manual');
+select pg_temp.throws(format(
+  $q$update public.leads set assigned_to = 'bbbbbbbb-0000-4000-8000-000000000002' where organization_id = %L and name = 'Free Lead'$q$, pg_temp.get('org_free')),
+  'Team. Assigning is part of Team', '%part of team%');
+reset role;
+delete from public.organization_memberships
+ where organization_id = pg_temp.get('org_a')::uuid and user_id = 'dddddddd-0000-4000-8000-000000000004';
+select pg_temp.ok((select assigned_to is null from public.leads where id = pg_temp.get('lead_assign')::uuid),
+  'Team. Someone who leaves loses their leads');
+insert into public.organization_memberships (organization_id, user_id, role)
+values (pg_temp.get('org_a')::uuid, 'dddddddd-0000-4000-8000-000000000004', 'member');
+
+-- =============================================================================
+-- Repeat invoices
+-- =============================================================================
+select pg_temp.login('aaaaaaaa-0000-4000-8000-000000000001');
+insert into public.invoices (organization_id, title, customer_name) values (pg_temp.get('org_a')::uuid, 'Monthly care', 'Café');
+select pg_temp.put('inv_repeat', (select id::text from public.invoices where organization_id = pg_temp.get('org_a')::uuid and title = 'Monthly care'));
+insert into public.invoice_items (organization_id, invoice_id, position, description, quantity, unit_price_minor, tax_rate_bp)
+values (pg_temp.get('org_a')::uuid, pg_temp.get('inv_repeat')::uuid, 1, 'Garden care', 1, 9000, 2100),
+       (pg_temp.get('org_a')::uuid, pg_temp.get('inv_repeat')::uuid, 2, 'Green waste', 1, 1500, 2100);
+select pg_temp.throws(format(
+  $q$insert into public.invoice_schedules (organization_id, invoice_id, every_months, start_date) values (%L, %L, 1, current_date - 10)$q$,
+  pg_temp.get('org_a'), pg_temp.get('inv_repeat')),
+  'Repeat. The first date cannot be in the past', '%next year%');
+insert into public.invoice_schedules (organization_id, invoice_id, every_months, start_date)
+values (pg_temp.get('org_a')::uuid, pg_temp.get('inv_repeat')::uuid, 1, (now() at time zone 'Europe/Amsterdam')::date);
+select pg_temp.throws(format(
+  $q$update public.invoice_schedules set runs = 5, next_date = '2099-01-01' where invoice_id = %L$q$, pg_temp.get('inv_repeat')),
+  'Repeat. People cannot move the schedule''s bookkeeping', '%permission denied%');
+select pg_temp.login('cccccccc-0000-4000-8000-000000000003');
+select pg_temp.ok(public.run_invoice_schedules(pg_temp.get('org_a')::uuid) = 0,
+  'Repeat. A viewer''s visit makes no copies');
+select pg_temp.login('dddddddd-0000-4000-8000-000000000004');
+select pg_temp.ok(public.run_invoice_schedules(pg_temp.get('org_a')::uuid) = 1,
+  'Repeat. A due invoice is copied when someone opens the business');
+select pg_temp.ok(
+  (select count(*) from public.invoices where organization_id = pg_temp.get('org_a')::uuid and title = 'Monthly care' and status = 'draft') = 2
+  and (select count(*) from public.invoice_items it
+         join public.invoice_schedules s on s.last_invoice_id = it.invoice_id
+        where s.invoice_id = pg_temp.get('inv_repeat')::uuid) = 2,
+  'Repeat. The copy is a draft with the same lines');
+select pg_temp.ok(public.run_invoice_schedules(pg_temp.get('org_a')::uuid) = 0
+                  and (select next_date > (now() at time zone 'Europe/Amsterdam')::date from public.invoice_schedules where invoice_id = pg_temp.get('inv_repeat')::uuid),
+  'Repeat. Only one copy per date');
+select pg_temp.login('99999999-0000-4000-8000-000000000007');
+select pg_temp.ok((select count(*) from public.invoice_schedules) = 0 and public.run_invoice_schedules(pg_temp.get('org_a')::uuid) = 0,
+  'Repeat. Outsiders see and run nothing');
+select pg_temp.login('bbbbbbbb-0000-4000-8000-000000000002');
+select pg_temp.throws(format(
+  $q$insert into public.invoice_schedules (organization_id, invoice_id, every_months, start_date)
+     select organization_id, id, 1, current_date + 1 from public.invoices where organization_id = %L and title = 'Invoice 3'$q$, pg_temp.get('org_free')),
+  'Repeat. Repeat invoices are part of Pro', '%part of pro%');
+set local role anon;
+select pg_temp.throws(format($q$select public.run_invoice_schedules(%L)$q$, pg_temp.get('org_a')),
+  'Repeat. Anonymous visitors cannot run schedules', '%permission denied%');
 reset role;
 
 -- =============================================================================

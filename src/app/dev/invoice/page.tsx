@@ -8,9 +8,19 @@ import { pickLocale } from "@/lib/i18n/public";
 
 async function Invoice({ searchParams }: { searchParams: PageProps<"/dev/invoice">["searchParams"] }) {
   await connection();
-  const { lang } = await searchParams;
+  const { lang, brand } = await searchParams;
   const locale = pickLocale(null, Array.isArray(lang) ? lang[0] : lang);
-  return <PublicInvoiceView inv={demoInvoice()} publicKey={DEMO_INVOICE_KEY} locale={locale} demo />;
+  // ?brand=1 shows a Pro invoice: brand colour and pay-online button.
+  return (
+    <PublicInvoiceView
+      inv={demoInvoice()}
+      publicKey={DEMO_INVOICE_KEY}
+      locale={locale}
+      demo
+      brandColor={brand ? "#0ea5e9" : null}
+      paymentLink={brand ? "https://buy.stripe.com/test_example" : null}
+    />
+  );
 }
 
 /** Local design preview of the customer's invoice page. Never available in production. */

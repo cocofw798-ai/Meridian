@@ -6,7 +6,7 @@ import { PublicQuoteView } from "@/components/quotes/public-quote-view";
 import { Skeleton } from "@/components/ui/skeleton";
 import { t } from "@/lib/i18n/public";
 import { customerLocale } from "@/lib/i18n/server";
-import { getPublicLogo } from "@/modules/organizations/queries";
+import { getPublicBranding, getPublicLogo } from "@/modules/organizations/queries";
 import { getPublicQuote } from "@/modules/quotes/queries";
 
 export const metadata: Metadata = {
@@ -18,7 +18,12 @@ export const metadata: Metadata = {
 
 async function QuoteDocument({ params, searchParams }: PageProps<"/q/[key]">) {
   const { key } = await params;
-  const [q, logo, locale] = await Promise.all([getPublicQuote(key), getPublicLogo(key), customerLocale(searchParams)]);
+  const [q, logo, locale, brand] = await Promise.all([
+    getPublicQuote(key),
+    getPublicLogo(key),
+    customerLocale(searchParams),
+    getPublicBranding(key),
+  ]);
 
   if (!q) {
     return (
@@ -34,8 +39,8 @@ async function QuoteDocument({ params, searchParams }: PageProps<"/q/[key]">) {
 
   return (
     <>
-      <PublicQuoteView q={q} publicKey={key} logo={logo} locale={locale} />
-      <SentWith label={t(locale, "Sent with")} />
+      <PublicQuoteView q={q} publicKey={key} logo={logo} locale={locale} brandColor={brand.brandColor} />
+      {brand.sentWith ? <SentWith label={t(locale, "Sent with")} /> : null}
     </>
   );
 }

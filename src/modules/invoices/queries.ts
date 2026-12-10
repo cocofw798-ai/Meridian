@@ -213,3 +213,30 @@ export async function getPublicInvoice(key: string): Promise<PublicInvoice | nul
   const parsed = publicInvoiceSchema.safeParse(data);
   return parsed.success ? parsed.data : null;
 }
+
+export type InvoiceSchedule = { everyMonths: number; startDate: string; nextDate: string; lastInvoiceId: string | null };
+
+/** Pro: the repeat schedule for an invoice. Unavailable until the plans migration has run. */
+export async function getInvoiceSchedule(orgId: string, invoiceId: string): Promise<{ available: boolean; schedule: InvoiceSchedule | null }> {
+  await getOrganizationContext(orgId);
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("invoice_schedules")
+    .select("every_months, start_date, next_date, last_invoice_id")
+    .eq("organization_id", orgId)
+    .eq("invoice_id", invoiceId)
+    .maybeSingle();
+  if (error) return { available: false, schedule: null };
+  return {
+    available: true,
+    schedule: data ? { everyMonths: data.every_months, startDate: data.start_date, nextDate: data.next_date, lastInvoiceId: data.last_invoice_id } : null,
+  };
+}
+
+/** Makes the repeat copies that are due (Pro). Quietly does nothing otherwise. */
+export async function runInvoiceSchedules(orgId: string): Promise<number> {
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("run_invoice_schedules", { p_organization_id: orgId });
+  if (error) return 0;
+  return data ?? 0;
+}

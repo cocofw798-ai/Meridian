@@ -39,6 +39,9 @@ export function intlLocale(locale: Locale): string {
 type Dictionary = Record<string, string>;
 
 const nl: Dictionary = {
+  "Pay online": "Online betalen",
+  "Opens a secure payment page from {business}.": "Opent een beveiligde betaalpagina van {business}.",
+  "Or pay by bank transfer": "Of betaal per overschrijving",
   "A quote from": "Een offerte van",
   "An invoice from": "Een factuur van",
   "Accepted and signed by {name}": "Geaccepteerd en ondertekend door {name}",
@@ -141,6 +144,9 @@ const nl: Dictionary = {
 };
 
 const de: Dictionary = {
+  "Pay online": "Online bezahlen",
+  "Opens a secure payment page from {business}.": "Öffnet eine sichere Zahlungsseite von {business}.",
+  "Or pay by bank transfer": "Oder per Überweisung bezahlen",
   "A quote from": "Ein Angebot von",
   "An invoice from": "Eine Rechnung von",
   "Accepted and signed by {name}": "Angenommen und unterschrieben von {name}",
@@ -248,6 +254,9 @@ const de: Dictionary = {
 };
 
 const fr: Dictionary = {
+  "Pay online": "Payer en ligne",
+  "Opens a secure payment page from {business}.": "Ouvre une page de paiement sécurisée de {business}.",
+  "Or pay by bank transfer": "Ou payez par virement",
   "A quote from": "Un devis de",
   "An invoice from": "Une facture de",
   "Accepted and signed by {name}": "Accepté et signé par {name}",
@@ -352,6 +361,9 @@ const fr: Dictionary = {
 };
 
 const es: Dictionary = {
+  "Pay online": "Pagar en línea",
+  "Opens a secure payment page from {business}.": "Abre una página de pago segura de {business}.",
+  "Or pay by bank transfer": "O paga por transferencia",
   "A quote from": "Un presupuesto de",
   "An invoice from": "Una factura de",
   "Accepted and signed by {name}": "Aceptado y firmado por {name}",

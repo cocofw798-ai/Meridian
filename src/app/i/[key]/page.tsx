@@ -7,7 +7,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { t } from "@/lib/i18n/public";
 import { customerLocale } from "@/lib/i18n/server";
 import { getPublicInvoice } from "@/modules/invoices/queries";
-import { getPublicLogo } from "@/modules/organizations/queries";
+import { getPublicBranding, getPublicLogo } from "@/modules/organizations/queries";
 
 export const metadata: Metadata = {
   title: "Your invoice",
@@ -18,7 +18,12 @@ export const metadata: Metadata = {
 
 async function InvoiceDocument({ params, searchParams }: PageProps<"/i/[key]">) {
   const { key } = await params;
-  const [inv, logo, locale] = await Promise.all([getPublicInvoice(key), getPublicLogo(key), customerLocale(searchParams)]);
+  const [inv, logo, locale, brand] = await Promise.all([
+    getPublicInvoice(key),
+    getPublicLogo(key),
+    customerLocale(searchParams),
+    getPublicBranding(key),
+  ]);
   const tr = (text: string, vars?: Record<string, string | number>) => t(locale, text, vars);
 
   if (!inv) {
@@ -33,8 +38,8 @@ async function InvoiceDocument({ params, searchParams }: PageProps<"/i/[key]">) 
 
   return (
     <>
-      <PublicInvoiceView inv={inv} publicKey={key} logo={logo} locale={locale} />
-      <SentWith label={tr("Sent with")} />
+      <PublicInvoiceView inv={inv} publicKey={key} logo={logo} locale={locale} brandColor={brand.brandColor} paymentLink={brand.paymentLink} />
+      {brand.sentWith ? <SentWith label={tr("Sent with")} /> : null}
     </>
   );
 }

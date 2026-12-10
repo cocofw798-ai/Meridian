@@ -151,3 +151,21 @@ export async function countNewLeads(orgId: string): Promise<number> {
     .eq("status", "new");
   return error ? 0 : (count ?? 0);
 }
+
+/** Team: who a lead is given to. Unavailable until the plans migration has run. */
+export async function getLeadAssignee(orgId: string, leadId: string): Promise<{ available: boolean; userId: string | null }> {
+  await getOrganizationContext(orgId);
+  const supabase = await createClient();
+  const { data, error } = await supabase.from("leads").select("assigned_to").eq("organization_id", orgId).eq("id", leadId).maybeSingle();
+  if (error || !data) return { available: false, userId: null };
+  return { available: true, userId: data.assigned_to };
+}
+
+/** Team: ids of the leads given to someone. Null if unavailable. */
+export async function listAssignedLeadIds(orgId: string, userId: string): Promise<Set<string> | null> {
+  await getOrganizationContext(orgId);
+  const supabase = await createClient();
+  const { data, error } = await supabase.from("leads").select("id").eq("organization_id", orgId).eq("assigned_to", userId).limit(500);
+  if (error) return null;
+  return new Set(data.map((r) => r.id));
+}

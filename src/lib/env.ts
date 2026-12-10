@@ -2,8 +2,8 @@ import "server-only";
 
 /**
  * Public configuration. These values are safe to expose: the publishable key
- * only grants what Row Level Security allows. There is deliberately no
- * service-role / secret key anywhere in the application.
+ * only grants what Row Level Security allows. The one secret database key is
+ * read in src/lib/supabase/admin.ts, for recording Stripe subscriptions only.
  */
 function required(name: string, value: string | undefined): string {
   if (!value) {

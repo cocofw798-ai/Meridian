@@ -27,14 +27,21 @@ import {
   updateInvoice,
   updateInvoiceItem,
 } from "@/modules/invoices/actions";
-import { getInvoice } from "@/modules/invoices/queries";
+import { getInvoice, getInvoiceSchedule } from "@/modules/invoices/queries";
+import { RepeatCard } from "@/components/invoices/repeat-card";
+import { getPlanInfo } from "@/modules/billing/queries";
 import { displayStatus, INVOICE_STATUS_META, invoiceNumber } from "@/modules/invoices/status";
 import { getOrganizationContext, getPaymentSettings } from "@/modules/organizations/queries";
 
 export default async function InvoicePage({ params }: PageProps<"/o/[orgId]/invoices/[invoiceId]">) {
   const { orgId, invoiceId } = await params;
   const { role, organization } = await getOrganizationContext(orgId);
-  const [invoice, payment] = await Promise.all([getInvoice(orgId, invoiceId), getPaymentSettings(orgId)]);
+  const [invoice, payment, repeat, plan] = await Promise.all([
+    getInvoice(orgId, invoiceId),
+    getPaymentSettings(orgId),
+    getInvoiceSchedule(orgId, invoiceId),
+    getPlanInfo(orgId),
+  ]);
   const canWrite = can.writeInvoices(role);
   const editable = canWrite && invoice.status === "draft";
   const [contact, catalog] = await Promise.all([
@@ -192,6 +199,10 @@ export default async function InvoicePage({ params }: PageProps<"/o/[orgId]/invo
               <p className="relative mt-3 text-lg font-semibold">Paid</p>
               <p className="relative text-sm text-chrome-soft">{invoice.paidAt ? dateTime(invoice.paidAt, tz) : ""} · {formatMoney(invoice.totalMinor, cur)}</p>
             </section>
+          ) : null}
+
+          {canWrite && repeat.available && invoice.status !== "void" ? (
+            <RepeatCard orgId={orgId} invoiceId={invoice.id} plan={plan.plan} schedule={repeat.schedule} timeZone={tz} />
           ) : null}
 
           {canWrite && (invoice.status === "sent" || invoice.status === "paid") ? (

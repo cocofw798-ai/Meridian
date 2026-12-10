@@ -10,6 +10,7 @@ import { listMembers } from "@/modules/members/queries";
 import { getBusinessDetails, getMonthlyGoal, getOrganizationContext, getPaymentSettings, hasLogo } from "@/modules/organizations/queries";
 import { getQuoteSummary, listQuotes, wonByMonth } from "@/modules/quotes/queries";
 import { hasSampleData } from "@/modules/sample-data/queries";
+import { runInvoiceSchedules } from "@/modules/invoices/queries";
 
 /** How long a new business shows its "it's live" moment. */
 const JUST_BUILT_MS = 15 * 60_000;
@@ -17,6 +18,8 @@ const JUST_BUILT_MS = 15 * 60_000;
 export default async function HomePage({ params }: PageProps<"/o/[orgId]">) {
   const { orgId } = await params;
   const { organization, role, userId } = await getOrganizationContext(orgId);
+  // Pro: repeat invoices that are due become drafts now.
+  await runInvoiceSchedules(orgId);
   const [contactCount, members, leadCounts, openLeads, form, quotes, recentQuotes, invoices, payment, sample, followUps, business, goalMinor, months, logo] =
     await Promise.all([
       countContacts(orgId),

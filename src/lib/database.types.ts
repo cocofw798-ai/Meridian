@@ -287,6 +287,32 @@ isOneToOne: false
       referencedColumns: ["id","organization_id"]
     }
                   ]
+                },"invoice_schedules": {
+                  Row: {
+                    "created_at": string,"created_by": string | null,"every_months": number,"id": string,"invoice_id": string,"last_invoice_id": string | null,"next_date": string,"organization_id": string,"runs": number,"start_date": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"created_by"?: string | null,"every_months": number,"id"?: string,"invoice_id": string,"last_invoice_id"?: string | null,"next_date": string,"organization_id": string,"runs"?: number,"start_date": string
+                  }
+                  Update: {
+                    "created_at"?: string,"created_by"?: string | null,"every_months"?: number,"id"?: string,"invoice_id"?: string,"last_invoice_id"?: string | null,"next_date"?: string,"organization_id"?: string,"runs"?: number,"start_date"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "invoice_schedules_invoice_same_org"
+      columns: ["invoice_id","organization_id"]
+isOneToOne: false
+      referencedRelation: "invoices"
+      referencedColumns: ["id","organization_id"]
+    },{
+      foreignKeyName: "invoice_schedules_organization_id_fkey"
+      columns: ["organization_id"]
+isOneToOne: false
+      referencedRelation: "organizations"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"invoices": {
                   Row: {
                     "contact_id": string | null,"created_at": string,"created_by": string | null,"currency_code": string,"customer_address": string | null,"customer_email": string | null,"customer_name": string,"due_date": string | null,"first_viewed_at": string | null,"id": string,"issue_date": string | null,"last_viewed_at": string | null,"notes": string | null,"number": number | null,"organization_id": string,"paid_at": string | null,"public_key": string,"quote_id": string | null,"reminded_at": string | null,"sent_at": string | null,"status": Database["public"]['Enums']["invoice_status"],"status_changed_at": string,"subtotal_minor": number,"tax_minor": number,"title": string,"total_minor": number,"updated_at": string,"view_count": number
@@ -341,14 +367,14 @@ isOneToOne: false
                   ]
                 },"leads": {
                   Row: {
-                    "company": string | null,"contact_id": string | null,"created_at": string,"created_by": string | null,"email": string | null,"id": string,"message": string | null,"name": string,"organization_id": string,"phone": string | null,"source": Database["public"]['Enums']["lead_source"],"status": Database["public"]['Enums']["lead_status"],"status_changed_at": string,"updated_at": string
+                    "assigned_to": string | null,"company": string | null,"contact_id": string | null,"created_at": string,"created_by": string | null,"email": string | null,"id": string,"message": string | null,"name": string,"organization_id": string,"phone": string | null,"source": Database["public"]['Enums']["lead_source"],"status": Database["public"]['Enums']["lead_status"],"status_changed_at": string,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "company"?: string | null,"contact_id"?: string | null,"created_at"?: string,"created_by"?: string | null,"email"?: string | null,"id"?: string,"message"?: string | null,"name": string,"organization_id": string,"phone"?: string | null,"source": Database["public"]['Enums']["lead_source"],"status"?: Database["public"]['Enums']["lead_status"],"status_changed_at"?: string,"updated_at"?: string
+                    "assigned_to"?: string | null,"company"?: string | null,"contact_id"?: string | null,"created_at"?: string,"created_by"?: string | null,"email"?: string | null,"id"?: string,"message"?: string | null,"name": string,"organization_id": string,"phone"?: string | null,"source": Database["public"]['Enums']["lead_source"],"status"?: Database["public"]['Enums']["lead_status"],"status_changed_at"?: string,"updated_at"?: string
                   }
                   Update: {
-                    "company"?: string | null,"contact_id"?: string | null,"created_at"?: string,"created_by"?: string | null,"email"?: string | null,"id"?: string,"message"?: string | null,"name"?: string,"organization_id"?: string,"phone"?: string | null,"source"?: Database["public"]['Enums']["lead_source"],"status"?: Database["public"]['Enums']["lead_status"],"status_changed_at"?: string,"updated_at"?: string
+                    "assigned_to"?: string | null,"company"?: string | null,"contact_id"?: string | null,"created_at"?: string,"created_by"?: string | null,"email"?: string | null,"id"?: string,"message"?: string | null,"name"?: string,"organization_id"?: string,"phone"?: string | null,"source"?: Database["public"]['Enums']["lead_source"],"status"?: Database["public"]['Enums']["lead_status"],"status_changed_at"?: string,"updated_at"?: string
                   }
                   Relationships: [
                     {
@@ -361,6 +387,26 @@ isOneToOne: false
       foreignKeyName: "leads_organization_id_fkey"
       columns: ["organization_id"]
 isOneToOne: false
+      referencedRelation: "organizations"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"organization_billing": {
+                  Row: {
+                    "cancel_at_period_end": boolean,"current_period_end": string | null,"organization_id": string,"plan": string,"status": string,"stripe_customer_id": string | null,"stripe_subscription_id": string | null,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "cancel_at_period_end"?: boolean,"current_period_end"?: string | null,"organization_id": string,"plan": string,"status": string,"stripe_customer_id"?: string | null,"stripe_subscription_id"?: string | null,"updated_at"?: string
+                  }
+                  Update: {
+                    "cancel_at_period_end"?: boolean,"current_period_end"?: string | null,"organization_id"?: string,"plan"?: string,"status"?: string,"stripe_customer_id"?: string | null,"stripe_subscription_id"?: string | null,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "organization_billing_organization_id_fkey"
+      columns: ["organization_id"]
+isOneToOne: true
       referencedRelation: "organizations"
       referencedColumns: ["id"]
     }
@@ -407,14 +453,14 @@ isOneToOne: false
                   ]
                 },"organizations": {
                   Row: {
-                    "business_address": string | null,"contact_email": string | null,"contact_phone": string | null,"created_at": string,"currency_code": string,"id": string,"invoice_default_notes": string | null,"logo": string | null,"monthly_goal_minor": number | null,"name": string,"payment_details": string | null,"payment_terms_days": number,"quote_default_notes": string | null,"quote_valid_days": number | null,"tax_id": string | null,"timezone": string,"updated_at": string
+                    "brand_color": string | null,"business_address": string | null,"contact_email": string | null,"contact_phone": string | null,"created_at": string,"currency_code": string,"id": string,"invoice_default_notes": string | null,"logo": string | null,"monthly_goal_minor": number | null,"name": string,"payment_details": string | null,"payment_link": string | null,"payment_terms_days": number,"quote_default_notes": string | null,"quote_valid_days": number | null,"tax_id": string | null,"timezone": string,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "business_address"?: string | null,"contact_email"?: string | null,"contact_phone"?: string | null,"created_at"?: string,"currency_code"?: string,"id"?: string,"invoice_default_notes"?: string | null,"logo"?: string | null,"monthly_goal_minor"?: number | null,"name": string,"payment_details"?: string | null,"payment_terms_days"?: number,"quote_default_notes"?: string | null,"quote_valid_days"?: number | null,"tax_id"?: string | null,"timezone"?: string,"updated_at"?: string
+                    "brand_color"?: string | null,"business_address"?: string | null,"contact_email"?: string | null,"contact_phone"?: string | null,"created_at"?: string,"currency_code"?: string,"id"?: string,"invoice_default_notes"?: string | null,"logo"?: string | null,"monthly_goal_minor"?: number | null,"name": string,"payment_details"?: string | null,"payment_link"?: string | null,"payment_terms_days"?: number,"quote_default_notes"?: string | null,"quote_valid_days"?: number | null,"tax_id"?: string | null,"timezone"?: string,"updated_at"?: string
                   }
                   Update: {
-                    "business_address"?: string | null,"contact_email"?: string | null,"contact_phone"?: string | null,"created_at"?: string,"currency_code"?: string,"id"?: string,"invoice_default_notes"?: string | null,"logo"?: string | null,"monthly_goal_minor"?: number | null,"name"?: string,"payment_details"?: string | null,"payment_terms_days"?: number,"quote_default_notes"?: string | null,"quote_valid_days"?: number | null,"tax_id"?: string | null,"timezone"?: string,"updated_at"?: string
+                    "brand_color"?: string | null,"business_address"?: string | null,"contact_email"?: string | null,"contact_phone"?: string | null,"created_at"?: string,"currency_code"?: string,"id"?: string,"invoice_default_notes"?: string | null,"logo"?: string | null,"monthly_goal_minor"?: number | null,"name"?: string,"payment_details"?: string | null,"payment_link"?: string | null,"payment_terms_days"?: number,"quote_default_notes"?: string | null,"quote_valid_days"?: number | null,"tax_id"?: string | null,"timezone"?: string,"updated_at"?: string
                   }
                   Relationships: [
                     
@@ -562,6 +608,9 @@ isOneToOne: false
               "organization_name": string
             }[]
                            },
+"get_insights":
+{ Args: { "p_organization_id": string }; Returns: Json
+                           },
 "get_invitation":
 { Args: { "p_token": string }; Returns: {
               "email_matches": boolean,"expires_at": string,"organization_name": string,"role": Database["public"]['Enums']["org_role"],"status": string
@@ -571,6 +620,12 @@ isOneToOne: false
 { Args: { "p_organization_id": string }; Returns: {
               "display_name": string,"email": string,"joined_at": string,"membership_id": string,"role": Database["public"]['Enums']["org_role"],"user_id": string
             }[]
+                           },
+"get_organization_plan":
+{ Args: { "p_organization_id": string }; Returns: Json
+                           },
+"get_public_branding":
+{ Args: { "p_public_key": string }; Returns: Json
                            },
 "get_public_invoice":
 { Args: { "p_public_key": string }; Returns: Json
@@ -614,6 +669,9 @@ isOneToOne: false
                            },
 "revoke_invitation":
 { Args: { "p_invitation_id": string }; Returns: undefined
+                           },
+"run_invoice_schedules":
+{ Args: { "p_organization_id": string }; Returns: number
                            },
 "search_organization":
 { Args: { "p_organization_id": string,"p_query": string }; Returns: {

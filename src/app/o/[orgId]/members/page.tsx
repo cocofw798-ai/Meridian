@@ -6,6 +6,7 @@ import { Badge } from "@/components/ui/badge";
 import { Card, CardBody, CardHeader } from "@/components/ui/card";
 import { Confirm } from "@/components/ui/confirm";
 import { PageHeader } from "@/components/ui/page-header";
+import { PlanUsageNotice } from "@/components/billing/plan-usage-notice";
 import { can, ROLE_LABELS } from "@/lib/permissions";
 import { revokeInvitation } from "@/modules/invitations/actions";
 import { listInvitations } from "@/modules/invitations/queries";
@@ -27,6 +28,7 @@ export default async function MembersPage({ params }: PageProps<"/o/[orgId]/memb
   return (
     <>
       <PageHeader title="Team" description="Who can access this organization, and what they can do." />
+      {manage ? <PlanUsageNotice orgId={orgId} kind="people" /> : null}
 
       <div className="space-y-4">
         <Card>

@@ -22,12 +22,15 @@ export function PublicQuoteView({
   logo = null,
   demo = false,
   locale = "en",
+  brandColor = null,
 }: {
   q: PublicQuote;
   publicKey: string;
   logo?: string | null;
   demo?: boolean;
   locale?: Locale;
+  /** Pro: the business's colour. */
+  brandColor?: string | null;
 }) {
   const L = intlLocale(locale);
   const tr = (text: string, vars?: Record<string, string | number>) => t(locale, text, vars);
@@ -49,6 +52,7 @@ export function PublicQuoteView({
       </header>
 
       <div className="animate-enter-scale mt-8 overflow-hidden rounded-2xl bg-surface shadow-paper print:mt-5 print:overflow-visible print:shadow-none" style={stagger(1)}>
+        {brandColor ? <div aria-hidden className="h-1.5 print:h-1" style={{ backgroundColor: brandColor }} /> : null}
         {/* Status banners */}
         {q.status === "accepted" ? (
           <div className="flex items-center gap-3 bg-brand-500 px-5 py-4 text-white sm:px-7">

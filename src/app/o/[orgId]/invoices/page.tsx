@@ -12,6 +12,7 @@ import { can } from "@/lib/permissions";
 import { getInvoiceSummary, listInvoices, parseInvoiceFilter } from "@/modules/invoices/queries";
 import { todayIn } from "@/modules/invoices/status";
 import { getOrganizationContext } from "@/modules/organizations/queries";
+import { runInvoiceSchedules } from "@/modules/invoices/queries";
 
 const TABS = [
   { key: "all", label: "All" },
@@ -27,6 +28,8 @@ export default async function InvoicesPage({ params, searchParams }: PageProps<"
   const { status } = await searchParams;
   const filter = parseInvoiceFilter(status);
   const { role, organization } = await getOrganizationContext(orgId);
+  // Pro: repeat invoices that are due become drafts now.
+  await runInvoiceSchedules(orgId);
   const [invoices, summary] = await Promise.all([listInvoices(orgId, { status: filter }), getInvoiceSummary(orgId)]);
   const canWrite = can.writeInvoices(role);
   const cur = summary.currencyCode;

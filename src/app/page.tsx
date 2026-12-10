@@ -4,6 +4,7 @@ import { Suspense, type CSSProperties, type ReactNode } from "react";
 import { redirect } from "next/navigation";
 import { Icon, type IconName } from "@/components/icons";
 import { CommunityLogo, Logo } from "@/components/logo";
+import { PlanCards } from "@/components/billing/plan-cards";
 import { Reveal } from "@/components/reveal";
 import { SiteFooter } from "@/components/site-footer";
 import { ButtonLink } from "@/components/ui/button";
@@ -23,19 +24,6 @@ const STEPS = [
   { title: "Send a quote", body: "Tap your saved prices and send it by WhatsApp or email in under a minute." },
   { title: "Get the yes", body: "Your customer accepts from their phone. You see it the moment they do." },
   { title: "Get paid", body: "Turn the yes into an invoice with your payment details in one tap." },
-];
-
-const INCLUDED = [
-  "Unlimited leads, quotes and invoices",
-  "Your own inquiry form link",
-  "See when customers open a quote",
-  "Signed acceptance and questions on quotes",
-  "WhatsApp reminders in one tap",
-  "Your logo on everything you send",
-  "Customer pages in 5 languages",
-  "Spreadsheet export for your accountant",
-  "Invite your team",
-  "Works on any phone",
 ];
 
 /** The smaller things that make the day easier, shown as a grid of tiles. */
@@ -60,7 +48,7 @@ const DEMO_LANGUAGES = [
 const FAQ: Array<{ q: string; a: string }> = [
   { q: "Do my customers need an app or an account?", a: "No. They get a link by WhatsApp or email, see a clear quote in their browser and accept it with one tap." },
   { q: "Does it work on iPhone and Android?", a: "Yes, in any modern browser. You can add Meridian to your home screen so it opens like an app." },
-  { q: "What does it cost?", a: "Nothing while we're in early access, and you don't need a card to start." },
+  { q: "What does it cost?", a: "Free is free for good, with 10 quotes and 10 invoices a month. Pro is €15 a month and Team €39, per business. No card to start, and you can cancel any time." },
   { q: "Is my data safe?", a: "Each business's data is kept separate at the database level, and those rules are tested automatically on every change. The database is hosted in the EU." },
   { q: "Can I use my own prices and VAT?", a: "Yes. Save the prices you use often, set the tax per line, and quotes and invoices add it up for you." },
   { q: "What happens after a customer says yes?", a: "You see it straight away. One tap turns the accepted quote into an invoice with your payment details and due date." },
@@ -343,7 +331,7 @@ export default function HomePage() {
               </span>
               New
             </span>
-            Free during early access
+            Free for everyone. Pro from €15
             <Icon name="arrowRight" className="h-3.5 w-3.5" />
           </Link>
           <h1 aria-label={HERO_LINES.map((l) => l.join(" ")).join(" ")} className="mt-7 text-[46px] leading-[1.02] tracking-[-0.05em] sm:text-7xl lg:text-[96px]">
@@ -546,32 +534,21 @@ export default function HomePage() {
 
       {/* Pricing */}
       <section id="pricing" className="mx-auto max-w-6xl scroll-mt-20 px-5 pt-24 md:pt-32">
-        <div className="grid gap-10 lg:grid-cols-[1fr_1.15fr] lg:items-center">
-          <Reveal>
-            <Eyebrow>Pricing</Eyebrow>
-            <SectionTitle>Free while we’re in early access.</SectionTitle>
-            <p className="mt-5 max-w-md text-lg leading-relaxed text-ink-soft">Use everything with your real customers. No card, no trial clock.</p>
-          </Reveal>
-          <div className="beam relative rounded-3xl border border-line bg-surface p-6 shadow-soft-lg sm:p-8">
-            <div className="flex items-end gap-3">
-              <span className="text-glow-dark font-display text-8xl leading-[0.9] tracking-[-0.06em]">€0</span>
-              <span className="pb-2 text-sm text-ink-soft">during early access</span>
-            </div>
-            <ul className="mt-7 grid gap-3 sm:grid-cols-2">
-              {INCLUDED.map((t) => (
-                <li key={t} className="flex gap-2.5 text-[15px] leading-snug">
-                  <span className="mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full bg-brand-100 text-brand-700">
-                    <Icon name="check" className="h-3 w-3" strokeWidth={3} />
-                  </span>
-                  {t}
-                </li>
-              ))}
-            </ul>
-            <ButtonLink href="/register" variant="signal" className="mt-8 min-h-12 w-full text-base">
-              Start free <Icon name="arrowRight" className="h-4 w-4" />
-            </ButtonLink>
-          </div>
+        <Reveal className="max-w-2xl">
+          <Eyebrow>Pricing</Eyebrow>
+          <SectionTitle>Free for everyone. Grow into more.</SectionTitle>
+          <p className="mt-5 text-lg leading-relaxed text-ink-soft">Start free with no card. Upgrade when the work picks up, cancel any time.</p>
+        </Reveal>
+        <div className="mt-10">
+          <PlanCards
+            action={(plan) => (
+              <ButtonLink href="/register" variant={plan.id === "pro" ? "signal" : "secondary"} className="min-h-12 w-full text-base">
+                {plan.id === "free" ? "Start free" : `Start with ${plan.name}`} <Icon name="arrowRight" className="h-4 w-4" />
+              </ButtonLink>
+            )}
+          />
         </div>
+        <p className="mt-4 text-sm text-ink-soft">Prices per business, per month. Paid plans are switched on from the Plan page once you&rsquo;re in.</p>
       </section>
 
       {/* Questions */}

@@ -153,3 +153,28 @@ export async function deleteLeadNote(_prev: ActionState, formData: FormData): Pr
   refresh();
   return { status: "success" };
 }
+
+const assignInput = z.object({
+  organizationId: z.uuid(),
+  leadId: z.uuid(),
+  assignee: z.union([z.literal(""), z.uuid()]),
+});
+
+/** Team: give a lead to someone in the business (or to nobody). */
+export async function assignLead(_prev: ActionState, formData: FormData): Promise<ActionState> {
+  await requireUser();
+  const parsed = assignInput.safeParse(formValues(formData, ["organizationId", "leadId", "assignee"]));
+  if (!parsed.success) return errorState("Choose someone from the list.");
+  const { organizationId, leadId, assignee } = parsed.data;
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("leads")
+    .update({ assigned_to: assignee || null })
+    .eq("organization_id", organizationId)
+    .eq("id", leadId)
+    .select("id");
+  if (error) return errorState(friendlyDbError(error));
+  if (!data?.length) return errorState("You can't change this lead.");
+  refresh();
+  return { status: "success", message: assignee ? "Lead given." : "Nobody has this lead now." };
+}

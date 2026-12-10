@@ -47,12 +47,30 @@ const SAFE_MESSAGES = [
   "slow down: you can start 20 conversations a day",
   "slow down: too many messages in the last hour",
   "you can add up to 20 entries",
+  "the free plan includes 10 quotes a month",
+  "the free plan includes 10 invoices a month",
+  "the free plan is for one person: upgrade to add your team",
+  "pro includes 3 people: move to team for up to 15",
+  "team includes 15 people",
+  "assigning leads is part of team",
+  "assign the lead to someone in this business",
+  "repeat invoices are part of pro",
+  "a business can repeat up to 100 invoices",
+  "choose a date in the next year",
 ];
+
+/** Where to go next when a plan limit is hit. */
+const PLAN_HINTS: Record<string, string> = {
+  "the free plan includes 10 quotes a month": " Pro has no limit: see Settings, then Plan.",
+  "the free plan includes 10 invoices a month": " Pro has no limit: see Settings, then Plan.",
+  "the free plan is for one person: upgrade to add your team": " See Settings, then Plan.",
+  "pro includes 3 people: move to team for up to 15": " See Settings, then Plan.",
+};
 
 export function friendlyDbError(error: PostgrestLikeError, fallback = "Something went wrong. Please try again."): string {
   const msg = error?.message?.toLowerCase() ?? "";
   const known = SAFE_MESSAGES.find((m) => msg.startsWith(m));
-  if (known) return known.charAt(0).toUpperCase() + known.slice(1) + ".";
+  if (known) return known.charAt(0).toUpperCase() + known.slice(1) + "." + (PLAN_HINTS[known] ?? "");
   if (msg.startsWith("invalid timezone")) return "Please choose a valid timezone.";
   if (error?.code === "42501" || msg.includes("row-level security") || msg.includes("permission denied")) {
     return "You don't have permission to do that.";

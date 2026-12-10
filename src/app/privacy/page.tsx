@@ -17,6 +17,10 @@ const PROCESSORS: Array<{ name: string; what: string }> = [
   { name: "Supabase", what: "Database and sign-in. Your data is stored in Supabase's EU region (Stockholm, Sweden)." },
   { name: "Vercel", what: "Hosting: runs the website and delivers pages to your browser." },
   {
+    name: "Stripe",
+    what: "Payments for Pro and Team. Stripe collects the card and billing details on its own pages; we never see or store card numbers. We keep the plan, its status and dates, and Stripe's customer and subscription references.",
+  },
+  {
     name: "TradingView",
     what: "Only if you choose to show live prices on the Markets page. Your browser then loads TradingView's widgets directly, and TradingView receives your IP address and sets its own cookies under its privacy policy.",
   },

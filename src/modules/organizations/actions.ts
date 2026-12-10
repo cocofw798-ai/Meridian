@@ -105,6 +105,46 @@ export async function updatePaymentSettings(_prev: ActionState, formData: FormDa
   return { status: "success", message: "Payment details saved." };
 }
 
+const brandingInput = z.object({
+  brandColor: z
+    .string()
+    .trim()
+    .toLowerCase()
+    .transform((v) => v || null)
+    .refine((v) => v === null || /^#[0-9a-f]{6}$/.test(v), "Choose a colour."),
+  paymentLink: z
+    .string()
+    .trim()
+    .max(500, "Keep the link under 500 characters.")
+    .transform((v) => v || null)
+    .refine((v) => v === null || /^https:\/\/[^\s<>"]+$/.test(v), "Paste a full link that starts with https://"),
+});
+
+/** Pro: the colour on quotes and invoices, and the pay-online link on invoices. */
+export async function updateBranding(_prev: ActionState, formData: FormData): Promise<ActionState> {
+  await requireUser();
+  const values = formValues(formData, ["organizationId", "brandColor", "paymentLink"]);
+  const orgId = z.uuid().safeParse(values.organizationId);
+  if (!orgId.success) return errorState("Invalid organization.");
+  const parsed = brandingInput.safeParse(values);
+  if (!parsed.success) {
+    return errorState("Please fix the highlighted fields.", { fieldErrors: z.flattenError(parsed.error).fieldErrors, values });
+  }
+
+  const supabase = await createClient();
+  // RLS allows this update only for owners; for anyone else zero rows change.
+  const { data, error } = await supabase
+    .from("organizations")
+    .update({ brand_color: parsed.data.brandColor, payment_link: parsed.data.paymentLink })
+    .eq("id", orgId.data)
+    .select("id");
+  if (error) return errorState(friendlyDbError(error), { values });
+  if (!data?.length) return errorState("Only owners can change the brand.", { values });
+
+  refresh();
+  return { status: "success", message: "Brand saved." };
+}
+
 export async function updateBusinessDetails(_prev: ActionState, formData: FormData): Promise<ActionState> {
   await requireUser();
   const values = formValues(formData, ["organizationId", "businessAddress", "taxId", "contactPhone", "contactEmail"]);

@@ -6,6 +6,7 @@ import { QuoteFields } from "@/components/quotes/quote-fields";
 import { ActionForm, SubmitButton } from "@/components/ui/action-form";
 import { Card, CardBody } from "@/components/ui/card";
 import { PageHeader } from "@/components/ui/page-header";
+import { PlanUsageNotice } from "@/components/billing/plan-usage-notice";
 import { can } from "@/lib/permissions";
 import { getContact } from "@/modules/contacts/queries";
 import { getLead } from "@/modules/leads/queries";
@@ -35,6 +36,7 @@ export default async function NewQuotePage({ params, searchParams }: PageProps<"
         <Icon name="chevronLeft" className="h-4 w-4" /> Back
       </Link>
       <PageHeader title="New quote" description="Start with the basics. You'll add the lines and prices next." />
+      <PlanUsageNotice orgId={orgId} kind="quote" />
       <Card className="max-w-xl">
         <CardBody>
           <ActionForm action={createQuote}>

@@ -121,12 +121,26 @@ const SECTIONS: LegalSection[] = [
     ),
   },
   {
-    title: "Price",
+    title: "Plans and payment",
     body: (
-      <p>
-        Meridian is free during early access. If we introduce paid plans, we&apos;ll tell you at least 30 days before anything costs money, and
-        you can download your data and leave if you don&apos;t want to pay.
-      </p>
+      <>
+        <p>
+          Meridian has a Free plan and paid plans (Pro and Team), listed with their prices on our home page and in each business&apos;s Plan
+          page. Free has limits, such as 10 quotes and 10 invoices a month and one person. Businesses that existed before paid plans launched
+          kept early access without those limits for 30 days afterwards.
+        </p>
+        <p>
+          Paid plans are per business and billed monthly in advance through Stripe, our payment provider. They renew each month until you
+          cancel. You can cancel or change plans at any time under Plan, then Manage billing: a cancellation takes effect at the end of the
+          month you&apos;ve paid for, and moving up takes effect straight away with the difference charged pro rata. We don&apos;t refund
+          part-months, except where the law gives you that right.
+        </p>
+        <p>
+          If a payment fails, we keep your plan for a few days while Stripe retries, then the business moves to Free. Moving to Free never deletes
+          anything: your people, quotes and invoices stay, and only new ones are limited. We&apos;ll tell you at least 30 days before we raise
+          the price of a plan you&apos;re on, and you can cancel before it applies.
+        </p>
+      </>
     ),
   },
   {

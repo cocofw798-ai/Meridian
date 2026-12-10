@@ -96,6 +96,34 @@ export async function getPaymentSettings(orgId: string): Promise<PaymentSettings
   return { details: data.payment_details, termsDays: data.payment_terms_days };
 }
 
+export type Branding = { available: boolean; brandColor: string | null; paymentLink: string | null };
+
+/** Pro: brand colour and pay-online link. Unavailable until the plans migration has run. */
+export async function getBranding(orgId: string): Promise<Branding> {
+  await getOrganizationContext(orgId);
+  const supabase = await createClient();
+  const { data, error } = await supabase.from("organizations").select("brand_color, payment_link").eq("id", orgId).maybeSingle();
+  if (error || !data) return { available: false, brandColor: null, paymentLink: null };
+  return { available: true, brandColor: data.brand_color, paymentLink: data.payment_link };
+}
+
+export type PublicBranding = { sentWith: boolean; brandColor: string | null; paymentLink: string | null };
+
+/** How a customer-facing quote or invoice should look. Free (or unknown): "Sent with Meridian". */
+export async function getPublicBranding(publicKey: string): Promise<PublicBranding> {
+  const fallback = { sentWith: true, brandColor: null, paymentLink: null };
+  if (!/^[0-9a-f]{32}$/.test(publicKey)) return fallback;
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("get_public_branding", { p_public_key: publicKey });
+  if (error || !data || typeof data !== "object") return fallback;
+  const b = data as { sent_with?: boolean; brand_color?: string | null; payment_link?: string | null };
+  return {
+    sentWith: b.sent_with !== false,
+    brandColor: typeof b.brand_color === "string" && /^#[0-9a-f]{6}$/.test(b.brand_color) ? b.brand_color : null,
+    paymentLink: typeof b.payment_link === "string" && /^https:\/\/[^\s<>"]+$/.test(b.payment_link) ? b.payment_link : null,
+  };
+}
+
 export type BusinessDetails = { address: string | null; taxId: string | null; phone: string | null; email: string | null };
 
 export async function getBusinessDetails(orgId: string): Promise<BusinessDetails> {

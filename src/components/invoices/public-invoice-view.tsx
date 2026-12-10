@@ -8,6 +8,7 @@ import { CopyButton } from "@/components/ui/copy-button";
 import { intlLocale, longDate, t, type Locale } from "@/lib/i18n/public";
 import { formatMoney, formatPercent, formatQuantity } from "@/lib/money";
 import { stagger } from "@/lib/motion";
+import { inkOn } from "@/lib/color";
 import { epcPayload, findIban } from "@/lib/payment-qr";
 import type { PublicInvoice } from "@/modules/invoices/queries";
 import { invoiceNumber } from "@/modules/invoices/status";
@@ -22,12 +23,17 @@ export function PublicInvoiceView({
   logo = null,
   locale = "en",
   demo = false,
+  brandColor = null,
+  paymentLink = null,
 }: {
   inv: PublicInvoice;
   publicKey: string;
   logo?: string | null;
   locale?: Locale;
   demo?: boolean;
+  /** Pro: the business's colour and its own payment link. */
+  brandColor?: string | null;
+  paymentLink?: string | null;
 }) {
   const tr = (text: string, vars?: Record<string, string | number>) => t(locale, text, vars);
   const day = (iso: string) => longDate(iso, locale);
@@ -53,6 +59,7 @@ export function PublicInvoiceView({
       </header>
 
       <div className="animate-enter-scale mt-8 overflow-hidden rounded-2xl bg-surface shadow-paper print:mt-5 print:overflow-visible print:shadow-none" style={stagger(1)}>
+        {brandColor ? <div aria-hidden className="h-1.5 print:h-1" style={{ backgroundColor: brandColor }} /> : null}
         {inv.status === "paid" ? (
           <div className="flex items-center gap-3 bg-brand-500 px-5 py-4 text-white sm:px-7">
             <span className="animate-pop grid h-9 w-9 shrink-0 place-items-center rounded-full bg-white text-brand-600">
@@ -109,6 +116,23 @@ export function PublicInvoiceView({
             <p className="flex justify-between text-ink-soft"><span>{tr("Tax")}</span><span className="tabular-nums">{money(inv.tax_minor)}</span></p>
             <p className="flex justify-between border-t border-line pt-2 font-display text-xl"><span>{tr("Total")}</span><span className="tabular-nums">{total}</span></p>
           </div>
+
+          {inv.status === "sent" && paymentLink ? (
+            <div className="mt-7 break-inside-avoid print:hidden">
+              <a
+                href={paymentLink}
+                target="_blank"
+                rel="noopener noreferrer nofollow"
+                className="flex min-h-14 items-center justify-center gap-2 rounded-2xl px-5 text-[17px] font-semibold shadow-soft-lg transition-transform hover:-translate-y-px active:scale-[.99]"
+                style={{ backgroundColor: brandColor ?? "#18181b", color: inkOn(brandColor ?? "#18181b") }}
+              >
+                {tr("Pay online")} · <span className="tabular-nums">{total}</span>
+                <Icon name="arrowRight" className="h-5 w-5" />
+              </a>
+              <p className="mt-2 text-center text-xs text-ink-soft">{tr("Opens a secure payment page from {business}.", { business: inv.organization_name })}</p>
+              {inv.payment_details ? <p className="mt-6 text-center text-xs font-medium tracking-wide text-ink-faint uppercase">{tr("Or pay by bank transfer")}</p> : null}
+            </div>
+          ) : null}
 
           {inv.status === "sent" && inv.payment_details ? (
             <div className="mt-7 rounded-2xl bg-chrome p-5 text-white break-inside-avoid print:bg-white print:text-ink print:ring-1 print:ring-line">

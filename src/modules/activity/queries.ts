@@ -38,6 +38,8 @@ const FIELD_LABELS: Record<string, string> = {
   quote_default_notes: "standard quote note",
   invoice_default_notes: "standard invoice note",
   quote_valid_days: "quote validity",
+  brand_color: "brand colour",
+  payment_link: "pay-online link",
 };
 
 type Row = {
@@ -157,6 +159,8 @@ export async function listActivity(orgId: string, before?: { at: string; id: str
           return by(`edited ${named}`, href);
         case "deleted":
           return by(`deleted ${label}`);
+        case "repeated":
+          return { ...base, who: "Repeat invoice", byCustomer: false, what: `prepared ${named} as a draft`, href };
         case "reminded":
           return by(`reminded the customer about ${named}`, href);
         case "status_changed": {
@@ -181,6 +185,8 @@ export async function listActivity(orgId: string, before?: { at: string; id: str
           return by(`edited ${name}`, href);
         case "deleted":
           return by("deleted an inquiry");
+        case "assigned":
+          return by(`gave ${name} to ${str(m.to) === r.actor_id ? "themselves" : "a teammate"}`, href);
         case "status_changed": {
           const to = str(m.to) as keyof typeof LEAD_STATUS_META | null;
           return by(`moved ${name} to ${to && LEAD_STATUS_META[to] ? LEAD_STATUS_META[to].label : "a new stage"}`, href);

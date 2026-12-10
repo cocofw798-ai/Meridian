@@ -12,7 +12,8 @@ import { cn } from "@/lib/cn";
 import { relativeTime } from "@/lib/format";
 import { can } from "@/lib/permissions";
 import { getInquiryForm } from "@/modules/inquiry-forms/queries";
-import { countLeadsByStatus, listLeads, parseStatusFilter } from "@/modules/leads/queries";
+import { countLeadsByStatus, listAssignedLeadIds, listLeads, parseStatusFilter } from "@/modules/leads/queries";
+import { getPlanInfo } from "@/modules/billing/queries";
 import { LEAD_STATUSES } from "@/modules/leads/schema";
 import { STATUS_META } from "@/modules/leads/status";
 import { getOrganizationContext } from "@/modules/organizations/queries";
@@ -20,17 +21,24 @@ import { getOrganizationContext } from "@/modules/organizations/queries";
 export default async function LeadsPage({ params, searchParams }: PageProps<"/o/[orgId]/leads">) {
   const { orgId } = await params;
   const { status } = await searchParams;
-  const filter = parseStatusFilter(status);
-  const { role, organization } = await getOrganizationContext(orgId);
-  const [leads, counts, form] = await Promise.all([
+  const mineAsked = status === "mine";
+  const filter = mineAsked ? "all" : parseStatusFilter(status);
+  const { role, organization, userId } = await getOrganizationContext(orgId);
+  const [allLeads, counts, form, plan] = await Promise.all([
     listLeads(orgId, filter),
     countLeadsByStatus(orgId),
     getInquiryForm(orgId),
+    getPlanInfo(orgId),
   ]);
+  // Team: "Mine" shows the leads given to you.
+  const myIds = plan.plan === "team" ? await listAssignedLeadIds(orgId, userId) : null;
+  const mine = mineAsked && myIds !== null;
+  const leads = mine ? allLeads.filter((l) => myIds.has(l.id)) : allLeads;
   const canWrite = can.writeLeads(role);
   const openCount = counts.new + counts.contacted + counts.quoted;
 
   const tabs = [
+    ...(myIds ? [{ key: "mine", label: "Mine", count: myIds.size }] : []),
     { key: "open", label: "Open", count: openCount },
     ...LEAD_STATUSES.map((s) => ({ key: s, label: STATUS_META[s].label, count: counts[s] })),
     { key: "all", label: "All", count: undefined },
@@ -56,7 +64,7 @@ export default async function LeadsPage({ params, searchParams }: PageProps<"/o/
         <nav aria-label="Filter by status" className="-mx-4 overflow-x-auto px-4 md:mx-0 md:px-0">
           <ul className="flex gap-1.5">
             {tabs.map((t) => {
-              const active = t.key === filter;
+              const active = t.key === (mine ? "mine" : filter);
               return (
                 <li key={t.key}>
                   <Link

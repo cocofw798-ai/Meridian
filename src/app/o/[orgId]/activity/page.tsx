@@ -9,6 +9,8 @@ import { PageHeader } from "@/components/ui/page-header";
 import { can } from "@/lib/permissions";
 import { type ActivityEntry, listActivity, parseActivityCursor } from "@/modules/activity/queries";
 import { getOrganizationContext } from "@/modules/organizations/queries";
+import { UpgradeNote } from "@/components/billing/upgrade-note";
+import { getPlanInfo } from "@/modules/billing/queries";
 
 export const metadata: Metadata = { title: "Activity" };
 
@@ -66,6 +68,22 @@ export default async function ActivityPage({ params, searchParams }: PageProps<"
   const { before } = await searchParams;
   const { role, organization } = await getOrganizationContext(orgId);
   if (!can.viewActivity(role)) notFound();
+  const plan = await getPlanInfo(orgId);
+  // Before the plans migration everything stays open.
+  if (plan.ready && plan.plan !== "team") {
+    return (
+      <>
+        <Link href={`/o/${orgId}/settings`} className="mb-2 inline-flex min-h-11 items-center gap-1 text-sm text-ink-soft hover:text-ink">
+          <Icon name="chevronLeft" className="h-4 w-4" /> Settings
+        </Link>
+        <PageHeader title="Activity" description="Who did what, and when." />
+        <UpgradeNote orgId={orgId} plan="team" title="See everything your team does">
+          Team keeps a log of every quote sent, invoice paid and change made, with who did it and when. It&rsquo;s being recorded already, so
+          it&rsquo;s all there when you upgrade.
+        </UpgradeNote>
+      </>
+    );
+  }
   const { entries, more } = await listActivity(orgId, parseActivityCursor(before));
 
   const tz = organization.timezone;

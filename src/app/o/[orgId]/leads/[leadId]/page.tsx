@@ -12,8 +12,12 @@ import { Card, CardBody, CardHeader } from "@/components/ui/card";
 import { Confirm } from "@/components/ui/confirm";
 import { dateTime, relativeTime } from "@/lib/format";
 import { can } from "@/lib/permissions";
-import { addLeadNote, convertLead, deleteLead, deleteLeadNote, updateLead } from "@/modules/leads/actions";
-import { getLead, listLeadNotes } from "@/modules/leads/queries";
+import { addLeadNote, assignLead, convertLead, deleteLead, deleteLeadNote, updateLead } from "@/modules/leads/actions";
+import { getLead, getLeadAssignee, listLeadNotes } from "@/modules/leads/queries";
+import { UpgradeNote } from "@/components/billing/upgrade-note";
+import { SelectField } from "@/components/ui/action-form";
+import { getPlanInfo } from "@/modules/billing/queries";
+import { listMembers } from "@/modules/members/queries";
 import { STATUS_META } from "@/modules/leads/status";
 import { getOrganizationContext } from "@/modules/organizations/queries";
 import { listQuotes } from "@/modules/quotes/queries";
@@ -21,10 +25,13 @@ import { listQuotes } from "@/modules/quotes/queries";
 export default async function LeadPage({ params }: PageProps<"/o/[orgId]/leads/[leadId]">) {
   const { orgId, leadId } = await params;
   const { role, userId, organization } = await getOrganizationContext(orgId);
-  const [lead, notes, quotes] = await Promise.all([
+  const [lead, notes, quotes, assignee, plan, members] = await Promise.all([
     getLead(orgId, leadId),
     listLeadNotes(orgId, leadId),
     listQuotes(orgId, { leadId }),
+    getLeadAssignee(orgId, leadId),
+    getPlanInfo(orgId),
+    listMembers(orgId),
   ]);
   const canWrite = can.writeLeads(role);
   const tz = organization.timezone;
@@ -78,6 +85,36 @@ export default async function LeadPage({ params }: PageProps<"/o/[orgId]/leads/[
               <CardHeader title="Stage" description={meta.hint} />
               <CardBody>
                 <StatusPicker organizationId={orgId} leadId={lead.id} status={lead.status} />
+              </CardBody>
+            </Card>
+          ) : null}
+
+          {assignee.available && canWrite ? (
+            <Card>
+              <CardHeader title="Who has this lead" description="The person following it up. They can filter their leads with Mine." />
+              <CardBody>
+                {plan.plan === "team" ? (
+                  <ActionForm action={assignLead} className="flex flex-wrap items-end gap-2 space-y-0">
+                    <input type="hidden" name="organizationId" value={orgId} />
+                    <input type="hidden" name="leadId" value={lead.id} />
+                    <div className="min-w-48 flex-1">
+                      <SelectField
+                        name="assignee"
+                        label="Given to"
+                        defaultValue={assignee.userId ?? ""}
+                        options={[
+                          { value: "", label: "Nobody yet" },
+                          ...members.map((m) => ({ value: m.userId, label: m.userId === userId ? `${m.displayName ?? m.email} (you)` : (m.displayName ?? m.email) })),
+                        ]}
+                      />
+                    </div>
+                    <SubmitButton variant="secondary">Save</SubmitButton>
+                  </ActionForm>
+                ) : (
+                  <UpgradeNote orgId={orgId} plan="team" title="Give leads to people">
+                    Team lets you hand a lead to someone and see who&rsquo;s following up what.
+                  </UpgradeNote>
+                )}
               </CardBody>
             </Card>
           ) : null}
