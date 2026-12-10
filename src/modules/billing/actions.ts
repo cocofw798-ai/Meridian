@@ -43,7 +43,8 @@ export async function startCheckout(_prev: ActionState, formData: FormData): Pro
 
   const info = await getPlanInfo(organizationId);
   if (!info.ready) return errorState(NOT_READY);
-  if (info.plan !== "free") return openPortalFor(organizationId);
+  if (!info.launched) return errorState("Paid plans haven't started yet: everything is included free during early access.");
+  if (!info.earlyAccess && info.plan !== "free") return openPortalFor(organizationId);
 
   let url: string | null;
   try {

@@ -1613,8 +1613,23 @@ select pg_temp.ok(public.get_organization_plan(pg_temp.get('org_b')::uuid) is nu
 select pg_temp.ok((select count(*) from public.organization_billing where organization_id = pg_temp.get('org_b')::uuid) = 0
                   and (select count(*) from public.organization_billing where organization_id = pg_temp.get('org_a')::uuid) = 1,
   'Plans. Members read only their own business''s subscription');
+-- Before paid plans start, every business has everything in Team, free.
 select pg_temp.login('bbbbbbbb-0000-4000-8000-000000000002');
-select pg_temp.ok((public.get_organization_plan(pg_temp.get('org_b')::uuid) ->> 'plan') = 'free',
+select pg_temp.ok((public.get_organization_plan(pg_temp.get('org_b')::uuid) ->> 'plan') = 'team'
+                  and (public.get_organization_plan(pg_temp.get('org_b')::uuid) ->> 'early_access')::boolean
+                  and not (public.get_organization_plan(pg_temp.get('org_b')::uuid) ->> 'launched')::boolean
+                  and (public.get_organization_plan(pg_temp.get('org_b')::uuid) ->> 'document_limit') is null
+                  and jsonb_typeof(public.get_insights(pg_temp.get('org_b')::uuid) -> 'people') = 'array',
+  'Early access. Before paid plans start, every business has everything in Team');
+select pg_temp.login('aaaaaaaa-0000-4000-8000-000000000001');
+select pg_temp.ok(not (public.get_organization_plan(pg_temp.get('org_a')::uuid) ->> 'early_access')::boolean,
+  'Early access. A business that pays is on its own plan');
+-- Paid plans start: everything below runs after that.
+reset role;
+update private.plan_launch set started_at = now() - interval '1 day';
+select pg_temp.login('bbbbbbbb-0000-4000-8000-000000000002');
+select pg_temp.ok((public.get_organization_plan(pg_temp.get('org_b')::uuid) ->> 'plan') = 'free'
+                  and (public.get_organization_plan(pg_temp.get('org_b')::uuid) ->> 'launched')::boolean,
   'Plans. A business without a subscription is on Free');
 
 -- Free: 10 quotes and 10 invoices a month, one person.
@@ -1725,6 +1740,15 @@ select pg_temp.ok(
   and (public.get_public_branding(pg_temp.get('pro_inv_key')) ->> 'payment_link') is null,
   'Plans. A lapsed subscription is back on Free');
 reset role;
+update private.plan_launch set started_at = null;
+set local role anon;
+select pg_temp.ok(
+  (public.get_public_branding(pg_temp.get('pro_inv_key')) ->> 'brand_color') = '#0ea5e9'
+  and (public.get_public_branding(pg_temp.get('pro_inv_key')) ->> 'payment_link') is not null
+  and (public.get_public_branding(pg_temp.get('pro_inv_key')) ->> 'sent_with')::boolean = true,
+  'Early access. Brand colour and payment link are on, and the Meridian line stays');
+reset role;
+update private.plan_launch set started_at = now();
 update public.organization_billing set status = 'canceled', current_period_end = now() + interval '5 days'
  where organization_id = pg_temp.get('org_free')::uuid;
 select pg_temp.login('bbbbbbbb-0000-4000-8000-000000000002');

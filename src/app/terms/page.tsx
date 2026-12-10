@@ -126,8 +126,9 @@ const SECTIONS: LegalSection[] = [
       <>
         <p>
           Meridian has a Free plan and paid plans (Pro and Team), listed with their prices on our home page and in each business&apos;s Plan
-          page. Free has limits, such as 10 quotes and 10 invoices a month and one person. Businesses that existed before paid plans launched
-          kept early access without those limits for 30 days afterwards.
+          page. Free has limits, such as 10 quotes and 10 invoices a month and one person. Until paid plans start, every business has early
+          access: everything in Team, free, with a small &ldquo;Sent with Meridian&rdquo; line on its quotes and invoices. When paid plans
+          start, businesses that exist then keep early access for 30 days afterwards, and their Plan page shows when it ends.
         </p>
         <p>
           Paid plans are per business and billed monthly in advance through Stripe, our payment provider. They renew each month until you

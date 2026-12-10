@@ -37,12 +37,24 @@ export function BillingView({
   payments: boolean;
   notice?: "paid" | "pending" | null;
 }) {
+  const early = info.earlyAccess;
+  /** What the business pays for: early access is Team in use, but nothing billed. */
+  const billed = early ? "free" : info.plan;
   const current = getPlan(info.plan);
-  const line = statusLine(info, timeZone);
-  const canAct = isOwner && payments && info.ready;
+  const line = early ? null : statusLine(info, timeZone);
+  const canAct = isOwner && payments && info.ready && info.launched;
 
   function action(plan: Plan) {
-    if (plan.id === info.plan) {
+    if (early && !info.launched) {
+      return plan.id === "free" ? (
+        <p className="flex min-h-11 items-center text-sm text-ink-soft">No card needed.</p>
+      ) : (
+        <Button variant="secondary" disabled className="w-full">
+          Included in early access
+        </Button>
+      );
+    }
+    if (plan.id === billed) {
       return (
         <Button variant="secondary" disabled className="w-full">
           Your plan
@@ -52,7 +64,7 @@ export function BillingView({
     if (plan.id === "free") {
       return (
         <p className="flex min-h-11 items-center text-sm text-ink-soft">
-          {isPaid(info.plan) ? "Cancel any time under Manage billing." : "No card needed."}
+          {isPaid(billed) ? "Cancel any time under Manage billing." : "No card needed."}
         </p>
       );
     }
@@ -63,13 +75,13 @@ export function BillingView({
         </Button>
       );
     }
-    const upgrading = info.plan === "free" || (info.plan === "pro" && plan.id === "team");
+    const upgrading = billed === "free" || (billed === "pro" && plan.id === "team");
     return (
       <ActionForm action={startCheckout} className="space-y-2">
         <input type="hidden" name="organizationId" value={orgId} />
         <input type="hidden" name="plan" value={plan.id} />
         <SubmitButton variant={plan.id === "pro" ? "signal" : "secondary"} pendingLabel="Opening…" className="w-full">
-          {info.plan === "free" ? `Upgrade to ${plan.name}` : upgrading ? `Move up to ${plan.name}` : `Switch to ${plan.name}`}
+          {billed === "free" ? `Upgrade to ${plan.name}` : upgrading ? `Move up to ${plan.name}` : `Switch to ${plan.name}`}
           <Icon name="arrowRight" className="h-4 w-4" />
         </SubmitButton>
       </ActionForm>
@@ -88,9 +100,15 @@ export function BillingView({
         ) : null}
         {!info.ready ? (
           <Alert tone="info">Plans are being set up. Until then, everything is open to you.</Alert>
-        ) : info.earlyAccessUntil && info.plan === "free" ? (
+        ) : early && info.earlyAccessUntil ? (
           <Alert tone="info">
-            Thanks for joining early. Your business has no Free limits until {day(info.earlyAccessUntil, timeZone)}.
+            Thanks for joining early. Everything stays switched on, free, until {day(info.earlyAccessUntil, timeZone)}. After that, pick a plan
+            or stay on Free: nothing gets deleted.
+          </Alert>
+        ) : early ? (
+          <Alert tone="success">
+            Meridian is in early access, so every feature is switched on for your business, free. When paid plans start, you keep everything
+            for 30 more days, and this page will show the date.
           </Alert>
         ) : null}
 
@@ -98,11 +116,15 @@ export function BillingView({
           <CardHeader
             title={
               <span className="flex flex-wrap items-center gap-2">
-                You&rsquo;re on {current.name}
-                {isPaid(info.plan) ? <span className="text-sm font-normal text-ink-soft">{planPrice(current)} a month</span> : null}
+                {early ? "You\u2019re on early access" : <>You&rsquo;re on {current.name}</>}
+                {isPaid(info.plan) && !early ? <span className="text-sm font-normal text-ink-soft">{planPrice(current)} a month</span> : null}
               </span>
             }
-            description={line ?? (info.plan === "free" ? "Free for as long as you like." : undefined)}
+            description={
+              early
+                ? "Everything in Team, free. Your quotes and invoices keep a small \u201cSent with Meridian\u201d line."
+                : (line ?? (info.plan === "free" ? "Free for as long as you like." : undefined))
+            }
             action={
               isOwner && payments && info.hasCustomer ? (
                 <ActionForm action={openBillingPortal} className="space-y-2">
@@ -123,7 +145,7 @@ export function BillingView({
           ) : null}
         </Card>
 
-        <PlanCards current={info.ready ? info.plan : undefined} action={action} />
+        <PlanCards current={info.ready && !early ? info.plan : undefined} action={action} />
 
         <p className="text-sm leading-relaxed text-ink-soft">
           Paid plans are billed monthly through Stripe, per business. Cancel any time: you keep your plan until the end of the month you paid for,

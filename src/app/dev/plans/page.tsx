@@ -16,12 +16,25 @@ const FREE: PlanInfo = {
   periodEnd: null,
   cancelAtPeriodEnd: false,
   hasCustomer: false,
+  launched: true,
+  earlyAccess: false,
   earlyAccessUntil: null,
   memberLimit: 1,
   documentLimit: 10,
   seatsUsed: 1,
   quotesThisMonth: 8,
   invoicesThisMonth: 10,
+};
+
+const EARLY: PlanInfo = {
+  ...FREE,
+  plan: "team",
+  launched: false,
+  earlyAccess: true,
+  memberLimit: 15,
+  documentLimit: null,
+  quotesThisMonth: 14,
+  invoicesThisMonth: 11,
 };
 
 const PRO: PlanInfo = {
@@ -73,6 +86,8 @@ async function Preview({ searchParams }: { searchParams: PageProps<"/dev/plans">
   switch (view) {
     case "billing-pro":
       return <BillingView orgId={ORG} timeZone="Europe/Lisbon" info={PRO} isOwner payments />;
+    case "billing-early":
+      return <BillingView orgId={ORG} timeZone="Europe/Lisbon" info={EARLY} isOwner payments={false} />;
     case "billing-off":
       return <BillingView orgId={ORG} timeZone="Europe/Lisbon" info={FREE} isOwner payments={false} />;
     case "insights":

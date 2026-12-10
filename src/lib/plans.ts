@@ -5,6 +5,14 @@
  * a new Stripe price on its own; people already subscribed keep theirs until
  * they're moved in Stripe.
  */
+/**
+ * Early access: paid plans haven't started, so every business gets
+ * everything in Team, free. The database decides this per business
+ * (private.plan_launch); this flag only sets the words on public pages.
+ * Turn it off in the same change as the migration that starts paid plans.
+ */
+export const EARLY_ACCESS = true;
+
 export type PlanId = "free" | "pro" | "team";
 export type PaidPlanId = Exclude<PlanId, "free">;
 

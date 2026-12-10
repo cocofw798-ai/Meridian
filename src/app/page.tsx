@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { Icon, type IconName } from "@/components/icons";
 import { CommunityLogo, Logo } from "@/components/logo";
 import { PlanCards } from "@/components/billing/plan-cards";
+import { EARLY_ACCESS } from "@/lib/plans";
 import { Reveal } from "@/components/reveal";
 import { SiteFooter } from "@/components/site-footer";
 import { ButtonLink } from "@/components/ui/button";
@@ -48,7 +49,12 @@ const DEMO_LANGUAGES = [
 const FAQ: Array<{ q: string; a: string }> = [
   { q: "Do my customers need an app or an account?", a: "No. They get a link by WhatsApp or email, see a clear quote in their browser and accept it with one tap." },
   { q: "Does it work on iPhone and Android?", a: "Yes, in any modern browser. You can add Meridian to your home screen so it opens like an app." },
-  { q: "What does it cost?", a: "Free is free for good, with 10 quotes and 10 invoices a month. Pro is €15 a month and Team €39, per business. No card to start, and you can cancel any time." },
+  {
+    q: "What does it cost?",
+    a: EARLY_ACCESS
+      ? "Nothing for now. Meridian is in early access, so every business gets everything, free. Later there'll be a Free plan (10 quotes and 10 invoices a month) and paid plans: Pro at €15 a month and Team at €39, per business. When paid plans start, you keep everything for 30 more days before anything costs money."
+      : "Free is free for good, with 10 quotes and 10 invoices a month. Pro is €15 a month and Team €39, per business. No card to start, and you can cancel any time.",
+  },
   { q: "Is my data safe?", a: "Each business's data is kept separate at the database level, and those rules are tested automatically on every change. The database is hosted in the EU." },
   { q: "Can I use my own prices and VAT?", a: "Yes. Save the prices you use often, set the tax per line, and quotes and invoices add it up for you." },
   { q: "What happens after a customer says yes?", a: "You see it straight away. One tap turns the accepted quote into an invoice with your payment details and due date." },
@@ -331,7 +337,7 @@ export default function HomePage() {
               </span>
               New
             </span>
-            Free for everyone. Pro from €15
+            {EARLY_ACCESS ? "Early access: everything included, free" : "Free for everyone. Pro from €15"}
             <Icon name="arrowRight" className="h-3.5 w-3.5" />
           </Link>
           <h1 aria-label={HERO_LINES.map((l) => l.join(" ")).join(" ")} className="mt-7 text-[46px] leading-[1.02] tracking-[-0.05em] sm:text-7xl lg:text-[96px]">
@@ -537,18 +543,26 @@ export default function HomePage() {
         <Reveal className="max-w-2xl">
           <Eyebrow>Pricing</Eyebrow>
           <SectionTitle>Free for everyone. Grow into more.</SectionTitle>
-          <p className="mt-5 text-lg leading-relaxed text-ink-soft">Start free with no card. Upgrade when the work picks up, cancel any time.</p>
+          <p className="mt-5 text-lg leading-relaxed text-ink-soft">
+            {EARLY_ACCESS
+              ? "Meridian is in early access: every business gets everything below, free. When paid plans start, businesses already on Meridian keep everything for 30 more days."
+              : "Start free with no card. Upgrade when the work picks up, cancel any time."}
+          </p>
         </Reveal>
         <div className="mt-10">
           <PlanCards
             action={(plan) => (
               <ButtonLink href="/register" variant={plan.id === "pro" ? "signal" : "secondary"} className="min-h-12 w-full text-base">
-                {plan.id === "free" ? "Start free" : `Start with ${plan.name}`} <Icon name="arrowRight" className="h-4 w-4" />
+                {plan.id === "free" ? "Start free" : EARLY_ACCESS ? "Free in early access" : `Start with ${plan.name}`} <Icon name="arrowRight" className="h-4 w-4" />
               </ButtonLink>
             )}
           />
         </div>
-        <p className="mt-4 text-sm text-ink-soft">Prices per business, per month. Paid plans are switched on from the Plan page once you&rsquo;re in.</p>
+        <p className="mt-4 text-sm text-ink-soft">
+          {EARLY_ACCESS
+            ? "Prices per business, per month, once paid plans start."
+            : "Prices per business, per month. Paid plans are switched on from the Plan page once you\u2019re in."}
+        </p>
       </section>
 
       {/* Questions */}

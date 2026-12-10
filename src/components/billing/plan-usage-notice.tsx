@@ -11,6 +11,13 @@ export async function PlanUsageNotice({ orgId, kind }: { orgId: string; kind: "q
 
   if (kind === "people") {
     if (info.memberLimit === null || info.seatsUsed < info.memberLimit) return null;
+    if (info.plan === "team") {
+      return (
+        <p className="mb-4 text-sm text-ink-soft">
+          There&rsquo;s room for {info.memberLimit} people, open invitations included. Remove someone or cancel an invitation to make room.
+        </p>
+      );
+    }
     return (
       <div className="mb-4">
         <UpgradeNote orgId={orgId} plan={info.plan === "pro" ? "team" : "pro"} title={info.plan === "free" ? "Bring your team" : "Room for more people"}>

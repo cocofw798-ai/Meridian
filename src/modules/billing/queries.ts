@@ -16,7 +16,11 @@ export type PlanInfo = {
   periodEnd: string | null;
   cancelAtPeriodEnd: boolean;
   hasCustomer: boolean;
-  /** Businesses from before plans launched: no Free limits until then. */
+  /** Whether paid plans have started. Before that, nobody can subscribe. */
+  launched: boolean;
+  /** Everything in Team, free: before paid plans start, and for 30 days after for businesses that already existed. */
+  earlyAccess: boolean;
+  /** When early access ends; null while paid plans haven't started. */
   earlyAccessUntil: string | null;
   /** Null: no limit. */
   memberLimit: number | null;
@@ -36,6 +40,8 @@ const OPEN: PlanInfo = {
   periodEnd: null,
   cancelAtPeriodEnd: false,
   hasCustomer: false,
+  launched: false,
+  earlyAccess: false,
   earlyAccessUntil: null,
   memberLimit: null,
   documentLimit: null,
@@ -56,6 +62,9 @@ type Raw = {
   current_period_end: string | null;
   cancel_at_period_end: boolean;
   has_customer: boolean;
+  /** Missing before the early-access migration has run. */
+  launched?: boolean;
+  early_access?: boolean;
   early_access_until: string | null;
   member_limit: number | null;
   document_limit: number | null;
@@ -81,6 +90,8 @@ async function load(orgId: string): Promise<PlanInfo | null> {
     periodEnd: r.current_period_end,
     cancelAtPeriodEnd: r.cancel_at_period_end,
     hasCustomer: r.has_customer,
+    launched: r.launched ?? true,
+    earlyAccess: r.early_access ?? false,
     earlyAccessUntil: r.early_access_until,
     memberLimit: r.member_limit,
     documentLimit: r.document_limit,
