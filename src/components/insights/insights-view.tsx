@@ -47,7 +47,7 @@ function MonthlyChart({ months, currency }: { months: Insights["months"]; curren
                     style={{ height: `${h}%` }}
                   />
                   {/* Tooltip on hover or focus. */}
-                  <span className="pointer-events-none absolute bottom-full z-10 mb-1.5 hidden rounded-lg bg-ink px-2 py-1 text-[11px] whitespace-nowrap text-white shadow-soft-lg group-focus-within:block group-hover:block">
+                  <span className="pointer-events-none absolute bottom-full z-10 mb-1.5 hidden rounded-lg bg-ink px-2 py-1 text-[11px] whitespace-nowrap text-surface shadow-soft-lg group-focus-within:block group-hover:block">
                     {monthLabel(m.month)} · {money(m.paidMinor)}
                   </span>
                 </span>

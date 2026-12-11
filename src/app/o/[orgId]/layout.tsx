@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { Icon } from "@/components/icons";
 import { Logo } from "@/components/logo";
+import { AppRuntime } from "@/components/app-runtime";
 import { BottomNav, SideNav } from "@/components/org/org-nav";
 import { SearchShortcut } from "@/components/org/search-shortcut";
 import { SignOutButton, UnreadCount } from "@/components/top-bar";
@@ -26,7 +27,7 @@ async function OrgSwitcher({ params, variant }: { params: Params; variant: "side
   }
   return (
     <Link href="/organizations" title="Switch organization" className="flex items-center gap-3 rounded-xl border border-line bg-surface px-3 py-2.5 shadow-card transition-colors hover:border-ink-faint/40">
-      <span className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-ink text-sm font-semibold text-white">
+      <span className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-ink text-sm font-semibold text-surface">
         {organization.name.trim().charAt(0).toUpperCase()}
       </span>
       <span className="min-w-0 flex-1">
@@ -92,7 +93,10 @@ async function Navigation({ params, variant }: { params: Params; variant: "side"
 
 export default function OrganizationLayout({ children, params }: LayoutProps<"/o/[orgId]">) {
   return (
-    <div className="min-h-dvh">
+    <div data-app className="min-h-dvh">
+      <Suspense fallback={null}>
+        <AppRuntime />
+      </Suspense>
       {/* Desktop sidebar */}
       <aside className="fixed inset-y-0 left-0 z-30 hidden w-64 flex-col border-r border-line bg-canvas px-3 py-4 md:flex">
         <Link href="/organizations" className="mb-5 px-2">

@@ -140,7 +140,7 @@ export default async function JobPage({ params }: PageProps<"/o/[orgId]/jobs/[jo
         <CardBody className="space-y-4">
           {canWrite ? (
             runningHere ? (
-              <div className="flex items-center justify-between gap-3 rounded-2xl bg-ink p-4 text-white">
+              <div className="flex items-center justify-between gap-3 rounded-2xl bg-chrome p-4 text-white">
                 <span>
                   <span className="block text-xs tracking-wide text-white/70 uppercase">Timer running</span>
                   <span className="text-2xl font-semibold"><Elapsed startedAt={runningHere.startedAt} /></span>

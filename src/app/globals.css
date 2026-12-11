@@ -525,3 +525,60 @@ body {
 @media print {
   body { background: white; }
 }
+
+/*
+ * Dark mode (Settings > Appearance). Only inside the app: pages customers
+ * open (quotes, invoices, the business page) stay light, like paper.
+ * Light tints become dark tints and dark text shades become light ones;
+ * the middle of each ramp (solid buttons, dots) stays as it is.
+ */
+html.dark:has([data-app]) {
+  color-scheme: dark;
+  --color-canvas: #0c0c0e;
+  --color-surface: #161619;
+  --color-muted: #1f1f23;
+  --color-line: #2c2c32;
+  --color-ink: #f4f4f5;
+  --color-ink-soft: #a9a9b2;
+  --color-ink-faint: #8b8b94;
+  --color-primary: #f4f4f5;
+  --color-primary-ink: #09090b;
+  --color-primary-hover: #d4d4d8;
+  --color-chrome: #101013;
+  --color-chrome-2: #1a1a1e;
+
+  --shadow-card: 0 1px 2px rgb(0 0 0 / 0.4);
+  --shadow-raised: 0 1px 2px rgb(0 0 0 / 0.4), 0 18px 40px -18px rgb(0 0 0 / 0.7);
+  --shadow-soft-sm: 0 1px 2px rgb(0 0 0 / 0.4);
+  --shadow-soft: 0 1px 2px rgb(0 0 0 / 0.4), 0 8px 20px -10px rgb(0 0 0 / 0.6);
+  --shadow-soft-lg: 0 1px 2px rgb(0 0 0 / 0.4), 0 40px 90px -36px rgb(0 0 0 / 0.8);
+
+  --color-brand-50: #10251d; --color-brand-100: #123526; --color-brand-200: #17513a;
+  --color-brand-700: #6ee7b7; --color-brand-800: #a7f3d0; --color-brand-900: #d1fae5;
+  --color-emerald-50: #10251d; --color-emerald-100: #123526; --color-emerald-200: #17513a;
+  --color-emerald-700: #6ee7b7; --color-emerald-800: #a7f3d0; --color-emerald-900: #d1fae5;
+  --color-saffron-50: #2a2110; --color-saffron-100: #3a2d10; --color-saffron-200: #5a4312;
+  --color-saffron-700: #fcd34d; --color-saffron-800: #fde68a; --color-saffron-900: #fef3c7;
+  --color-amber-50: #2a2110; --color-amber-100: #3a2d10; --color-amber-200: #5a4312;
+  --color-amber-700: #fcd34d; --color-amber-800: #fde68a; --color-amber-900: #fef3c7;
+  --color-clay-50: #2b1a10; --color-clay-100: #3d2210; --color-clay-200: #5e3112;
+  --color-clay-700: #fdba74; --color-clay-800: #fed7aa; --color-clay-900: #ffedd5;
+  --color-plum-50: #141b33; --color-plum-100: #1a2347; --color-plum-200: #24336a;
+  --color-plum-700: #93b4fd; --color-plum-800: #bfd3fe; --color-plum-900: #dbe6fe;
+  --color-sky-50: #0d2230; --color-sky-100: #0f2d40; --color-sky-200: #134460;
+  --color-sky-700: #7dd3fc; --color-sky-800: #bae6fd; --color-sky-900: #e0f2fe;
+  --color-violet-50: #1d1633; --color-violet-100: #261c47; --color-violet-200: #37286a;
+  --color-violet-700: #c4b5fd; --color-violet-800: #ddd6fe; --color-violet-900: #ede9fe;
+  --color-brick-50: #2c1414; --color-brick-100: #3d1717; --color-brick-200: #5e1d1d;
+  --color-brick-700: #fca5a5; --color-brick-800: #fecaca; --color-brick-900: #fee2e2;
+  --color-red-50: #2c1414; --color-red-100: #3d1717; --color-red-200: #5e1d1d;
+  --color-red-700: #fca5a5; --color-red-800: #fecaca; --color-red-900: #fee2e2;
+}
+html.dark:has([data-app]) .text-glow-dark {
+  background-image: linear-gradient(100deg, #6ee7b7 0%, #34d399 35%, #22d3ee 65%, #a5b4fc 100%);
+}
+html.dark:has([data-app]) .grid-lines {
+  background-image:
+    linear-gradient(to right, rgb(255 255 255 / 0.05) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(255 255 255 / 0.05) 1px, transparent 1px);
+}

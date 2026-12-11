@@ -114,7 +114,7 @@ export function LogoUploader({
             // eslint-disable-next-line @next/next/no-img-element
             <img src={logo} alt={`${businessName} logo`} className="max-h-full max-w-full object-contain" />
           ) : (
-            <span aria-hidden className="grid h-12 w-12 place-items-center rounded-xl bg-ink text-2xl font-semibold text-white">
+            <span aria-hidden className="grid h-12 w-12 place-items-center rounded-xl bg-ink text-2xl font-semibold text-surface">
               {businessName.trim().charAt(0).toUpperCase()}
             </span>
           )}

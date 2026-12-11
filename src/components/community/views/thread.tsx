@@ -55,7 +55,7 @@ export function ThreadView({ thread, children }: ThreadViewProps) {
             <p
               className={cn(
                 "max-w-[85%] rounded-2xl px-4 py-2.5 text-[15px] leading-relaxed break-words whitespace-pre-line sm:max-w-[70%]",
-                m.mine ? "rounded-br-md bg-ink text-white" : "rounded-bl-md border border-line bg-surface text-ink shadow-soft-sm",
+                m.mine ? "rounded-br-md bg-ink text-surface" : "rounded-bl-md border border-line bg-surface text-ink shadow-soft-sm",
               )}
             >
               {m.body}

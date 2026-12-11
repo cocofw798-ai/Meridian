@@ -21,11 +21,11 @@ const variants: Record<Variant, string> = {
   ghost: "text-ink-soft hover:bg-ink/5 hover:text-ink active:bg-ink/10",
   danger: "border border-brick-200 bg-surface text-brick-700 shadow-soft-sm hover:bg-brick-50",
   /** Green: money coming in ("Mark paid"). */
-  accent: `${solid} bg-brand-600 text-white hover:bg-brand-700`,
+  accent: `${solid} bg-brand-600 text-white hover:brightness-95`,
   /** The one big call to action on a screen: black with a green glow. */
   signal: `${solid} bg-primary text-primary-ink hover:bg-primary-hover hover:shadow-[inset_0_1px_0_rgb(255_255_255/0.14),0_8px_24px_-6px_rgb(16_185_129/0.55)]`,
   /** For dark backgrounds: a white button. */
-  onDark: "bg-white text-ink shadow-[0_8px_30px_-8px_rgb(255_255_255/0.35)] hover:-translate-y-px hover:bg-zinc-100",
+  onDark: "bg-white text-zinc-950 shadow-[0_8px_30px_-8px_rgb(255_255_255/0.35)] hover:-translate-y-px hover:bg-zinc-100",
   /** Quiet see-through button for dark backgrounds. */
   glass: "border border-white/15 bg-white/5 text-white backdrop-blur hover:border-white/25 hover:bg-white/10",
 };

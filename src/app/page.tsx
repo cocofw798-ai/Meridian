@@ -214,7 +214,7 @@ function MiniForm() {
       <div className="flex items-center gap-2 rounded-xl border border-line bg-muted/60 p-1.5 pl-3">
         <Icon name="link" className="h-4 w-4 shrink-0 text-ink-faint" />
         <span className="min-w-0 flex-1 truncate font-mono text-xs text-ink-soft">…/f/koster-tiling</span>
-        <span className="rounded-lg bg-ink px-3 py-1 text-xs font-medium text-white">Copy</span>
+        <span className="rounded-lg bg-ink px-3 py-1 text-xs font-medium text-surface">Copy</span>
       </div>
       <div className="mt-3 flex gap-2 text-xs text-ink-soft">
         {["Website", "Instagram", "WhatsApp"].map((t) => (
@@ -276,7 +276,7 @@ function MiniCommunity() {
             <span className="h-1.5 w-1.5 rounded-full bg-brand-500" /> Open to work
           </span>
         </div>
-        <p className="ml-auto max-w-[85%] rounded-2xl rounded-br-md bg-ink px-3.5 py-2 text-xs leading-relaxed text-white">Free Thursday to look at the job?</p>
+        <p className="ml-auto max-w-[85%] rounded-2xl rounded-br-md bg-ink px-3.5 py-2 text-xs leading-relaxed text-surface">Free Thursday to look at the job?</p>
       </div>
     </div>
   );
@@ -574,7 +574,7 @@ export default function HomePage() {
             <details key={f.q} className="group">
               <summary className="flex min-h-16 cursor-pointer list-none items-center justify-between gap-4 py-4 text-[16px] font-medium [&::-webkit-details-marker]:hidden">
                 {f.q}
-                <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full border border-line text-ink-soft transition-[transform,background-color,color] duration-300 group-open:rotate-45 group-open:bg-ink group-open:text-white">
+                <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full border border-line text-ink-soft transition-[transform,background-color,color] duration-300 group-open:rotate-45 group-open:bg-ink group-open:text-surface">
                   <Icon name="plus" className="h-4 w-4" />
                 </span>
               </summary>

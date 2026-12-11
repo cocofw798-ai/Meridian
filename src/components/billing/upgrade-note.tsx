@@ -6,7 +6,7 @@ import { getPlan, type PaidPlanId } from "@/lib/plans";
 /** Small label marking a paid feature. */
 export function PlanBadge({ plan }: { plan: PaidPlanId }) {
   return (
-    <span className="inline-flex items-center gap-1 rounded-full bg-ink px-2 py-0.5 text-[11px] font-semibold tracking-wide text-white uppercase">
+    <span className="inline-flex items-center gap-1 rounded-full bg-ink px-2 py-0.5 text-[11px] font-semibold tracking-wide text-surface uppercase">
       <Icon name="sparkles" className="h-3 w-3" />
       {getPlan(plan).name}
     </span>

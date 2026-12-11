@@ -12,7 +12,7 @@ export function DemoShell({ orgId, top = 0, children }: { orgId: string; top?: 0
           <Logo />
         </div>
         <div className="flex items-center gap-3 rounded-xl border border-line bg-surface px-3 py-2.5 shadow-card">
-          <span className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-ink text-sm font-semibold text-white">K</span>
+          <span className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-ink text-sm font-semibold text-surface">K</span>
           <span className="min-w-0 flex-1">
             <span className="block truncate text-sm font-semibold">Koster Tiling</span>
             <span className="block text-xs text-ink-soft">Owner</span>

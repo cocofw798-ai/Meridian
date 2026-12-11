@@ -39,7 +39,7 @@ export function MessageThread({
             <p
               className={cn(
                 "max-w-[85%] rounded-2xl px-4 py-2.5 text-[15px] leading-relaxed whitespace-pre-wrap break-words",
-                mine ? "rounded-br-md bg-ink text-white" : "rounded-bl-md bg-muted text-ink",
+                mine ? "rounded-br-md bg-ink text-surface" : "rounded-bl-md bg-muted text-ink",
               )}
             >
               {m.body}

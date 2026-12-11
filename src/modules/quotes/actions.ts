@@ -1,5 +1,7 @@
 "use server";
 
+import { after } from "next/server";
+import { notifyBusiness } from "@/modules/notifications/push";
 import { redirect } from "next/navigation";
 import { refresh } from "next/cache";
 import { z } from "zod";
@@ -378,6 +380,15 @@ async function answerQuote(_prev: ActionState, formData: FormData): Promise<Acti
     return errorState(answerError(error.message), { values });
   }
 
+  const accepted = answer === "accept";
+  after(() =>
+    notifyBusiness("quote", key, ({ organizationId, targetId }) => ({
+      title: accepted ? "Quote accepted" : "Quote declined",
+      body: `${name || "Your customer"} ${accepted ? "accepted your quote. Time to plan the job." : "declined your quote."}`,
+      url: targetId ? `/o/${organizationId}/quotes/${targetId}` : `/o/${organizationId}/quotes`,
+      tag: `quote-${key}`,
+    })),
+  );
   refresh();
   return { status: "success" };
 }
@@ -409,6 +420,16 @@ async function postQuestion(_prev: ActionState, formData: FormData): Promise<Act
     return errorState(answerError(error.message), { values });
   }
 
+  const text = parsed.data.body.slice(0, 140);
+  const quoteKey = parsed.data.key;
+  after(() =>
+    notifyBusiness("quote", quoteKey, ({ organizationId, targetId }) => ({
+      title: "A customer asked about a quote",
+      body: text,
+      url: targetId ? `/o/${organizationId}/quotes/${targetId}` : `/o/${organizationId}/quotes`,
+      tag: `quote-msg-${quoteKey}`,
+    })),
+  );
   refresh();
   return { status: "success", message: "Sent. The business will see your message." };
 }

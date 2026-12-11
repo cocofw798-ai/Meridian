@@ -713,6 +713,20 @@ isOneToOne: false
                   Relationships: [
                     
                   ]
+                },"push_subscriptions": {
+                  Row: {
+                    "auth": string,"created_at": string,"endpoint": string,"id": string,"p256dh": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "auth": string,"created_at"?: string,"endpoint": string,"id"?: string,"p256dh": string,"user_id"?: string
+                  }
+                  Update: {
+                    "auth"?: string,"created_at"?: string,"endpoint"?: string,"id"?: string,"p256dh"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
                 },"quote_items": {
                   Row: {
                     "created_at": string,"description": string,"id": string,"optional": boolean,"organization_id": string,"package": number | null,"position": number,"quantity": number,"quote_id": string,"subtotal_minor": number | null,"tax_minor": number | null,"tax_rate_bp": number,"unit_price_minor": number
@@ -892,6 +906,9 @@ isOneToOne: false
 "create_organization":
 { Args: { "p_currency_code"?: string,"p_name": string,"p_timezone"?: string }; Returns: string
                            },
+"forget_push_subscription":
+{ Args: { "p_endpoint": string }; Returns: undefined
+                           },
 "get_booking_slots":
 { Args: { "p_slug": string }; Returns: Json
                            },
@@ -963,6 +980,16 @@ isOneToOne: false
 "post_quote_message":
 { Args: { "p_body": string,"p_public_key": string }; Returns: undefined
                            },
+"push_keys":
+{ Args: { "p_private"?: string,"p_public"?: string }; Returns: {
+              "private_key": string,"public_key": string
+            }[]
+                           },
+"push_targets":
+{ Args: { "p_kind": string,"p_ref": string }; Returns: {
+              "auth": string,"endpoint": string,"organization_id": string,"p256dh": string,"target_id": string
+            }[]
+                           },
 "quote_summary":
 { Args: { "p_organization_id": string }; Returns: {
               "currency_code": string,"draft_count": number,"open_count": number,"open_total_minor": number,"won_month_count": number,"won_month_total_minor": number
@@ -988,6 +1015,9 @@ isOneToOne: false
                            },
 "run_invoice_schedules":
 { Args: { "p_organization_id": string }; Returns: number
+                           },
+"save_push_subscription":
+{ Args: { "p_auth": string,"p_endpoint": string,"p_p256dh": string }; Returns: undefined
                            },
 "search_organization":
 { Args: { "p_organization_id": string,"p_query": string }; Returns: {

@@ -137,7 +137,7 @@ export function MarketWatch() {
                 type="button"
                 onClick={() => save(symbols.filter((x) => x !== s))}
                 aria-label={`Remove ${s}`}
-                className="grid h-6 w-6 place-items-center rounded-sm hover:bg-ink hover:text-white"
+                className="grid h-6 w-6 place-items-center rounded-sm hover:bg-ink hover:text-surface"
               >
                 <Icon name="x" className="h-3.5 w-3.5" />
               </button>

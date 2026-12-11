@@ -21,6 +21,10 @@ const PROCESSORS: Array<{ name: string; what: string }> = [
     what: "Payments for Pro and Team. Stripe collects the card and billing details on its own pages; we never see or store card numbers. We keep the plan, its status and dates, and Stripe's customer and subscription references.",
   },
   {
+    name: "Your browser's push service",
+    what: "Only if you switch on phone notifications. Google, Apple, Mozilla or Microsoft (depending on your browser) delivers them. The message is encrypted for your device, so they can't read it; they see that a notification was sent.",
+  },
+  {
     name: "TradingView",
     what: "Only if you choose to show live prices on the Markets page. Your browser then loads TradingView's widgets directly, and TradingView receives your IP address and sets its own cookies under its privacy policy.",
   },
@@ -110,7 +114,9 @@ const SECTIONS: LegalSection[] = [
     body: (
       <p>
         Meridian sets only the cookies needed to keep you signed in. Your browser also remembers that you&apos;ve seen the opening screen (for this
-        visit) and, if you use it, your Markets watchlist. Both stay on your device. There are no advertising or tracking cookies. If you follow
+        visit), your light or dark setting and, if you use it, your Markets watchlist. To work without a connection, the app keeps copies of up to
+        60 app pages you opened recently on your device; signing out deletes them. All of this stays on your device. There are no advertising
+        or tracking cookies. If you follow
         a partner link on the Markets page, you leave Meridian and the partner may record that you came from us, which is how a referral fee
         works, under its own privacy policy. We don&apos;t send partners your account details.
       </p>

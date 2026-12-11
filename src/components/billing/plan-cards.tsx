@@ -23,7 +23,7 @@ export function PlanCards({ current, action }: { current?: PlanId; action: (plan
               {isCurrent ? (
                 <span className="rounded-full bg-brand-100 px-2.5 py-1 text-xs font-semibold text-brand-800">Your plan</span>
               ) : featured ? (
-                <span className="rounded-full bg-ink px-2.5 py-1 text-xs font-semibold text-white">Recommended</span>
+                <span className="rounded-full bg-ink px-2.5 py-1 text-xs font-semibold text-surface">Recommended</span>
               ) : null}
             </div>
             <p className="mt-1 text-sm text-ink-soft">{plan.blurb}</p>

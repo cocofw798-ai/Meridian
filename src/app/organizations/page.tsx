@@ -61,7 +61,7 @@ async function Businesses() {
             href="/organizations/new"
             className="lift group flex h-full min-h-56 flex-col items-center justify-center gap-3 rounded-3xl border border-dashed border-ink/20 p-6 text-center hover:border-solid hover:bg-surface"
           >
-            <span className="grid h-14 w-14 place-items-center rounded-2xl bg-ink text-white shadow-soft transition-transform duration-300 group-hover:rotate-90">
+            <span className="grid h-14 w-14 place-items-center rounded-2xl bg-ink text-surface shadow-soft transition-transform duration-300 group-hover:rotate-90">
               <Icon name="plus" className="h-6 w-6" />
             </span>
             <span className="font-display text-xl">Build another business</span>

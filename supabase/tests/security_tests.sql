@@ -2503,6 +2503,67 @@ select pg_temp.ok(public.get_customer_portal(pg_temp.get('portal_key')) is null,
 reset role;
 
 -- =============================================================================
+-- Phone notifications
+-- =============================================================================
+select pg_temp.login('aaaaaaaa-0000-4000-8000-000000000001');
+select public.save_push_subscription('https://push.example.com/alice-phone', repeat('A', 87), repeat('a', 22));
+select pg_temp.ok((select count(*) from public.push_subscriptions) = 1, 'Push: Alice sees her own device');
+select pg_temp.throws($q$select p256dh from public.push_subscriptions$q$, 'Push: the device keys cannot be read back', '%permission denied%');
+select pg_temp.throws($q$insert into public.push_subscriptions (endpoint, p256dh, auth) values ('https://x.example.com/1', repeat('A', 87), repeat('a', 22))$q$,
+  'Push: devices are saved only through save_push_subscription', '%permission denied%');
+select pg_temp.throws($q$select public.save_push_subscription('http://insecure.example.com/1', repeat('A', 87), repeat('a', 22))$q$,
+  'Push: only https push addresses', '%check%');
+select pg_temp.throws($q$select * from public.push_targets('quote', 'x')$q$, 'Push: people cannot list devices to send to', '%permission denied%');
+select pg_temp.throws($q$select * from public.push_keys()$q$, 'Push: people cannot read the signing keys', '%permission denied%');
+
+select pg_temp.login('bbbbbbbb-0000-4000-8000-000000000002');
+select pg_temp.ok((select count(*) from public.push_subscriptions) = 0, 'Push: Bob does not see Alice''s device');
+select pg_temp.ok(pg_temp.affected($q$delete from public.push_subscriptions$q$) = 0, 'Push: Bob cannot remove Alice''s device');
+select public.save_push_subscription('https://push.example.com/bob-phone', repeat('B', 87), repeat('b', 22));
+select pg_temp.put('push_quote_b_key', (select public_key from public.quotes where organization_id = pg_temp.get('org_b')::uuid order by created_at limit 1));
+
+select pg_temp.login('dddddddd-0000-4000-8000-000000000004');
+select public.save_push_subscription('https://push.example.com/shared-laptop', repeat('D', 87), repeat('d', 22));
+select pg_temp.login('99999999-0000-4000-8000-000000000007');
+select public.save_push_subscription('https://push.example.com/shared-laptop', repeat('E', 87), repeat('e', 22));
+select pg_temp.ok((select count(*) from public.push_subscriptions) = 1, 'Push: a shared device moves to whoever switched it on last');
+select pg_temp.login('dddddddd-0000-4000-8000-000000000004');
+select pg_temp.ok((select count(*) from public.push_subscriptions) = 0, 'Push: ... and leaves the previous person');
+select public.save_push_subscription('https://push.example.com/member-phone', repeat('D', 87), repeat('d', 22));
+select pg_temp.put('push_quote_key', (select public_key from public.quotes where organization_id = pg_temp.get('org_a')::uuid order by created_at limit 1));
+select pg_temp.put('push_quote', (select id::text from public.quotes where public_key = pg_temp.get('push_quote_key')));
+
+select pg_temp.login(null);
+select pg_temp.throws($q$select public.save_push_subscription('https://push.example.com/anon', repeat('A', 87), repeat('a', 22))$q$,
+  'Push: signed-out visitors cannot save a device', '%permission denied%');
+select pg_temp.throws($q$select * from public.push_targets('quote', 'x')$q$, 'Push: signed-out visitors cannot list devices', '%permission denied%');
+
+reset role;
+select set_config('request.jwt.claims', '', true);
+set local role service_role;
+select pg_temp.ok(
+  (select array_agg(endpoint order by endpoint) from public.push_targets('quote', pg_temp.get('push_quote_key')))
+    = array['https://push.example.com/alice-phone', 'https://push.example.com/member-phone'],
+  'Push: a customer answering a quote of A reaches the devices of A''s team only');
+select pg_temp.ok(
+  (select bool_and(target_id = pg_temp.get('push_quote')::uuid and organization_id = pg_temp.get('org_a')::uuid)
+     from public.push_targets('quote', pg_temp.get('push_quote_key'))),
+  'Push: the quote and business are named for the link');
+select pg_temp.ok((select count(*) from public.push_targets('quote', repeat('0', 32))) = 0, 'Push: an unknown key reaches nobody');
+select pg_temp.ok(
+  (select array_agg(endpoint) from public.push_targets('quote', pg_temp.get('push_quote_b_key')))
+    = array['https://push.example.com/bob-phone'],
+  'Push: a customer of B reaches Bob only');
+select pg_temp.ok(
+  (select count(*) from public.push_targets('form', (select public_key from public.inquiry_forms where organization_id = pg_temp.get('org_a')::uuid))) = 2,
+  'Push: an inquiry to A reaches A''s team');
+select public.forget_push_subscription('https://push.example.com/bob-phone');
+select pg_temp.ok((select count(*) from public.push_subscriptions where endpoint like '%bob-phone') = 0, 'Push: the server removes a device the push service forgot');
+select pg_temp.ok((select public_key from public.push_keys('pub-1', 'priv-1')) = 'pub-1', 'Push: the first key pair is stored');
+select pg_temp.ok((select public_key from public.push_keys('pub-2', 'priv-2')) = 'pub-1', 'Push: a second pair never replaces the first');
+reset role;
+
+-- =============================================================================
 -- Summary
 -- =============================================================================
 reset role;

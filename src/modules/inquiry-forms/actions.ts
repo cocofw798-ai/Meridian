@@ -1,5 +1,7 @@
 "use server";
 
+import { after } from "next/server";
+import { notifyBusiness } from "@/modules/notifications/push";
 import { refresh } from "next/cache";
 import { z } from "zod";
 import { requireUser } from "@/lib/auth";
@@ -79,5 +81,15 @@ async function sendInquiry(_prev: ActionState, formData: FormData): Promise<Acti
     return errorState("We couldn't send your message. Please try again.", { values });
   }
 
+  const who = parsed.data.name;
+  const said = parsed.data.message ? `: ${parsed.data.message.slice(0, 120)}` : "";
+  after(() =>
+    notifyBusiness("form", key.data, ({ organizationId }) => ({
+      title: "New inquiry",
+      body: `${who}${said}`,
+      url: `/o/${organizationId}/leads`,
+      tag: "lead",
+    })),
+  );
   return { status: "success" };
 }

@@ -1,4 +1,7 @@
 import { LogoUploader } from "@/components/org/logo-uploader";
+import { ThemePicker } from "@/components/theme-picker";
+import { NotificationsCard } from "@/components/notifications-card";
+import { getPushPublicKey } from "@/modules/notifications/push";
 import { OrganizationFields } from "@/components/org/organization-fields";
 import Link from "next/link";
 import { Icon } from "@/components/icons";
@@ -32,6 +35,7 @@ export default async function SettingsPage({ params }: PageProps<"/o/[orgId]/set
     getBranding(orgId),
     getPlanInfo(orgId),
   ]);
+  const pushKey = await getPushPublicKey();
   const paid = isPaid(plan.plan);
   const cur = organization.currencyCode;
   const supabase = await createClient();
@@ -42,7 +46,7 @@ export default async function SettingsPage({ params }: PageProps<"/o/[orgId]/set
       <PageHeader title="Settings" />
       <div className="max-w-lg space-y-4">
         <Link href={`/o/${orgId}/billing`} className="lift flex items-center gap-3 rounded-2xl border border-line bg-surface p-4 shadow-card">
-          <span className="grid h-10 w-10 place-items-center rounded-xl bg-ink text-white"><Icon name="sparkles" /></span>
+          <span className="grid h-10 w-10 place-items-center rounded-xl bg-ink text-surface"><Icon name="sparkles" /></span>
           <span className="flex-1">
             <span className="block font-medium">Plan: {getPlan(plan.plan).name}</span>
             <span className="block text-sm text-ink-soft">
@@ -355,6 +359,25 @@ export default async function SettingsPage({ params }: PageProps<"/o/[orgId]/set
               <TextField name="displayName" label="Your name" defaultValue={profile?.display_name} required maxLength={100} autoComplete="name" />
               <SubmitButton>Save profile</SubmitButton>
             </ActionForm>
+          </CardBody>
+        </Card>
+
+        {pushKey ? (
+          <Card>
+            <CardHeader
+              title="Phone notifications"
+              description="A ping when a customer sends an inquiry, books a time, answers a quote or asks a question. Switch it on on each phone or computer."
+            />
+            <CardBody>
+              <NotificationsCard publicKey={pushKey} />
+            </CardBody>
+          </Card>
+        ) : null}
+
+        <Card>
+          <CardHeader title="Appearance" description="Dark mode is easier on the eyes at night. Saved on this phone or computer." />
+          <CardBody>
+            <ThemePicker />
           </CardBody>
         </Card>
       </div>

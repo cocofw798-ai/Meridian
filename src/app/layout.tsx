@@ -3,6 +3,7 @@ import { Geist, Geist_Mono } from "next/font/google";
 import { Intro } from "@/components/intro";
 import { Spotlight } from "@/components/spotlight";
 import { INTRO_BOOT_SCRIPT } from "@/lib/intro";
+import { THEME_BOOT_SCRIPT } from "@/lib/theme";
 import "./globals.css";
 
 const sans = Geist({ subsets: ["latin"], variable: "--font-geist", display: "swap" });
@@ -45,7 +46,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       className={`h-full antialiased ${sans.variable} ${mono.variable}`}
     >
       <head>
-        <script dangerouslySetInnerHTML={{ __html: INTRO_BOOT_SCRIPT }} />
+        <script dangerouslySetInnerHTML={{ __html: INTRO_BOOT_SCRIPT + THEME_BOOT_SCRIPT }} />
       </head>
       <body className="min-h-full">
         <Intro />

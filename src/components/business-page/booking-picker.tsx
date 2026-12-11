@@ -119,7 +119,7 @@ export function BookingPicker({
               aria-pressed={d.key === day.key}
               className={cn(
                 "flex min-h-14 min-w-16 shrink-0 snap-start flex-col items-center justify-center rounded-2xl border px-3 text-sm transition-colors",
-                d.key === day.key ? "border-ink bg-ink text-white" : "border-line bg-surface hover:border-ink/40",
+                d.key === day.key ? "border-ink bg-ink text-surface" : "border-line bg-surface hover:border-ink/40",
               )}
             >
               <span className="text-xs capitalize opacity-80">{d.weekday}</span>

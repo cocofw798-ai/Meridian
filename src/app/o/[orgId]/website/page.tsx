@@ -152,7 +152,7 @@ export default async function WebsitePage({ params }: PageProps<"/o/[orgId]/webs
                   <legend className="text-[13px] font-medium">Days</legend>
                   <div className="mt-1.5 flex flex-wrap gap-2">
                     {DAYS.map((d, i) => (
-                      <label key={d} className="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-xl border border-line px-3 text-sm has-[:checked]:border-ink has-[:checked]:bg-ink has-[:checked]:text-white">
+                      <label key={d} className="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-xl border border-line px-3 text-sm has-[:checked]:border-ink has-[:checked]:bg-ink has-[:checked]:text-surface">
                         <input type="checkbox" name="weekday" value={i + 1} defaultChecked={booking.weekdays.includes(i + 1)} className="sr-only" />
                         {d}
                       </label>

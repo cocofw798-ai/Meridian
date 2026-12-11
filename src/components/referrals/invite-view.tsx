@@ -51,7 +51,7 @@ export function InviteView({
               <Card>
                 <CardBody className="space-y-4">
                   <div className="flex gap-3">
-                    <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-ink text-white">
+                    <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-ink text-surface">
                       <Icon name="sparkles" className="h-5 w-5 text-signal" />
                     </span>
                     <div>

@@ -41,12 +41,12 @@ export function PublicBusinessPageView({ page, booking, locale }: { page: Public
           ) : null}
           <div className="mt-6 flex flex-wrap gap-2">
             {showBooking ? (
-              <a href="#book" className={`${pill} bg-ink text-white hover:bg-ink/90`}>
+              <a href="#book" className={`${pill} bg-ink text-surface hover:bg-ink/90`}>
                 <Icon name="clock" className="h-4 w-4" /> {tr("Book a time")}
               </a>
             ) : null}
             {page.inquiry_key ? (
-              <a href="#contact" className={`${pill} ${showBooking ? "border border-line bg-surface hover:bg-muted" : "bg-ink text-white hover:bg-ink/90"}`}>
+              <a href="#contact" className={`${pill} ${showBooking ? "border border-line bg-surface hover:bg-muted" : "bg-ink text-surface hover:bg-ink/90"}`}>
                 <Icon name="message" className="h-4 w-4" /> {tr("Ask for a quote")}
               </a>
             ) : null}

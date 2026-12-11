@@ -144,7 +144,7 @@ export function HubView({ data: d }: { data: HubData }) {
                 href={a.href}
                 className={cn(
                   "lift flex h-full min-h-16 flex-col items-center justify-center gap-1.5 rounded-xl border border-line px-1 py-2 text-center text-[11px] leading-tight font-semibold shadow-card sm:min-h-11 sm:flex-row sm:gap-2 sm:px-3.5 sm:py-0 sm:text-sm sm:whitespace-nowrap",
-                  i === 0 ? "border-transparent bg-ink text-white" : "bg-surface text-ink",
+                  i === 0 ? "border-transparent bg-ink text-surface" : "bg-surface text-ink",
                 )}
               >
                 <Icon name={a.icon} className={cn("h-4 w-4", i === 0 ? "text-signal" : "text-ink-soft")} />
@@ -415,7 +415,7 @@ export function HubView({ data: d }: { data: HubData }) {
         className="animate-enter lift mt-5 flex items-center gap-3 rounded-2xl border border-line bg-surface p-4 shadow-card"
         style={stagger(8)}
       >
-        <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-ink text-white">
+        <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-ink text-surface">
           <Icon name="share" className="h-[18px] w-[18px] text-signal" />
         </span>
         <span className="min-w-0 flex-1">

@@ -1,5 +1,7 @@
 "use server";
 
+import { after } from "next/server";
+import { notifyBusiness } from "@/modules/notifications/push";
 import { refresh } from "next/cache";
 import { z } from "zod";
 import { requireUser } from "@/lib/auth";
@@ -204,6 +206,15 @@ async function book(_prev: ActionState, formData: FormData): Promise<ActionState
     console.error("[booking] failed", error.code);
     return errorState("We couldn't book that time. Please try again.", { values });
   }
+  const who = parsed.data.name;
+  after(() =>
+    notifyBusiness("page", slug.data, ({ organizationId }) => ({
+      title: "New booking",
+      body: `${who} booked a visit. Open to see when.`,
+      url: `/o/${organizationId}/bookings`,
+      tag: "booking",
+    })),
+  );
   refresh();
   return { status: "success" };
 }

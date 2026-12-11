@@ -62,7 +62,7 @@ export function CommunityTabsView({ pathname }: { pathname: string }) {
             aria-current={active ? "page" : undefined}
             className={cn(
               "relative inline-flex min-h-11 shrink-0 items-center rounded-xl px-3.5 text-sm font-semibold transition-colors",
-              active ? "bg-ink text-white shadow-soft-sm" : "text-ink-soft hover:bg-ink/5 hover:text-ink",
+              active ? "bg-ink text-surface shadow-soft-sm" : "text-ink-soft hover:bg-ink/5 hover:text-ink",
             )}
           >
             {tab.label}

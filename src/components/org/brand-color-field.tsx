@@ -22,7 +22,7 @@ export function BrandColorField({ defaultValue, disabled }: { defaultValue: stri
           aria-pressed={value === ""}
           className={cn(
             "min-h-11 rounded-full border px-3 text-sm transition-colors disabled:opacity-60",
-            value === "" ? "border-ink bg-ink text-white" : "border-line bg-surface text-ink-soft hover:border-ink/30",
+            value === "" ? "border-ink bg-ink text-surface" : "border-line bg-surface text-ink-soft hover:border-ink/30",
           )}
         >
           None

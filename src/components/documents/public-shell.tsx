@@ -29,7 +29,7 @@ export function SentWith({ label = "Sent with" }: { label?: string }) {
 /** The business's initial, as a stand-in for a logo. */
 export function Monogram({ name }: { name: string }) {
   return (
-    <span aria-hidden className="grid h-12 w-12 shrink-0 place-items-center rounded-xl bg-ink font-display text-2xl text-white print:hidden">
+    <span aria-hidden className="grid h-12 w-12 shrink-0 place-items-center rounded-xl bg-ink font-display text-2xl text-surface print:hidden">
       {name.trim().charAt(0).toUpperCase()}
     </span>
   );
