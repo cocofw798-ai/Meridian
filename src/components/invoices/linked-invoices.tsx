@@ -26,7 +26,7 @@ export function LinkedInvoices({
       {invoices.length > 0 ? (
         <ul className="divide-y divide-line/70">
           {invoices.map((inv) => {
-            const meta = INVOICE_STATUS_META[badgeStatus(inv.status, inv.dueDate, timeZone, inv.paidMinor)];
+            const meta = INVOICE_STATUS_META[badgeStatus(inv, timeZone)];
             return (
               <li key={inv.id}>
                 <Link href={`/o/${orgId}/invoices/${inv.id}`} className="flex items-center gap-3 px-4 py-3 hover:bg-muted/60 sm:px-5">
@@ -35,7 +35,7 @@ export function LinkedInvoices({
                     <span className="font-mono text-xs text-ink-faint">{invoiceNumber(inv.number)}</span>
                   </span>
                   <span className="flex flex-col items-end gap-1">
-                    <span className="text-sm font-semibold tabular-nums">{formatMoney(inv.totalMinor, inv.currencyCode)}</span>
+                    <span className="text-sm font-semibold tabular-nums">{inv.creditFor ? "−" : ""}{formatMoney(inv.totalMinor, inv.currencyCode)}</span>
                     <Badge tone={meta.tone}>{meta.label}</Badge>
                   </span>
                 </Link>

@@ -1,5 +1,6 @@
 import { notFound } from "next/navigation";
 import { DemoShell } from "@/components/demo/demo-shell";
+import { CreditNotesCard } from "@/components/invoices/credit-notes-card";
 import { DepositForm } from "@/components/payments/deposit-form";
 import { PaymentsCard } from "@/components/payments/payments-card";
 import { Card, CardBody, CardHeader } from "@/components/ui/card";
@@ -43,6 +44,17 @@ export default function PaymentsPreview() {
             suggestedIsDeposit
             today="2026-12-11"
           />
+          <CreditNotesCard
+            orgId={ORG}
+            invoiceId={INVOICE}
+            currency="EUR"
+            notes={[
+              { id: "00000000-0000-4000-8000-0000000000c1", number: 8, status: "issued", totalMinor: 12100 },
+              { id: "00000000-0000-4000-8000-0000000000c2", number: null, status: "draft", totalMinor: 48400 },
+            ]}
+            canCreate
+          />
+          <CreditNotesCard orgId={ORG} invoiceId={INVOICE} currency="EUR" notes={[]} canCreate />
           <Card>
             <CardHeader title="Deposit" description="Ask for part of the money before you start." />
             <CardBody>

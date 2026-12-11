@@ -11,14 +11,19 @@ async function Invoice({ searchParams }: { searchParams: PageProps<"/dev/invoice
   const { lang, brand, paid } = await searchParams;
   const locale = pickLocale(null, Array.isArray(lang) ? lang[0] : lang);
   // ?brand=1 shows a Pro invoice: brand colour and pay-online button.
-  // ?paid=deposit asks for a 30% deposit; ?paid=part adds a part payment.
-  const inv = demoInvoice();
+  // ?paid=deposit asks for a 30% deposit; ?paid=part adds a part payment;
+  // ?paid=credit shows a credit note.
+  const demo = demoInvoice();
+  const inv = paid === "credit" ? { ...demo, number: 8, title: "Credit note for INV-0007: Bathroom renovation", status: "issued" as const } : demo;
+  const third = Math.round(inv.total_minor * 0.3);
   const balance =
     paid === "deposit"
-      ? { deposit_percent: 30, paid_minor: 0, payments: [] }
+      ? { deposit_percent: 30, paid_minor: 0, credited_minor: 0, credit_for: null, payments: [] }
       : paid === "part"
-        ? { deposit_percent: 30, paid_minor: Math.round(inv.total_minor * 0.3), payments: [{ paid_on: "2026-12-02", amount_minor: Math.round(inv.total_minor * 0.3) }] }
-        : null;
+        ? { deposit_percent: 30, paid_minor: third, credited_minor: 0, credit_for: null, payments: [{ paid_on: "2026-12-02", amount_minor: third }] }
+        : paid === "credit"
+          ? { deposit_percent: null, paid_minor: 0, credited_minor: 0, credit_for: 7, payments: [] }
+          : null;
   return (
     <PublicInvoiceView
       inv={inv}

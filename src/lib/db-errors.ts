@@ -63,6 +63,11 @@ const SAFE_MESSAGES = [
   "a payment date cannot be in the future",
   "choose a payment date in the last ten years",
   "payments on this invoice can no longer be changed",
+  "that status is not available for this document",
+  "credit notes are for sent invoices",
+  "that is more than what is left to credit on this invoice",
+  "this invoice has been credited in full",
+  "this invoice has credit notes: void them first",
 ];
 
 /** Where to go next when a plan limit is hit. */

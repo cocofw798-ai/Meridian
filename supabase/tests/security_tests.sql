@@ -2012,6 +2012,84 @@ select pg_temp.ok((select count(*) from public.audit_logs
   'Payments. Payments are in the activity log');
 
 -- =============================================================================
+-- Credit notes
+-- =============================================================================
+select pg_temp.login('dddddddd-0000-4000-8000-000000000004');
+insert into public.invoices (organization_id, title, customer_name) values (pg_temp.get('org_a')::uuid, 'Credit job', 'Customer');
+select pg_temp.put('inv_cr', (select id::text from public.invoices where organization_id = pg_temp.get('org_a')::uuid and title = 'Credit job'));
+insert into public.invoice_items (organization_id, invoice_id, position, description, quantity, unit_price_minor, tax_rate_bp)
+values (pg_temp.get('org_a')::uuid, pg_temp.get('inv_cr')::uuid, 0, 'Work', 1, 40000, 2100),
+       (pg_temp.get('org_a')::uuid, pg_temp.get('inv_cr')::uuid, 1, 'Materials', 1, 10000, 2100);
+select pg_temp.throws(format($q$select public.create_credit_note(%L)$q$, pg_temp.get('inv_cr')),
+  'Credit notes. Only for sent invoices', '%for sent invoices%');
+update public.invoices set status = 'sent' where id = pg_temp.get('inv_cr')::uuid;
+select pg_temp.throws(format($q$update public.invoices set status = 'issued' where id = %L$q$, pg_temp.get('inv_cr')),
+  'Credit notes. An invoice is sent, not issued', '%not available%');
+select pg_temp.throws(format(
+  $q$insert into public.invoices (organization_id, title, customer_name, credit_for) values (%L, 'Fake', 'X', %L)$q$,
+  pg_temp.get('org_a'), pg_temp.get('inv_cr')),
+  'Credit notes. Only made from an invoice, not by hand', '%permission denied%');
+select pg_temp.put('cn1', public.create_credit_note(pg_temp.get('inv_cr')::uuid)::text);
+select pg_temp.ok((select status = 'draft' and number is null and credit_for = pg_temp.get('inv_cr')::uuid and total_minor = 60500
+                     from public.invoices where id = pg_temp.get('cn1')::uuid),
+  'Credit notes. Start as a draft copy of the invoice');
+select pg_temp.throws(format($q$update public.invoices set status = 'sent' where id = %L$q$, pg_temp.get('cn1')),
+  'Credit notes. A credit note is issued, not sent', '%not available%');
+delete from public.invoice_items where invoice_id = pg_temp.get('cn1')::uuid and description = 'Work';
+update public.invoices set status = 'issued' where id = pg_temp.get('cn1')::uuid;
+select pg_temp.ok((select number is not null and issue_date is not null and due_date is null
+                     from public.invoices where id = pg_temp.get('cn1')::uuid)
+                  and (select credited_minor = 12100 and status = 'sent' from public.invoices where id = pg_temp.get('inv_cr')::uuid),
+  'Credit notes. Issuing numbers it and lowers what is owed');
+select pg_temp.throws(format($q$update public.invoices set status = 'paid' where id = %L$q$, pg_temp.get('cn1')),
+  'Credit notes. A credit note is never paid', '%not available%');
+select pg_temp.ok((select unpaid_total_minor from public.invoice_summary(pg_temp.get('org_a')::uuid))
+                  = (select coalesce(sum(total_minor - paid_minor - credited_minor), 0) from public.invoices i
+                      join public.organizations o on o.id = i.organization_id
+                     where i.organization_id = pg_temp.get('org_a')::uuid and i.status = 'sent' and i.currency_code = o.currency_code),
+  'Credit notes. What is owed leaves out what was credited');
+select pg_temp.throws(format(
+  $q$insert into public.invoice_payments (organization_id, invoice_id, amount_minor, paid_on) values (%L, %L, 60000, current_date)$q$,
+  pg_temp.get('org_a'), pg_temp.get('inv_cr')),
+  'Credit notes. Payments stop at what is still owed', '%more than what is still owed%');
+select pg_temp.throws(format($q$update public.invoices set status = 'void' where id = %L$q$, pg_temp.get('inv_cr')),
+  'Credit notes. A credited invoice cannot be voided', '%credit notes%');
+select pg_temp.put('cn2', public.create_credit_note(pg_temp.get('inv_cr')::uuid)::text);
+select pg_temp.ok((select count(*) from public.invoice_items where invoice_id = pg_temp.get('cn2')::uuid) = 0,
+  'Credit notes. After a part credit, the next one starts empty');
+insert into public.invoice_items (organization_id, invoice_id, position, description, quantity, unit_price_minor, tax_rate_bp)
+values (pg_temp.get('org_a')::uuid, pg_temp.get('cn2')::uuid, 0, 'The rest', 1, 50000, 0);
+select pg_temp.throws(format($q$update public.invoices set status = 'issued' where id = %L$q$, pg_temp.get('cn2')),
+  'Credit notes. No more than what is left to credit', '%left to credit%');
+update public.invoice_items set unit_price_minor = 48400 where invoice_id = pg_temp.get('cn2')::uuid;
+select pg_temp.put('received_before', (public.get_insights(pg_temp.get('org_a')::uuid) -> 'months' -> 11 ->> 'paid_minor'));
+update public.invoices set status = 'issued' where id = pg_temp.get('cn2')::uuid;
+select pg_temp.ok((select credited_minor = 60500 and status = 'paid' from public.invoices where id = pg_temp.get('inv_cr')::uuid),
+  'Credit notes. Credited in full settles the invoice');
+select pg_temp.ok((public.get_insights(pg_temp.get('org_a')::uuid) -> 'months' -> 11 ->> 'paid_minor') = pg_temp.get('received_before'),
+  'Credit notes. A credit is not money received');
+select pg_temp.throws(format($q$select public.create_credit_note(%L)$q$, pg_temp.get('inv_cr')),
+  'Credit notes. Nothing left to credit', '%credited in full%');
+select pg_temp.throws(format($q$update public.invoices set status = 'sent' where id = %L$q$, pg_temp.get('inv_cr')),
+  'Credit notes. A credited invoice stays settled', '%credit notes%');
+update public.invoices set status = 'void' where id = pg_temp.get('cn2')::uuid;
+select pg_temp.ok((select credited_minor = 12100 and status = 'sent' from public.invoices where id = pg_temp.get('inv_cr')::uuid),
+  'Credit notes. Voiding one reopens the invoice');
+select pg_temp.login('cccccccc-0000-4000-8000-000000000003');
+select pg_temp.throws(format($q$select public.create_credit_note(%L)$q$, pg_temp.get('inv_cr')),
+  'Credit notes. Viewers cannot make them', '%permission%');
+select pg_temp.login('99999999-0000-4000-8000-000000000007');
+select pg_temp.throws(format($q$select public.create_credit_note(%L)$q$, pg_temp.get('inv_cr')),
+  'Credit notes. Outsiders cannot make them', '%permission%');
+reset role;
+select pg_temp.put('cn1_key', (select public_key from public.invoices where id = pg_temp.get('cn1')::uuid));
+select pg_temp.put('inv_cr_number', (select number::text from public.invoices where id = pg_temp.get('inv_cr')::uuid));
+set local role anon;
+select pg_temp.ok((public.get_public_balance(pg_temp.get('cn1_key')) ->> 'credit_for') = pg_temp.get('inv_cr_number'),
+  'Credit notes. The customer sees which invoice it corrects');
+reset role;
+
+-- =============================================================================
 -- Summary
 -- =============================================================================
 reset role;

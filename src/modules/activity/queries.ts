@@ -177,6 +177,7 @@ export async function listActivity(orgId: string, before?: { at: string; id: str
           const to = str(m.to);
           if (to === "sent" && str(m.from) === "paid") return by(`marked ${named} as unpaid`, href);
           if (to === "sent") return by(`sent ${named}`, href);
+          if (to === "issued") return by(`issued credit note ${named}`, href);
           if (to === "paid") return by(`marked ${named} as paid`, href);
           if (to === "void") return by(`voided ${named}`, href);
           return by(`moved ${named} back to draft`, href);

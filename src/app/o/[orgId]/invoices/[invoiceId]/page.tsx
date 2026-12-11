@@ -32,7 +32,8 @@ import {
 import { getInvoice, getInvoiceSchedule } from "@/modules/invoices/queries";
 import { RepeatCard } from "@/components/invoices/repeat-card";
 import { getPlanInfo } from "@/modules/billing/queries";
-import { amountDueNow, badgeStatus, depositMinor, INVOICE_STATUS_META, invoiceNumber, todayIn } from "@/modules/invoices/status";
+import { amountDueNow, badgeStatus, balanceMinor as owedOn, depositMinor, INVOICE_STATUS_META, invoiceNumber, todayIn } from "@/modules/invoices/status";
+import { CreditNotesCard } from "@/components/invoices/credit-notes-card";
 import { DepositForm } from "@/components/payments/deposit-form";
 import { PaymentsCard } from "@/components/payments/payments-card";
 import { getOrganizationContext, getPaymentSettings } from "@/modules/organizations/queries";
@@ -54,16 +55,21 @@ export default async function InvoicePage({ params }: PageProps<"/o/[orgId]/invo
   ]);
   const tz = organization.timezone;
   const cur = invoice.currencyCode;
-  const status = badgeStatus(invoice.status, invoice.dueDate, tz, invoice.paidMinor);
+  const status = badgeStatus(invoice, tz);
   const meta = INVOICE_STATUS_META[status];
   const open = invoice.status === "sent";
-  const balanceMinor = Math.max(0, invoice.totalMinor - invoice.paidMinor);
+  // A credit note corrects another invoice: issued, never paid.
+  const credit = invoice.creditFor !== null;
+  const original = invoice.creditedInvoice;
+  const originalLabel = original ? invoiceNumber(original.number) : "the invoice";
+  const settled = invoice.paidMinor + invoice.creditedMinor;
+  const balanceMinor = owedOn(invoice);
   const dueNow = amountDueNow(invoice);
   const deposit = depositMinor(invoice.totalMinor, invoice.depositPercent);
   const askMinor = open ? dueNow.amountMinor : invoice.totalMinor;
   const askText = dueNow.isDeposit
     ? `a deposit of ${formatMoney(askMinor, cur)} (${invoice.depositPercent}% of ${formatMoney(invoice.totalMinor, cur)})`
-    : invoice.paidMinor > 0
+    : settled > 0
       ? `the remaining ${formatMoney(askMinor, cur)}`
       : formatMoney(askMinor, cur);
   const publicUrl = `${env.siteUrl}/i/${invoice.publicKey}`;
@@ -77,11 +83,16 @@ export default async function InvoicePage({ params }: PageProps<"/o/[orgId]/invo
       </Link>
 
       <header className="mb-5">
-        <p className="font-mono text-xs text-ink-faint">{label}</p>
+        <p className="font-mono text-xs text-ink-faint">{credit ? `Credit note · ${label}` : label}</p>
         <h1 className="mt-0.5 text-[26px] leading-tight break-words sm:text-3xl">{invoice.title}</h1>
         <div className="mt-2 flex flex-wrap items-center gap-2 text-sm text-ink-soft">
           <Badge tone={meta.tone} dot>{meta.label}</Badge>
           <span>for {invoice.customerName}</span>
+          {original ? (
+            <Link href={`/o/${orgId}/invoices/${original.id}`} className="inline-flex items-center gap-1 text-brand-700 hover:underline">
+              <Icon name="receipt" className="h-4 w-4" /> Corrects {originalLabel}
+            </Link>
+          ) : null}
           {invoice.quoteId ? (
             <Link href={`/o/${orgId}/quotes/${invoice.quoteId}`} className="inline-flex items-center gap-1 text-brand-700 hover:underline">
               <Icon name="quote" className="h-4 w-4" /> Quote
@@ -102,20 +113,34 @@ export default async function InvoicePage({ params }: PageProps<"/o/[orgId]/invo
             <div aria-hidden className={`animate-drift absolute -top-20 -right-16 h-56 w-56 rounded-full blur-3xl ${status === "overdue" ? "bg-red-500/25" : "bg-brand-500/25"}`} />
             <div className="relative">
               <p className="text-xs font-medium tracking-wide text-chrome-soft uppercase">
-                {status === "paid" ? "Paid" : status === "void" ? "Void" : open && invoice.paidMinor > 0 ? "Still to pay" : "Amount due"}
+                {status === "void"
+                  ? "Void"
+                  : credit
+                    ? "Credit"
+                    : status === "credited"
+                      ? "Credited"
+                      : status === "paid"
+                        ? "Paid"
+                        : open && settled > 0
+                          ? "Still to pay"
+                          : "Amount due"}
               </p>
               <p className={`mt-1 text-4xl font-semibold tracking-tight tabular-nums sm:text-5xl ${status === "void" ? "text-chrome-soft line-through" : ""}`}>
+                {credit ? "−" : null}
                 <CountUp value={open ? balanceMinor : invoice.totalMinor} currency={cur} />
               </p>
               <p className="mt-2 text-sm text-chrome-soft">
                 {open && invoice.paidMinor > 0 ? `${formatMoney(invoice.paidMinor, cur)} of ${formatMoney(invoice.totalMinor, cur)} paid · ` : ""}
-                {invoice.dueDate && invoice.status === "sent"
+                {!credit && invoice.creditedMinor > 0 ? `${formatMoney(invoice.creditedMinor, cur)} credited · ` : ""}
+                {credit
+                  ? `Takes ${formatMoney(invoice.totalMinor, cur)} off ${originalLabel}`
+                  : invoice.dueDate && invoice.status === "sent"
                   ? `${status === "overdue" ? "Was due" : "Due"} ${shortDate(invoice.dueDate)}`
                   : invoice.status === "paid" && invoice.paidAt
                     ? `Paid ${dateTime(invoice.paidAt, tz)}`
                     : `${formatMoney(invoice.subtotalMinor, cur)} + ${formatMoney(invoice.taxMinor, cur)} tax`}
               </p>
-              {deposit > 0 && invoice.status !== "void" ? (
+              {deposit > 0 && !credit && invoice.status !== "void" ? (
                 <p className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1 text-xs font-medium text-white">
                   <Icon name="clock" className="h-3.5 w-3.5" />
                   {dueNow.isDeposit
@@ -136,7 +161,7 @@ export default async function InvoicePage({ params }: PageProps<"/o/[orgId]/invo
             items={invoice.items}
             totals={invoice}
             editable={editable}
-            lockedHint={invoice.status === "draft" ? undefined : "Sent invoices are locked."}
+            lockedHint={invoice.status === "draft" ? undefined : credit ? "Issued credit notes are locked." : "Sent invoices are locked."}
             actions={{ add: addInvoiceItem, update: updateInvoiceItem, remove: deleteInvoiceItem }}
             catalog={catalog}
             priceListHref={`/o/${orgId}/settings#price-list`}
@@ -151,14 +176,75 @@ export default async function InvoicePage({ params }: PageProps<"/o/[orgId]/invo
         </div>
 
         <div className="space-y-4">
-          {!payment.details && can.editSettings(role) && invoice.status !== "paid" && invoice.status !== "void" ? (
+          {!payment.details && !credit && can.editSettings(role) && invoice.status !== "paid" && invoice.status !== "void" ? (
             <Link href={`/o/${orgId}/settings#payments`} className="lift flex items-start gap-3 rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">
               <Icon name="sparkles" className="mt-0.5 h-5 w-5 shrink-0" />
               <span><strong className="block">Add your payment details</strong>Tell customers how to pay you (bank account, IBAN). They appear on every invoice.</span>
             </Link>
           ) : null}
 
-          {invoice.status === "draft" && canWrite ? (
+          {credit && invoice.status === "draft" && canWrite ? (
+            <Card className="animate-enter" style={stagger(1)}>
+              <CardBody className="py-5">
+                <p className="flex items-center gap-2 font-semibold"><Icon name="send" className="h-5 w-5 text-brand-600" /> Ready to issue?</p>
+                <p className="mt-1 text-sm text-ink-soft">
+                  {invoice.items.length === 0
+                    ? "Add a line for what you're taking off, like a discount or the part of the job that didn't happen."
+                    : `It gets a number in your invoice series and takes ${formatMoney(invoice.totalMinor, cur)} off ${originalLabel}. Remove or change lines to credit only part of it.`}
+                </p>
+                {invoice.items.length > 0 ? (
+                  <div className="mt-4">
+                    <StatusButton {...common} status="issued" variant="primary" className="w-full">
+                      Issue credit note <Icon name="arrowRight" className="h-4 w-4" />
+                    </StatusButton>
+                  </div>
+                ) : null}
+              </CardBody>
+            </Card>
+          ) : null}
+
+          {credit && invoice.status === "issued" ? (
+            <section className="animate-enter-scale relative overflow-hidden rounded-2xl bg-chrome p-5 text-white shadow-glow">
+              <div aria-hidden className="absolute -bottom-16 -left-10 h-40 w-40 rounded-full bg-violet-400/20 blur-3xl" />
+              <div className="relative">
+                <p className="flex items-center gap-2 font-semibold">
+                  <Icon name="check" className="h-5 w-5 text-brand-400" strokeWidth={2.25} /> Credit note issued
+                </p>
+                <p className="mt-1 mb-4 text-sm text-chrome-soft">
+                  {original?.status === "paid"
+                    ? `${originalLabel} was already paid: refund ${formatMoney(invoice.totalMinor, cur)}, or take it off their next invoice.`
+                    : `${originalLabel} now asks ${formatMoney(invoice.totalMinor, cur)} less. Send this to the customer so their records match.`}
+                </p>
+                <SharePanel
+                  url={publicUrl}
+                  subject={`Credit note ${label}`}
+                  message={`Hi ${invoice.customerName.split(" ")[0]}, here is credit note ${label} from ${organization.name}: ${formatMoney(invoice.totalMinor, cur)} off invoice ${originalLabel}. You can view it here: ${publicUrl}`}
+                  email={invoice.customerEmail}
+                  phone={contact?.phone ?? null}
+                />
+                <a href={publicUrl} target="_blank" rel="noopener noreferrer" className="mt-3 inline-flex min-h-10 items-center gap-1.5 text-sm text-brand-400 hover:underline">
+                  See what the customer sees <Icon name="arrowRight" className="h-4 w-4" />
+                </a>
+              </div>
+            </section>
+          ) : null}
+
+          {credit && invoice.status === "issued" && canWrite ? (
+            <Card>
+              <CardHeader title="Other actions" />
+              <CardBody className="space-y-2">
+                <StatusButton {...common} status="draft" variant="ghost" className="w-full">
+                  <Icon name="pencil" className="h-4 w-4" /> Back to draft to edit
+                </StatusButton>
+                <Confirm label="Void this credit note…">
+                  <p className="mb-2 text-sm text-ink-soft">Voiding cancels the credit: {originalLabel} asks the full amount again. It keeps its number for your records.</p>
+                  <StatusButton {...common} status="void" variant="danger" className="w-full">Yes, void {label}</StatusButton>
+                </Confirm>
+              </CardBody>
+            </Card>
+          ) : null}
+
+          {!credit && invoice.status === "draft" && canWrite ? (
             <Card className="animate-enter" style={stagger(1)}>
               <CardBody className="py-5">
                 <p className="flex items-center gap-2 font-semibold"><Icon name="send" className="h-5 w-5 text-brand-600" /> Ready to send?</p>
@@ -210,7 +296,7 @@ export default async function InvoicePage({ params }: PageProps<"/o/[orgId]/invo
                     <input type="hidden" name="invoiceId" value={invoice.id} />
                     <SubmitButton variant="accent" className="w-full" pendingLabel="One moment…">
                       <Icon name="check" className="h-4 w-4" strokeWidth={2.25} />
-                      {invoice.paidMinor > 0 ? `Rest paid (${formatMoney(balanceMinor, cur)})` : "Paid in full"}
+                      {settled > 0 ? `Rest paid (${formatMoney(balanceMinor, cur)})` : "Paid in full"}
                     </SubmitButton>
                   </ActionForm>
                 ) : null}
@@ -226,7 +312,7 @@ export default async function InvoicePage({ params }: PageProps<"/o/[orgId]/invo
               <span className="animate-pop relative grid h-12 w-12 place-items-center rounded-full bg-brand-500 text-white shadow-lg">
                 <Icon name="check" className="h-6 w-6" strokeWidth={2.5} />
               </span>
-              <p className="relative mt-3 text-lg font-semibold">Paid</p>
+              <p className="relative mt-3 text-lg font-semibold">{status === "credited" ? "Credited in full" : "Paid"}</p>
               <p className="relative text-sm text-chrome-soft">{invoice.paidAt ? dateTime(invoice.paidAt, tz) : ""} · {formatMoney(invoice.totalMinor, cur)}</p>
             </section>
           ) : null}
@@ -236,7 +322,7 @@ export default async function InvoicePage({ params }: PageProps<"/o/[orgId]/invo
               orgId={orgId}
               invoiceId={invoice.id}
               currency={cur}
-              totalMinor={invoice.totalMinor}
+              totalMinor={invoice.totalMinor - invoice.creditedMinor}
               paidMinor={invoice.paidMinor}
               payments={invoice.payments}
               canRecord={canWrite && open}
@@ -247,7 +333,17 @@ export default async function InvoicePage({ params }: PageProps<"/o/[orgId]/invo
             />
           ) : null}
 
-          {editable && invoice.paymentsReady ? (
+          {!credit && invoice.creditsReady && (invoice.status === "sent" || invoice.status === "paid" || invoice.creditNotes.length > 0) ? (
+            <CreditNotesCard
+              orgId={orgId}
+              invoiceId={invoice.id}
+              currency={cur}
+              notes={invoice.creditNotes}
+              canCreate={canWrite && (invoice.status === "sent" || invoice.status === "paid") && invoice.creditedMinor < invoice.totalMinor}
+            />
+          ) : null}
+
+          {editable && !credit && invoice.paymentsReady ? (
             <Card>
               <CardHeader title="Deposit" description="Ask for part of the money before you start." />
               <CardBody>
@@ -264,29 +360,33 @@ export default async function InvoicePage({ params }: PageProps<"/o/[orgId]/invo
             </Card>
           ) : null}
 
-          {canWrite && repeat.available && invoice.status !== "void" ? (
+          {canWrite && !credit && repeat.available && invoice.status !== "void" ? (
             <RepeatCard orgId={orgId} invoiceId={invoice.id} plan={plan.plan} schedule={repeat.schedule} timeZone={tz} />
           ) : null}
 
-          {canWrite && (invoice.status === "sent" || invoice.status === "paid") ? (
+          {canWrite && !credit && (invoice.status === "sent" || invoice.status === "paid") ? (
             <Card>
               <CardHeader title="Other actions" />
               <CardBody className="space-y-2">
-                {invoice.paidMinor > 0 ? (
+                {settled > 0 ? (
                   <p className="text-sm text-ink-soft">
-                    {invoice.status === "paid" && invoice.paidMinor >= invoice.totalMinor
-                      ? "Paid through the payments above. Remove one to mark it unpaid again."
-                      : "This invoice has payments. Remove them first to edit or void it."}
+                    {invoice.status === "paid" && settled >= invoice.totalMinor
+                      ? invoice.paidMinor > 0
+                        ? "Paid through the payments above. Remove one to mark it unpaid again."
+                        : "Settled by its credit notes. Void one to reopen it."
+                      : invoice.paidMinor > 0
+                        ? "This invoice has payments. Remove them first to edit or void it."
+                        : "This invoice has credit notes. Void them first to edit or void it."}
                   </p>
                 ) : null}
-                {invoice.status === "paid" && invoice.paidMinor < invoice.totalMinor ? (
+                {invoice.status === "paid" && settled < invoice.totalMinor ? (
                   <StatusButton {...common} status="sent" className="w-full">Mark as unpaid</StatusButton>
-                ) : invoice.status === "sent" && invoice.paidMinor === 0 ? (
+                ) : invoice.status === "sent" && settled === 0 ? (
                   <StatusButton {...common} status="draft" variant="ghost" className="w-full">
                     <Icon name="pencil" className="h-4 w-4" /> Back to draft to edit
                   </StatusButton>
                 ) : null}
-                {invoice.paidMinor === 0 ? (
+                {settled === 0 ? (
                   <Confirm label="Void this invoice…">
                     <p className="mb-2 text-sm text-ink-soft">Voiding cancels the invoice for good. It keeps its number for your records.</p>
                     <StatusButton {...common} status="void" variant="danger" className="w-full">Yes, void {label}</StatusButton>
@@ -303,7 +403,7 @@ export default async function InvoicePage({ params }: PageProps<"/o/[orgId]/invo
                 <ActionForm action={updateInvoice}>
                   <input type="hidden" name="organizationId" value={orgId} />
                   <input type="hidden" name="invoiceId" value={invoice.id} />
-                  <InvoiceFields termsDays={payment.termsDays} defaults={invoice} />
+                  <InvoiceFields termsDays={payment.termsDays} defaults={invoice} creditNote={credit} />
                   <SubmitButton variant="secondary" className="w-full">Save details</SubmitButton>
                 </ActionForm>
               ) : (
@@ -312,14 +412,14 @@ export default async function InvoicePage({ params }: PageProps<"/o/[orgId]/invo
                   <div><dt className="text-ink-soft">Email</dt><dd className="break-all">{invoice.customerEmail ?? "—"}</dd></div>
                   {invoice.customerAddress ? <div><dt className="text-ink-soft">Address</dt><dd className="whitespace-pre-line break-words">{invoice.customerAddress}</dd></div> : null}
                   <div><dt className="text-ink-soft">Issued</dt><dd>{invoice.issueDate ? shortDate(invoice.issueDate) : "—"}</dd></div>
-                  <div><dt className="text-ink-soft">Due</dt><dd>{invoice.dueDate ? shortDate(invoice.dueDate) : "—"}</dd></div>
+                  {credit ? null : <div><dt className="text-ink-soft">Due</dt><dd>{invoice.dueDate ? shortDate(invoice.dueDate) : "—"}</dd></div>}
                   {deposit > 0 ? <div><dt className="text-ink-soft">Deposit</dt><dd>{invoice.depositPercent}% ({formatMoney(deposit, cur)})</dd></div> : null}
                 </dl>
               )}
             </CardBody>
           </Card>
 
-          {canWrite ? (
+          {canWrite && !credit ? (
             <ActionForm action={duplicateInvoice} hideSuccess className="space-y-1">
               <input type="hidden" name="organizationId" value={orgId} />
               <input type="hidden" name="invoiceId" value={invoice.id} />

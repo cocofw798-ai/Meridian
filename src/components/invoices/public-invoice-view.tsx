@@ -44,8 +44,14 @@ export function PublicInvoiceView({
   const money = (minor: number) => formatMoney(minor, inv.currency_code, { locale: L });
   const total = money(inv.total_minor);
   const paidMinor = balance?.paid_minor ?? 0;
+  const creditedMinor = balance?.credited_minor ?? 0;
   const depositPercent = balance?.deposit_percent ?? null;
-  const dueNow = amountDueNow({ status: inv.status, totalMinor: inv.total_minor, paidMinor, depositPercent });
+  // A credit note: corrects invoice number `creditFor`.
+  const creditFor = balance?.credit_for ?? null;
+  const isCredit = creditFor !== null;
+  const creditForNumber = creditFor !== null ? invoiceNumber(creditFor) : "";
+  const creditedInFull = inv.status === "paid" && paidMinor === 0 && creditedMinor > 0 && creditedMinor >= inv.total_minor;
+  const dueNow = amountDueNow({ status: inv.status, totalMinor: inv.total_minor, paidMinor, creditedMinor, depositPercent });
   // What to pay now: the deposit while it's open, otherwise what is left.
   const askMinor = inv.status === "sent" ? dueNow.amountMinor : inv.total_minor;
   const ask = money(askMinor);
@@ -63,14 +69,16 @@ export function PublicInvoiceView({
       <header className="animate-enter flex items-center gap-3.5 px-1 text-ink">
         <BusinessMark name={inv.organization_name} logo={logo} />
         <div className="min-w-0">
-          <p className="text-sm text-ink-soft">{tr("An invoice from")}</p>
+          <p className="text-sm text-ink-soft">{isCredit ? tr("A credit note from") : tr("An invoice from")}</p>
           <h1 className="truncate text-[28px] leading-tight sm:text-4xl">{inv.organization_name}</h1>
         </div>
       </header>
 
       <div className="animate-enter-scale mt-8 overflow-hidden rounded-2xl bg-surface shadow-paper print:mt-5 print:overflow-visible print:shadow-none" style={stagger(1)}>
         {brandColor ? <div aria-hidden className="h-1.5 print:h-1" style={{ backgroundColor: brandColor }} /> : null}
-        {inv.status === "paid" ? (
+        {creditedInFull ? (
+          <div className="bg-muted px-5 py-4 text-sm text-ink-soft sm:px-7">{tr("Credited in full. Nothing is due.")}</div>
+        ) : inv.status === "paid" ? (
           <div className="flex items-center gap-3 bg-brand-500 px-5 py-4 text-white sm:px-7">
             <span className="animate-pop grid h-9 w-9 shrink-0 place-items-center rounded-full bg-white text-brand-600">
               <Icon name="check" className="h-5 w-5" strokeWidth={2.5} />
@@ -81,7 +89,9 @@ export function PublicInvoiceView({
             </div>
           </div>
         ) : inv.status === "void" ? (
-          <div className="bg-muted px-5 py-4 text-sm text-ink-soft sm:px-7">{tr("This invoice has been cancelled. Nothing is due.")}</div>
+          <div className="bg-muted px-5 py-4 text-sm text-ink-soft sm:px-7">
+            {isCredit ? tr("This credit note has been cancelled.") : tr("This invoice has been cancelled. Nothing is due.")}
+          </div>
         ) : inv.overdue ? (
           <div className="bg-red-50 px-5 py-4 text-sm text-red-900 sm:px-7">{tr("This invoice was due on {date}.", { date: inv.due_date ? day(inv.due_date) : "" })}</div>
         ) : null}
@@ -95,15 +105,29 @@ export function PublicInvoiceView({
             </div>
             <div className="text-left sm:text-right">
               <p className="text-xs text-ink-soft">
-                {inv.status !== "sent" ? tr("Total") : dueNow.isDeposit ? tr("Deposit due now") : paidMinor > 0 ? tr("Still to pay") : tr("Amount due")}
+                {isCredit
+                  ? tr("Credit note")
+                  : inv.status !== "sent"
+                    ? tr("Total")
+                    : dueNow.isDeposit
+                      ? tr("Deposit due now")
+                      : paidMinor + creditedMinor > 0
+                        ? tr("Still to pay")
+                        : tr("Amount due")}
               </p>
-              <p className={`font-display text-4xl tabular-nums ${inv.status === "void" ? "text-ink-faint line-through" : ""}`}>{inv.status === "sent" ? ask : total}</p>
+              <p className={`font-display text-4xl tabular-nums ${inv.status === "void" ? "text-ink-faint line-through" : ""}`}>
+                {isCredit ? `−${total}` : inv.status === "sent" ? ask : total}
+              </p>
             </div>
           </div>
 
           <dl className="mt-5 grid grid-cols-2 gap-3 rounded-2xl bg-muted p-4 text-sm">
-            <div><dt className="text-ink-soft">{tr("Invoice date")}</dt><dd className="font-medium">{inv.issue_date ? day(inv.issue_date) : "—"}</dd></div>
-            <div><dt className="text-ink-soft">{tr("Due date")}</dt><dd className="font-medium">{inv.due_date ? day(inv.due_date) : "—"}</dd></div>
+            <div><dt className="text-ink-soft">{isCredit ? tr("Credit note date") : tr("Invoice date")}</dt><dd className="font-medium">{inv.issue_date ? day(inv.issue_date) : "—"}</dd></div>
+            {isCredit ? (
+              <div><dt className="text-ink-soft">{tr("Corrects invoice")}</dt><dd className="font-mono font-medium">{creditForNumber}</dd></div>
+            ) : (
+              <div><dt className="text-ink-soft">{tr("Due date")}</dt><dd className="font-medium">{inv.due_date ? day(inv.due_date) : "—"}</dd></div>
+            )}
           </dl>
 
           <Parties organizationName={inv.organization_name} business={inv.business} customer={{ name: inv.customer_name, address: inv.customer_address }} locale={locale} />
@@ -126,20 +150,29 @@ export function PublicInvoiceView({
           <div className="mt-4 ml-auto max-w-xs space-y-1.5 text-sm break-inside-avoid">
             <p className="flex justify-between text-ink-soft"><span>{tr("Subtotal")}</span><span className="tabular-nums">{money(inv.subtotal_minor)}</span></p>
             <p className="flex justify-between text-ink-soft"><span>{tr("Tax")}</span><span className="tabular-nums">{money(inv.tax_minor)}</span></p>
-            <p className="flex justify-between border-t border-line pt-2 font-display text-xl"><span>{tr("Total")}</span><span className="tabular-nums">{total}</span></p>
+            <p className="flex justify-between border-t border-line pt-2 font-display text-xl"><span>{tr("Total")}</span><span className="tabular-nums">{isCredit ? `−${total}` : total}</span></p>
             {depositPercent && inv.status !== "void" ? (
               <p className="flex justify-between text-ink-soft">
                 <span>{tr("Deposit ({percent})", { percent: formatPercent(depositPercent * 100, L) })}</span>
                 <span className="tabular-nums">{money(Math.round((inv.total_minor * depositPercent) / 100))}</span>
               </p>
             ) : null}
+            {creditedMinor > 0 && inv.status !== "void" ? (
+              <p className="flex justify-between text-ink-soft"><span>{tr("Credited")}</span><span className="tabular-nums">−{money(creditedMinor)}</span></p>
+            ) : null}
             {paidMinor > 0 && inv.status === "sent" ? (
-              <>
-                <p className="flex justify-between text-ink-soft"><span>{tr("Paid so far")}</span><span className="tabular-nums">−{money(paidMinor)}</span></p>
-                <p className="flex justify-between font-semibold"><span>{tr("Still to pay")}</span><span className="tabular-nums">{money(inv.total_minor - paidMinor)}</span></p>
-              </>
+              <p className="flex justify-between text-ink-soft"><span>{tr("Paid so far")}</span><span className="tabular-nums">−{money(paidMinor)}</span></p>
+            ) : null}
+            {paidMinor + creditedMinor > 0 && inv.status === "sent" ? (
+              <p className="flex justify-between font-semibold"><span>{tr("Still to pay")}</span><span className="tabular-nums">{money(Math.max(0, inv.total_minor - paidMinor - creditedMinor))}</span></p>
             ) : null}
           </div>
+
+          {isCredit && inv.status === "issued" ? (
+            <p className="mt-6 rounded-2xl bg-muted p-4 text-sm break-inside-avoid">
+              {tr("This credit note corrects invoice {number}: {amount} less to pay.", { number: creditForNumber.replace("-", "\u2011"), amount: total })}
+            </p>
+          ) : null}
 
           {payments.length > 0 && inv.status !== "void" ? (
             <div className="mt-6 rounded-2xl bg-muted p-4 text-sm break-inside-avoid">

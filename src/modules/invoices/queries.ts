@@ -20,7 +20,13 @@ export type InvoiceListItem = {
   createdAt: string;
   /** Recorded payments so far (0 before the payments migration). */
   paidMinor: number;
+  /** Issued credit notes against this invoice. */
+  creditedMinor: number;
+  /** For a credit note: the invoice it corrects. */
+  creditFor: string | null;
 };
+
+export type CreditNoteSummary = { id: string; number: number | null; status: InvoiceStatus; totalMinor: number };
 
 export type InvoicePayment = {
   id: string;
@@ -36,6 +42,12 @@ export type Invoice = InvoiceListItem & {
   /** False until the payments migration has run. */
   paymentsReady: boolean;
   payments: InvoicePayment[];
+  /** False until the credit notes migration has run. */
+  creditsReady: boolean;
+  /** For a credit note: the invoice it corrects. */
+  creditedInvoice: { id: string; number: number | null; title: string; status: InvoiceStatus } | null;
+  /** For an invoice: its credit notes, drafts included. */
+  creditNotes: CreditNoteSummary[];
   customerEmail: string | null;
   customerAddress: string | null;
   notes: string | null;
@@ -71,10 +83,30 @@ type ListRow = {
   due_date: string | null;
   created_at: string;
   paid_minor?: number;
+  credited_minor?: number;
+  credit_for?: string | null;
 };
 
 /** Postgres "column does not exist": the newer migration hasn't run yet. */
 const MISSING_COLUMN = "42703";
+
+/**
+ * Columns added by later migrations, newest first. Until a migration has
+ * run, its columns are left out (one tier at a time) instead of failing.
+ */
+const LIST_TIERS = [", paid_minor, credited_minor, credit_for", ", paid_minor", ""];
+
+async function firstThatWorks<R extends { error: { code?: string } | null }>(
+  tiers: string[],
+  run: (extra: string) => PromiseLike<R>,
+): Promise<R & { tier: number }> {
+  let result: R | undefined;
+  for (let tier = 0; tier < tiers.length; tier++) {
+    result = await run(tiers[tier]);
+    if (result.error?.code !== MISSING_COLUMN) return { ...result, tier };
+  }
+  return { ...(result as R), tier: tiers.length - 1 };
+}
 
 function toListItem(r: ListRow): InvoiceListItem {
   return {
@@ -88,6 +120,8 @@ function toListItem(r: ListRow): InvoiceListItem {
     dueDate: r.due_date,
     createdAt: r.created_at,
     paidMinor: r.paid_minor ?? 0,
+    creditedMinor: r.credited_minor ?? 0,
+    creditFor: r.credit_for ?? null,
   };
 }
 
@@ -117,8 +151,7 @@ export async function listInvoices(
     if (opts.quoteId) query = query.eq("quote_id", opts.quoteId);
     return query;
   };
-  let { data, error } = await run(`${LIST_COLUMNS}, paid_minor`);
-  if (error?.code === MISSING_COLUMN) ({ data, error } = await run(LIST_COLUMNS));
+  const { data, error } = await firstThatWorks(LIST_TIERS, (extra) => run(LIST_COLUMNS + extra));
   if (error || !data) throw new Error("Could not load invoices");
   return (data as unknown as ListRow[]).map(toListItem);
 }
@@ -128,18 +161,12 @@ export async function getInvoice(orgId: string, invoiceId: string): Promise<Invo
   await getOrganizationContext(orgId);
   const supabase = await createClient();
   const DETAIL = `${LIST_COLUMNS}, customer_email, customer_address, notes, issue_date, public_key, subtotal_minor, tax_minor, quote_id, contact_id, view_count, first_viewed_at, last_viewed_at, sent_at, paid_at`;
-  const loadInvoice = async () => {
-    const withPayments = await supabase
-      .from("invoices")
-      .select(`${DETAIL}, paid_minor, deposit_percent`)
-      .eq("organization_id", orgId)
-      .eq("id", invoiceId)
-      .maybeSingle();
-    if (withPayments.error?.code !== MISSING_COLUMN) return { ...withPayments, paymentsReady: true };
-    const older = await supabase.from("invoices").select(DETAIL).eq("organization_id", orgId).eq("id", invoiceId).maybeSingle();
-    return { ...older, paymentsReady: false };
-  };
-  const [{ data: rawInv, error, paymentsReady }, { data: items, error: itemsError }, payments] = await Promise.all([
+  const DETAIL_TIERS = [", paid_minor, deposit_percent, credited_minor, credit_for", ", paid_minor, deposit_percent", ""];
+  const loadInvoice = () =>
+    firstThatWorks(DETAIL_TIERS, (extra) =>
+      supabase.from("invoices").select(DETAIL + extra).eq("organization_id", orgId).eq("id", invoiceId).maybeSingle(),
+    );
+  const [{ data: rawInv, error, tier }, { data: items, error: itemsError }, payments] = await Promise.all([
     loadInvoice(),
     supabase
       .from("invoice_items")
@@ -175,10 +202,27 @@ export async function getInvoice(orgId: string, invoiceId: string): Promise<Invo
     paid_at: string | null;
     deposit_percent?: number | null;
   };
+  const creditsReady = tier === 0;
+  const [original, notes] = await Promise.all([
+    inv.credit_for
+      ? supabase.from("invoices").select("id, number, title, status").eq("organization_id", orgId).eq("id", inv.credit_for).maybeSingle()
+      : null,
+    creditsReady && !inv.credit_for
+      ? supabase
+          .from("invoices")
+          .select("id, number, status, total_minor")
+          .eq("organization_id", orgId)
+          .eq("credit_for", inv.id)
+          .order("created_at")
+      : null,
+  ]);
   return {
     ...toListItem(inv),
     depositPercent: inv.deposit_percent ?? null,
-    paymentsReady: paymentsReady && !payments.error,
+    paymentsReady: tier <= 1 && !payments.error,
+    creditsReady,
+    creditedInvoice: original?.data ?? null,
+    creditNotes: (notes?.data ?? []).map((c) => ({ id: c.id, number: c.number, status: c.status, totalMinor: c.total_minor })),
     payments: (payments.data ?? []).map((p) => ({
       id: p.id,
       amountMinor: Number(p.amount_minor),
@@ -281,6 +325,9 @@ export async function getPublicInvoice(key: string): Promise<PublicInvoice | nul
 const publicBalanceSchema = z.object({
   deposit_percent: z.number().nullable(),
   paid_minor: z.coerce.number(),
+  credited_minor: z.coerce.number().optional().default(0),
+  /** For a credit note: the number of the invoice it corrects. */
+  credit_for: z.number().nullable().optional().default(null),
   payments: z.array(z.object({ paid_on: z.string(), amount_minor: z.coerce.number() })),
 });
 

@@ -456,3 +456,21 @@ export async function setInvoiceDeposit(_prev: ActionState, formData: FormData):
   refresh();
   return { status: "success", message: parsed.data.depositPercent ? `Deposit set to ${parsed.data.depositPercent}%.` : "No deposit." };
 }
+
+// -----------------------------------------------------------------------------
+// Credit notes
+// -----------------------------------------------------------------------------
+
+/** Starts a credit note for a sent invoice, as a draft copy of its lines. */
+export async function createCreditNote(_prev: ActionState, formData: FormData): Promise<ActionState> {
+  await requireUser();
+  const idCheck = ids.safeParse(formValues(formData, ["organizationId", "invoiceId"]));
+  if (!idCheck.success) return errorState("Invalid request.");
+
+  const supabase = await createClient();
+  const { data: noteId, error } = await supabase.rpc("create_credit_note", { p_invoice_id: idCheck.data.invoiceId });
+  if (error && NOT_READY.has(error.code)) return errorState("Credit notes are being switched on. Try again in a few minutes.");
+  if (error || !noteId) return errorState(friendlyDbError(error));
+
+  redirect(`/o/${idCheck.data.organizationId}/invoices/${noteId}`);
+}

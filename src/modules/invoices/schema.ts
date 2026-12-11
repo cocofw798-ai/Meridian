@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-export const INVOICE_STATUSES = ["draft", "sent", "paid", "void"] as const;
+export const INVOICE_STATUSES = ["draft", "sent", "paid", "void", "issued"] as const;
 
 export const invoiceInput = z.object({
   title: z.string().trim().min(1, "What is this invoice for?").max(200),

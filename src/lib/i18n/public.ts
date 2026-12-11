@@ -39,6 +39,14 @@ export function intlLocale(locale: Locale): string {
 type Dictionary = Record<string, string>;
 
 const nl: Dictionary = {
+  "A credit note from": "Een creditnota van",
+  "Credit note": "Creditnota",
+  "Credit note date": "Datum creditnota",
+  "Corrects invoice": "Corrigeert factuur",
+  "This credit note corrects invoice {number}: {amount} less to pay.": "Deze creditnota corrigeert factuur {number}: {amount} minder te betalen.",
+  "This credit note has been cancelled.": "Deze creditnota is geannuleerd.",
+  Credited: "Gecrediteerd",
+  "Credited in full. Nothing is due.": "Volledig gecrediteerd. U hoeft niets te betalen.",
   "Deposit due now": "Aanbetaling nu te betalen",
   "Still to pay": "Nog te betalen",
   "Paid so far": "Al betaald",
@@ -151,6 +159,14 @@ const nl: Dictionary = {
 };
 
 const de: Dictionary = {
+  "A credit note from": "Eine Gutschrift von",
+  "Credit note": "Gutschrift",
+  "Credit note date": "Datum der Gutschrift",
+  "Corrects invoice": "Korrigiert Rechnung",
+  "This credit note corrects invoice {number}: {amount} less to pay.": "Diese Gutschrift korrigiert Rechnung {number}: {amount} weniger zu zahlen.",
+  "This credit note has been cancelled.": "Diese Gutschrift wurde storniert.",
+  Credited: "Gutgeschrieben",
+  "Credited in full. Nothing is due.": "Vollständig gutgeschrieben. Es ist nichts zu zahlen.",
   "Deposit due now": "Jetzt fällige Anzahlung",
   "Still to pay": "Noch zu zahlen",
   "Paid so far": "Bereits bezahlt",
@@ -268,6 +284,14 @@ const de: Dictionary = {
 };
 
 const fr: Dictionary = {
+  "A credit note from": "Un avoir de",
+  "Credit note": "Avoir",
+  "Credit note date": "Date de l'avoir",
+  "Corrects invoice": "Corrige la facture",
+  "This credit note corrects invoice {number}: {amount} less to pay.": "Cet avoir corrige la facture {number} : {amount} de moins à payer.",
+  "This credit note has been cancelled.": "Cet avoir a été annulé.",
+  Credited: "Crédité",
+  "Credited in full. Nothing is due.": "Entièrement crédité. Rien n'est dû.",
   "Deposit due now": "Acompte à régler maintenant",
   "Still to pay": "Reste à payer",
   "Paid so far": "Déjà payé",
@@ -382,6 +406,14 @@ const fr: Dictionary = {
 };
 
 const es: Dictionary = {
+  "A credit note from": "Una factura rectificativa de",
+  "Credit note": "Factura rectificativa",
+  "Credit note date": "Fecha de la rectificativa",
+  "Corrects invoice": "Corrige la factura",
+  "This credit note corrects invoice {number}: {amount} less to pay.": "Esta factura rectificativa corrige la factura {number}: {amount} menos a pagar.",
+  "This credit note has been cancelled.": "Esta factura rectificativa ha sido anulada.",
+  Credited: "Abonado",
+  "Credited in full. Nothing is due.": "Abonada por completo. No hay nada que pagar.",
   "Deposit due now": "Anticipo a pagar ahora",
   "Still to pay": "Pendiente de pago",
   "Paid so far": "Ya pagado",
