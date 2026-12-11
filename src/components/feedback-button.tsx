@@ -61,7 +61,7 @@ export function FeedbackButton({ organizationId, variant = "link" }: { organizat
             <input type="hidden" name="page" value={pathname} />
             {organizationId ? <input type="hidden" name="organizationId" value={organizationId} /> : null}
             <TextAreaField name="message" label="Your message" rows={5} maxLength={2000} required />
-            <SubmitButton pendingLabel="Sending…">Send</SubmitButton>
+            <SubmitButton pendingLabel="Sending…"><T>Send</T></SubmitButton>
           </ActionForm>
         </div>
       </dialog>

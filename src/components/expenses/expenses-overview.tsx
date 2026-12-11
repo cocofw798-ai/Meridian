@@ -1,3 +1,4 @@
+import { T } from "@/components/i18n/lang-provider";
 import Link from "next/link";
 import { Icon } from "@/components/icons";
 import { Alert } from "@/components/ui/alert";
@@ -67,7 +68,7 @@ export function ExpensesOverview({
   const byMonth = groupBy(expenses, (e) => e.spentOn.slice(0, 7));
   const addButton = canWrite ? (
     <ButtonLink href={`/o/${orgId}/expenses/new`}>
-      <Icon name="plus" className="h-4 w-4" /> Add expense
+      <Icon name="plus" className="h-4 w-4" /> <T>Add expense</T>
     </ButtonLink>
   ) : undefined;
 
@@ -90,7 +91,7 @@ export function ExpensesOverview({
               <Alert tone="success">
                 Expense saved.{" "}
                 <Link href={`/o/${orgId}/expenses/new`} className="font-semibold underline underline-offset-2">
-                  Add another
+                  <T>Add another</T>
                 </Link>
               </Alert>
             </div>
@@ -214,16 +215,16 @@ export function ExpensesOverview({
                   </section>
                 ))}
               </div>
-              {expenses.length === 500 ? <p className="mt-3 text-sm text-ink-soft">Showing the latest 500. The download has them all.</p> : null}
+              {expenses.length === 500 ? <p className="mt-3 text-sm text-ink-soft"><T>Showing the latest 500. The download has them all.</T></p> : null}
 
               <section className="mt-6 flex items-start gap-3 rounded-2xl border border-line bg-surface p-4 sm:p-5">
                 <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-muted text-ink-soft">
                   <Icon name="list" className="h-[18px] w-[18px]" />
                 </span>
                 <div className="min-w-0">
-                  <h2 className="font-semibold">For your accountant</h2>
+                  <h2 className="font-semibold"><T>For your accountant</T></h2>
                   <p className="mt-0.5 text-sm text-ink-soft">
-                    Download your expenses as a spreadsheet (CSV), with VAT and the amount without VAT. Opens in Excel or Google Sheets.
+                    <T>Download your expenses as a spreadsheet (CSV), with VAT and the amount without VAT. Opens in Excel or Google Sheets.</T>
                   </p>
                   <div className="mt-3 flex flex-wrap gap-2">
                     <a href={`/o/${orgId}/expenses/export?year=${year}`} download className={buttonClasses("secondary", "sm")}>

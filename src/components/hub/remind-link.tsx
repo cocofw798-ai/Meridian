@@ -28,7 +28,7 @@ export function RemindLink({
   if (sent) {
     return (
       <span className="relative z-10 inline-flex min-h-8 items-center gap-1 text-xs font-semibold text-brand-700" role="status">
-        <Icon name="check" className="h-3.5 w-3.5" strokeWidth={2.5} /> Reminded
+        <Icon name="check" className="h-3.5 w-3.5" strokeWidth={2.5} /> <T>Reminded</T>
       </span>
     );
   }

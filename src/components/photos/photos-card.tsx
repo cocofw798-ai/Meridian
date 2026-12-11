@@ -1,3 +1,4 @@
+import { T } from "@/components/i18n/lang-provider";
 import { Icon } from "@/components/icons";
 import { PhotoUploader } from "@/components/photos/photo-uploader";
 import { ActionForm, InlineFormMessage, SubmitButton } from "@/components/ui/action-form";
@@ -49,7 +50,7 @@ export function PhotosCard({
                     <input type="hidden" name="organizationId" value={orgId} />
                     <input type="hidden" name="photoId" value={p.id} />
                     <SubmitButton variant="ghost" size="sm" className="-ml-3 text-red-700" pendingLabel="Removing…">
-                      <Icon name="trash" className="h-4 w-4" /> Remove
+                      <Icon name="trash" className="h-4 w-4" /> <T>Remove</T>
                     </SubmitButton>
                     <InlineFormMessage />
                   </ActionForm>

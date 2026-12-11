@@ -1,5 +1,6 @@
 "use client";
 
+import { T } from "@/components/i18n/lang-provider";
 import { useState } from "react";
 import { useFormResult } from "@/components/ui/action-form";
 import { cn } from "@/lib/cn";
@@ -13,7 +14,7 @@ export function BrandColorField({ defaultValue, disabled }: { defaultValue: stri
   const error = state.fieldErrors?.brandColor?.[0];
   return (
     <fieldset disabled={disabled} className="space-y-2">
-      <legend className="text-[13px] font-medium text-ink">Brand colour</legend>
+      <legend className="text-[13px] font-medium text-ink"><T>Brand colour</T></legend>
       <input type="hidden" name="brandColor" value={value} />
       <div className="flex flex-wrap items-center gap-2">
         <button
@@ -25,7 +26,7 @@ export function BrandColorField({ defaultValue, disabled }: { defaultValue: stri
             value === "" ? "border-ink bg-ink text-surface" : "border-line bg-surface text-ink-soft hover:border-ink/30",
           )}
         >
-          None
+          <T>None</T>
         </button>
         {PRESETS.map((c) => (
           <button
@@ -43,7 +44,7 @@ export function BrandColorField({ defaultValue, disabled }: { defaultValue: stri
           </button>
         ))}
         <label className="relative grid h-11 w-11 cursor-pointer place-items-center rounded-full border border-dashed border-line" title="Any colour">
-          <span className="sr-only">Pick any colour</span>
+          <span className="sr-only"><T>Pick any colour</T></span>
           <input
             type="color"
             value={/^#[0-9a-f]{6}$/i.test(value) ? value : "#10b981"}

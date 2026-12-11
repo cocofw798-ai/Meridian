@@ -1,3 +1,4 @@
+import { T } from "@/components/i18n/lang-provider";
 import Link from "next/link";
 import { Icon } from "@/components/icons";
 import { InvoiceFields } from "@/components/invoices/invoice-fields";
@@ -87,7 +88,7 @@ export default async function InvoicePage({ params }: PageProps<"/o/[orgId]/invo
   return (
     <>
       <Link href={`/o/${orgId}/invoices`} className="mb-2 inline-flex min-h-11 items-center gap-1 text-sm text-ink-soft hover:text-ink">
-        <Icon name="chevronLeft" className="h-4 w-4" /> Invoices
+        <Icon name="chevronLeft" className="h-4 w-4" /> <T>Invoices</T>
       </Link>
 
       <header className="mb-5">
@@ -103,12 +104,12 @@ export default async function InvoicePage({ params }: PageProps<"/o/[orgId]/invo
           ) : null}
           {invoice.quoteId ? (
             <Link href={`/o/${orgId}/quotes/${invoice.quoteId}`} className="inline-flex items-center gap-1 text-brand-700 hover:underline">
-              <Icon name="quote" className="h-4 w-4" /> Quote
+              <Icon name="quote" className="h-4 w-4" /> <T>Quote</T>
             </Link>
           ) : null}
           {contact ? (
             <Link href={`/o/${orgId}/customers/${contact.id}`} className="inline-flex items-center gap-1 text-brand-700 hover:underline">
-              <Icon name="customers" className="h-4 w-4" /> Customer
+              <Icon name="customers" className="h-4 w-4" /> <T>Customer</T>
             </Link>
           ) : null}
         </div>
@@ -191,14 +192,14 @@ export default async function InvoicePage({ params }: PageProps<"/o/[orgId]/invo
           {!payment.details && !credit && can.editSettings(role) && invoice.status !== "paid" && invoice.status !== "void" ? (
             <Link href={`/o/${orgId}/settings#payments`} className="lift flex items-start gap-3 rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">
               <Icon name="sparkles" className="mt-0.5 h-5 w-5 shrink-0" />
-              <span><strong className="block">Add your payment details</strong>Tell customers how to pay you (bank account, IBAN). They appear on every invoice.</span>
+              <span><strong className="block"><T>Add your payment details</T></strong><T>Tell customers how to pay you (bank account, IBAN). They appear on every invoice.</T></span>
             </Link>
           ) : null}
 
           {credit && invoice.status === "draft" && canWrite ? (
             <Card className="animate-enter" style={stagger(1)}>
               <CardBody className="py-5">
-                <p className="flex items-center gap-2 font-semibold"><Icon name="send" className="h-5 w-5 text-brand-600" /> Ready to issue?</p>
+                <p className="flex items-center gap-2 font-semibold"><Icon name="send" className="h-5 w-5 text-brand-600" /> <T>Ready to issue?</T></p>
                 <p className="mt-1 text-sm text-ink-soft">
                   {invoice.items.length === 0
                     ? "Add a line for what you're taking off, like a discount or the part of the job that didn't happen."
@@ -220,7 +221,7 @@ export default async function InvoicePage({ params }: PageProps<"/o/[orgId]/invo
               <div aria-hidden className="absolute -bottom-16 -left-10 h-40 w-40 rounded-full bg-violet-400/20 blur-3xl" />
               <div className="relative">
                 <p className="flex items-center gap-2 font-semibold">
-                  <Icon name="check" className="h-5 w-5 text-brand-400" strokeWidth={2.25} /> Credit note issued
+                  <Icon name="check" className="h-5 w-5 text-brand-400" strokeWidth={2.25} /> <T>Credit note issued</T>
                 </p>
                 <p className="mt-1 mb-4 text-sm text-chrome-soft">
                   {original?.status === "paid"
@@ -257,7 +258,7 @@ export default async function InvoicePage({ params }: PageProps<"/o/[orgId]/invo
               <CardHeader title="Other actions" />
               <CardBody className="space-y-2">
                 <StatusButton {...common} status="draft" variant="ghost" className="w-full">
-                  <Icon name="pencil" className="h-4 w-4" /> Back to draft to edit
+                  <Icon name="pencil" className="h-4 w-4" /> <T>Back to draft to edit</T>
                 </StatusButton>
                 <Confirm label="Void this credit note…">
                   <p className="mb-2 text-sm text-ink-soft">Voiding cancels the credit: {originalLabel} asks the full amount again. It keeps its number for your records.</p>
@@ -270,7 +271,7 @@ export default async function InvoicePage({ params }: PageProps<"/o/[orgId]/invo
           {!credit && invoice.status === "draft" && canWrite ? (
             <Card className="animate-enter" style={stagger(1)}>
               <CardBody className="py-5">
-                <p className="flex items-center gap-2 font-semibold"><Icon name="send" className="h-5 w-5 text-brand-600" /> Ready to send?</p>
+                <p className="flex items-center gap-2 font-semibold"><Icon name="send" className="h-5 w-5 text-brand-600" /> <T>Ready to send?</T></p>
                 <p className="mt-1 text-sm text-ink-soft">
                   {invoice.items.length === 0
                     ? "Add at least one line first."
@@ -300,7 +301,7 @@ export default async function InvoicePage({ params }: PageProps<"/o/[orgId]/invo
                   </span>
                   {status === "overdue" ? "Overdue: send a reminder" : "Waiting for payment"}
                 </p>
-                <p className="mt-1 mb-4 text-sm text-chrome-soft">Share the link. It shows the amount, due date and how to pay.</p>
+                <p className="mt-1 mb-4 text-sm text-chrome-soft"><T>Share the link. It shows the amount, due date and how to pay.</T></p>
                 <ViewedStatus views={invoice.views} timeZone={tz} />
                 <SharePanel
                   url={publicUrl}
@@ -414,15 +415,15 @@ export default async function InvoicePage({ params }: PageProps<"/o/[orgId]/invo
                   </p>
                 ) : null}
                 {invoice.status === "paid" && settled < invoice.totalMinor ? (
-                  <StatusButton {...common} status="sent" className="w-full">Mark as unpaid</StatusButton>
+                  <StatusButton {...common} status="sent" className="w-full"><T>Mark as unpaid</T></StatusButton>
                 ) : invoice.status === "sent" && settled === 0 ? (
                   <StatusButton {...common} status="draft" variant="ghost" className="w-full">
-                    <Icon name="pencil" className="h-4 w-4" /> Back to draft to edit
+                    <Icon name="pencil" className="h-4 w-4" /> <T>Back to draft to edit</T>
                   </StatusButton>
                 ) : null}
                 {settled === 0 ? (
                   <Confirm label="Void this invoice…">
-                    <p className="mb-2 text-sm text-ink-soft">Voiding cancels the invoice for good. It keeps its number for your records.</p>
+                    <p className="mb-2 text-sm text-ink-soft"><T>Voiding cancels the invoice for good. It keeps its number for your records.</T></p>
                     <StatusButton {...common} status="void" variant="danger" className="w-full">Yes, void {label}</StatusButton>
                   </Confirm>
                 ) : null}
@@ -438,16 +439,16 @@ export default async function InvoicePage({ params }: PageProps<"/o/[orgId]/invo
                   <input type="hidden" name="organizationId" value={orgId} />
                   <input type="hidden" name="invoiceId" value={invoice.id} />
                   <InvoiceFields termsDays={payment.termsDays} defaults={invoice} creditNote={credit} />
-                  <SubmitButton variant="secondary" className="w-full">Save details</SubmitButton>
+                  <SubmitButton variant="secondary" className="w-full"><T>Save details</T></SubmitButton>
                 </ActionForm>
               ) : (
                 <dl className="space-y-3 text-sm">
-                  <div><dt className="text-ink-soft">Customer</dt><dd>{invoice.customerName}</dd></div>
-                  <div><dt className="text-ink-soft">Email</dt><dd className="break-all">{invoice.customerEmail ?? "—"}</dd></div>
-                  {invoice.customerAddress ? <div><dt className="text-ink-soft">Address</dt><dd className="whitespace-pre-line break-words">{invoice.customerAddress}</dd></div> : null}
-                  <div><dt className="text-ink-soft">Issued</dt><dd>{invoice.issueDate ? shortDate(invoice.issueDate) : "—"}</dd></div>
-                  {credit ? null : <div><dt className="text-ink-soft">Due</dt><dd>{invoice.dueDate ? shortDate(invoice.dueDate) : "—"}</dd></div>}
-                  {deposit > 0 ? <div><dt className="text-ink-soft">Deposit</dt><dd>{invoice.depositPercent}% ({formatMoney(deposit, cur)})</dd></div> : null}
+                  <div><dt className="text-ink-soft"><T>Customer</T></dt><dd>{invoice.customerName}</dd></div>
+                  <div><dt className="text-ink-soft"><T>Email</T></dt><dd className="break-all">{invoice.customerEmail ?? "—"}</dd></div>
+                  {invoice.customerAddress ? <div><dt className="text-ink-soft"><T>Address</T></dt><dd className="whitespace-pre-line break-words">{invoice.customerAddress}</dd></div> : null}
+                  <div><dt className="text-ink-soft"><T>Issued</T></dt><dd>{invoice.issueDate ? shortDate(invoice.issueDate) : "—"}</dd></div>
+                  {credit ? null : <div><dt className="text-ink-soft"><T>Due</T></dt><dd>{invoice.dueDate ? shortDate(invoice.dueDate) : "—"}</dd></div>}
+                  {deposit > 0 ? <div><dt className="text-ink-soft"><T>Deposit</T></dt><dd>{invoice.depositPercent}% ({formatMoney(deposit, cur)})</dd></div> : null}
                 </dl>
               )}
             </CardBody>
@@ -458,7 +459,7 @@ export default async function InvoicePage({ params }: PageProps<"/o/[orgId]/invo
               <input type="hidden" name="organizationId" value={orgId} />
               <input type="hidden" name="invoiceId" value={invoice.id} />
               <SubmitButton variant="secondary" className="w-full" pendingLabel="Copying…">
-                <Icon name="plus" className="h-4 w-4" /> Copy as new invoice
+                <Icon name="plus" className="h-4 w-4" /> <T>Copy as new invoice</T>
               </SubmitButton>
               <InlineFormMessage />
             </ActionForm>
@@ -469,7 +470,7 @@ export default async function InvoicePage({ params }: PageProps<"/o/[orgId]/invo
               <ActionForm action={deleteInvoice}>
                 <input type="hidden" name="organizationId" value={orgId} />
                 <input type="hidden" name="invoiceId" value={invoice.id} />
-                <SubmitButton variant="danger" className="w-full" pendingLabel="Deleting…">Yes, delete this draft</SubmitButton>
+                <SubmitButton variant="danger" className="w-full" pendingLabel="Deleting…"><T>Yes, delete this draft</T></SubmitButton>
               </ActionForm>
             </Confirm>
           ) : null}

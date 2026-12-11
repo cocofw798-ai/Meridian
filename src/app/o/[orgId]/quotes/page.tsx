@@ -1,3 +1,4 @@
+import { T } from "@/components/i18n/lang-provider";
 import Link from "next/link";
 import { Icon } from "@/components/icons";
 import { QuoteRow } from "@/components/quotes/quote-row";
@@ -40,10 +41,10 @@ export default async function QuotesPage({ params, searchParams }: PageProps<"/o
           canWrite ? (
             <div className="flex flex-wrap gap-2">
               <ButtonLink href={`/o/${orgId}/quotes/templates`} variant="secondary">
-                <Icon name="repeat" className="h-4 w-4" /> Templates
+                <Icon name="repeat" className="h-4 w-4" /> <T>Templates</T>
               </ButtonLink>
               <ButtonLink href={`/o/${orgId}/quotes/new`}>
-                <Icon name="plus" className="h-4 w-4" /> New quote
+                <Icon name="plus" className="h-4 w-4" /> <T>New quote</T>
               </ButtonLink>
             </div>
           ) : undefined
@@ -53,14 +54,14 @@ export default async function QuotesPage({ params, searchParams }: PageProps<"/o
       <div className="mb-5 grid grid-cols-2 gap-3">
         <div className="animate-enter relative overflow-hidden rounded-2xl bg-chrome p-4 text-white shadow-glow" style={stagger(0)}>
           <div aria-hidden className="absolute -top-10 -right-8 h-28 w-28 rounded-full bg-amber-400/20 blur-2xl" />
-          <p className="relative text-xs font-medium tracking-wide text-chrome-soft uppercase">Waiting on customers</p>
+          <p className="relative text-xs font-medium tracking-wide text-chrome-soft uppercase"><T>Waiting on customers</T></p>
           <p className="relative mt-1.5 text-2xl font-semibold tracking-tight tabular-nums sm:text-3xl">
             <CountUp value={summary.openTotalMinor} currency={summary.currencyCode} compact />
           </p>
           <p className="relative mt-0.5 text-xs text-chrome-soft">{summary.openCount} sent {summary.openCount === 1 ? "quote" : "quotes"}</p>
         </div>
         <div className="animate-enter relative overflow-hidden rounded-2xl hero-panel bg-chrome p-4 text-white shadow-glow" style={stagger(1)}>
-          <p className="relative text-xs font-medium tracking-wide text-chrome-soft uppercase">Won this month</p>
+          <p className="relative text-xs font-medium tracking-wide text-chrome-soft uppercase"><T>Won this month</T></p>
           <p className="relative mt-1.5 text-2xl font-semibold tracking-tight tabular-nums sm:text-3xl">
             <CountUp value={summary.wonMonthTotalMinor} currency={summary.currencyCode} compact />
           </p>
@@ -98,7 +99,7 @@ export default async function QuotesPage({ params, searchParams }: PageProps<"/o
             title={filter === "all" ? "No quotes yet" : `No ${QUOTE_STATUS_META[filter].label.toLowerCase()} quotes`}
             description="Add the work and prices, send the customer a link, and they can accept it from their phone."
             action={canWrite && filter === "all" ? (
-              <ButtonLink href={`/o/${orgId}/quotes/first`}><Icon name="plus" className="h-4 w-4" /> Create your first quote</ButtonLink>
+              <ButtonLink href={`/o/${orgId}/quotes/first`}><Icon name="plus" className="h-4 w-4" /> <T>Create your first quote</T></ButtonLink>
             ) : undefined}
           />
         ) : (
@@ -115,7 +116,7 @@ export default async function QuotesPage({ params, searchParams }: PageProps<"/o
           download
           className="mt-4 inline-flex min-h-10 items-center gap-1.5 text-sm text-ink-soft hover:text-ink"
         >
-          <Icon name="download" className="h-4 w-4" /> Download all quotes (CSV)
+          <Icon name="download" className="h-4 w-4" /> <T>Download all quotes (CSV)</T>
         </a>
       ) : null}
     </>

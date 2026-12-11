@@ -1,3 +1,4 @@
+import { T } from "@/components/i18n/lang-provider";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { z } from "zod";
@@ -49,15 +50,15 @@ export default async function NewQuotePage({ params, searchParams }: PageProps<"
   return (
     <>
       <Link href={backHref} className="mb-2 inline-flex min-h-11 items-center gap-1 text-sm text-ink-soft hover:text-ink">
-        <Icon name="chevronLeft" className="h-4 w-4" /> Back
+        <Icon name="chevronLeft" className="h-4 w-4" /> <T>Back</T>
       </Link>
       <PageHeader title="New quote" description="Start with the basics. You'll add the lines and prices next." />
       <PlanUsageNotice orgId={orgId} kind="quote" />
       {templates.length ? (
         <section className="mb-4 max-w-xl">
           <div className="mb-2 flex items-baseline justify-between gap-3">
-            <h2 className="text-sm font-semibold">Start from a template</h2>
-            <Link href={`/o/${orgId}/quotes/templates`} className="text-sm text-ink-soft hover:text-ink">Manage</Link>
+            <h2 className="text-sm font-semibold"><T>Start from a template</T></h2>
+            <Link href={`/o/${orgId}/quotes/templates`} className="text-sm text-ink-soft hover:text-ink"><T>Manage</T></Link>
           </div>
           <ul className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 md:mx-0 md:flex-wrap md:px-0">
             {templates.map((t) => {
@@ -97,7 +98,7 @@ export default async function NewQuotePage({ params, searchParams }: PageProps<"
                   From “{template.name}”: its lines{template.packageNames ? ", options" : ""}
                   {template.depositPercent ? " and deposit" : ""} come along.
                 </span>
-                <Link href={withTemplate(null)} className="font-medium underline underline-offset-2">Start blank</Link>
+                <Link href={withTemplate(null)} className="font-medium underline underline-offset-2"><T>Start blank</T></Link>
               </p>
             ) : null}
             {lead || contact ? (

@@ -1,3 +1,4 @@
+import { T } from "@/components/i18n/lang-provider";
 import { Icon } from "@/components/icons";
 import { Alert } from "@/components/ui/alert";
 import { Avatar } from "@/components/ui/avatar";
@@ -33,7 +34,7 @@ export function InviteView({
         description="Know someone who runs a business? Send them your link. Meridian is free for them to start."
       />
       {!referrals ? (
-        <Alert tone="info">Invite links are being set up. Please check back in a minute.</Alert>
+        <Alert tone="info"><T>Invite links are being set up. Please check back in a minute.</T></Alert>
       ) : (
         <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:items-start">
           <div className="space-y-5">
@@ -55,7 +56,7 @@ export function InviteView({
                       <Icon name="sparkles" className="h-5 w-5 text-signal" />
                     </span>
                     <div>
-                      <p className="font-medium">A free month for each business</p>
+                      <p className="font-medium"><T>A free month for each business</T></p>
                       <p className="mt-1 text-sm leading-relaxed text-ink-soft">
                         Everything is free during early access. When paid plans start, you keep it all for 30 more days, plus one month for each
                         business that joins with your link and sends its first quote or invoice. Up to {MAX_MONTHS} months.
@@ -64,7 +65,7 @@ export function InviteView({
                   </div>
                   <div>
                     <div className="flex items-baseline justify-between gap-3 text-sm">
-                      <span className="text-ink-soft">Free months earned</span>
+                      <span className="text-ink-soft"><T>Free months earned</T></span>
                       <span className="font-medium tabular-nums">
                         {referrals.months} of {MAX_MONTHS}
                       </span>
@@ -91,9 +92,9 @@ export function InviteView({
                 <span className="grid h-12 w-12 place-items-center rounded-2xl bg-brand-50 text-brand-700 ring-1 ring-brand-100">
                   <Icon name="building" />
                 </span>
-                <p className="mt-3 font-medium">No one yet</p>
+                <p className="mt-3 font-medium"><T>No one yet</T></p>
                 <p className="mt-1 max-w-xs text-sm text-ink-soft">
-                  Send your link to a business you know. They&rsquo;ll show up here as soon as they build theirs.
+                  <T>Send your link to a business you know. They&rsquo;ll show up here as soon as they build theirs.</T>
                 </p>
               </CardBody>
             ) : (
@@ -107,7 +108,7 @@ export function InviteView({
                     </span>
                     {j.counts ? (
                       <Badge tone="brand" dot>
-                        Counts
+                        <T>Counts</T>
                       </Badge>
                     ) : (
                       <span className="text-right text-xs leading-tight text-ink-faint">
@@ -124,7 +125,7 @@ export function InviteView({
         </div>
       )}
       <p className="mt-5 text-sm leading-relaxed text-ink-soft">
-        You see each invited business&rsquo;s name, the day it joined and whether it has sent its first quote or invoice. Nothing else.
+        <T>You see each invited business&rsquo;s name, the day it joined and whether it has sent its first quote or invoice. Nothing else.</T>
       </p>
     </>
   );

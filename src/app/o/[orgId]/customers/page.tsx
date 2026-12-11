@@ -1,3 +1,4 @@
+import { T } from "@/components/i18n/lang-provider";
 import Link from "next/link";
 import { Icon } from "@/components/icons";
 import { Avatar } from "@/components/ui/avatar";
@@ -25,15 +26,15 @@ export default async function CustomersPage({ params, searchParams }: PageProps<
         action={
           canWrite ? (
             <div className="flex gap-2">
-              <ButtonLink href={`/o/${orgId}/customers/import`} variant="secondary"><Icon name="download" className="h-4 w-4" /> Import</ButtonLink>
-              <ButtonLink href={`/o/${orgId}/customers/new`}><Icon name="plus" className="h-4 w-4" /> Add customer</ButtonLink>
+              <ButtonLink href={`/o/${orgId}/customers/import`} variant="secondary"><Icon name="download" className="h-4 w-4" /> <T>Import</T></ButtonLink>
+              <ButtonLink href={`/o/${orgId}/customers/new`}><Icon name="plus" className="h-4 w-4" /> <T>Add customer</T></ButtonLink>
             </div>
           ) : undefined
         }
       />
 
       <form role="search" className="relative mb-4">
-        <label htmlFor="q" className="sr-only">Search customers</label>
+        <label htmlFor="q" className="sr-only"><T>Search customers</T></label>
         <Icon name="search" className="pointer-events-none absolute top-1/2 left-3.5 h-[18px] w-[18px] -translate-y-1/2 text-ink-faint" />
         <input
           id="q"
@@ -54,7 +55,7 @@ export default async function CustomersPage({ params, searchParams }: PageProps<
               icon="customers"
               title="No customers yet"
               description={canWrite ? "Add the people you do business with to keep their details in one place." : "Nobody has added customers yet."}
-              action={canWrite ? <ButtonLink href={`/o/${orgId}/customers/new`}><Icon name="plus" className="h-4 w-4" /> Add customer</ButtonLink> : undefined}
+              action={canWrite ? <ButtonLink href={`/o/${orgId}/customers/new`}><Icon name="plus" className="h-4 w-4" /> <T>Add customer</T></ButtonLink> : undefined}
             />
           )
         ) : (
@@ -76,14 +77,14 @@ export default async function CustomersPage({ params, searchParams }: PageProps<
           </ul>
         )}
       </Card>
-      {contacts.length === 200 ? <p className="mt-3 text-sm text-ink-soft">Showing the first 200. Use search to narrow down.</p> : null}
+      {contacts.length === 200 ? <p className="mt-3 text-sm text-ink-soft"><T>Showing the first 200. Use search to narrow down.</T></p> : null}
       {contacts.length > 0 && !search ? (
         <a
           href={`/o/${orgId}/customers/export`}
           download
           className="mt-4 inline-flex min-h-10 items-center gap-1.5 text-sm text-ink-soft hover:text-ink"
         >
-          <Icon name="download" className="h-4 w-4" /> Download all customers (CSV)
+          <Icon name="download" className="h-4 w-4" /> <T>Download all customers (CSV)</T>
         </a>
       ) : null}
     </>

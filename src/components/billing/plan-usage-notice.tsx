@@ -1,3 +1,4 @@
+import { T } from "@/components/i18n/lang-provider";
 import { getPlanInfo } from "@/modules/billing/queries";
 import { UpgradeNote } from "./upgrade-note";
 
@@ -37,7 +38,7 @@ export async function PlanUsageNotice({ orgId, kind }: { orgId: string; kind: "q
     return (
       <div className="mb-4">
         <UpgradeNote orgId={orgId} plan="pro" title={`You've used your ${limit} free ${noun} this month`}>
-          Your allowance starts again on the 1st. Pro has no limit, from €15 a month.
+          <T>Your allowance starts again on the 1st. Pro has no limit, from €15 a month.</T>
         </UpgradeNote>
       </div>
     );
@@ -47,7 +48,7 @@ export async function PlanUsageNotice({ orgId, kind }: { orgId: string; kind: "q
       <p className="mb-4 text-sm text-ink-soft">
         {used} of {limit} free {noun} used this month.{" "}
         <a href={`/o/${orgId}/billing`} className="font-medium text-ink underline underline-offset-2">
-          See plans
+          <T>See plans</T>
         </a>
       </p>
     );

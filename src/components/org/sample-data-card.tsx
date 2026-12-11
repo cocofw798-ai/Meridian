@@ -1,3 +1,4 @@
+import { T } from "@/components/i18n/lang-provider";
 import { Icon } from "@/components/icons";
 import { ActionForm, SubmitButton } from "@/components/ui/action-form";
 import { loadSampleData, removeSampleData } from "@/modules/sample-data/actions";
@@ -11,7 +12,7 @@ export function SampleDataCard({ organizationId, mode }: { organizationId: strin
         <span className="min-w-0 flex-1">You&apos;re looking at <strong>example data</strong>. Remove it when you&apos;re ready to start for real.</span>
         <ActionForm action={removeSampleData} hideSuccess className="space-y-1">
           <input type="hidden" name="organizationId" value={organizationId} />
-          <SubmitButton variant="secondary" size="sm" pendingLabel="Removing…">Remove example data</SubmitButton>
+          <SubmitButton variant="secondary" size="sm" pendingLabel="Removing…"><T>Remove example data</T></SubmitButton>
         </ActionForm>
       </div>
     );
@@ -21,9 +22,9 @@ export function SampleDataCard({ organizationId, mode }: { organizationId: strin
       <div className="flex items-start gap-3">
         <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-gradient-to-br from-brand-400 via-brand-500 to-plum-500 text-white shadow-[inset_0_1px_0_rgb(255_255_255/0.3),0_8px_18px_-8px_rgb(16_185_129/0.7)]"><Icon name="sparkles" /></span>
         <div className="min-w-0 flex-1">
-          <p className="font-semibold">See Meridian in action</p>
+          <p className="font-semibold"><T>See Meridian in action</T></p>
           <p className="mt-0.5 text-sm text-ink-soft">
-            Fill your account with example leads, quotes and an invoice to explore everything, or to show someone how it works. Remove it with one tap.
+            <T>Fill your account with example leads, quotes and an invoice to explore everything, or to show someone how it works. Remove it with one tap.</T>
           </p>
           <ActionForm action={loadSampleData} hideSuccess className="mt-3 space-y-2">
             <input type="hidden" name="organizationId" value={organizationId} />

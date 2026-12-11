@@ -1,3 +1,4 @@
+import { T } from "@/components/i18n/lang-provider";
 import Link from "next/link";
 import { Icon } from "@/components/icons";
 import { Badge } from "@/components/ui/badge";
@@ -47,11 +48,11 @@ export function LinkedInvoices({
       {canWrite ? (
         <CardBody className={invoices.length ? "border-t border-line/70" : undefined}>
           <Link href={newHref} className={buttonClasses("secondary", "md", "w-full")}>
-            <Icon name="receipt" className="h-4 w-4" /> New invoice
+            <Icon name="receipt" className="h-4 w-4" /> <T>New invoice</T>
           </Link>
         </CardBody>
       ) : invoices.length === 0 ? (
-        <CardBody><p className="text-sm text-ink-soft">No invoices yet.</p></CardBody>
+        <CardBody><p className="text-sm text-ink-soft"><T>No invoices yet.</T></p></CardBody>
       ) : null}
     </Card>
   );

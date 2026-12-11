@@ -1,3 +1,4 @@
+import { T } from "@/components/i18n/lang-provider";
 import { ActionForm, SelectField, SubmitButton, TextField } from "@/components/ui/action-form";
 import { Card, CardBody, CardHeader } from "@/components/ui/card";
 import { formatMoney } from "@/lib/money";
@@ -103,33 +104,33 @@ export function OptionsCard({
               <input type="hidden" name="quoteId" value={quoteId} />
               <input type="hidden" name="mode" value="set" />
               {nameFields(names)}
-              <SubmitButton variant="secondary" size="sm">Save options</SubmitButton>
+              <SubmitButton variant="secondary" size="sm"><T>Save options</T></SubmitButton>
             </ActionForm>
             <ActionForm action={setQuoteOptions} hideSuccess>
               <input type="hidden" name="organizationId" value={orgId} />
               <input type="hidden" name="quoteId" value={quoteId} />
               <input type="hidden" name="mode" value="clear" />
               <SubmitButton variant="ghost" size="sm" className="-ml-3 text-ink-soft" pendingLabel="Removing…">
-                Stop offering options
+                <T>Stop offering options</T>
               </SubmitButton>
             </ActionForm>
           </>
         ) : (
           <details className="group">
             <summary className="inline-flex min-h-10 cursor-pointer list-none items-center rounded-xl border border-line px-3 text-sm font-medium hover:bg-muted [&::-webkit-details-marker]:hidden">
-              Offer options
+              <T>Offer options</T>
             </summary>
             <ActionForm action={setQuoteOptions} className="mt-3 space-y-4">
               <input type="hidden" name="organizationId" value={orgId} />
               <input type="hidden" name="quoteId" value={quoteId} />
               <input type="hidden" name="mode" value="set" />
               {nameFields(null)}
-              <SubmitButton size="sm">Offer these options</SubmitButton>
+              <SubmitButton size="sm"><T>Offer these options</T></SubmitButton>
             </ActionForm>
           </details>
         )}
         <p className="text-xs text-ink-soft">
-          Tip: mark a line as an optional extra (open the line) for add-ons the customer can tick, like a warranty or a finishing touch.
+          <T>Tip: mark a line as an optional extra (open the line) for add-ons the customer can tick, like a warranty or a finishing touch.</T>
         </p>
       </CardBody>
     </Card>

@@ -1,3 +1,4 @@
+import { T } from "@/components/i18n/lang-provider";
 import type { ReactNode } from "react";
 import { Icon } from "@/components/icons";
 import { cn } from "@/lib/cn";
@@ -21,9 +22,9 @@ export function PlanCards({ current, action }: { current?: PlanId; action: (plan
             <div className="flex items-center justify-between gap-2">
               <h3 className="text-lg font-semibold text-ink">{plan.name}</h3>
               {isCurrent ? (
-                <span className="rounded-full bg-brand-100 px-2.5 py-1 text-xs font-semibold text-brand-800">Your plan</span>
+                <span className="rounded-full bg-brand-100 px-2.5 py-1 text-xs font-semibold text-brand-800"><T>Your plan</T></span>
               ) : featured ? (
-                <span className="rounded-full bg-ink px-2.5 py-1 text-xs font-semibold text-surface">Recommended</span>
+                <span className="rounded-full bg-ink px-2.5 py-1 text-xs font-semibold text-surface"><T>Recommended</T></span>
               ) : null}
             </div>
             <p className="mt-1 text-sm text-ink-soft">{plan.blurb}</p>

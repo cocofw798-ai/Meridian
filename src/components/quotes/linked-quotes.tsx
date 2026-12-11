@@ -1,3 +1,4 @@
+import { T } from "@/components/i18n/lang-provider";
 import Link from "next/link";
 import { Icon } from "@/components/icons";
 import { Badge } from "@/components/ui/badge";
@@ -37,7 +38,7 @@ export function LinkedQuotes({ orgId, quotes, newHref, canWrite }: { orgId: stri
           </Link>
         </CardBody>
       ) : quotes.length === 0 ? (
-        <CardBody><p className="text-sm text-ink-soft">No quotes yet.</p></CardBody>
+        <CardBody><p className="text-sm text-ink-soft"><T>No quotes yet.</T></p></CardBody>
       ) : null}
     </Card>
   );

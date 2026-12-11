@@ -1,3 +1,4 @@
+import { T } from "@/components/i18n/lang-provider";
 import type { Metadata } from "next";
 import { Icon } from "@/components/icons";
 import { SearchResults } from "@/components/search/search-results";
@@ -19,7 +20,7 @@ export default async function SearchPage({
 
   return (
     <>
-      <h1 className="sr-only">Search</h1>
+      <h1 className="sr-only"><T>Search</T></h1>
       <form action={`/o/${orgId}/search`} role="search" className="relative">
         <Icon
           name="search"
@@ -47,13 +48,13 @@ export default async function SearchPage({
         </p>
       ) : !search.available ? (
         <p className="mt-6 text-center text-sm text-ink-soft">
-          Search is being switched on. Please try again in a little while.
+          <T>Search is being switched on. Please try again in a little while.</T>
         </p>
       ) : search.results.length === 0 ? (
         <div className="mt-10 text-center">
           <p className="font-medium">Nothing found for “{query}”</p>
           <p className="mt-1 text-sm text-ink-soft">
-            Try part of a name, a phone number or a quote number like Q-0041.
+            <T>Try part of a name, a phone number or a quote number like Q-0041.</T>
           </p>
         </div>
       ) : (

@@ -1,5 +1,6 @@
 "use client";
 
+import { T } from "@/components/i18n/lang-provider";
 import { ActionForm, SelectField, SubmitButton, TextField } from "@/components/ui/action-form";
 import { CopyField } from "@/components/ui/copy-field";
 import type { OrgRole } from "@/lib/types";
@@ -25,7 +26,7 @@ export function InviteForm({ organizationId, roles }: { organizationId: string; 
         options={roles.map((r) => ({ value: r, label: ROLE_LABELS[r] }))}
         hint="Members can add and edit customers. Viewers can only look."
       />
-      <SubmitButton pendingLabel="Creating…">Create invitation link</SubmitButton>
+      <SubmitButton pendingLabel="Creating…"><T>Create invitation link</T></SubmitButton>
     </ActionForm>
   );
 }

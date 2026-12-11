@@ -1,3 +1,4 @@
+import { T } from "@/components/i18n/lang-provider";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Icon } from "@/components/icons";
@@ -51,7 +52,7 @@ export default async function WebsitePage({ params }: PageProps<"/o/[orgId]/webs
     return (
       <>
         <PageHeader title="Your page" description="A free web page for your business, with online booking and reviews." />
-        <Alert tone="info">This is almost ready. It switches on after the next database update.</Alert>
+        <Alert tone="info"><T>This is almost ready. It switches on after the next database update.</T></Alert>
       </>
     );
   }
@@ -79,7 +80,7 @@ export default async function WebsitePage({ params }: PageProps<"/o/[orgId]/webs
           <Card>
             <CardBody className="space-y-3">
               <div className="flex items-center gap-2">
-                {page.published ? <Badge tone="green" dot>Live</Badge> : <Badge tone="neutral" dot>Not published</Badge>}
+                {page.published ? <Badge tone="green" dot><T>Live</T></Badge> : <Badge tone="neutral" dot><T>Not published</T></Badge>}
                 <span className="text-sm text-ink-soft">{page.published ? "Anyone with the link can see it." : "Only your team can see it."}</span>
               </div>
               {page.published ? <CopyField label="Your page's link" value={url} /> : null}
@@ -121,7 +122,7 @@ export default async function WebsitePage({ params }: PageProps<"/o/[orgId]/webs
                     />
                   </>
                 ) : null}
-                <SubmitButton pendingLabel="Saving…">Save page</SubmitButton>
+                <SubmitButton pendingLabel="Saving…"><T>Save page</T></SubmitButton>
                 <InlineFormMessage />
               </ActionForm>
             ) : (
@@ -130,7 +131,7 @@ export default async function WebsitePage({ params }: PageProps<"/o/[orgId]/webs
             <p className="mt-4 flex items-start gap-2 text-sm text-ink-soft">
               <Icon name="message" className="mt-0.5 h-4 w-4 shrink-0" />
               {formOn ? (
-                <span>Your inquiry form is on, so visitors can ask for a quote right on the page.</span>
+                <span><T>Your inquiry form is on, so visitors can ask for a quote right on the page.</T></span>
               ) : (
                 <span>
                   Turn on your <Link href={`/o/${orgId}/leads`} className="font-medium text-ink underline underline-offset-2">inquiry form</Link> to let visitors ask for a quote on the page.
@@ -146,7 +147,7 @@ export default async function WebsitePage({ params }: PageProps<"/o/[orgId]/webs
             description="Visitors pick a free time on your page. Each booking shows up under Bookings and as a new lead."
             action={
               <Link href={`/o/${orgId}/bookings`} className="text-sm font-medium text-brand-700">
-                Bookings
+                <T>Bookings</T>
               </Link>
             }
           />
@@ -162,7 +163,7 @@ export default async function WebsitePage({ params }: PageProps<"/o/[orgId]/webs
                   options={LENGTHS.map((m) => ({ value: String(m), label: lengthLabel(m) }))}
                 />
                 <fieldset>
-                  <legend className="text-[13px] font-medium">Days</legend>
+                  <legend className="text-[13px] font-medium"><T>Days</T></legend>
                   <div className="mt-1.5 flex flex-wrap gap-2">
                     {DAYS.map((d, i) => (
                       <label key={d} className="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-xl border border-line px-3 text-sm has-[:checked]:border-ink has-[:checked]:bg-ink has-[:checked]:text-surface">
@@ -181,7 +182,7 @@ export default async function WebsitePage({ params }: PageProps<"/o/[orgId]/webs
                   <TextField name="daysAhead" label="Days ahead" type="number" inputMode="numeric" min={1} max={60} defaultValue={String(booking.daysAhead)} required />
                 </div>
                 <TextField name="note" label="Note for visitors (optional)" defaultValue={booking.note} maxLength={300} placeholder="I'll call you to confirm." />
-                <SubmitButton pendingLabel="Saving…">Save booking</SubmitButton>
+                <SubmitButton pendingLabel="Saving…"><T>Save booking</T></SubmitButton>
                 <InlineFormMessage />
               </ActionForm>
             ) : (
@@ -205,7 +206,7 @@ export default async function WebsitePage({ params }: PageProps<"/o/[orgId]/webs
                   placeholder="https://g.page/r/…/review"
                   hint="On Google: open your Business Profile, tap “Ask for reviews” and copy the link. Any review site works."
                 />
-                <SubmitButton pendingLabel="Saving…">Save link</SubmitButton>
+                <SubmitButton pendingLabel="Saving…"><T>Save link</T></SubmitButton>
                 <InlineFormMessage />
               </ActionForm>
             ) : (

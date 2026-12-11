@@ -1,3 +1,4 @@
+import { T } from "@/components/i18n/lang-provider";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { Icon } from "@/components/icons";
@@ -98,7 +99,7 @@ export default async function QuotePage({ params }: PageProps<"/o/[orgId]/quotes
   return (
     <>
       <Link href={`/o/${orgId}/quotes`} className="mb-2 inline-flex min-h-11 items-center gap-1 text-sm text-ink-soft hover:text-ink">
-        <Icon name="chevronLeft" className="h-4 w-4" /> Quotes
+        <Icon name="chevronLeft" className="h-4 w-4" /> <T>Quotes</T>
       </Link>
 
       <header className="mb-5">
@@ -109,12 +110,12 @@ export default async function QuotePage({ params }: PageProps<"/o/[orgId]/quotes
           <span>for {quote.customerName}</span>
           {lead ? (
             <Link href={`/o/${orgId}/leads/${lead.id}`} className="inline-flex items-center gap-1 text-brand-700 hover:underline">
-              <Icon name="leads" className="h-4 w-4" /> Lead
+              <Icon name="leads" className="h-4 w-4" /> <T>Lead</T>
             </Link>
           ) : null}
           {contact ? (
             <Link href={`/o/${orgId}/customers/${contact.id}`} className="inline-flex items-center gap-1 text-brand-700 hover:underline">
-              <Icon name="customers" className="h-4 w-4" /> Customer
+              <Icon name="customers" className="h-4 w-4" /> <T>Customer</T>
             </Link>
           ) : null}
         </div>
@@ -191,7 +192,7 @@ export default async function QuotePage({ params }: PageProps<"/o/[orgId]/quotes
           {quote.status === "draft" && canWrite ? (
             <Card className="animate-enter overflow-hidden" style={stagger(1)}>
               <CardBody className="py-5">
-                <p className="flex items-center gap-2 font-semibold"><Icon name="send" className="h-5 w-5 text-brand-600" /> Ready to send?</p>
+                <p className="flex items-center gap-2 font-semibold"><Icon name="send" className="h-5 w-5 text-brand-600" /> <T>Ready to send?</T></p>
                 <p className="mt-1 text-sm text-ink-soft">
                   {quote.items.length === 0
                     ? "Add at least one line first."
@@ -252,7 +253,7 @@ export default async function QuotePage({ params }: PageProps<"/o/[orgId]/quotes
               <span className="animate-pop relative grid h-12 w-12 place-items-center rounded-full bg-brand-500 text-white shadow-lg">
                 <Icon name="check" className="h-6 w-6" strokeWidth={2.5} />
               </span>
-              <p className="relative mt-3 text-lg font-semibold">Quote accepted</p>
+              <p className="relative mt-3 text-lg font-semibold"><T>Quote accepted</T></p>
               <p className="relative text-sm text-chrome-soft">
                 {quote.respondedAt ? dateTime(quote.respondedAt, tz) : ""} · {formatMoney(quote.totalMinor, cur)}
               </p>
@@ -274,7 +275,7 @@ export default async function QuotePage({ params }: PageProps<"/o/[orgId]/quotes
                     <input type="hidden" name="organizationId" value={orgId} />
                     <input type="hidden" name="quoteId" value={quote.id} />
                     <SubmitButton variant="secondary" className="w-full border-transparent" pendingLabel="Creating invoice…">
-                      <Icon name="receipt" className="h-4 w-4" /> Create invoice from this quote
+                      <Icon name="receipt" className="h-4 w-4" /> <T>Create invoice from this quote</T>
                     </SubmitButton>
                   </ActionForm>
                 )
@@ -282,14 +283,14 @@ export default async function QuotePage({ params }: PageProps<"/o/[orgId]/quotes
               {canWrite ? (
                 jobId ? (
                   <Link href={`/o/${orgId}/jobs/${jobId}`} className={buttonClasses("onDark", "md", "relative mt-2 w-full")}>
-                    <Icon name="briefcase" className="h-4 w-4" /> Open the job
+                    <Icon name="briefcase" className="h-4 w-4" /> <T>Open the job</T>
                   </Link>
                 ) : (
                   <ActionForm action={planJobFromQuote} className="relative mt-2 space-y-2">
                     <input type="hidden" name="organizationId" value={orgId} />
                     <input type="hidden" name="quoteId" value={quote.id} />
                     <SubmitButton variant="onDark" className="w-full" pendingLabel="Planning…">
-                      <Icon name="briefcase" className="h-4 w-4" /> Plan the job
+                      <Icon name="briefcase" className="h-4 w-4" /> <T>Plan the job</T>
                     </SubmitButton>
                   </ActionForm>
                 )
@@ -305,13 +306,13 @@ export default async function QuotePage({ params }: PageProps<"/o/[orgId]/quotes
           {quote.status === "declined" ? (
             <Card>
               <CardBody className="py-5">
-                <p className="flex items-center gap-2 font-semibold"><Icon name="x" className="h-5 w-5 text-red-600" /> Declined</p>
+                <p className="flex items-center gap-2 font-semibold"><Icon name="x" className="h-5 w-5 text-red-600" /> <T>Declined</T></p>
                 <p className="mt-1 text-sm text-ink-soft">
                   {quote.respondedAt ? dateTime(quote.respondedAt, tz) : ""}. Move it back to draft to revise and send again.
                 </p>
                 {quote.declineReason ? (
                   <blockquote className="mt-3 rounded-xl bg-muted px-3.5 py-2.5 text-[15px]">
-                    <span className="block text-xs text-ink-soft">Their reason</span>“{quote.declineReason}”
+                    <span className="block text-xs text-ink-soft"><T>Their reason</T></span>“{quote.declineReason}”
                   </blockquote>
                 ) : null}
               </CardBody>
@@ -323,7 +324,7 @@ export default async function QuotePage({ params }: PageProps<"/o/[orgId]/quotes
               <CardHeader
                 title="Messages"
                 description={quote.messages.length ? undefined : `${quote.customerName.split(" ")[0]} can ask questions from the quote link.`}
-                action={awaitingReply ? <Badge tone="amber" dot>Needs a reply</Badge> : undefined}
+                action={awaitingReply ? <Badge tone="amber" dot><T>Needs a reply</T></Badge> : undefined}
               />
               <CardBody className="space-y-5">
                 <MessageThread
@@ -344,16 +345,16 @@ export default async function QuotePage({ params }: PageProps<"/o/[orgId]/quotes
               <CardBody className="space-y-2">
                 {quote.status !== "accepted" ? (
                   <StatusButton orgId={orgId} quoteId={quote.id} status="accepted" className="w-full">
-                    <Icon name="check" className="h-4 w-4 text-brand-600" /> Mark as accepted
+                    <Icon name="check" className="h-4 w-4 text-brand-600" /> <T>Mark as accepted</T>
                   </StatusButton>
                 ) : null}
                 {quote.status !== "declined" ? (
                   <StatusButton orgId={orgId} quoteId={quote.id} status="declined" className="w-full">
-                    <Icon name="x" className="h-4 w-4 text-red-600" /> Mark as declined
+                    <Icon name="x" className="h-4 w-4 text-red-600" /> <T>Mark as declined</T>
                   </StatusButton>
                 ) : null}
                 <StatusButton orgId={orgId} quoteId={quote.id} status="draft" variant="ghost" className="w-full">
-                  <Icon name="pencil" className="h-4 w-4" /> Back to draft to edit
+                  <Icon name="pencil" className="h-4 w-4" /> <T>Back to draft to edit</T>
                 </StatusButton>
               </CardBody>
             </Card>
@@ -385,17 +386,17 @@ export default async function QuotePage({ params }: PageProps<"/o/[orgId]/quotes
                   <input type="hidden" name="organizationId" value={orgId} />
                   <input type="hidden" name="quoteId" value={quote.id} />
                   <QuoteFields defaults={quote} />
-                  <SubmitButton variant="secondary" className="w-full">Save details</SubmitButton>
+                  <SubmitButton variant="secondary" className="w-full"><T>Save details</T></SubmitButton>
                 </ActionForm>
               ) : (
                 <dl className="space-y-3 text-sm">
-                  <div><dt className="text-ink-soft">Customer</dt><dd>{quote.customerName}</dd></div>
-                  <div><dt className="text-ink-soft">Email</dt><dd className="break-all">{quote.customerEmail ?? "—"}</dd></div>
+                  <div><dt className="text-ink-soft"><T>Customer</T></dt><dd>{quote.customerName}</dd></div>
+                  <div><dt className="text-ink-soft"><T>Email</T></dt><dd className="break-all">{quote.customerEmail ?? "—"}</dd></div>
                   <div>
-                    <dt className="text-ink-soft">Valid until</dt>
+                    <dt className="text-ink-soft"><T>Valid until</T></dt>
                     <dd>{quote.validUntil ? new Date(`${quote.validUntil}T12:00:00Z`).toLocaleDateString("en", { dateStyle: "medium" }) : "No end date"}</dd>
                   </div>
-                  <div><dt className="text-ink-soft">Created</dt><dd>{dateTime(quote.createdAt, tz)}</dd></div>
+                  <div><dt className="text-ink-soft"><T>Created</T></dt><dd>{dateTime(quote.createdAt, tz)}</dd></div>
                 </dl>
               )}
             </CardBody>
@@ -406,7 +407,7 @@ export default async function QuotePage({ params }: PageProps<"/o/[orgId]/quotes
               <input type="hidden" name="organizationId" value={orgId} />
               <input type="hidden" name="quoteId" value={quote.id} />
               <SubmitButton variant="secondary" className="w-full" pendingLabel="Copying…">
-                <Icon name="plus" className="h-4 w-4" /> Duplicate as new draft
+                <Icon name="plus" className="h-4 w-4" /> <T>Duplicate as new draft</T>
               </SubmitButton>
               <InlineFormMessage />
             </ActionForm>
@@ -423,7 +424,7 @@ export default async function QuotePage({ params }: PageProps<"/o/[orgId]/quotes
                   <input type="hidden" name="organizationId" value={orgId} />
                   <input type="hidden" name="quoteId" value={quote.id} />
                   <TextField name="name" label="Template name" defaultValue={quote.title} maxLength={100} autoComplete="off" hint="Lines, options, note and deposit are saved. The customer isn't." />
-                  <SubmitButton variant="secondary" size="sm" pendingLabel="Saving…">Save template</SubmitButton>
+                  <SubmitButton variant="secondary" size="sm" pendingLabel="Saving…"><T>Save template</T></SubmitButton>
                 </ActionForm>
                 <Link href={`/o/${orgId}/quotes/templates`} className="mt-2 inline-flex min-h-10 items-center text-sm text-ink-soft hover:text-ink">
                   Your templates <Icon name="arrowRight" className="ml-1 h-4 w-4" />
@@ -437,7 +438,7 @@ export default async function QuotePage({ params }: PageProps<"/o/[orgId]/quotes
               <ActionForm action={deleteQuote}>
                 <input type="hidden" name="organizationId" value={orgId} />
                 <input type="hidden" name="quoteId" value={quote.id} />
-                <SubmitButton variant="danger" className="w-full" pendingLabel="Deleting…">Yes, delete this quote</SubmitButton>
+                <SubmitButton variant="danger" className="w-full" pendingLabel="Deleting…"><T>Yes, delete this quote</T></SubmitButton>
               </ActionForm>
             </Confirm>
           ) : null}

@@ -1,3 +1,4 @@
+import { T } from "@/components/i18n/lang-provider";
 import { Icon } from "@/components/icons";
 import { ItemFields } from "@/components/quotes/item-fields";
 import { ActionForm, InlineFormMessage, SubmitButton } from "@/components/ui/action-form";
@@ -85,7 +86,7 @@ export function LineItemsCard({
                         </span>
                       ) : null}
                       {item.optional ? (
-                        <span className="rounded-full bg-amber-50 px-2 py-0.5 text-xs font-medium text-amber-900 ring-1 ring-amber-200">Optional extra</span>
+                        <span className="rounded-full bg-amber-50 px-2 py-0.5 text-xs font-medium text-amber-900 ring-1 ring-amber-200"><T>Optional extra</T></span>
                       ) : null}
                     </p>
                   ) : null}
@@ -114,14 +115,14 @@ export function LineItemsCard({
                             optional: item.optional,
                           }}
                         />
-                        <SubmitButton size="sm" pendingLabel="Saving…">Save line</SubmitButton>
+                        <SubmitButton size="sm" pendingLabel="Saving…"><T>Save line</T></SubmitButton>
                       </ActionForm>
                       <ActionForm action={actions.remove} hideSuccess className="space-y-1">
                         {hidden}
                         <input type="hidden" name="itemId" value={item.id} />
                         <InlineFormMessage />
                         <SubmitButton variant="ghost" size="sm" className="-ml-3 text-red-700" pendingLabel="Removing…">
-                          <Icon name="trash" className="h-4 w-4" /> Remove line
+                          <Icon name="trash" className="h-4 w-4" /> <T>Remove line</T>
                         </SubmitButton>
                       </ActionForm>
                     </div>
@@ -135,13 +136,13 @@ export function LineItemsCard({
         </ol>
       ) : (
         <CardBody>
-          <p className="text-sm text-ink-soft">No lines yet. Add the work, materials or fees below.</p>
+          <p className="text-sm text-ink-soft"><T>No lines yet. Add the work, materials or fees below.</T></p>
         </CardBody>
       )}
       {items.length > 0 ? (
         <div className="space-y-1 border-t border-line/70 bg-muted/40 px-4 py-3.5 text-sm sm:px-5">
-          <p className="flex justify-between text-ink-soft"><span>Subtotal</span><span className="tabular-nums">{formatMoney(totals.subtotalMinor, currency)}</span></p>
-          <p className="flex justify-between text-ink-soft"><span>Tax</span><span className="tabular-nums">{formatMoney(totals.taxMinor, currency)}</span></p>
+          <p className="flex justify-between text-ink-soft"><span><T>Subtotal</T></span><span className="tabular-nums">{formatMoney(totals.subtotalMinor, currency)}</span></p>
+          <p className="flex justify-between text-ink-soft"><span><T>Tax</T></span><span className="tabular-nums">{formatMoney(totals.taxMinor, currency)}</span></p>
           <p className="flex justify-between pt-1 text-base font-semibold">
             <span>{options?.names ? `Total (${options.names[(options.recommended ?? 1) - 1]})` : "Total"}</span>
             <span className="tabular-nums">{formatMoney(totals.totalMinor, currency)}</span>
@@ -170,7 +171,7 @@ export function LineItemsCard({
         <CardBody className="border-t border-line/70">
           {catalog.length > 0 ? (
             <div className="mb-5">
-              <p className="mb-2 flex items-center gap-2 text-sm font-semibold"><Icon name="zap" className="h-4 w-4 text-brand-600" /> One-tap add</p>
+              <p className="mb-2 flex items-center gap-2 text-sm font-semibold"><Icon name="zap" className="h-4 w-4 text-brand-600" /> <T>One-tap add</T></p>
               <div className="flex flex-wrap gap-2">
                 {catalog.map((c) => (
                   <ActionForm key={c.id} action={actions.add} hideSuccess>
@@ -194,11 +195,11 @@ export function LineItemsCard({
               <a href={priceListHref} className="font-medium text-brand-700 hover:underline">price list</a> and add them here in one tap.
             </p>
           ) : null}
-          <p className="mb-3 flex items-center gap-2 text-sm font-semibold"><Icon name="plus" className="h-4 w-4 text-brand-600" /> Add a line</p>
+          <p className="mb-3 flex items-center gap-2 text-sm font-semibold"><Icon name="plus" className="h-4 w-4 text-brand-600" /> <T>Add a line</T></p>
           <ActionForm action={actions.add} hideSuccess>
             {hidden}
             <ItemFields currency={currency} options={options} defaults={{ taxRate: lastTax ? String(lastTax / 100) : "" }} />
-            <SubmitButton variant="secondary" className="w-full sm:w-auto" pendingLabel="Adding…">Add line</SubmitButton>
+            <SubmitButton variant="secondary" className="w-full sm:w-auto" pendingLabel="Adding…"><T>Add line</T></SubmitButton>
           </ActionForm>
         </CardBody>
       ) : null}

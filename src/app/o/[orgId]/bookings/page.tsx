@@ -1,3 +1,4 @@
+import { T } from "@/components/i18n/lang-provider";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Icon } from "@/components/icons";
@@ -79,7 +80,7 @@ export default async function BookingsPage({ params }: PageProps<"/o/[orgId]/boo
                 <a href={`mailto:${b.email}`} className="inline-flex min-w-0 items-center gap-1 break-all text-brand-700"><Icon name="mail" className="h-4 w-4 shrink-0" />{b.email}</a>
               ) : null}
               {b.leadId ? (
-                <Link href={`/o/${orgId}/leads/${b.leadId}`} className="inline-flex items-center gap-1 text-ink-soft hover:text-ink"><Icon name="leads" className="h-4 w-4" />Lead</Link>
+                <Link href={`/o/${orgId}/leads/${b.leadId}`} className="inline-flex items-center gap-1 text-ink-soft hover:text-ink"><Icon name="leads" className="h-4 w-4" /><T>Lead</T></Link>
               ) : null}
             </div>
             {b.message ? <p className="text-sm whitespace-pre-wrap break-words text-ink-soft">{b.message}</p> : null}
@@ -90,7 +91,7 @@ export default async function BookingsPage({ params }: PageProps<"/o/[orgId]/boo
                     <input type="hidden" name="organizationId" value={orgId} />
                     <input type="hidden" name="bookingId" value={b.id} />
                     <input type="hidden" name="status" value="confirmed" />
-                    <SubmitButton size="sm" pendingLabel="Confirming…"><Icon name="check" className="h-4 w-4" /> Confirm</SubmitButton>
+                    <SubmitButton size="sm" pendingLabel="Confirming…"><Icon name="check" className="h-4 w-4" /> <T>Confirm</T></SubmitButton>
                     <InlineFormMessage />
                   </ActionForm>
                 ) : null}
@@ -98,7 +99,7 @@ export default async function BookingsPage({ params }: PageProps<"/o/[orgId]/boo
                   <input type="hidden" name="organizationId" value={orgId} />
                   <input type="hidden" name="bookingId" value={b.id} />
                   <input type="hidden" name="status" value="cancelled" />
-                  <SubmitButton size="sm" variant="ghost" className="text-red-700" pendingLabel="Cancelling…"><Icon name="x" className="h-4 w-4" /> Cancel</SubmitButton>
+                  <SubmitButton size="sm" variant="ghost" className="text-red-700" pendingLabel="Cancelling…"><Icon name="x" className="h-4 w-4" /> <T>Cancel</T></SubmitButton>
                   <InlineFormMessage />
                 </ActionForm>
               </div>
@@ -116,18 +117,18 @@ export default async function BookingsPage({ params }: PageProps<"/o/[orgId]/boo
         description="Times customers booked on your page. Call or message them to confirm."
         action={
           <ButtonLink href={`/o/${orgId}/website#booking`} variant="secondary" size="sm">
-            <Icon name="settings" className="h-4 w-4" /> Booking settings
+            <Icon name="settings" className="h-4 w-4" /> <T>Booking settings</T>
           </ButtonLink>
         }
       />
       {!ready ? (
-        <Alert tone="info">Online booking is almost ready. It switches on after the next database update.</Alert>
+        <Alert tone="info"><T>Online booking is almost ready. It switches on after the next database update.</T></Alert>
       ) : upcoming.length === 0 && past.length === 0 ? (
         <EmptyState
           icon="clock"
           title="No bookings yet"
           description="Turn on online booking and share your page. Bookings show up here and as new leads."
-          action={<ButtonLink href={`/o/${orgId}/website#booking`}>Set up booking</ButtonLink>}
+          action={<ButtonLink href={`/o/${orgId}/website#booking`}><T>Set up booking</T></ButtonLink>}
         />
       ) : (
         <div className="max-w-2xl space-y-6">
@@ -141,7 +142,7 @@ export default async function BookingsPage({ params }: PageProps<"/o/[orgId]/boo
               </section>
             ))
           ) : (
-            <p className="text-sm text-ink-soft">Nothing coming up.</p>
+            <p className="text-sm text-ink-soft"><T>Nothing coming up.</T></p>
           )}
           {past.length ? (
             <details className="group">

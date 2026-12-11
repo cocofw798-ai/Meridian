@@ -1,3 +1,4 @@
+import { T } from "@/components/i18n/lang-provider";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { z } from "zod";
@@ -27,7 +28,7 @@ export default async function NewInvoicePage({ params, searchParams }: PageProps
   return (
     <>
       <Link href={contact ? `/o/${orgId}/customers/${contact.id}` : `/o/${orgId}/invoices`} className="mb-2 inline-flex min-h-11 items-center gap-1 text-sm text-ink-soft hover:text-ink">
-        <Icon name="chevronLeft" className="h-4 w-4" /> Back
+        <Icon name="chevronLeft" className="h-4 w-4" /> <T>Back</T>
       </Link>
       <PageHeader title="New invoice" description="Tip: you can also turn an accepted quote into an invoice in one tap." />
       <PlanUsageNotice orgId={orgId} kind="invoice" />

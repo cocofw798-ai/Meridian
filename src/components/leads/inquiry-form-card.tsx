@@ -1,3 +1,4 @@
+import { T } from "@/components/i18n/lang-provider";
 import { ActionForm, SubmitButton } from "@/components/ui/action-form";
 import { Icon } from "@/components/icons";
 import { CopyField } from "@/components/ui/copy-field";
@@ -50,14 +51,14 @@ export function InquiryFormCard({
                 <input type="hidden" name="organizationId" value={organizationId} />
                 <input type="hidden" name="intent" value="regenerate" />
                 <SubmitButton variant="onDark" size="sm" pendingLabel="…">
-                  New link
+                  <T>New link</T>
                 </SubmitButton>
               </ActionForm>
               <ActionForm action={configureInquiryForm} hideSuccess className="space-y-0">
                 <input type="hidden" name="organizationId" value={organizationId} />
                 <input type="hidden" name="intent" value="disable" />
                 <SubmitButton variant="onDark" size="sm" pendingLabel="…">
-                  Turn off
+                  <T>Turn off</T>
                 </SubmitButton>
               </ActionForm>
             </>
@@ -66,7 +67,7 @@ export function InquiryFormCard({
               <input type="hidden" name="organizationId" value={organizationId} />
               <input type="hidden" name="intent" value="enable" />
               <SubmitButton variant="accent" pendingLabel="Turning on…">
-                Turn on inquiry form
+                <T>Turn on inquiry form</T>
               </SubmitButton>
             </ActionForm>
           )}

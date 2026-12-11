@@ -1,3 +1,4 @@
+import { T } from "@/components/i18n/lang-provider";
 import Link from "next/link";
 import { Icon } from "@/components/icons";
 import { InquiryFormCard } from "@/components/leads/inquiry-form-card";
@@ -52,7 +53,7 @@ export default async function LeadsPage({ params, searchParams }: PageProps<"/o/
         action={
           canWrite ? (
             <ButtonLink href={`/o/${orgId}/leads/new`}>
-              <Icon name="plus" className="h-4 w-4" /> Add lead
+              <Icon name="plus" className="h-4 w-4" /> <T>Add lead</T>
             </ButtonLink>
           ) : undefined
         }
@@ -96,7 +97,7 @@ export default async function LeadsPage({ params, searchParams }: PageProps<"/o/
                   ? "New inquiries from your form, and leads you add yourself, will show up here."
                   : "No leads with this status yet."
               }
-              action={canWrite && filter === "open" ? <ButtonLink href={`/o/${orgId}/leads/new`} variant="secondary">Add a lead</ButtonLink> : undefined}
+              action={canWrite && filter === "open" ? <ButtonLink href={`/o/${orgId}/leads/new`} variant="secondary"><T>Add a lead</T></ButtonLink> : undefined}
             />
           ) : (
             <ul className="divide-y divide-line/70">

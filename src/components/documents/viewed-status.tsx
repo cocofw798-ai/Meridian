@@ -1,3 +1,4 @@
+import { T } from "@/components/i18n/lang-provider";
 import { Icon } from "@/components/icons";
 import { relativeTime } from "@/lib/format";
 
@@ -6,7 +7,7 @@ export function ViewedStatus({ views, timeZone }: { views: { count: number; last
   if (views.count === 0 || !views.last) {
     return (
       <p className="mb-4 flex items-center gap-2 rounded-xl bg-white/5 px-3 py-2 text-sm text-chrome-soft">
-        <Icon name="eye" className="h-4 w-4" /> Not opened yet. You&apos;ll see here when they open it.
+        <Icon name="eye" className="h-4 w-4" /> <T>Not opened yet. You&apos;ll see here when they open it.</T>
       </p>
     );
   }

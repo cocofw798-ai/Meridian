@@ -1,5 +1,6 @@
 "use client";
 
+import { T } from "@/components/i18n/lang-provider";
 import { useState } from "react";
 import { Icon } from "@/components/icons";
 import { buttonClasses } from "@/components/ui/button";
@@ -39,7 +40,7 @@ export function InviteShare({ url, message }: { url: string; message: string }) 
         <button type="button" onClick={copy} className={buttonClasses("primary", "sm", "min-w-20")}>
           {copied ? (
             <>
-              <Icon name="check" className="h-4 w-4 animate-pop" /> Copied
+              <Icon name="check" className="h-4 w-4 animate-pop" /> <T>Copied</T>
             </>
           ) : (
             "Copy"
@@ -48,13 +49,13 @@ export function InviteShare({ url, message }: { url: string; message: string }) 
       </div>
       <div className="grid grid-cols-3 gap-2">
         <a href={whatsappUrl(null, message)} target="_blank" rel="noopener noreferrer" className={buttonClasses("secondary", "md", "flex-col gap-1 py-2 text-xs")}>
-          <Icon name="message" className="h-5 w-5 text-brand-600" /> WhatsApp
+          <Icon name="message" className="h-5 w-5 text-brand-600" /> <T>WhatsApp</T>
         </a>
         <a href={mail} className={buttonClasses("secondary", "md", "flex-col gap-1 py-2 text-xs")}>
-          <Icon name="mail" className="h-5 w-5 text-brand-600" /> Email
+          <Icon name="mail" className="h-5 w-5 text-brand-600" /> <T>Email</T>
         </a>
         <button type="button" onClick={share} className={buttonClasses("secondary", "md", "flex-col gap-1 py-2 text-xs")}>
-          <Icon name="share" className="h-5 w-5 text-brand-600" /> More
+          <Icon name="share" className="h-5 w-5 text-brand-600" /> <T>More</T>
         </button>
       </div>
     </div>

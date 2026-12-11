@@ -1,3 +1,4 @@
+import { T } from "@/components/i18n/lang-provider";
 import { ActionForm, SelectField, SubmitButton } from "@/components/ui/action-form";
 import { formatMoney } from "@/lib/money";
 import type { ActionState } from "@/lib/action-state";
@@ -44,7 +45,7 @@ export function DepositForm({
         defaultValue={depositPercent ? String(depositPercent) : ""}
         options={options}
       />
-      <SubmitButton variant="secondary" className="w-full" pendingLabel="Saving…">Save deposit</SubmitButton>
+      <SubmitButton variant="secondary" className="w-full" pendingLabel="Saving…"><T>Save deposit</T></SubmitButton>
     </ActionForm>
   );
 }

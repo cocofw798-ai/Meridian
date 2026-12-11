@@ -1,3 +1,4 @@
+import { T } from "@/components/i18n/lang-provider";
 import Link from "next/link";
 import { Icon } from "@/components/icons";
 import { LinkedQuotes } from "@/components/quotes/linked-quotes";
@@ -41,7 +42,7 @@ export default async function LeadPage({ params }: PageProps<"/o/[orgId]/leads/[
   return (
     <>
       <Link href={`/o/${orgId}/leads`} className="mb-2 inline-flex min-h-11 items-center gap-1 text-sm text-ink-soft hover:text-ink">
-        <Icon name="chevronLeft" className="h-4 w-4" /> Leads
+        <Icon name="chevronLeft" className="h-4 w-4" /> <T>Leads</T>
       </Link>
 
       {/* Header */}
@@ -62,17 +63,17 @@ export default async function LeadPage({ params }: PageProps<"/o/[orgId]/leads/[
         <div className="mb-5 grid grid-cols-2 gap-2 sm:flex">
           {lead.phone ? (
             <a href={`tel:${phoneDigits}`} className={buttonClasses("secondary", "md")}>
-              <Icon name="phone" className="h-4 w-4" /> Call
+              <Icon name="phone" className="h-4 w-4" /> <T>Call</T>
             </a>
           ) : null}
           {phoneDigits ? (
             <a href={whatsappUrl(lead.phone, `Hi ${lead.name.trim().split(/\s+/)[0]}, `)} target="_blank" rel="noopener noreferrer" className={buttonClasses("secondary", "md")}>
-              WhatsApp
+              <T>WhatsApp</T>
             </a>
           ) : null}
           {lead.email ? (
             <a href={`mailto:${lead.email}`} className={buttonClasses("secondary", "md", "col-span-2 sm:col-span-1")}>
-              <Icon name="mail" className="h-4 w-4" /> Email
+              <Icon name="mail" className="h-4 w-4" /> <T>Email</T>
             </a>
           ) : null}
         </div>
@@ -108,11 +109,11 @@ export default async function LeadPage({ params }: PageProps<"/o/[orgId]/leads/[
                         ]}
                       />
                     </div>
-                    <SubmitButton variant="secondary">Save</SubmitButton>
+                    <SubmitButton variant="secondary"><T>Save</T></SubmitButton>
                   </ActionForm>
                 ) : (
                   <UpgradeNote orgId={orgId} plan="team" title="Give leads to people">
-                    Team lets you hand a lead to someone and see who&rsquo;s following up what.
+                    <T>Team lets you hand a lead to someone and see who&rsquo;s following up what.</T>
                   </UpgradeNote>
                 )}
               </CardBody>
@@ -147,7 +148,7 @@ export default async function LeadPage({ params }: PageProps<"/o/[orgId]/leads/[
                           <input type="hidden" name="organizationId" value={orgId} />
                           <input type="hidden" name="noteId" value={n.id} />
                           <InlineFormMessage />
-                          <SubmitButton variant="ghost" size="sm" className="-ml-3" pendingLabel="Deleting…">Delete</SubmitButton>
+                          <SubmitButton variant="ghost" size="sm" className="-ml-3" pendingLabel="Deleting…"><T>Delete</T></SubmitButton>
                         </ActionForm>
                       ) : null}
                     </div>
@@ -161,11 +162,11 @@ export default async function LeadPage({ params }: PageProps<"/o/[orgId]/leads/[
                   <input type="hidden" name="organizationId" value={orgId} />
                   <input type="hidden" name="leadId" value={lead.id} />
                   <TextAreaField name="body" label="Add a note" placeholder="Called them, sending a quote on Friday…" rows={3} maxLength={5000} />
-                  <SubmitButton size="sm" pendingLabel="Saving…">Save note</SubmitButton>
+                  <SubmitButton size="sm" pendingLabel="Saving…"><T>Save note</T></SubmitButton>
                 </ActionForm>
               </CardBody>
             ) : notes.length === 0 ? (
-              <CardBody><p className="text-sm text-ink-soft">No notes yet.</p></CardBody>
+              <CardBody><p className="text-sm text-ink-soft"><T>No notes yet.</T></p></CardBody>
             ) : null}
           </Card>
         </div>
@@ -178,23 +179,23 @@ export default async function LeadPage({ params }: PageProps<"/o/[orgId]/leads/[
             <CardBody className="py-5">
               {lead.contactId ? (
                 <>
-                  <p className="flex items-center gap-2 font-medium"><Icon name="check" className="h-5 w-5 text-brand-600" /> Customer created</p>
+                  <p className="flex items-center gap-2 font-medium"><Icon name="check" className="h-5 w-5 text-brand-600" /> <T>Customer created</T></p>
                   <Link href={`/o/${orgId}/customers/${lead.contactId}`} className={buttonClasses("secondary", "md", "mt-3 w-full")}>
                     Open customer <Icon name="arrowRight" className="h-4 w-4" />
                   </Link>
                 </>
               ) : canWrite ? (
                 <>
-                  <p className="font-medium">Ready to work together?</p>
-                  <p className="mt-1 text-sm text-ink-soft">Creates a customer with these details and marks the lead as won.</p>
+                  <p className="font-medium"><T>Ready to work together?</T></p>
+                  <p className="mt-1 text-sm text-ink-soft"><T>Creates a customer with these details and marks the lead as won.</T></p>
                   <ActionForm action={convertLead} className="mt-3 space-y-2">
                     <input type="hidden" name="organizationId" value={orgId} />
                     <input type="hidden" name="leadId" value={lead.id} />
-                    <SubmitButton className="w-full" pendingLabel="Converting…">Convert to customer</SubmitButton>
+                    <SubmitButton className="w-full" pendingLabel="Converting…"><T>Convert to customer</T></SubmitButton>
                   </ActionForm>
                 </>
               ) : (
-                <p className="text-sm text-ink-soft">Not a customer yet.</p>
+                <p className="text-sm text-ink-soft"><T>Not a customer yet.</T></p>
               )}
             </CardBody>
           </Card>
@@ -204,21 +205,21 @@ export default async function LeadPage({ params }: PageProps<"/o/[orgId]/leads/[
             <CardHeader title="Details" />
             <CardBody>
               <dl className="space-y-3 text-sm">
-                <div><dt className="text-ink-soft">Email</dt><dd className="break-all">{lead.email ?? "—"}</dd></div>
-                <div><dt className="text-ink-soft">Phone</dt><dd>{lead.phone ?? "—"}</dd></div>
-                <div><dt className="text-ink-soft">Received</dt><dd>{dateTime(lead.createdAt, tz)}</dd></div>
-                <div><dt className="text-ink-soft">Stage changed</dt><dd>{dateTime(lead.statusChangedAt, tz)}</dd></div>
+                <div><dt className="text-ink-soft"><T>Email</T></dt><dd className="break-all">{lead.email ?? "—"}</dd></div>
+                <div><dt className="text-ink-soft"><T>Phone</T></dt><dd>{lead.phone ?? "—"}</dd></div>
+                <div><dt className="text-ink-soft"><T>Received</T></dt><dd>{dateTime(lead.createdAt, tz)}</dd></div>
+                <div><dt className="text-ink-soft"><T>Stage changed</T></dt><dd>{dateTime(lead.statusChangedAt, tz)}</dd></div>
               </dl>
               {canWrite ? (
                 <details className="group mt-4">
                   <summary className={buttonClasses("secondary", "sm", "w-full cursor-pointer list-none [&::-webkit-details-marker]:hidden")}>
-                    Edit details
+                    <T>Edit details</T>
                   </summary>
                   <ActionForm action={updateLead} className="mt-4">
                     <input type="hidden" name="organizationId" value={orgId} />
                     <input type="hidden" name="leadId" value={lead.id} />
                     <LeadFields defaults={lead} />
-                    <SubmitButton className="w-full">Save changes</SubmitButton>
+                    <SubmitButton className="w-full"><T>Save changes</T></SubmitButton>
                   </ActionForm>
                 </details>
               ) : null}
@@ -230,7 +231,7 @@ export default async function LeadPage({ params }: PageProps<"/o/[orgId]/leads/[
               <ActionForm action={deleteLead}>
                 <input type="hidden" name="organizationId" value={orgId} />
                 <input type="hidden" name="leadId" value={lead.id} />
-                <SubmitButton variant="danger" className="w-full" pendingLabel="Deleting…">Yes, delete this lead and its notes</SubmitButton>
+                <SubmitButton variant="danger" className="w-full" pendingLabel="Deleting…"><T>Yes, delete this lead and its notes</T></SubmitButton>
               </ActionForm>
             </Confirm>
           ) : null}

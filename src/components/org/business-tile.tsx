@@ -1,3 +1,4 @@
+import { T } from "@/components/i18n/lang-provider";
 import type { CSSProperties, ReactNode } from "react";
 import Link from "next/link";
 import { Icon, type IconName } from "@/components/icons";
@@ -88,14 +89,14 @@ export function FirstBusiness({ firstName }: { firstName: string | null }) {
           ))}
         </h1>
         <p className="mt-4 max-w-xl text-[15px] text-ink-soft">
-          Name it, pick your currency and you&apos;re live: inquiries, quotes and invoices in one place. Watch it come together as you type.
+          <T>Name it, pick your currency and you&apos;re live: inquiries, quotes and invoices in one place. Watch it come together as you type.</T>
         </p>
       </header>
       <div className="mt-8">
         <BusinessBuilder fields={<OrganizationFields />} />
       </div>
       <p className="mt-8 text-sm text-ink-soft">
-        Invited by a colleague? Open the invitation link they sent you and you&apos;ll join their business instead.
+        <T>Invited by a colleague? Open the invitation link they sent you and you&apos;ll join their business instead.</T>
       </p>
     </>
   );

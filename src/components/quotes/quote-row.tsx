@@ -1,3 +1,4 @@
+import { T } from "@/components/i18n/lang-provider";
 import Link from "next/link";
 import { Icon } from "@/components/icons";
 import { Badge } from "@/components/ui/badge";
@@ -20,7 +21,7 @@ export function QuoteRow({ orgId, quote, index, timeZone }: { orgId: string; quo
             <span className="truncate font-medium">{quote.title}</span>
             {quote.status === "sent" && quote.viewCount > 0 ? (
               <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-brand-50 px-2 py-0.5 text-xs font-medium text-brand-700">
-                <Icon name="eye" className="h-3 w-3" /> Opened
+                <Icon name="eye" className="h-3 w-3" /> <T>Opened</T>
               </span>
             ) : null}
           </p>

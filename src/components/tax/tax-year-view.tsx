@@ -1,3 +1,4 @@
+import { T } from "@/components/i18n/lang-provider";
 import Link from "next/link";
 import { Icon } from "@/components/icons";
 import { Badge } from "@/components/ui/badge";
@@ -44,15 +45,15 @@ function Quarter({ q, cur, state, index }: { q: QuarterSummary; cur: string; sta
         </h2>
         {state === "now" ? (
           <Badge tone="green" dot>
-            Now
+            <T>Now</T>
           </Badge>
         ) : state === "future" ? (
-          <Badge tone="neutral">Not started</Badge>
+          <Badge tone="neutral"><T>Not started</T></Badge>
         ) : null}
       </div>
 
       {state === "future" && empty ? (
-        <p className="mt-3 text-sm text-ink-soft">Nothing yet.</p>
+        <p className="mt-3 text-sm text-ink-soft"><T>Nothing yet.</T></p>
       ) : (
         <>
           <div className="mt-3">
@@ -79,9 +80,9 @@ function Quarter({ q, cur, state, index }: { q: QuarterSummary; cur: string; sta
               <table className="mt-1 w-full text-sm">
                 <thead>
                   <tr className="text-left text-xs text-ink-soft">
-                    <th className="py-1 font-medium">Rate</th>
-                    <th className="py-1 text-right font-medium">Without VAT</th>
-                    <th className="py-1 text-right font-medium">VAT</th>
+                    <th className="py-1 font-medium"><T>Rate</T></th>
+                    <th className="py-1 text-right font-medium"><T>Without VAT</T></th>
+                    <th className="py-1 text-right font-medium"><T>VAT</T></th>
                   </tr>
                 </thead>
                 <tbody className="tabular-nums">
@@ -148,21 +149,21 @@ export function TaxYearView({ orgId, data, today }: { orgId: string; data: TaxYe
         <p className="relative text-xs font-medium tracking-wide text-chrome-soft uppercase">{data.year === thisYear ? "This year so far" : `All of ${data.year}`}</p>
         <div className="relative mt-2 grid grid-cols-2 gap-4">
           <div>
-            <p className="text-xs text-chrome-soft">Sales without VAT</p>
+            <p className="text-xs text-chrome-soft"><T>Sales without VAT</T></p>
             <p className="mt-0.5 text-2xl font-semibold tracking-tight tabular-nums">{formatMoney(total.salesNetMinor, cur, { compact: true })}</p>
           </div>
           <div>
-            <p className="text-xs text-chrome-soft">Sales minus expenses</p>
+            <p className="text-xs text-chrome-soft"><T>Sales minus expenses</T></p>
             <p className="mt-0.5 text-2xl font-semibold tracking-tight tabular-nums">
               {formatMoney(total.salesNetMinor - total.expensesNetMinor, cur, { compact: true })}
             </p>
           </div>
           <div>
-            <p className="text-xs text-chrome-soft">VAT you charged</p>
+            <p className="text-xs text-chrome-soft"><T>VAT you charged</T></p>
             <p className="mt-0.5 font-semibold tabular-nums">{formatMoney(total.salesTaxMinor, cur)}</p>
           </div>
           <div>
-            <p className="text-xs text-chrome-soft">VAT on expenses</p>
+            <p className="text-xs text-chrome-soft"><T>VAT on expenses</T></p>
             <p className="mt-0.5 font-semibold tabular-nums">{formatMoney(total.expensesTaxMinor, cur)}</p>
           </div>
         </div>
@@ -170,7 +171,7 @@ export function TaxYearView({ orgId, data, today }: { orgId: string; data: TaxYe
 
       {!data.expensesReady ? (
         <p className="mb-4 rounded-xl border border-line bg-muted px-3.5 py-3 text-sm text-ink-soft">
-          Expenses switch on with the next database update. Until then this shows your sales only.
+          <T>Expenses switch on with the next database update. Until then this shows your sales only.</T>
         </p>
       ) : null}
 
@@ -182,13 +183,13 @@ export function TaxYearView({ orgId, data, today }: { orgId: string; data: TaxYe
 
       <section className="mt-6 space-y-3 rounded-2xl border border-line bg-surface p-4 text-sm text-ink-soft sm:p-5">
         <p>
-          <span className="font-medium text-ink">How this is counted.</span> Invoices count in the quarter of their invoice date, paid or not.
+          <span className="font-medium text-ink"><T>How this is counted.</T></span> Invoices count in the quarter of their invoice date, paid or not.
           Credit notes are taken off in the quarter they were issued. Drafts and void invoices are left out. Expenses count by the date you paid.
           {data.otherCurrencyCount ? ` ${data.otherCurrencyCount} in another currency than ${cur} are left out.` : ""}
         </p>
         <p>
-          This is an overview to help you prepare, not tax advice. Rules differ per country and situation: your accountant or tax office has the final
-          word.
+          <T>This is an overview to help you prepare, not tax advice. Rules differ per country and situation: your accountant or tax office has the final
+          word.</T>
         </p>
         <div className="flex flex-wrap gap-2 pt-1">
           <a href={`/o/${orgId}/invoices/export?year=${data.year}`} download className={buttonClasses("secondary", "sm")}>

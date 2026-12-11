@@ -1,3 +1,4 @@
+import { T } from "@/components/i18n/lang-provider";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -74,12 +75,12 @@ export default async function ActivityPage({ params, searchParams }: PageProps<"
     return (
       <>
         <Link href={`/o/${orgId}/settings`} className="mb-2 inline-flex min-h-11 items-center gap-1 text-sm text-ink-soft hover:text-ink">
-          <Icon name="chevronLeft" className="h-4 w-4" /> Settings
+          <Icon name="chevronLeft" className="h-4 w-4" /> <T>Settings</T>
         </Link>
         <PageHeader title="Activity" description="Who did what, and when." />
         <UpgradeNote orgId={orgId} plan="team" title="See everything your team does">
-          Team keeps a log of every quote sent, invoice paid and change made, with who did it and when. It&rsquo;s being recorded already, so
-          it&rsquo;s all there when you upgrade.
+          <T>Team keeps a log of every quote sent, invoice paid and change made, with who did it and when. It&rsquo;s being recorded already, so
+          it&rsquo;s all there when you upgrade.</T>
         </UpgradeNote>
       </>
     );
@@ -98,7 +99,7 @@ export default async function ActivityPage({ params, searchParams }: PageProps<"
   return (
     <>
       <Link href={`/o/${orgId}/settings`} className="mb-2 inline-flex min-h-11 items-center gap-1 text-sm text-ink-soft hover:text-ink">
-        <Icon name="chevronLeft" className="h-4 w-4" /> Settings
+        <Icon name="chevronLeft" className="h-4 w-4" /> <T>Settings</T>
       </Link>
       <PageHeader title="Activity" description="Who did what, and when. Only owners and admins see this." />
 
@@ -125,7 +126,7 @@ export default async function ActivityPage({ params, searchParams }: PageProps<"
               href={`/o/${orgId}/activity?before=${encodeURIComponent(more)}`}
               className="flex min-h-11 items-center justify-center rounded-xl text-sm font-medium text-ink-soft hover:bg-muted hover:text-ink"
             >
-              Show older
+              <T>Show older</T>
             </Link>
           ) : null}
         </div>

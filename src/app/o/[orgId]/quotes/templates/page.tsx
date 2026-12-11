@@ -1,3 +1,4 @@
+import { T } from "@/components/i18n/lang-provider";
 import Link from "next/link";
 import { Icon } from "@/components/icons";
 import { ActionForm, InlineFormMessage, SubmitButton } from "@/components/ui/action-form";
@@ -21,7 +22,7 @@ export default async function QuoteTemplatesPage({ params }: PageProps<"/o/[orgI
   return (
     <>
       <Link href={`/o/${orgId}/quotes`} className="mb-2 inline-flex min-h-11 items-center gap-1 text-sm text-ink-soft hover:text-ink">
-        <Icon name="chevronLeft" className="h-4 w-4" /> Quotes
+        <Icon name="chevronLeft" className="h-4 w-4" /> <T>Quotes</T>
       </Link>
       <PageHeader title="Quote templates" description="Jobs you quote often, ready to start from: lines, options and note included." />
       <Card className="max-w-2xl overflow-hidden">
@@ -32,7 +33,7 @@ export default async function QuoteTemplatesPage({ params }: PageProps<"/o/[orgI
             icon="repeat"
             title="No templates yet"
             description="Open a quote you're happy with and tap “Save as template”. Next time, start a new quote from it in one tap."
-            action={canWrite ? <ButtonLink href={`/o/${orgId}/quotes`} variant="secondary">Go to quotes</ButtonLink> : undefined}
+            action={canWrite ? <ButtonLink href={`/o/${orgId}/quotes`} variant="secondary"><T>Go to quotes</T></ButtonLink> : undefined}
           />
         ) : (
           <ul className="divide-y divide-line/70">
@@ -54,13 +55,13 @@ export default async function QuoteTemplatesPage({ params }: PageProps<"/o/[orgI
                 {canWrite ? (
                   <div className="mt-2 flex flex-wrap items-center gap-2 pl-13">
                     <ButtonLink href={`/o/${orgId}/quotes/new?template=${t.id}`} size="sm" variant="secondary">
-                      <Icon name="plus" className="h-4 w-4" /> New quote from this
+                      <Icon name="plus" className="h-4 w-4" /> <T>New quote from this</T>
                     </ButtonLink>
                     <Confirm label="Delete">
                       <ActionForm action={deleteQuoteTemplate} hideSuccess className="space-y-1">
                         <input type="hidden" name="organizationId" value={orgId} />
                         <input type="hidden" name="templateId" value={t.id} />
-                        <SubmitButton variant="danger" size="sm" pendingLabel="Deleting…">Yes, delete template</SubmitButton>
+                        <SubmitButton variant="danger" size="sm" pendingLabel="Deleting…"><T>Yes, delete template</T></SubmitButton>
                         <InlineFormMessage />
                       </ActionForm>
                     </Confirm>

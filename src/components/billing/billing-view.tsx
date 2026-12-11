@@ -1,3 +1,4 @@
+import { T } from "@/components/i18n/lang-provider";
 import { Icon } from "@/components/icons";
 import { ActionForm, SubmitButton } from "@/components/ui/action-form";
 import { Alert } from "@/components/ui/alert";
@@ -48,17 +49,17 @@ export function BillingView({
   function action(plan: Plan) {
     if (early && !info.launched) {
       return plan.id === "free" ? (
-        <p className="flex min-h-11 items-center text-sm text-ink-soft">No card needed.</p>
+        <p className="flex min-h-11 items-center text-sm text-ink-soft"><T>No card needed.</T></p>
       ) : (
         <Button variant="secondary" disabled className="w-full">
-          Included in early access
+          <T>Included in early access</T>
         </Button>
       );
     }
     if (plan.id === billed) {
       return (
         <Button variant="secondary" disabled className="w-full">
-          Your plan
+          <T>Your plan</T>
         </Button>
       );
     }
@@ -97,10 +98,10 @@ export function BillingView({
         {notice === "paid" ? (
           <Alert tone="success">You&rsquo;re on {current.name} now. Everything in it is switched on. Thank you!</Alert>
         ) : notice === "pending" ? (
-          <Alert tone="info">We&rsquo;re waiting for Stripe to confirm your payment. This page will show your new plan in a minute.</Alert>
+          <Alert tone="info"><T>We&rsquo;re waiting for Stripe to confirm your payment. This page will show your new plan in a minute.</T></Alert>
         ) : null}
         {!info.ready ? (
-          <Alert tone="info">Plans are being set up. Until then, everything is open to you.</Alert>
+          <Alert tone="info"><T>Plans are being set up. Until then, everything is open to you.</T></Alert>
         ) : early && info.earlyAccessUntil ? (
           <Alert tone="info">
             Thanks for joining early. Everything stays switched on, free, until {day(info.earlyAccessUntil, timeZone)}. After that, pick a plan
@@ -108,8 +109,8 @@ export function BillingView({
           </Alert>
         ) : early ? (
           <Alert tone="success">
-            Meridian is in early access, so every feature is switched on for your business, free. When paid plans start, you keep everything
-            for 30 more days, and this page will show the date.
+            <T>Meridian is in early access, so every feature is switched on for your business, free. When paid plans start, you keep everything
+            for 30 more days, and this page will show the date.</T>
           </Alert>
         ) : null}
 
@@ -131,7 +132,7 @@ export function BillingView({
                 <ActionForm action={openBillingPortal} className="space-y-2">
                   <input type="hidden" name="organizationId" value={orgId} />
                   <SubmitButton variant="secondary" size="sm" pendingLabel="Opening…">
-                    <Icon name="card" className="h-4 w-4" /> Manage billing
+                    <Icon name="card" className="h-4 w-4" /> <T>Manage billing</T>
                   </SubmitButton>
                 </ActionForm>
               ) : null
@@ -152,7 +153,7 @@ export function BillingView({
 
         <p className="text-sm leading-relaxed text-ink-soft">
           Paid plans are billed monthly through Stripe, per business. Cancel any time: you keep your plan until the end of the month you paid for,
-          then move to Free with all your data. See the <a href="/terms#plans-and-payment" className="font-medium text-ink underline underline-offset-2">Terms</a>.
+          then move to Free with all your data. See the <a href="/terms#plans-and-payment" className="font-medium text-ink underline underline-offset-2"><T>Terms</T></a>.
         </p>
       </div>
     </>

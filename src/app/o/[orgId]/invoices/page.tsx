@@ -1,3 +1,4 @@
+import { T } from "@/components/i18n/lang-provider";
 import Link from "next/link";
 import { Icon } from "@/components/icons";
 import { InvoiceRow } from "@/components/invoices/invoice-row";
@@ -41,13 +42,13 @@ export default async function InvoicesPage({ params, searchParams }: PageProps<"
         title="Invoices"
         description="Bill the work and keep track of who has paid."
         action={canWrite ? (
-          <ButtonLink href={`/o/${orgId}/invoices/new`}><Icon name="plus" className="h-4 w-4" /> New invoice</ButtonLink>
+          <ButtonLink href={`/o/${orgId}/invoices/new`}><Icon name="plus" className="h-4 w-4" /> <T>New invoice</T></ButtonLink>
         ) : undefined}
       />
 
       <div className="mb-5 grid grid-cols-2 gap-3">
         <div className="animate-enter relative overflow-hidden rounded-2xl hero-panel bg-chrome p-4 text-white shadow-glow" style={stagger(0)}>
-          <p className="relative text-xs font-medium tracking-wide text-chrome-soft uppercase">To be paid</p>
+          <p className="relative text-xs font-medium tracking-wide text-chrome-soft uppercase"><T>To be paid</T></p>
           <p className="relative mt-1.5 text-2xl font-semibold tracking-tight tabular-nums sm:text-3xl">
             <CountUp value={summary.unpaidTotalMinor} currency={cur} compact />
           </p>
@@ -56,7 +57,7 @@ export default async function InvoicesPage({ params, searchParams }: PageProps<"
           </p>
         </div>
         <div className="animate-enter relative overflow-hidden rounded-2xl hero-panel bg-chrome p-4 text-white shadow-glow" style={stagger(1)}>
-          <p className="relative text-xs font-medium tracking-wide text-chrome-soft uppercase">Paid this month</p>
+          <p className="relative text-xs font-medium tracking-wide text-chrome-soft uppercase"><T>Paid this month</T></p>
           <p className="relative mt-1.5 text-2xl font-semibold tracking-tight tabular-nums sm:text-3xl">
             <CountUp value={summary.paidMonthTotalMinor} currency={cur} compact />
           </p>
@@ -93,7 +94,7 @@ export default async function InvoicesPage({ params, searchParams }: PageProps<"
             title={filter === "all" ? "No invoices yet" : "Nothing here"}
             description="Turn an accepted quote into an invoice in one tap, or start a new one. Customers get a link with your payment details."
             action={canWrite && filter === "all" ? (
-              <ButtonLink href={`/o/${orgId}/invoices/new`}><Icon name="plus" className="h-4 w-4" /> Create an invoice</ButtonLink>
+              <ButtonLink href={`/o/${orgId}/invoices/new`}><Icon name="plus" className="h-4 w-4" /> <T>Create an invoice</T></ButtonLink>
             ) : undefined}
           />
         ) : (
@@ -111,9 +112,9 @@ export default async function InvoicesPage({ params, searchParams }: PageProps<"
             <Icon name="list" className="h-[18px] w-[18px]" />
           </span>
           <div className="min-w-0">
-            <h2 className="font-semibold">For your accountant</h2>
+            <h2 className="font-semibold"><T>For your accountant</T></h2>
             <p className="mt-0.5 text-sm text-ink-soft">
-              Download your invoices as a spreadsheet (CSV), with net and tax per rate. Opens in Excel or Google Sheets.
+              <T>Download your invoices as a spreadsheet (CSV), with net and tax per rate. Opens in Excel or Google Sheets.</T>
             </p>
             <div className="mt-3 flex flex-wrap gap-2">
               {[thisYear, thisYear - 1].map((y) => (
@@ -122,7 +123,7 @@ export default async function InvoicesPage({ params, searchParams }: PageProps<"
                 </a>
               ))}
               <a href={`/o/${orgId}/invoices/export`} download className={buttonClasses("secondary", "sm")}>
-                All invoices
+                <T>All invoices</T>
               </a>
               <Link href={`/o/${orgId}/tax`} className={buttonClasses("ghost", "sm")}>
                 Tax summary <Icon name="arrowRight" className="h-4 w-4" />

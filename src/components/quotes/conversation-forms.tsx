@@ -1,5 +1,6 @@
 "use client";
 
+import { T } from "@/components/i18n/lang-provider";
 import { ActionForm, SubmitButton, TextAreaField } from "@/components/ui/action-form";
 import { ASK_TEXTS, type AskTexts } from "@/lib/i18n/texts";
 import { askAboutQuote, replyToQuote } from "@/modules/quotes/actions";
@@ -50,7 +51,7 @@ export function ReplyForm({ orgId, quoteId, customerName }: { orgId: string; quo
         required
       />
       <SubmitButton pendingLabel="Posting…" className="w-full sm:w-auto">
-        Post reply
+        <T>Post reply</T>
       </SubmitButton>
     </ActionForm>
   );

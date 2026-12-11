@@ -1,3 +1,4 @@
+import { T } from "@/components/i18n/lang-provider";
 import { Icon } from "@/components/icons";
 import { ActionForm, SelectField, SubmitButton, TextField } from "@/components/ui/action-form";
 import { Card, CardBody, CardHeader } from "@/components/ui/card";
@@ -83,7 +84,7 @@ export function PaymentsCard({
                       <ActionForm action={removePayment} hideSuccess className="space-y-2">
                         <input type="hidden" name="organizationId" value={orgId} />
                         <input type="hidden" name="paymentId" value={p.id} />
-                        <SubmitButton variant="danger" size="sm" pendingLabel="Removing…">Yes, remove this payment</SubmitButton>
+                        <SubmitButton variant="danger" size="sm" pendingLabel="Removing…"><T>Yes, remove this payment</T></SubmitButton>
                       </ActionForm>
                     </Confirm>
                   </div>
@@ -111,7 +112,7 @@ export function PaymentsCard({
             <SelectField name="method" label="How was it paid?" defaultValue="bank" options={PAYMENT_METHODS} />
             <TextField name="note" label="Note (optional)" maxLength={200} placeholder="e.g. paid at the door" />
             <SubmitButton variant="secondary" className="w-full" pendingLabel="Saving…">
-              <Icon name="plus" className="h-4 w-4" /> Record payment
+              <Icon name="plus" className="h-4 w-4" /> <T>Record payment</T>
             </SubmitButton>
           </ActionForm>
         </CardBody>

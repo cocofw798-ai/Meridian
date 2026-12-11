@@ -1,3 +1,4 @@
+import { T } from "@/components/i18n/lang-provider";
 import Link from "next/link";
 import { PlanBadge, UpgradeNote } from "@/components/billing/upgrade-note";
 import { ActionForm, SelectField, SubmitButton, TextField } from "@/components/ui/action-form";
@@ -73,7 +74,7 @@ export function RepeatCard({
       <CardBody className="space-y-3">
         {plan === "free" ? (
           <UpgradeNote orgId={orgId} plan="pro" title="Repeat invoices">
-            Monthly cleaning, quarterly service, a yearly check: set it once.
+            <T>Monthly cleaning, quarterly service, a yearly check: set it once.</T>
           </UpgradeNote>
         ) : schedule ? (
           <>
@@ -82,7 +83,7 @@ export function RepeatCard({
             </p>
             {schedule.lastInvoiceId ? (
               <Link href={`/o/${orgId}/invoices/${schedule.lastInvoiceId}`} className="inline-flex min-h-11 items-center text-sm font-medium text-brand-700 hover:underline">
-                Open the latest copy
+                <T>Open the latest copy</T>
               </Link>
             ) : null}
             <Confirm label="Change">
@@ -92,7 +93,7 @@ export function RepeatCard({
               <input type="hidden" name="organizationId" value={orgId} />
               <input type="hidden" name="invoiceId" value={invoiceId} />
               <SubmitButton variant="ghost" size="sm" pendingLabel="Stopping…">
-                Stop repeating
+                <T>Stop repeating</T>
               </SubmitButton>
             </ActionForm>
           </>

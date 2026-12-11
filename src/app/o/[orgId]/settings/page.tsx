@@ -1,3 +1,4 @@
+import { T } from "@/components/i18n/lang-provider";
 import { LogoUploader } from "@/components/org/logo-uploader";
 import { LanguagePicker } from "@/components/i18n/language-picker";
 import { ThemePicker } from "@/components/theme-picker";
@@ -71,8 +72,8 @@ export default async function SettingsPage({ params }: PageProps<"/o/[orgId]/set
         <Link href={`/o/${orgId}/jobs`} className="lift flex items-center gap-3 rounded-2xl border border-line bg-surface p-4 shadow-card">
           <span className="grid h-10 w-10 place-items-center rounded-xl bg-brand-50 text-brand-700"><Icon name="briefcase" /></span>
           <span className="flex-1">
-            <span className="block font-medium">Jobs</span>
-            <span className="block text-sm text-ink-soft">Plan the work, checklists, photos and hours</span>
+            <span className="block font-medium"><T>Jobs</T></span>
+            <span className="block text-sm text-ink-soft"><T>Plan the work, checklists, photos and hours</T></span>
           </span>
           <Icon name="chevronRight" className="h-4 w-4 text-ink-faint" />
         </Link>
@@ -80,8 +81,8 @@ export default async function SettingsPage({ params }: PageProps<"/o/[orgId]/set
         <Link href={`/o/${orgId}/schedule`} className="lift flex items-center gap-3 rounded-2xl border border-line bg-surface p-4 shadow-card">
           <span className="grid h-10 w-10 place-items-center rounded-xl bg-brand-50 text-brand-700"><Icon name="calendar" /></span>
           <span className="flex-1">
-            <span className="block font-medium">Schedule</span>
-            <span className="block text-sm text-ink-soft">Jobs and bookings, day by day</span>
+            <span className="block font-medium"><T>Schedule</T></span>
+            <span className="block text-sm text-ink-soft"><T>Jobs and bookings, day by day</T></span>
           </span>
           <Icon name="chevronRight" className="h-4 w-4 text-ink-faint" />
         </Link>
@@ -89,8 +90,8 @@ export default async function SettingsPage({ params }: PageProps<"/o/[orgId]/set
         <Link href={`/o/${orgId}/website`} className="lift flex items-center gap-3 rounded-2xl border border-line bg-surface p-4 shadow-card">
           <span className="grid h-10 w-10 place-items-center rounded-xl bg-brand-50 text-brand-700"><Icon name="globe" /></span>
           <span className="flex-1">
-            <span className="block font-medium">Your page</span>
-            <span className="block text-sm text-ink-soft">A free web page, online booking and reviews</span>
+            <span className="block font-medium"><T>Your page</T></span>
+            <span className="block text-sm text-ink-soft"><T>A free web page, online booking and reviews</T></span>
           </span>
           <Icon name="chevronRight" className="h-4 w-4 text-ink-faint" />
         </Link>
@@ -98,8 +99,8 @@ export default async function SettingsPage({ params }: PageProps<"/o/[orgId]/set
         <Link href={`/o/${orgId}/bookings`} className="lift flex items-center gap-3 rounded-2xl border border-line bg-surface p-4 shadow-card">
           <span className="grid h-10 w-10 place-items-center rounded-xl bg-brand-50 text-brand-700"><Icon name="clock" /></span>
           <span className="flex-1">
-            <span className="block font-medium">Bookings</span>
-            <span className="block text-sm text-ink-soft">Times customers booked on your page</span>
+            <span className="block font-medium"><T>Bookings</T></span>
+            <span className="block text-sm text-ink-soft"><T>Times customers booked on your page</T></span>
           </span>
           <Icon name="chevronRight" className="h-4 w-4 text-ink-faint" />
         </Link>
@@ -107,8 +108,8 @@ export default async function SettingsPage({ params }: PageProps<"/o/[orgId]/set
         <Link href={`/o/${orgId}/expenses`} className="lift flex items-center gap-3 rounded-2xl border border-line bg-surface p-4 shadow-card">
           <span className="grid h-10 w-10 place-items-center rounded-xl bg-brand-50 text-brand-700"><Icon name="card" /></span>
           <span className="flex-1">
-            <span className="block font-medium">Expenses</span>
-            <span className="block text-sm text-ink-soft">What you spend, with receipt photos</span>
+            <span className="block font-medium"><T>Expenses</T></span>
+            <span className="block text-sm text-ink-soft"><T>What you spend, with receipt photos</T></span>
           </span>
           <Icon name="chevronRight" className="h-4 w-4 text-ink-faint" />
         </Link>
@@ -116,8 +117,8 @@ export default async function SettingsPage({ params }: PageProps<"/o/[orgId]/set
         <Link href={`/o/${orgId}/insights`} className="lift flex items-center gap-3 rounded-2xl border border-line bg-surface p-4 shadow-card">
           <span className="grid h-10 w-10 place-items-center rounded-xl bg-brand-50 text-brand-700"><Icon name="chart" /></span>
           <span className="flex-1">
-            <span className="block font-medium">Insights</span>
-            <span className="block text-sm text-ink-soft">Money in, win rate and your best customers</span>
+            <span className="block font-medium"><T>Insights</T></span>
+            <span className="block text-sm text-ink-soft"><T>Money in, win rate and your best customers</T></span>
           </span>
           <Icon name="chevronRight" className="h-4 w-4 text-ink-faint" />
         </Link>
@@ -125,8 +126,8 @@ export default async function SettingsPage({ params }: PageProps<"/o/[orgId]/set
         <Link href={`/o/${orgId}/tax`} className="lift flex items-center gap-3 rounded-2xl border border-line bg-surface p-4 shadow-card">
           <span className="grid h-10 w-10 place-items-center rounded-xl bg-brand-50 text-brand-700"><Icon name="note" /></span>
           <span className="flex-1">
-            <span className="block font-medium">Tax summary</span>
-            <span className="block text-sm text-ink-soft">VAT and results per quarter</span>
+            <span className="block font-medium"><T>Tax summary</T></span>
+            <span className="block text-sm text-ink-soft"><T>VAT and results per quarter</T></span>
           </span>
           <Icon name="chevronRight" className="h-4 w-4 text-ink-faint" />
         </Link>
@@ -134,8 +135,8 @@ export default async function SettingsPage({ params }: PageProps<"/o/[orgId]/set
         <Link href={`/o/${orgId}/members`} className="lift flex items-center gap-3 rounded-2xl border border-line bg-surface p-4 shadow-card">
           <span className="grid h-10 w-10 place-items-center rounded-xl bg-brand-50 text-brand-700"><Icon name="team" /></span>
           <span className="flex-1">
-            <span className="block font-medium">Team</span>
-            <span className="block text-sm text-ink-soft">Invite people and manage roles</span>
+            <span className="block font-medium"><T>Team</T></span>
+            <span className="block text-sm text-ink-soft"><T>Invite people and manage roles</T></span>
           </span>
           <Icon name="chevronRight" className="h-4 w-4 text-ink-faint" />
         </Link>
@@ -143,8 +144,8 @@ export default async function SettingsPage({ params }: PageProps<"/o/[orgId]/set
         <Link href={`/o/${orgId}/invite`} className="lift flex items-center gap-3 rounded-2xl border border-line bg-surface p-4 shadow-card">
           <span className="grid h-10 w-10 place-items-center rounded-xl bg-brand-50 text-brand-700"><Icon name="share" /></span>
           <span className="flex-1">
-            <span className="block font-medium">Invite a business</span>
-            <span className="block text-sm text-ink-soft">Share your link and see who joined</span>
+            <span className="block font-medium"><T>Invite a business</T></span>
+            <span className="block text-sm text-ink-soft"><T>Share your link and see who joined</T></span>
           </span>
           <Icon name="chevronRight" className="h-4 w-4 text-ink-faint" />
         </Link>
@@ -153,8 +154,8 @@ export default async function SettingsPage({ params }: PageProps<"/o/[orgId]/set
           <Link href={`/o/${orgId}/activity`} className="lift flex items-center gap-3 rounded-2xl border border-line bg-surface p-4 shadow-card">
             <span className="grid h-10 w-10 place-items-center rounded-xl bg-muted text-ink-soft"><Icon name="list" /></span>
             <span className="flex-1">
-              <span className="block font-medium">Activity</span>
-              <span className="block text-sm text-ink-soft">Who did what, and when</span>
+              <span className="block font-medium"><T>Activity</T></span>
+              <span className="block text-sm text-ink-soft"><T>Who did what, and when</T></span>
             </span>
             <Icon name="chevronRight" className="h-4 w-4 text-ink-faint" />
           </Link>
@@ -163,8 +164,8 @@ export default async function SettingsPage({ params }: PageProps<"/o/[orgId]/set
         <Link href="/markets" className="lift flex items-center gap-3 rounded-2xl border border-line bg-surface p-4 shadow-card">
           <span className="grid h-10 w-10 place-items-center rounded-xl bg-gradient-to-br from-brand-50 to-plum-50 text-brand-700 ring-1 ring-ink/5"><Icon name="trendingUp" /></span>
           <span className="flex-1">
-            <span className="block font-medium">Markets</span>
-            <span className="block text-sm text-ink-soft">Your watchlist of real share prices</span>
+            <span className="block font-medium"><T>Markets</T></span>
+            <span className="block text-sm text-ink-soft"><T>Your watchlist of real share prices</T></span>
           </span>
           <Icon name="chevronRight" className="h-4 w-4 text-ink-faint" />
         </Link>
@@ -190,7 +191,7 @@ export default async function SettingsPage({ params }: PageProps<"/o/[orgId]/set
                 <TextField name="contactPhone" label="Phone" type="tel" inputMode="tel" defaultValue={business.phone} maxLength={50} disabled={!editable} autoComplete="tel" />
                 <TextField name="contactEmail" label="Email" type="email" inputMode="email" defaultValue={business.email} maxLength={254} disabled={!editable} autoComplete="email" />
               </div>
-              {editable ? <SubmitButton>Save business details</SubmitButton> : null}
+              {editable ? <SubmitButton><T>Save business details</T></SubmitButton> : null}
             </ActionForm>
           </CardBody>
         </Card>
@@ -232,7 +233,7 @@ export default async function SettingsPage({ params }: PageProps<"/o/[orgId]/set
                 maxLength={2000}
                 disabled={!editable}
               />
-              {editable ? <SubmitButton>Save</SubmitButton> : null}
+              {editable ? <SubmitButton><T>Save</T></SubmitButton> : null}
             </ActionForm>
           </CardBody>
         </Card>
@@ -276,7 +277,7 @@ export default async function SettingsPage({ params }: PageProps<"/o/[orgId]/set
                   <TextField name="unitPrice" label={`Price (${cur})`} inputMode="decimal" placeholder="0.00" required maxLength={30} autoComplete="off" />
                   <TextField name="taxRate" label="Tax %" inputMode="decimal" placeholder="0" maxLength={10} autoComplete="off" />
                 </div>
-                <SubmitButton variant="secondary" pendingLabel="Adding…">Add to price list</SubmitButton>
+                <SubmitButton variant="secondary" pendingLabel="Adding…"><T>Add to price list</T></SubmitButton>
               </ActionForm>
             </CardBody>
           ) : null}
@@ -295,7 +296,7 @@ export default async function SettingsPage({ params }: PageProps<"/o/[orgId]/set
             <CardBody className="space-y-4">
               {!paid ? (
                 <UpgradeNote orgId={orgId} plan="pro" title="Make documents look like yours">
-                  Pro adds your colour, removes the &ldquo;Sent with Meridian&rdquo; line and puts a Pay online button on invoices.
+                  <T>Pro adds your colour, removes the &ldquo;Sent with Meridian&rdquo; line and puts a Pay online button on invoices.</T>
                 </UpgradeNote>
               ) : null}
               <ActionForm action={updateBranding}>
@@ -312,7 +313,7 @@ export default async function SettingsPage({ params }: PageProps<"/o/[orgId]/set
                   maxLength={500}
                   disabled={!editable || !paid}
                 />
-                {editable && paid ? <SubmitButton>Save brand</SubmitButton> : null}
+                {editable && paid ? <SubmitButton><T>Save brand</T></SubmitButton> : null}
               </ActionForm>
             </CardBody>
           </Card>
@@ -345,7 +346,7 @@ export default async function SettingsPage({ params }: PageProps<"/o/[orgId]/set
                 maxLength={3}
                 disabled={!editable}
               />
-              {editable ? <SubmitButton>Save payment details</SubmitButton> : null}
+              {editable ? <SubmitButton><T>Save payment details</T></SubmitButton> : null}
             </ActionForm>
           </CardBody>
         </Card>
@@ -359,7 +360,7 @@ export default async function SettingsPage({ params }: PageProps<"/o/[orgId]/set
             <ActionForm action={updateOrganization}>
               <input type="hidden" name="organizationId" value={orgId} />
               <OrganizationFields defaults={organization} disabled={!editable} />
-              {editable ? <SubmitButton>Save organization</SubmitButton> : null}
+              {editable ? <SubmitButton><T>Save organization</T></SubmitButton> : null}
             </ActionForm>
           </CardBody>
         </Card>
@@ -369,7 +370,7 @@ export default async function SettingsPage({ params }: PageProps<"/o/[orgId]/set
           <CardBody>
             <ActionForm action={updateProfile}>
               <TextField name="displayName" label="Your name" defaultValue={profile?.display_name} required maxLength={100} autoComplete="name" />
-              <SubmitButton>Save profile</SubmitButton>
+              <SubmitButton><T>Save profile</T></SubmitButton>
             </ActionForm>
           </CardBody>
         </Card>
@@ -401,7 +402,7 @@ export default async function SettingsPage({ params }: PageProps<"/o/[orgId]/set
                 {channels.sms ? (
                   <CheckboxField name="remindBySms" label="Send reminders by text message" hint="To the customer's phone number, when you have one." defaultChecked={reminders.bySms} />
                 ) : null}
-                <SubmitButton>Save reminders</SubmitButton>
+                <SubmitButton><T>Save reminders</T></SubmitButton>
               </ActionForm>
             </CardBody>
           </Card>

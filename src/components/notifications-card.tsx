@@ -1,5 +1,6 @@
 "use client";
 
+import { T } from "@/components/i18n/lang-provider";
 import { useEffect, useState, useTransition } from "react";
 import { registerServiceWorker } from "@/components/app-runtime";
 import { Icon } from "@/components/icons";
@@ -87,23 +88,23 @@ export function NotificationsCard({ publicKey }: { publicKey: string }) {
     <div className="space-y-3">
       {state === "unsupported" ? (
         <p className="text-sm text-ink-soft">
-          This browser can&apos;t show notifications. On iPhone, first add Meridian to your home screen (Share, then &ldquo;Add to Home Screen&rdquo;) and open it from there.
+          <T>This browser can&apos;t show notifications. On iPhone, first add Meridian to your home screen (Share, then &ldquo;Add to Home Screen&rdquo;) and open it from there.</T>
         </p>
       ) : state === "blocked" ? (
         <p className="text-sm text-ink-soft">
-          Notifications are blocked for Meridian in this browser. Allow them in the site settings (the icon left of the web address), then come back.
+          <T>Notifications are blocked for Meridian in this browser. Allow them in the site settings (the icon left of the web address), then come back.</T>
         </p>
       ) : state === "on" ? (
         <div className="flex flex-wrap items-center gap-2">
           <span className="inline-flex items-center gap-1.5 text-sm font-medium text-brand-700">
-            <Icon name="check" className="h-4 w-4" /> On for this device
+            <Icon name="check" className="h-4 w-4" /> <T>On for this device</T>
           </span>
           <span className="ml-auto flex gap-2">
             <button type="button" disabled={pending} onClick={test} className={buttonClasses("secondary", "sm")}>
-              Send a test
+              <T>Send a test</T>
             </button>
             <button type="button" disabled={pending} onClick={switchOff} className={buttonClasses("ghost", "sm")}>
-              Switch off
+              <T>Switch off</T>
             </button>
           </span>
         </div>

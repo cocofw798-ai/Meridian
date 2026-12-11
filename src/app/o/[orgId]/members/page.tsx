@@ -1,3 +1,4 @@
+import { T } from "@/components/i18n/lang-provider";
 import { ActionForm, InlineFormMessage, SubmitButton } from "@/components/ui/action-form";
 import { InviteForm } from "@/components/org/invite-form";
 import { RoleSelect } from "@/components/org/member-controls";
@@ -89,7 +90,7 @@ export default async function MembersPage({ params }: PageProps<"/o/[orgId]/memb
             <Card>
               <CardHeader title="Invitations" />
               {invitations.length === 0 ? (
-                <CardBody><p className="text-sm text-ink-soft">No invitations yet.</p></CardBody>
+                <CardBody><p className="text-sm text-ink-soft"><T>No invitations yet.</T></p></CardBody>
               ) : (
                 <ul className="divide-y divide-line/70">
                   {invitations.map((inv) => (
@@ -109,7 +110,7 @@ export default async function MembersPage({ params }: PageProps<"/o/[orgId]/memb
                           <ActionForm action={revokeInvitation} className="space-y-0">
                             <input type="hidden" name="invitationId" value={inv.id} />
                             <InlineFormMessage />
-                            <SubmitButton variant="ghost" size="sm" pendingLabel="…">Revoke</SubmitButton>
+                            <SubmitButton variant="ghost" size="sm" pendingLabel="…"><T>Revoke</T></SubmitButton>
                           </ActionForm>
                         ) : null}
                       </div>

@@ -1,5 +1,6 @@
 "use client";
 
+import { T } from "@/components/i18n/lang-provider";
 import { useActionState, useRef } from "react";
 import { idleState } from "@/lib/action-state";
 import type { OrgRole } from "@/lib/types";
@@ -13,7 +14,7 @@ export function RoleSelect({ membershipId, role, options }: { membershipId: stri
   return (
     <form ref={formRef} action={action} className="flex flex-col items-end gap-1">
       <input type="hidden" name="membershipId" value={membershipId} />
-      <label className="sr-only" htmlFor={`role-${membershipId}`}>Role</label>
+      <label className="sr-only" htmlFor={`role-${membershipId}`}><T>Role</T></label>
       <select
         id={`role-${membershipId}`}
         name="role"

@@ -516,7 +516,7 @@ function GoalForm({ orgId, goalMinor, currency, label }: { orgId: string; goalMi
             maxLength={20}
             autoComplete="off"
           />
-          <SubmitButton size="sm" pendingLabel="Saving…">Save goal</SubmitButton>
+          <SubmitButton size="sm" pendingLabel="Saving…"><T>Save goal</T></SubmitButton>
         </ActionForm>
       </div>
     </details>
@@ -564,7 +564,7 @@ function JustBuilt({ name }: { name: string }) {
           <span className="animate-ping-soft absolute inline-flex h-full w-full rounded-full bg-signal" />
           <span className="relative inline-flex h-2 w-2 rounded-full bg-signal" />
         </span>
-        Live now
+        <T>Live now</T>
       </p>
       <p aria-hidden className="relative mt-3 font-display text-[40px] leading-[1.04] break-words sm:text-6xl">
         {words.map((word, i) => (
@@ -574,7 +574,7 @@ function JustBuilt({ name }: { name: string }) {
         ))}
       </p>
       <p className="relative mt-4 max-w-lg text-[15px] text-chrome-soft">
-        Built. Work through the checklist below to start catching inquiries, or try everything with example data first.
+        <T>Built. Work through the checklist below to start catching inquiries, or try everything with example data first.</T>
       </p>
     </section>
   );

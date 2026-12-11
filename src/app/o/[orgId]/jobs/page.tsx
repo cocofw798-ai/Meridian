@@ -1,3 +1,4 @@
+import { T } from "@/components/i18n/lang-provider";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Icon } from "@/components/icons";
@@ -36,19 +37,19 @@ export default async function JobsPage({ params }: PageProps<"/o/[orgId]/jobs">)
         description="The work you've won: plan it, do it, invoice it."
         action={
           <div className="flex gap-2">
-            <ButtonLink href={`/o/${orgId}/schedule`} variant="secondary" size="sm"><Icon name="calendar" className="h-4 w-4" /> Schedule</ButtonLink>
-            {canWrite && ready ? <ButtonLink href={`/o/${orgId}/jobs/new`} size="sm"><Icon name="plus" className="h-4 w-4" /> New job</ButtonLink> : null}
+            <ButtonLink href={`/o/${orgId}/schedule`} variant="secondary" size="sm"><Icon name="calendar" className="h-4 w-4" /> <T>Schedule</T></ButtonLink>
+            {canWrite && ready ? <ButtonLink href={`/o/${orgId}/jobs/new`} size="sm"><Icon name="plus" className="h-4 w-4" /> <T>New job</T></ButtonLink> : null}
           </div>
         }
       />
       {!ready ? (
-        <Alert tone="info">Jobs are almost ready. They switch on after the next database update.</Alert>
+        <Alert tone="info"><T>Jobs are almost ready. They switch on after the next database update.</T></Alert>
       ) : jobs.length === 0 ? (
         <EmptyState
           icon="briefcase"
           title="No jobs yet"
           description="Plan a job here, or open an accepted quote and tap “Plan the job”."
-          action={canWrite ? <ButtonLink href={`/o/${orgId}/jobs/new`}>Plan a job</ButtonLink> : undefined}
+          action={canWrite ? <ButtonLink href={`/o/${orgId}/jobs/new`}><T>Plan a job</T></ButtonLink> : undefined}
         />
       ) : (
         <div className="max-w-2xl space-y-6">

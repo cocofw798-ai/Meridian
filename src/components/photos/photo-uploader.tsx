@@ -1,5 +1,6 @@
 "use client";
 
+import { T } from "@/components/i18n/lang-provider";
 import { useActionState, useRef, useState } from "react";
 import { useFormStatus } from "react-dom";
 import { Icon } from "@/components/icons";
@@ -67,7 +68,7 @@ export function PhotoUploader({ orgId, parentField, parentId }: { orgId: string;
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={image} alt="New photo" className="max-h-56 rounded-xl border border-line object-contain" />
           <label className="block">
-            <span className="text-[13px] font-medium">Caption (optional)</span>
+            <span className="text-[13px] font-medium"><T>Caption (optional)</T></span>
             <input
               name="caption"
               maxLength={200}
@@ -79,7 +80,7 @@ export function PhotoUploader({ orgId, parentField, parentId }: { orgId: string;
           <div className="flex gap-2">
             <Save />
             <button type="button" onClick={() => setImage("")} className={buttonClasses("ghost", "sm")}>
-              Cancel
+              <T>Cancel</T>
             </button>
           </div>
         </div>

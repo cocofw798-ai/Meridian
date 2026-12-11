@@ -1,3 +1,4 @@
+import { T } from "@/components/i18n/lang-provider";
 import Link from "next/link";
 import { Icon } from "@/components/icons";
 import { ActionForm, SubmitButton } from "@/components/ui/action-form";
@@ -52,7 +53,7 @@ export function InviteLanding({ name, code, signedIn }: { name: string; code: st
         When you build your business, {name} sees its name, the day it joined and whether it has sent its first quote or invoice. Nothing
         else. See the{" "}
         <Link href="/privacy" className="font-semibold text-ink underline underline-offset-2">
-          Privacy policy
+          <T>Privacy policy</T>
         </Link>
         .
       </p>
@@ -60,7 +61,7 @@ export function InviteLanding({ name, code, signedIn }: { name: string; code: st
         <p className="mt-5 text-sm text-ink-soft">
           Already have an account?{" "}
           <Link href={`/login?next=/r/${code}`} className="font-semibold text-ink underline decoration-signal decoration-2 underline-offset-2 hover:decoration-ink">
-            Sign in
+            <T>Sign in</T>
           </Link>
         </p>
       )}

@@ -1,3 +1,4 @@
+import { T } from "@/components/i18n/lang-provider";
 import Link from "next/link";
 import { ExpenseForm } from "@/components/expenses/expense-form";
 import { Icon } from "@/components/icons";
@@ -26,14 +27,14 @@ export default async function ExpensePage({ params }: PageProps<"/o/[orgId]/expe
   return (
     <>
       <Link href={`/o/${orgId}/expenses`} className="mb-3 inline-flex min-h-10 items-center gap-1 text-sm text-ink-soft hover:text-ink">
-        <Icon name="chevronLeft" className="h-4 w-4" /> Expenses
+        <Icon name="chevronLeft" className="h-4 w-4" /> <T>Expenses</T>
       </Link>
       <PageHeader title={expense.supplier} description={`${meta.label} · ${day}`} />
 
       <div className="grid gap-4 lg:grid-cols-[1fr_20rem] lg:items-start">
         <div className="space-y-4">
           <section className="relative overflow-hidden rounded-2xl hero-panel bg-chrome p-5 text-white shadow-glow">
-            <p className="relative text-xs font-medium tracking-wide text-chrome-soft uppercase">Paid</p>
+            <p className="relative text-xs font-medium tracking-wide text-chrome-soft uppercase"><T>Paid</T></p>
             <p className="relative mt-1 text-3xl font-semibold tracking-tight tabular-nums">{formatMoney(expense.amountMinor, cur)}</p>
             <p className="relative mt-1 text-sm text-chrome-soft tabular-nums">
               {expense.taxMinor > 0
@@ -89,9 +90,9 @@ export default async function ExpensePage({ params }: PageProps<"/o/[orgId]/expe
               <ActionForm action={deleteExpense} className="space-y-2">
                 <input type="hidden" name="organizationId" value={orgId} />
                 <input type="hidden" name="expenseId" value={expense.id} />
-                <p className="text-sm text-ink-soft">The expense and its receipt photo are removed for good.</p>
+                <p className="text-sm text-ink-soft"><T>The expense and its receipt photo are removed for good.</T></p>
                 <SubmitButton variant="danger" size="sm" pendingLabel="Deleting…">
-                  Yes, delete it
+                  <T>Yes, delete it</T>
                 </SubmitButton>
               </ActionForm>
             </Confirm>

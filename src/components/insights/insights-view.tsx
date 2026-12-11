@@ -1,3 +1,4 @@
+import { T } from "@/components/i18n/lang-provider";
 import { PlanBadge, UpgradeNote } from "@/components/billing/upgrade-note";
 import { Icon } from "@/components/icons";
 import { ButtonLink } from "@/components/ui/button";
@@ -65,13 +66,13 @@ function MonthlyChart({ months, currency }: { months: Insights["months"]; curren
         ))}
       </ol>
       <details className="mt-3 text-sm">
-        <summary className="inline-flex min-h-11 cursor-pointer items-center text-ink-soft hover:text-ink">Show as table</summary>
+        <summary className="inline-flex min-h-11 cursor-pointer items-center text-ink-soft hover:text-ink"><T>Show as table</T></summary>
         <table className="mt-1 w-full text-left">
           <thead>
             <tr className="text-xs text-ink-soft">
-              <th className="py-1.5 font-medium">Month</th>
-              <th className="py-1.5 text-right font-medium">Received</th>
-              <th className="py-1.5 text-right font-medium">Invoiced</th>
+              <th className="py-1.5 font-medium"><T>Month</T></th>
+              <th className="py-1.5 text-right font-medium"><T>Received</T></th>
+              <th className="py-1.5 text-right font-medium"><T>Invoiced</T></th>
             </tr>
           </thead>
           <tbody className="divide-y divide-line/70">
@@ -107,7 +108,7 @@ export function InsightsView({
       <>
         <PageHeader title="Insights" description="How the business is doing, from your own quotes and invoices." />
         <UpgradeNote orgId={orgId} plan="pro" title="See how your business is doing">
-          Money in each month, what&rsquo;s still owed, how often your quotes win, how fast customers pay and who your best customers are.
+          <T>Money in each month, what&rsquo;s still owed, how often your quotes win, how fast customers pay and who your best customers are.</T>
         </UpgradeNote>
         <ul className="mt-6 grid gap-3 sm:grid-cols-2">
           {[
@@ -143,7 +144,7 @@ export function InsightsView({
         description="From your own quotes and invoices over the last 12 months. Example data isn't counted."
         action={
           <ButtonLink href={`/o/${orgId}/tax`} variant="secondary">
-            <Icon name="note" className="h-4 w-4" /> Tax summary
+            <Icon name="note" className="h-4 w-4" /> <T>Tax summary</T>
           </ButtonLink>
         }
       />
@@ -174,7 +175,7 @@ export function InsightsView({
         <Card>
           <CardHeader title="Best customers" description="By money received, last 12 months." />
           {insights.topCustomers.length === 0 ? (
-            <CardBody className="text-sm text-ink-soft">Once invoices are marked paid, your best customers show up here.</CardBody>
+            <CardBody className="text-sm text-ink-soft"><T>Once invoices are marked paid, your best customers show up here.</T></CardBody>
           ) : (
             <ol className="divide-y divide-line/70">
               {insights.topCustomers.map((c, i) => (
@@ -212,11 +213,11 @@ export function InsightsView({
               <table className="w-full min-w-[480px] text-left text-sm">
                 <thead>
                   <tr className="border-b border-line text-xs text-ink-soft">
-                    <th className="px-4 py-2.5 font-medium sm:px-5">Person</th>
-                    <th className="px-2 py-2.5 text-right font-medium">Quotes sent</th>
-                    <th className="px-2 py-2.5 text-right font-medium">Won</th>
-                    <th className="px-2 py-2.5 text-right font-medium">Won value</th>
-                    <th className="px-4 py-2.5 text-right font-medium sm:px-5">Received</th>
+                    <th className="px-4 py-2.5 font-medium sm:px-5"><T>Person</T></th>
+                    <th className="px-2 py-2.5 text-right font-medium"><T>Quotes sent</T></th>
+                    <th className="px-2 py-2.5 text-right font-medium"><T>Won</T></th>
+                    <th className="px-2 py-2.5 text-right font-medium"><T>Won value</T></th>
+                    <th className="px-4 py-2.5 text-right font-medium sm:px-5"><T>Received</T></th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-line/70">

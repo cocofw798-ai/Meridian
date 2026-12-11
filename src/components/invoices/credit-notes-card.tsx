@@ -1,3 +1,4 @@
+import { T } from "@/components/i18n/lang-provider";
 import Link from "next/link";
 import { Icon } from "@/components/icons";
 import { ActionForm, SubmitButton } from "@/components/ui/action-form";
@@ -59,7 +60,7 @@ export function CreditNotesCard({
             <input type="hidden" name="organizationId" value={orgId} />
             <input type="hidden" name="invoiceId" value={invoiceId} />
             <SubmitButton variant="secondary" className="w-full" pendingLabel="Making it…">
-              <Icon name="receipt" className="h-4 w-4" /> Make a credit note
+              <Icon name="receipt" className="h-4 w-4" /> <T>Make a credit note</T>
             </SubmitButton>
           </ActionForm>
         </CardBody>

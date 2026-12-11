@@ -1,5 +1,6 @@
 "use client";
 
+import { T } from "@/components/i18n/lang-provider";
 import { useId, useRef, useState } from "react";
 import { Icon } from "@/components/icons";
 import { ActionForm, SelectField, SubmitButton, TextAreaField, TextField, useFormResult } from "@/components/ui/action-form";
@@ -103,7 +104,7 @@ export function ExpenseForm({
         <SubmitButton pendingLabel="Saving…">{submitLabel}</SubmitButton>
         {cancelHref ? (
           <ButtonLink href={cancelHref} variant="ghost">
-            Cancel
+            <T>Cancel</T>
           </ButtonLink>
         ) : null}
       </div>
@@ -150,7 +151,7 @@ function ReceiptPicker({ stored }: { stored: string | null }) {
   return (
     <div className="space-y-2">
       <input type="hidden" name="receipt" value={value} />
-      <span className="block text-[13px] font-medium text-ink">Receipt photo</span>
+      <span className="block text-[13px] font-medium text-ink"><T>Receipt photo</T></span>
       {problem ? <Alert tone="error">{problem}</Alert> : null}
       {shown ? (
         <div className="flex items-start gap-3">
@@ -163,7 +164,7 @@ function ReceiptPicker({ stored }: { stored: string | null }) {
               {picker}
             </label>
             <button type="button" onClick={() => setValue("")} className={buttonClasses("ghost", "sm", "text-ink-soft")}>
-              Remove
+              <T>Remove</T>
             </button>
           </div>
         </div>
@@ -179,7 +180,7 @@ function ReceiptPicker({ stored }: { stored: string | null }) {
           </span>
           <span className="min-w-0">
             <span className="block text-sm font-semibold text-ink">{reading ? "Reading the photo…" : "Snap or pick the receipt"}</span>
-            <span className="block text-xs text-ink-soft">Kept with the expense, for your accountant and the tax office.</span>
+            <span className="block text-xs text-ink-soft"><T>Kept with the expense, for your accountant and the tax office.</T></span>
           </span>
           {picker}
         </label>
@@ -256,12 +257,12 @@ function AmountAndTax({ currency, taxRates, defaults }: { currency: string; taxR
             {amountErrors[0]}
           </p>
         ) : (
-          <p className="text-xs text-ink-soft">The receipt total, VAT included.</p>
+          <p className="text-xs text-ink-soft"><T>The receipt total, VAT included.</T></p>
         )}
       </div>
       <div className="space-y-1.5">
         <label htmlFor="expense-tax" className="block text-[13px] font-medium text-ink">
-          VAT in that
+          <T>VAT in that</T>
         </label>
         <input
           id="expense-tax"

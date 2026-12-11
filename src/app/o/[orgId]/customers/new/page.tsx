@@ -1,3 +1,4 @@
+import { T } from "@/components/i18n/lang-provider";
 import { notFound } from "next/navigation";
 import { ContactFields } from "@/components/org/contact-fields";
 import { ActionForm, SubmitButton } from "@/components/ui/action-form";
@@ -22,8 +23,8 @@ export default async function NewCustomerPage({ params }: PageProps<"/o/[orgId]/
             <input type="hidden" name="organizationId" value={orgId} />
             <ContactFields />
             <div className="flex gap-2">
-              <SubmitButton pendingLabel="Saving…">Save customer</SubmitButton>
-              <ButtonLink href={`/o/${orgId}/customers`} variant="ghost">Cancel</ButtonLink>
+              <SubmitButton pendingLabel="Saving…"><T>Save customer</T></SubmitButton>
+              <ButtonLink href={`/o/${orgId}/customers`} variant="ghost"><T>Cancel</T></ButtonLink>
             </div>
           </ActionForm>
         </CardBody>

@@ -1,3 +1,4 @@
+import { T } from "@/components/i18n/lang-provider";
 import type { ReactNode } from "react";
 import { Icon } from "@/components/icons";
 import { ButtonLink } from "@/components/ui/button";
@@ -25,7 +26,7 @@ export function UpgradeNote({ orgId, plan, title, children }: { orgId: string; p
         {children ? <p className="mt-1 text-sm text-ink-soft">{children}</p> : null}
       </div>
       <ButtonLink href={`/o/${orgId}/billing`} variant="secondary" size="sm" className="shrink-0">
-        See plans
+        <T>See plans</T>
       </ButtonLink>
     </div>
   );

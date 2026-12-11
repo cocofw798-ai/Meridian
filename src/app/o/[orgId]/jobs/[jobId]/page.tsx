@@ -1,3 +1,4 @@
+import { T } from "@/components/i18n/lang-provider";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Elapsed } from "@/components/jobs/elapsed";
@@ -83,7 +84,7 @@ export default async function JobPage({ params }: PageProps<"/o/[orgId]/jobs/[jo
   return (
     <div className="max-w-2xl space-y-4">
       <Link href={`/o/${orgId}/jobs`} className="inline-flex min-h-10 items-center gap-1 text-sm text-ink-soft hover:text-ink">
-        <Icon name="chevronLeft" className="h-4 w-4" /> Jobs
+        <Icon name="chevronLeft" className="h-4 w-4" /> <T>Jobs</T>
       </Link>
 
       <section className="rounded-3xl bg-surface p-5 shadow-card sm:p-6">
@@ -104,7 +105,7 @@ export default async function JobPage({ params }: PageProps<"/o/[orgId]/jobs/[jo
             </li>
           ) : null}
           {job.quoteId ? (
-            <li className="flex items-center gap-2"><Icon name="quote" className="h-4 w-4" /><Link href={`/o/${orgId}/quotes/${job.quoteId}`} className="text-ink underline-offset-2 hover:underline">From a quote</Link></li>
+            <li className="flex items-center gap-2"><Icon name="quote" className="h-4 w-4" /><Link href={`/o/${orgId}/quotes/${job.quoteId}`} className="text-ink underline-offset-2 hover:underline"><T>From a quote</T></Link></li>
           ) : null}
           {job.invoiceId ? (
             <li className="flex items-center gap-2"><Icon name="receipt" className="h-4 w-4" /><Link href={`/o/${orgId}/invoices/${job.invoiceId}`} className="text-ink underline-offset-2 hover:underline">Invoice{job.invoiceStatus ? ` (${job.invoiceStatus})` : ""}</Link></li>
@@ -128,7 +129,7 @@ export default async function JobPage({ params }: PageProps<"/o/[orgId]/jobs/[jo
             ) : (
               <ActionForm action={setJobStatus} hideSuccess>
                 <Hidden values={{ ...ids, status: "cancelled" }} />
-                <SubmitButton variant="ghost" pendingLabel="Saving…">Cancel job</SubmitButton>
+                <SubmitButton variant="ghost" pendingLabel="Saving…"><T>Cancel job</T></SubmitButton>
               </ActionForm>
             )}
           </div>
@@ -142,12 +143,12 @@ export default async function JobPage({ params }: PageProps<"/o/[orgId]/jobs/[jo
             runningHere ? (
               <div className="flex items-center justify-between gap-3 rounded-2xl bg-chrome p-4 text-white">
                 <span>
-                  <span className="block text-xs tracking-wide text-white/70 uppercase">Timer running</span>
+                  <span className="block text-xs tracking-wide text-white/70 uppercase"><T>Timer running</T></span>
                   <span className="text-2xl font-semibold"><Elapsed startedAt={runningHere.startedAt} /></span>
                 </span>
                 <ActionForm action={stopTimer} hideSuccess>
                   <Hidden values={{ organizationId: orgId, entryId: runningHere.id }} />
-                  <SubmitButton variant="secondary" pendingLabel="Stopping…"><Icon name="x" className="h-4 w-4" /> Stop</SubmitButton>
+                  <SubmitButton variant="secondary" pendingLabel="Stopping…"><Icon name="x" className="h-4 w-4" /> <T>Stop</T></SubmitButton>
                   <InlineFormMessage />
                 </ActionForm>
               </div>
@@ -158,7 +159,7 @@ export default async function JobPage({ params }: PageProps<"/o/[orgId]/jobs/[jo
             ) : job.status !== "invoiced" && job.status !== "cancelled" ? (
               <ActionForm action={startTimer} hideSuccess>
                 <Hidden values={ids} />
-                <SubmitButton pendingLabel="Starting…"><Icon name="clock" className="h-4 w-4" /> Start timer</SubmitButton>
+                <SubmitButton pendingLabel="Starting…"><Icon name="clock" className="h-4 w-4" /> <T>Start timer</T></SubmitButton>
                 <InlineFormMessage />
               </ActionForm>
             ) : null
@@ -175,11 +176,11 @@ export default async function JobPage({ params }: PageProps<"/o/[orgId]/jobs/[jo
                       <span className="text-ink-soft"> · {nameOf(t.userId)} · {short.format(new Date(t.startedAt))}</span>
                       {t.note ? <span className="block truncate text-ink-soft">{t.note}</span> : null}
                     </span>
-                    {t.invoiceId ? <Badge tone="brand">Billed</Badge> : null}
+                    {t.invoiceId ? <Badge tone="brand"><T>Billed</T></Badge> : null}
                     {canWrite && !t.invoiceId && t.endedAt ? (
                       <ActionForm action={deleteTime} hideSuccess>
                         <Hidden values={{ organizationId: orgId, entryId: t.id }} />
-                        <SubmitButton variant="ghost" size="sm" className="text-red-700" pendingLabel="…"><Icon name="trash" className="h-4 w-4" /><span className="sr-only">Remove</span></SubmitButton>
+                        <SubmitButton variant="ghost" size="sm" className="text-red-700" pendingLabel="…"><Icon name="trash" className="h-4 w-4" /><span className="sr-only"><T>Remove</T></span></SubmitButton>
                       </ActionForm>
                     ) : null}
                   </li>
@@ -190,7 +191,7 @@ export default async function JobPage({ params }: PageProps<"/o/[orgId]/jobs/[jo
 
           {canWrite && job.status !== "cancelled" ? (
             <details className="rounded-2xl border border-line p-3">
-              <summary className="cursor-pointer text-sm font-medium">Add time by hand</summary>
+              <summary className="cursor-pointer text-sm font-medium"><T>Add time by hand</T></summary>
               <ActionForm action={addTime} hideSuccess={false} className="mt-3 space-y-3">
                 <Hidden values={{ ...ids, timeZone: tz }} />
                 <div className="grid grid-cols-2 gap-3">
@@ -198,7 +199,7 @@ export default async function JobPage({ params }: PageProps<"/o/[orgId]/jobs/[jo
                   <TextField name="hours" label="Hours" inputMode="decimal" placeholder="1.5" required />
                 </div>
                 <TextField name="note" label="What was done (optional)" maxLength={200} />
-                <SubmitButton size="sm" pendingLabel="Adding…">Add time</SubmitButton>
+                <SubmitButton size="sm" pendingLabel="Adding…"><T>Add time</T></SubmitButton>
                 <InlineFormMessage />
               </ActionForm>
             </details>
@@ -218,7 +219,7 @@ export default async function JobPage({ params }: PageProps<"/o/[orgId]/jobs/[jo
                     <TextField name="taxRate" label="VAT %" inputMode="decimal" defaultValue={String((hourly?.taxRateBp ?? commonTax) / 100)} />
                   </div>
                   {hourly ? <p className="text-xs text-ink-soft">Rate from your price list: {hourly.name}, {formatMoney(hourly.unitPriceMinor, cur)}.</p> : null}
-                  <SubmitButton pendingLabel="Making the invoice…"><Icon name="receipt" className="h-4 w-4" /> Bill the hours</SubmitButton>
+                  <SubmitButton pendingLabel="Making the invoice…"><Icon name="receipt" className="h-4 w-4" /> <T>Bill the hours</T></SubmitButton>
                   <InlineFormMessage />
                 </ActionForm>
               ) : null}
@@ -251,7 +252,7 @@ export default async function JobPage({ params }: PageProps<"/o/[orgId]/jobs/[jo
                   {canWrite ? (
                     <ActionForm action={deleteChecklistItem} hideSuccess>
                       <Hidden values={{ organizationId: orgId, itemId: c.id }} />
-                      <SubmitButton variant="ghost" size="sm" pendingLabel="…"><Icon name="x" className="h-4 w-4" /><span className="sr-only">Remove step</span></SubmitButton>
+                      <SubmitButton variant="ghost" size="sm" pendingLabel="…"><Icon name="x" className="h-4 w-4" /><span className="sr-only"><T>Remove step</T></span></SubmitButton>
                     </ActionForm>
                   ) : null}
                 </li>
@@ -262,7 +263,7 @@ export default async function JobPage({ params }: PageProps<"/o/[orgId]/jobs/[jo
             <ActionForm action={addChecklistItem} hideSuccess className="flex items-end gap-2">
               <Hidden values={ids} />
               <div className="min-w-0 flex-1"><TextField name="body" label="Add a step" maxLength={200} placeholder="Cover the floor" required /></div>
-              <SubmitButton variant="secondary" pendingLabel="…"><Icon name="plus" className="h-4 w-4" /><span className="sr-only">Add</span></SubmitButton>
+              <SubmitButton variant="secondary" pendingLabel="…"><Icon name="plus" className="h-4 w-4" /><span className="sr-only"><T>Add</T></span></SubmitButton>
             </ActionForm>
           ) : null}
         </CardBody>
@@ -297,8 +298,8 @@ export default async function JobPage({ params }: PageProps<"/o/[orgId]/jobs/[jo
               <Confirm label="Delete job">
                 <ActionForm action={deleteJob} className="space-y-2">
                   <Hidden values={ids} />
-                  <p className="text-sm text-ink-soft">This removes the job, its checklist, photos and time. Invoices stay.</p>
-                  <SubmitButton variant="danger" pendingLabel="Deleting…">Delete for good</SubmitButton>
+                  <p className="text-sm text-ink-soft"><T>This removes the job, its checklist, photos and time. Invoices stay.</T></p>
+                  <SubmitButton variant="danger" pendingLabel="Deleting…"><T>Delete for good</T></SubmitButton>
                   <InlineFormMessage />
                 </ActionForm>
               </Confirm>

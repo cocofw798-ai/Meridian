@@ -1,5 +1,6 @@
 "use client";
 
+import { T } from "@/components/i18n/lang-provider";
 import { useMemo, useState } from "react";
 import { Icon } from "@/components/icons";
 import { ActionForm, InlineFormMessage, SubmitButton } from "@/components/ui/action-form";
@@ -30,7 +31,7 @@ export function ContactImport({ orgId }: { orgId: string }) {
         <input type="file" accept=".csv,text/csv,text/plain" className="sr-only" onChange={(e) => pick(e.target.files?.[0])} />
       </label>
       <label className="block">
-        <span className="text-[13px] font-medium">Or paste the list</span>
+        <span className="text-[13px] font-medium"><T>Or paste the list</T></span>
         <textarea
           value={text}
           onChange={(e) => setText(e.target.value)}
@@ -38,7 +39,7 @@ export function ContactImport({ orgId }: { orgId: string }) {
           placeholder={"Name, Email, Phone\nAnna de Vries, anna@example.com, 06 1234 5678"}
           className="mt-1.5 block w-full rounded-xl border border-line bg-surface px-3.5 py-2.5 font-mono text-sm focus:border-brand-500 focus:outline-none"
         />
-        <span className="mt-1 block text-xs text-ink-soft">From Excel, Google Sheets or your phone&rsquo;s contacts: save or export as CSV. Columns for name, email and phone are found by their titles.</span>
+        <span className="mt-1 block text-xs text-ink-soft"><T>From Excel, Google Sheets or your phone&rsquo;s contacts: save or export as CSV. Columns for name, email and phone are found by their titles.</T></span>
       </label>
 
       {contacts.length ? (
@@ -50,7 +51,7 @@ export function ContactImport({ orgId }: { orgId: string }) {
           <div className="overflow-x-auto rounded-2xl border border-line">
             <table className="w-full text-left text-sm">
               <thead className="bg-muted text-xs text-ink-soft">
-                <tr><th className="px-3 py-2 font-medium">Name</th><th className="px-3 py-2 font-medium">Email</th><th className="px-3 py-2 font-medium">Phone</th></tr>
+                <tr><th className="px-3 py-2 font-medium"><T>Name</T></th><th className="px-3 py-2 font-medium"><T>Email</T></th><th className="px-3 py-2 font-medium"><T>Phone</T></th></tr>
               </thead>
               <tbody className="divide-y divide-line">
                 {contacts.slice(0, 8).map((c, i) => (

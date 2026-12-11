@@ -1,3 +1,4 @@
+import { T } from "@/components/i18n/lang-provider";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Icon } from "@/components/icons";
@@ -78,15 +79,15 @@ export default async function SchedulePage({ params, searchParams }: PageProps<"
       <PageHeader
         title="Schedule"
         description="Your jobs and bookings, day by day."
-        action={canWrite && scheduled.ready ? <ButtonLink href={`/o/${orgId}/jobs/new`} size="sm"><Icon name="plus" className="h-4 w-4" /> New job</ButtonLink> : undefined}
+        action={canWrite && scheduled.ready ? <ButtonLink href={`/o/${orgId}/jobs/new`} size="sm"><Icon name="plus" className="h-4 w-4" /> <T>New job</T></ButtonLink> : undefined}
       />
       {!scheduled.ready ? (
-        <Alert tone="info">The schedule is almost ready. It switches on after the next database update.</Alert>
+        <Alert tone="info"><T>The schedule is almost ready. It switches on after the next database update.</T></Alert>
       ) : (
         <div className="max-w-2xl space-y-5">
           <div className="flex items-center justify-between gap-2">
-            <ButtonLink href={`/o/${orgId}/schedule?start=${addDays(start, -DAYS)}`} variant="secondary" size="sm"><Icon name="chevronLeft" className="h-4 w-4" /> Earlier</ButtonLink>
-            {start !== today ? <ButtonLink href={`/o/${orgId}/schedule`} variant="ghost" size="sm">Today</ButtonLink> : null}
+            <ButtonLink href={`/o/${orgId}/schedule?start=${addDays(start, -DAYS)}`} variant="secondary" size="sm"><Icon name="chevronLeft" className="h-4 w-4" /> <T>Earlier</T></ButtonLink>
+            {start !== today ? <ButtonLink href={`/o/${orgId}/schedule`} variant="ghost" size="sm"><T>Today</T></ButtonLink> : null}
             <ButtonLink href={`/o/${orgId}/schedule?start=${addDays(start, DAYS)}`} variant="secondary" size="sm">Later <Icon name="chevronRight" className="h-4 w-4" /></ButtonLink>
           </div>
 
@@ -125,14 +126,14 @@ export default async function SchedulePage({ params, searchParams }: PageProps<"
 
           {unscheduled.length ? (
             <section>
-              <h2 className="mb-1.5 text-sm font-semibold">Not scheduled yet</h2>
+              <h2 className="mb-1.5 text-sm font-semibold"><T>Not scheduled yet</T></h2>
               <Card className="overflow-hidden">
                 <ul className="divide-y divide-line">
                   {unscheduled.map((j) => (
                     <li key={j.id}>
                       <Link href={`/o/${orgId}/jobs/${j.id}`} className="flex items-center justify-between gap-3 px-4 py-3 hover:bg-muted/60">
                         <span className="min-w-0 truncate font-medium">{j.title}</span>
-                        <span className="shrink-0 text-sm text-brand-700">Pick a day</span>
+                        <span className="shrink-0 text-sm text-brand-700"><T>Pick a day</T></span>
                       </Link>
                     </li>
                   ))}
