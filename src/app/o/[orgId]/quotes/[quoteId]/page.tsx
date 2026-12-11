@@ -7,6 +7,7 @@ import { MessageThread } from "@/components/quotes/conversation";
 import { ReplyForm } from "@/components/quotes/conversation-forms";
 import { QuoteFields } from "@/components/quotes/quote-fields";
 import { SharePanel } from "@/components/documents/share-panel";
+import { SendToCustomer } from "@/components/documents/send-to-customer";
 import { ActionForm, InlineFormMessage, SubmitButton, TextField } from "@/components/ui/action-form";
 import { Badge } from "@/components/ui/badge";
 import { buttonClasses } from "@/components/ui/button";
@@ -36,6 +37,8 @@ import { planJobFromQuote } from "@/modules/jobs/actions";
 import { jobForQuote } from "@/modules/jobs/queries";
 import { totalsFor } from "@/modules/quotes/options";
 import { getQuote } from "@/modules/quotes/queries";
+import { sendingStatus } from "@/modules/sending/providers";
+import { listSentMessages } from "@/modules/sending/queries";
 import { QUOTE_STATUS_META, quoteNumber } from "@/modules/quotes/status";
 
 function StatusButton({
@@ -72,13 +75,15 @@ export default async function QuotePage({ params }: PageProps<"/o/[orgId]/quotes
   const quote = await getQuote(orgId, quoteId);
   const canWrite = can.writeQuotes(role);
   const editable = canWrite && quote.status === "draft";
-  const [lead, contact, invoices, catalog, photos, jobId] = await Promise.all([
+  const channels = sendingStatus();
+  const [lead, contact, invoices, catalog, photos, jobId, sent] = await Promise.all([
     quote.leadId ? getLead(orgId, quote.leadId) : null,
     quote.contactId ? getContact(orgId, quote.contactId) : null,
     listInvoices(orgId, { quoteId: quote.id }),
     editable ? listCatalog(orgId) : [],
     listDocumentPhotos(orgId, { quoteId: quote.id }),
     quote.status === "accepted" ? jobForQuote(orgId, quote.id) : null,
+    channels.email || channels.sms ? listSentMessages(orgId, quote.id) : [],
   ]);
   const canDelete = quote.status === "draft" ? canWrite : can.deleteAnyQuote(role);
   const meta = QUOTE_STATUS_META[quote.status];
@@ -223,6 +228,17 @@ export default async function QuotePage({ params }: PageProps<"/o/[orgId]/quotes
                   message={`Hi ${quote.customerName.split(" ")[0]}, here is your quote for "${quote.title}" from ${organization.name}. You can view and accept it here: ${publicUrl}`}
                   email={quote.customerEmail}
                   phone={contact?.phone ?? lead?.phone ?? null}
+                />
+                <SendToCustomer
+                  orgId={orgId}
+                  kind="quote"
+                  id={quote.id}
+                  email={quote.customerEmail}
+                  phone={contact?.phone || lead?.phone || null}
+                  channels={channels}
+                  sent={sent}
+                  timeZone={tz}
+                  canSend={canWrite}
                 />
                 <a href={publicUrl} target="_blank" rel="noopener noreferrer" className="mt-3 inline-flex min-h-10 items-center gap-1.5 text-sm text-brand-400 hover:underline">
                   See what the customer sees <Icon name="arrowRight" className="h-4 w-4" />

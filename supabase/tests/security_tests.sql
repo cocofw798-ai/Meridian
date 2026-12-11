@@ -2732,6 +2732,142 @@ select pg_temp.ok((select count(*) from public.business_directory() where slug =
 reset role;
 
 -- =============================================================================
+-- Sending email and text messages
+-- =============================================================================
+select pg_temp.login('aaaaaaaa-0000-4000-8000-000000000001');
+insert into public.invoices (organization_id, title, customer_name, customer_email)
+values (pg_temp.get('org_a')::uuid, 'Send test', 'Cara Klant', 'cara@example.com');
+select pg_temp.put('send_inv', (select id::text from public.invoices where title = 'Send test'));
+insert into public.invoice_items (organization_id, invoice_id, description, quantity, unit_price_minor, tax_rate_bp)
+values (pg_temp.get('org_a')::uuid, pg_temp.get('send_inv')::uuid, 'Work', 1, 10000, 0);
+update public.invoices set status = 'sent' where id = pg_temp.get('send_inv')::uuid;
+insert into public.invoices (organization_id, title, customer_name, customer_email)
+values (pg_temp.get('org_a')::uuid, 'Send test two', 'Cara Klant', 'cara@example.com');
+select pg_temp.put('send_inv2', (select id::text from public.invoices where title = 'Send test two'));
+insert into public.invoice_items (organization_id, invoice_id, description, quantity, unit_price_minor, tax_rate_bp)
+values (pg_temp.get('org_a')::uuid, pg_temp.get('send_inv2')::uuid, 'Work', 1, 10000, 0);
+update public.invoices set status = 'sent' where id = pg_temp.get('send_inv2')::uuid;
+insert into public.quotes (organization_id, title, customer_name, customer_email)
+values (pg_temp.get('org_a')::uuid, 'Draft send test', 'Dirk', 'dirk@example.com');
+select pg_temp.put('send_draft_q', (select id::text from public.quotes where title = 'Draft send test'));
+
+select pg_temp.ok(
+  (select send_to from public.begin_outbound(pg_temp.get('org_a')::uuid, 'email', 'invoice', pg_temp.get('send_inv')::uuid)) = 'cara@example.com',
+  'Sending: the address comes from the invoice itself');
+select pg_temp.put('send_msg', (select id::text from public.outbound_messages where target_id = pg_temp.get('send_inv')::uuid));
+select pg_temp.ok((select status = 'sending' and not automatic and sent_by = 'aaaaaaaa-0000-4000-8000-000000000001'
+                     from public.outbound_messages where id = pg_temp.get('send_msg')::uuid),
+  'Sending: the message is recorded before it goes out');
+select pg_temp.throws(format($q$select * from public.begin_outbound(%L, 'sms', 'invoice', %L)$q$, pg_temp.get('org_a'), pg_temp.get('send_inv')),
+  'Sending: no phone number, no text message', '%no phone number%');
+select pg_temp.throws(format($q$select * from public.begin_outbound(%L, 'email', 'quote', %L)$q$, pg_temp.get('org_a'), pg_temp.get('send_draft_q')),
+  'Sending: a draft is never sent to the customer', '%only a sent document%');
+select pg_temp.throws(format($q$select * from public.begin_outbound(%L, 'email', 'invoice', %L)$q$, pg_temp.get('org_b'), pg_temp.get('send_inv')),
+  'Sending: nobody sends for a business they are not in', '%not allowed%');
+select pg_temp.throws(format($q$select * from public.begin_outbound(%L, 'email', 'invoice', %L)$q$, pg_temp.get('org_a'), pg_temp.get('inv_b')),
+  'Sending: another business''s invoice is never found', '%only a sent document%');
+select pg_temp.throws(format($q$select * from public.begin_outbound(%L, 'fax', 'invoice', %L)$q$, pg_temp.get('org_a'), pg_temp.get('send_inv')),
+  'Sending: only email and text messages', '%unknown channel%');
+select pg_temp.throws(
+  format($q$insert into public.outbound_messages (organization_id, channel, target_type, target_id, recipient) values (%L, 'email', 'invoice', %L, 'x@example.com')$q$,
+         pg_temp.get('org_a'), pg_temp.get('send_inv')),
+  'Sending: nobody writes the log directly', '%permission denied%');
+select pg_temp.throws(format($q$update public.outbound_messages set status = 'sent' where id = %L$q$, pg_temp.get('send_msg')),
+  'Sending: nobody edits the log directly', '%permission denied%');
+
+select pg_temp.login('dddddddd-0000-4000-8000-000000000004');
+select public.finish_outbound(pg_temp.get('send_msg')::uuid, false, 'nope');
+select pg_temp.ok((select status = 'sending' from public.outbound_messages where id = pg_temp.get('send_msg')::uuid),
+  'Sending: only the sender can record how it went');
+select pg_temp.login('aaaaaaaa-0000-4000-8000-000000000001');
+select public.finish_outbound(pg_temp.get('send_msg')::uuid, true);
+select pg_temp.ok((select status = 'sent' and error is null from public.outbound_messages where id = pg_temp.get('send_msg')::uuid)
+                  and (select reminded_at is not null from public.invoices where id = pg_temp.get('send_inv')::uuid),
+  'Sending: a sent message counts as a reminder');
+select public.finish_outbound(pg_temp.get('send_msg')::uuid, false, 'late');
+select pg_temp.ok((select status = 'sent' from public.outbound_messages where id = pg_temp.get('send_msg')::uuid),
+  'Sending: a finished message stays as it was');
+
+select public.begin_outbound(pg_temp.get('org_a')::uuid, 'email', 'invoice', pg_temp.get('send_inv')::uuid);
+select public.begin_outbound(pg_temp.get('org_a')::uuid, 'email', 'invoice', pg_temp.get('send_inv')::uuid);
+select pg_temp.throws(format($q$select * from public.begin_outbound(%L, 'email', 'invoice', %L)$q$, pg_temp.get('org_a'), pg_temp.get('send_inv')),
+  'Sending: the same document goes out at most 3 times a day', '%3 times today%');
+
+select pg_temp.login('cccccccc-0000-4000-8000-000000000003');
+select pg_temp.throws(format($q$select * from public.begin_outbound(%L, 'email', 'invoice', %L)$q$, pg_temp.get('org_a'), pg_temp.get('send_inv')),
+  'Sending: viewers cannot send', '%not allowed%');
+select pg_temp.ok((select count(*) from public.outbound_messages where target_id = pg_temp.get('send_inv')::uuid) = 3,
+  'Sending: everyone in the business sees what was sent');
+select pg_temp.login('dddddddd-0000-4000-8000-000000000004');
+select pg_temp.ok(pg_temp.affected(format($q$update public.organizations set remind_by_email = true where id = %L$q$, pg_temp.get('org_a'))) = 0,
+  'Reminders: only the owner switches automatic reminders on');
+select pg_temp.login('bbbbbbbb-0000-4000-8000-000000000002');
+select pg_temp.ok((select count(*) from public.outbound_messages where target_id = pg_temp.get('send_inv')::uuid) = 0,
+  'Sending: other businesses never see it');
+select pg_temp.login(null);
+select pg_temp.throws(format($q$select * from public.begin_outbound(%L, 'email', 'invoice', %L)$q$, pg_temp.get('org_a'), pg_temp.get('send_inv')),
+  'Sending: signed-out visitors cannot send', '%permission denied%');
+
+-- Daily limit
+reset role;
+insert into public.outbound_messages (organization_id, channel, target_type, target_id, recipient, status)
+select pg_temp.get('org_a')::uuid, 'email', 'invoice', gen_random_uuid(), 'bulk@example.com', 'sent' from generate_series(1, 97);
+select pg_temp.login('aaaaaaaa-0000-4000-8000-000000000001');
+select pg_temp.throws(format($q$select * from public.begin_outbound(%L, 'email', 'invoice', %L)$q$, pg_temp.get('org_a'), pg_temp.get('send_inv2')),
+  'Sending: a business sends at most 100 emails a day', '%daily sending limit%');
+reset role;
+delete from public.outbound_messages where recipient = 'bulk@example.com';
+
+-- Automatic reminders
+select pg_temp.login('aaaaaaaa-0000-4000-8000-000000000001');
+update public.organizations set remind_by_email = true where id = pg_temp.get('org_a')::uuid;
+reset role;
+set local session_replication_role = replica;
+update public.invoices set due_date = current_date - 2, issue_date = current_date - 20, reminded_at = null
+ where id = pg_temp.get('send_inv')::uuid;
+update public.bookings b set status = 'confirmed',
+       starts_at = ((((now() at time zone o.timezone)::date + 1) + time '10:00') at time zone o.timezone),
+       ends_at = ((((now() at time zone o.timezone)::date + 1) + time '11:00') at time zone o.timezone)
+  from public.organizations o
+ where o.id = b.organization_id and b.id = pg_temp.get('booking1')::uuid;
+set local session_replication_role = origin;
+
+select pg_temp.login('aaaaaaaa-0000-4000-8000-000000000001');
+select pg_temp.throws($q$select * from public.due_reminders()$q$, 'Reminders: people cannot list them', '%permission denied%');
+select pg_temp.throws(format($q$select public.claim_reminder(%L, 'email', 'invoice', %L, 'x@example.com')$q$, pg_temp.get('org_a'), pg_temp.get('send_inv')),
+  'Reminders: people cannot record them', '%permission denied%');
+
+reset role;
+select set_config('request.jwt.claims', '', true);
+set local role service_role;
+select pg_temp.ok(exists (select 1 from public.due_reminders()
+                           where target_id = pg_temp.get('send_inv')::uuid and channel = 'email' and recipient = 'cara@example.com' and reply_to is not null),
+  'Reminders: an overdue invoice is due a reminder');
+select pg_temp.ok(not exists (select 1 from public.due_reminders() where channel = 'sms'),
+  'Reminders: no text messages unless switched on');
+select pg_temp.ok(not exists (select 1 from public.due_reminders() where organization_id = pg_temp.get('org_b')::uuid),
+  'Reminders: only businesses that switched them on');
+select pg_temp.ok(exists (select 1 from public.due_reminders()
+                           where target_id = pg_temp.get('booking1')::uuid and recipient = 'vera@example.com'),
+  'Reminders: a confirmed booking tomorrow is due a reminder');
+select pg_temp.put('rem1', public.claim_reminder(pg_temp.get('org_a')::uuid, 'email', 'invoice', pg_temp.get('send_inv')::uuid, 'cara@example.com')::text);
+select pg_temp.ok(pg_temp.get('rem1') is not null
+                  and public.claim_reminder(pg_temp.get('org_a')::uuid, 'email', 'invoice', pg_temp.get('send_inv')::uuid, 'cara@example.com') is null,
+  'Reminders: a job that runs twice sends once');
+select public.finish_reminder(pg_temp.get('rem1')::uuid, true);
+select pg_temp.ok(not exists (select 1 from public.due_reminders() where target_id = pg_temp.get('send_inv')::uuid),
+  'Reminders: not again within a week');
+reset role;
+
+set local session_replication_role = replica;
+update public.bookings set status = 'cancelled' where id = pg_temp.get('booking1')::uuid;
+set local session_replication_role = origin;
+set local role service_role;
+select pg_temp.ok(not exists (select 1 from public.due_reminders() where target_id = pg_temp.get('booking1')::uuid),
+  'Reminders: never for a cancelled booking');
+reset role;
+
+-- =============================================================================
 -- Summary
 -- =============================================================================
 reset role;

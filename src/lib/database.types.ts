@@ -707,17 +707,37 @@ isOneToOne: false
                   ]
                 },"organizations": {
                   Row: {
-                    "brand_color": string | null,"business_address": string | null,"contact_email": string | null,"contact_phone": string | null,"created_at": string,"currency_code": string,"id": string,"invoice_default_notes": string | null,"logo": string | null,"monthly_goal_minor": number | null,"name": string,"payment_details": string | null,"payment_link": string | null,"payment_terms_days": number,"quote_default_notes": string | null,"quote_valid_days": number | null,"review_link": string | null,"tax_id": string | null,"timezone": string,"updated_at": string
+                    "brand_color": string | null,"business_address": string | null,"contact_email": string | null,"contact_phone": string | null,"created_at": string,"currency_code": string,"id": string,"invoice_default_notes": string | null,"logo": string | null,"monthly_goal_minor": number | null,"name": string,"payment_details": string | null,"payment_link": string | null,"payment_terms_days": number,"quote_default_notes": string | null,"quote_valid_days": number | null,"remind_by_email": boolean,"remind_by_sms": boolean,"review_link": string | null,"tax_id": string | null,"timezone": string,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "brand_color"?: string | null,"business_address"?: string | null,"contact_email"?: string | null,"contact_phone"?: string | null,"created_at"?: string,"currency_code"?: string,"id"?: string,"invoice_default_notes"?: string | null,"logo"?: string | null,"monthly_goal_minor"?: number | null,"name": string,"payment_details"?: string | null,"payment_link"?: string | null,"payment_terms_days"?: number,"quote_default_notes"?: string | null,"quote_valid_days"?: number | null,"review_link"?: string | null,"tax_id"?: string | null,"timezone"?: string,"updated_at"?: string
+                    "brand_color"?: string | null,"business_address"?: string | null,"contact_email"?: string | null,"contact_phone"?: string | null,"created_at"?: string,"currency_code"?: string,"id"?: string,"invoice_default_notes"?: string | null,"logo"?: string | null,"monthly_goal_minor"?: number | null,"name": string,"payment_details"?: string | null,"payment_link"?: string | null,"payment_terms_days"?: number,"quote_default_notes"?: string | null,"quote_valid_days"?: number | null,"remind_by_email"?: boolean,"remind_by_sms"?: boolean,"review_link"?: string | null,"tax_id"?: string | null,"timezone"?: string,"updated_at"?: string
                   }
                   Update: {
-                    "brand_color"?: string | null,"business_address"?: string | null,"contact_email"?: string | null,"contact_phone"?: string | null,"created_at"?: string,"currency_code"?: string,"id"?: string,"invoice_default_notes"?: string | null,"logo"?: string | null,"monthly_goal_minor"?: number | null,"name"?: string,"payment_details"?: string | null,"payment_link"?: string | null,"payment_terms_days"?: number,"quote_default_notes"?: string | null,"quote_valid_days"?: number | null,"review_link"?: string | null,"tax_id"?: string | null,"timezone"?: string,"updated_at"?: string
+                    "brand_color"?: string | null,"business_address"?: string | null,"contact_email"?: string | null,"contact_phone"?: string | null,"created_at"?: string,"currency_code"?: string,"id"?: string,"invoice_default_notes"?: string | null,"logo"?: string | null,"monthly_goal_minor"?: number | null,"name"?: string,"payment_details"?: string | null,"payment_link"?: string | null,"payment_terms_days"?: number,"quote_default_notes"?: string | null,"quote_valid_days"?: number | null,"remind_by_email"?: boolean,"remind_by_sms"?: boolean,"review_link"?: string | null,"tax_id"?: string | null,"timezone"?: string,"updated_at"?: string
                   }
                   Relationships: [
                     
+                  ]
+                },"outbound_messages": {
+                  Row: {
+                    "automatic": boolean,"channel": string,"created_at": string,"error": string | null,"id": string,"organization_id": string,"recipient": string,"sent_by": string | null,"status": string,"target_id": string,"target_type": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "automatic"?: boolean,"channel": string,"created_at"?: string,"error"?: string | null,"id"?: string,"organization_id": string,"recipient": string,"sent_by"?: string | null,"status"?: string,"target_id": string,"target_type": string
+                  }
+                  Update: {
+                    "automatic"?: boolean,"channel"?: string,"created_at"?: string,"error"?: string | null,"id"?: string,"organization_id"?: string,"recipient"?: string,"sent_by"?: string | null,"status"?: string,"target_id"?: string,"target_type"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "outbound_messages_organization_id_fkey"
+      columns: ["organization_id"]
+isOneToOne: false
+      referencedRelation: "organizations"
+      referencedColumns: ["id"]
+    }
                   ]
                 },"profiles": {
                   Row: {
@@ -883,6 +903,11 @@ isOneToOne: false
 "answer_quote":
 { Args: { "p_accept": boolean,"p_extras"?: (string)[],"p_name"?: string,"p_package"?: number,"p_public_key": string,"p_reason"?: string }; Returns: Database["public"]['Enums']["quote_status"]
                            },
+"begin_outbound":
+{ Args: { "p_channel": string,"p_organization_id": string,"p_target_id": string,"p_target_type": string }; Returns: {
+              "message_id": string,"send_to": string
+            }[]
+                           },
 "bill_job_hours":
 { Args: { "p_job_id": string,"p_rate_minor": number,"p_tax_rate_bp"?: number }; Returns: string
                            },
@@ -896,6 +921,9 @@ isOneToOne: false
                            },
 "change_member_role":
 { Args: { "p_membership_id": string,"p_role": Database["public"]['Enums']["org_role"] }; Returns: undefined
+                           },
+"claim_reminder":
+{ Args: { "p_channel": string,"p_organization_id": string,"p_recipient": string,"p_target_id": string,"p_target_type": string }; Returns: string
                            },
 "community_inbox":
 { Args: Record<PropertyKey, never>; Returns: {
@@ -930,6 +958,17 @@ isOneToOne: false
                            },
 "create_organization":
 { Args: { "p_currency_code"?: string,"p_name": string,"p_timezone"?: string }; Returns: string
+                           },
+"due_reminders":
+{ Args: Record<PropertyKey, never>; Returns: {
+              "business_phone": string,"channel": string,"currency_code": string,"customer_name": string,"due_date": string,"number": number,"organization_id": string,"organization_name": string,"public_key": string,"recipient": string,"reply_to": string,"starts_at": string,"target_id": string,"target_type": string,"timezone": string,"title": string,"total_minor": number
+            }[]
+                           },
+"finish_outbound":
+{ Args: { "p_error"?: string,"p_message_id": string,"p_ok": boolean }; Returns: undefined
+                           },
+"finish_reminder":
+{ Args: { "p_error"?: string,"p_message_id": string,"p_ok": boolean }; Returns: undefined
                            },
 "forget_push_subscription":
 { Args: { "p_endpoint": string }; Returns: undefined

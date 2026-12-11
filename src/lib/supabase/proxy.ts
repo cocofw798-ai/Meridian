@@ -3,10 +3,10 @@ import { NextResponse, type NextRequest } from "next/server";
 import { TWO_STEP_PATH } from "@/lib/two-step";
 
 /** Routes reachable without signing in. Everything else requires a session. */
-const PUBLIC_PATHS = ["/", "/demo", "/login", "/register", "/forgot-password", "/check-email", "/auth/confirm", "/manifest.webmanifest", "/terms", "/privacy", "/offline", "/sw.js", "/templates", "/sitemap.xml", "/robots.txt"];
+const PUBLIC_PATHS = ["/", "/demo", "/login", "/register", "/forgot-password", "/check-email", "/auth/confirm", "/manifest.webmanifest", "/terms", "/privacy", "/offline", "/sw.js", "/templates", "/sitemap.xml", "/robots.txt", "/api/stripe/webhook"];
 
 /** Path prefixes reachable without signing in (public forms, documents and the demo). */
-const PUBLIC_PREFIXES = ["/f/", "/q/", "/i/", "/b/", "/c/", "/photo/", "/demo/", "/r/", "/tools/", "/templates/"];
+const PUBLIC_PREFIXES = ["/f/", "/q/", "/i/", "/b/", "/c/", "/photo/", "/demo/", "/r/", "/tools/", "/templates/", "/api/cron/"];
 
 /** Design previews with made-up data; they exist only in local development. */
 const DEV_PREFIX = "/dev/";

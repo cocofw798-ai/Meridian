@@ -5,6 +5,7 @@ import { shortDate } from "@/components/invoices/invoice-row";
 import { LineItemsCard } from "@/components/documents/line-items-card";
 import { ViewedStatus } from "@/components/documents/viewed-status";
 import { SharePanel } from "@/components/documents/share-panel";
+import { SendToCustomer } from "@/components/documents/send-to-customer";
 import { StatusButton } from "@/components/documents/status-button";
 import { ActionForm, InlineFormMessage, SubmitButton } from "@/components/ui/action-form";
 import { Badge } from "@/components/ui/badge";
@@ -39,6 +40,8 @@ import { PaymentsCard } from "@/components/payments/payments-card";
 import { PhotosCard } from "@/components/photos/photos-card";
 import { listDocumentPhotos } from "@/modules/photos/queries";
 import { getOrganizationContext, getPaymentSettings } from "@/modules/organizations/queries";
+import { sendingStatus } from "@/modules/sending/providers";
+import { listSentMessages } from "@/modules/sending/queries";
 
 export default async function InvoicePage({ params }: PageProps<"/o/[orgId]/invoices/[invoiceId]">) {
   const { orgId, invoiceId } = await params;
@@ -52,9 +55,11 @@ export default async function InvoicePage({ params }: PageProps<"/o/[orgId]/invo
   ]);
   const canWrite = can.writeInvoices(role);
   const editable = canWrite && invoice.status === "draft";
-  const [contact, catalog] = await Promise.all([
+  const channels = sendingStatus();
+  const [contact, catalog, sent] = await Promise.all([
     invoice.contactId ? getContact(orgId, invoice.contactId) : null,
     editable ? listCatalog(orgId) : [],
+    (channels.email || channels.sms) && invoice.status !== "draft" ? listSentMessages(orgId, invoice.id) : [],
   ]);
   const tz = organization.timezone;
   const cur = invoice.currencyCode;
@@ -229,6 +234,17 @@ export default async function InvoicePage({ params }: PageProps<"/o/[orgId]/invo
                   email={invoice.customerEmail}
                   phone={contact?.phone ?? null}
                 />
+                <SendToCustomer
+                  orgId={orgId}
+                  kind="invoice"
+                  id={invoice.id}
+                  email={invoice.customerEmail}
+                  phone={contact?.phone || null}
+                  channels={channels}
+                  sent={sent}
+                  timeZone={tz}
+                  canSend={canWrite}
+                />
                 <a href={publicUrl} target="_blank" rel="noopener noreferrer" className="mt-3 inline-flex min-h-10 items-center gap-1.5 text-sm text-brand-400 hover:underline">
                   See what the customer sees <Icon name="arrowRight" className="h-4 w-4" />
                 </a>
@@ -296,6 +312,17 @@ export default async function InvoicePage({ params }: PageProps<"/o/[orgId]/invo
                   }
                   email={invoice.customerEmail}
                   phone={contact?.phone ?? null}
+                />
+                <SendToCustomer
+                  orgId={orgId}
+                  kind="invoice"
+                  id={invoice.id}
+                  email={invoice.customerEmail}
+                  phone={contact?.phone || null}
+                  channels={channels}
+                  sent={sent}
+                  timeZone={tz}
+                  canSend={canWrite}
                 />
                 {canWrite ? (
                   <ActionForm action={settleInvoice} hideSuccess className="mt-4 space-y-2">

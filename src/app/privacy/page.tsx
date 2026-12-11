@@ -25,6 +25,14 @@ const PROCESSORS: Array<{ name: string; what: string }> = [
     what: "Only if you switch on phone notifications. Google, Apple, Mozilla or Microsoft (depending on your browser) delivers them. The message is encrypted for your device, so they can't read it; they see that a notification was sent.",
   },
   {
+    name: "Resend",
+    what: "Only when a business sends a quote, invoice or reminder by email from Meridian. Resend delivers the email; it receives the customer's email address, the business's name and the message. We keep a record of what was sent: the address, when, and whether it was delivered.",
+  },
+  {
+    name: "Twilio",
+    what: "Only when a business sends a quote, invoice or reminder by text message from Meridian. Twilio delivers the text; it receives the customer's phone number and the message. We keep a record of what was sent: the number, when, and whether it was delivered.",
+  },
+  {
     name: "TradingView",
     what: "Only if you choose to show live prices on the Markets page. Your browser then loads TradingView's widgets directly, and TradingView receives your IP address and sets its own cookies under its privacy policy.",
   },
@@ -176,7 +184,7 @@ export default function PrivacyPage() {
   return (
     <LegalPage
       title="Privacy"
-      updated="10 December 2026"
+      updated="11 December 2026"
       intro={<p>What Meridian stores, why, who helps us run it, and what you can ask of us. No ads, no tracking.</p>}
       sections={SECTIONS}
     />

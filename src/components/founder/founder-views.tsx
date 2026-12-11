@@ -3,6 +3,7 @@ import { Icon } from "@/components/icons";
 import { ActionForm, SubmitButton } from "@/components/ui/action-form";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardBody, CardHeader } from "@/components/ui/card";
+import type { SetupItem } from "@/modules/founder/setup";
 import { Confirm } from "@/components/ui/confirm";
 import { EmptyState } from "@/components/ui/empty-state";
 import { markFeedback, moderatePost } from "@/modules/founder/actions";
@@ -79,7 +80,7 @@ function WeeklyChart({ weeks }: { weeks: FounderStats["weeks"] }) {
   );
 }
 
-export function FounderDashboard({ stats, feedback }: { stats: FounderStats; feedback: FeedbackItem[] }) {
+export function FounderDashboard({ stats, feedback, setup = [] }: { stats: FounderStats; feedback: FeedbackItem[]; setup?: SetupItem[] }) {
   return (
     <>
       <header className="animate-enter">
@@ -112,6 +113,29 @@ export function FounderDashboard({ stats, feedback }: { stats: FounderStats; fee
         </span>
         <Icon name="chevronRight" className="h-4 w-4 text-ink-faint" />
       </Link>
+
+      {setup.length > 0 ? (
+        <Card className="mt-4">
+          <CardHeader
+            title="Switched on"
+            description={`${setup.filter((s) => s.on).length} of ${setup.length}. Each one is a setting in Vercel: Project, Settings, Environment Variables.`}
+          />
+          <ul className="divide-y divide-line">
+            {setup.map((s) => (
+              <li key={s.name} className="flex items-start gap-3 p-4">
+                <span className={`mt-0.5 grid h-6 w-6 shrink-0 place-items-center rounded-full ${s.on ? "bg-brand-500 text-white" : "bg-muted text-ink-faint"}`}>
+                  <Icon name={s.on ? "check" : "x"} className="h-3.5 w-3.5" strokeWidth={2.5} />
+                </span>
+                <span className="min-w-0">
+                  <span className="block font-medium">{s.name} <span className="text-sm font-normal text-ink-soft">· {s.on ? "on" : "off"}</span></span>
+                  <span className="block text-sm text-ink-soft">{s.unlocks}</span>
+                  {s.on ? null : <span className="mt-1 block font-mono text-xs break-words text-ink-faint">Needs {s.needs}</span>}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </Card>
+      ) : null}
 
       <Card className="mt-4">
         <CardHeader title="Feedback" description={stats.feedback_open === 0 ? "All read." : `${stats.feedback_open} open`} />

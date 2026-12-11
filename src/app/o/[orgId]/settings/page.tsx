@@ -8,7 +8,7 @@ import { getPushPublicKey } from "@/modules/notifications/push";
 import { OrganizationFields } from "@/components/org/organization-fields";
 import Link from "next/link";
 import { Icon } from "@/components/icons";
-import { ActionForm, InlineFormMessage, SubmitButton, TextAreaField, TextField } from "@/components/ui/action-form";
+import { ActionForm, CheckboxField, InlineFormMessage, SubmitButton, TextAreaField, TextField } from "@/components/ui/action-form";
 import { formatMoney, formatPercent } from "@/lib/money";
 import { addCatalogItem, deleteCatalogItem } from "@/modules/catalog/actions";
 import { listCatalog } from "@/modules/catalog/queries";
@@ -23,6 +23,9 @@ import { BrandColorField } from "@/components/org/brand-color-field";
 import { PlanBadge, UpgradeNote } from "@/components/billing/upgrade-note";
 import { getPlan, isPaid } from "@/lib/plans";
 import { getPlanInfo } from "@/modules/billing/queries";
+import { setAutoReminders } from "@/modules/sending/actions";
+import { sendingStatus } from "@/modules/sending/providers";
+import { getAutoReminders } from "@/modules/sending/queries";
 
 export default async function SettingsPage({ params }: PageProps<"/o/[orgId]/settings">) {
   const { orgId } = await params;
@@ -39,6 +42,8 @@ export default async function SettingsPage({ params }: PageProps<"/o/[orgId]/set
     getPlanInfo(orgId),
   ]);
   const pushKey = await getPushPublicKey();
+  const channels = sendingStatus();
+  const reminders = editable && (channels.email || channels.sms) ? await getAutoReminders(orgId) : null;
   const paid = isPaid(plan.plan);
   const cur = organization.currencyCode;
   const supabase = await createClient();
@@ -377,6 +382,27 @@ export default async function SettingsPage({ params }: PageProps<"/o/[orgId]/set
             />
             <CardBody>
               <NotificationsCard publicKey={pushKey} />
+            </CardBody>
+          </Card>
+        ) : null}
+
+        {reminders ? (
+          <Card>
+            <CardHeader
+              title="Automatic reminders"
+              description="Meridian reminds your customers for you, once a day: about overdue invoices (up to 3 times, a week apart), quotes with no answer after 3 days (once), and bookings the day before."
+            />
+            <CardBody>
+              <ActionForm action={setAutoReminders} className="space-y-3">
+                <input type="hidden" name="organizationId" value={orgId} />
+                {channels.email ? (
+                  <CheckboxField name="remindByEmail" label="Send reminders by email" hint="To the customer's email address. Replies come to you." defaultChecked={reminders.byEmail} />
+                ) : null}
+                {channels.sms ? (
+                  <CheckboxField name="remindBySms" label="Send reminders by text message" hint="To the customer's phone number, when you have one." defaultChecked={reminders.bySms} />
+                ) : null}
+                <SubmitButton>Save reminders</SubmitButton>
+              </ActionForm>
             </CardBody>
           </Card>
         ) : null}

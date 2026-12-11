@@ -31,6 +31,11 @@ async function Preview({ searchParams }: { searchParams: PageProps<"/dev/founder
   return (
     <FounderDashboard
       stats={stats}
+      setup={[
+        { name: "Server key", on: true, unlocks: "Phone notifications, automatic reminders and recording payments", needs: "SUPABASE_SECRET_KEY" },
+        { name: "Email sending", on: false, unlocks: "Email quotes and invoices from the app, and email reminders", needs: "RESEND_API_KEY and EMAIL_FROM" },
+        { name: "Text messages", on: false, unlocks: "Text quotes, invoices and reminders to customers", needs: "TWILIO_ACCOUNT_SID, TWILIO_AUTH_TOKEN and TWILIO_FROM" },
+      ]}
       feedback={[
         { id: "1", message: "Could the quote page show my logo bigger?", page: "/o/x/quotes/y", createdAt: "2026-12-10T09:00:00Z", done: false, senderName: "Sam", senderEmail: "sam@example.com", businessName: "Koster Tiling" },
         { id: "2", message: "Love the time tracker.", page: "/o/x/jobs", createdAt: "2026-12-09T09:00:00Z", done: true, senderName: "Ana", senderEmail: "ana@example.com", businessName: null },
