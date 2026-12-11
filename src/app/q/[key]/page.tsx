@@ -8,6 +8,7 @@ import { t } from "@/lib/i18n/public";
 import { customerLocale } from "@/lib/i18n/server";
 import { getPublicBranding, getPublicLogo } from "@/modules/organizations/queries";
 import { getPublicQuote } from "@/modules/quotes/queries";
+import { getPublicBalance } from "@/modules/invoices/queries";
 
 export const metadata: Metadata = {
   title: "Your quote",
@@ -18,11 +19,12 @@ export const metadata: Metadata = {
 
 async function QuoteDocument({ params, searchParams }: PageProps<"/q/[key]">) {
   const { key } = await params;
-  const [q, logo, locale, brand] = await Promise.all([
+  const [q, logo, locale, brand, balance] = await Promise.all([
     getPublicQuote(key),
     getPublicLogo(key),
     customerLocale(searchParams),
     getPublicBranding(key),
+    getPublicBalance(key),
   ]);
 
   if (!q) {
@@ -39,7 +41,7 @@ async function QuoteDocument({ params, searchParams }: PageProps<"/q/[key]">) {
 
   return (
     <>
-      <PublicQuoteView q={q} publicKey={key} logo={logo} locale={locale} brandColor={brand.brandColor} />
+      <PublicQuoteView q={q} publicKey={key} logo={logo} locale={locale} brandColor={brand.brandColor} depositPercent={balance?.deposit_percent ?? null} />
       {brand.sentWith ? <SentWith label={t(locale, "Sent with")} /> : null}
     </>
   );

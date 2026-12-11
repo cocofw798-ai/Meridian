@@ -39,6 +39,13 @@ export function intlLocale(locale: Locale): string {
 type Dictionary = Record<string, string>;
 
 const nl: Dictionary = {
+  "Deposit due now": "Aanbetaling nu te betalen",
+  "Still to pay": "Nog te betalen",
+  "Paid so far": "Al betaald",
+  "Deposit ({percent})": "Aanbetaling ({percent})",
+  "Deposit to start ({percent})": "Aanbetaling vooraf ({percent})",
+  "Payments received": "Ontvangen betalingen",
+  "Please pay the deposit of {amount} first.": "Betaal eerst de aanbetaling van {amount}.",
   "Pay online": "Online betalen",
   "Opens a secure payment page from {business}.": "Opent een beveiligde betaalpagina van {business}.",
   "Or pay by bank transfer": "Of betaal per overschrijving",
@@ -144,6 +151,13 @@ const nl: Dictionary = {
 };
 
 const de: Dictionary = {
+  "Deposit due now": "Jetzt fällige Anzahlung",
+  "Still to pay": "Noch zu zahlen",
+  "Paid so far": "Bereits bezahlt",
+  "Deposit ({percent})": "Anzahlung ({percent})",
+  "Deposit to start ({percent})": "Anzahlung vorab ({percent})",
+  "Payments received": "Erhaltene Zahlungen",
+  "Please pay the deposit of {amount} first.": "Bitte zahlen Sie zuerst die Anzahlung von {amount}.",
   "Pay online": "Online bezahlen",
   "Opens a secure payment page from {business}.": "Öffnet eine sichere Zahlungsseite von {business}.",
   "Or pay by bank transfer": "Oder per Überweisung bezahlen",
@@ -254,6 +268,13 @@ const de: Dictionary = {
 };
 
 const fr: Dictionary = {
+  "Deposit due now": "Acompte à régler maintenant",
+  "Still to pay": "Reste à payer",
+  "Paid so far": "Déjà payé",
+  "Deposit ({percent})": "Acompte ({percent})",
+  "Deposit to start ({percent})": "Acompte pour commencer ({percent})",
+  "Payments received": "Paiements reçus",
+  "Please pay the deposit of {amount} first.": "Veuillez d'abord régler l'acompte de {amount}.",
   "Pay online": "Payer en ligne",
   "Opens a secure payment page from {business}.": "Ouvre une page de paiement sécurisée de {business}.",
   "Or pay by bank transfer": "Ou payez par virement",
@@ -361,6 +382,13 @@ const fr: Dictionary = {
 };
 
 const es: Dictionary = {
+  "Deposit due now": "Anticipo a pagar ahora",
+  "Still to pay": "Pendiente de pago",
+  "Paid so far": "Ya pagado",
+  "Deposit ({percent})": "Anticipo ({percent})",
+  "Deposit to start ({percent})": "Anticipo para empezar ({percent})",
+  "Payments received": "Pagos recibidos",
+  "Please pay the deposit of {amount} first.": "Por favor, pague primero el anticipo de {amount}.",
   "Pay online": "Pagar en línea",
   "Opens a secure payment page from {business}.": "Abre una página de pago segura de {business}.",
   "Or pay by bank transfer": "O paga por transferencia",

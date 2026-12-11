@@ -23,6 +23,7 @@ export function PublicQuoteView({
   demo = false,
   locale = "en",
   brandColor = null,
+  depositPercent = null,
 }: {
   q: PublicQuote;
   publicKey: string;
@@ -31,6 +32,8 @@ export function PublicQuoteView({
   locale?: Locale;
   /** Pro: the business's colour. */
   brandColor?: string | null;
+  /** Share asked for upfront, 1–99. */
+  depositPercent?: number | null;
 }) {
   const L = intlLocale(locale);
   const tr = (text: string, vars?: Record<string, string | number>) => t(locale, text, vars);
@@ -115,6 +118,12 @@ export function PublicQuoteView({
             <p className="flex justify-between text-ink-soft"><span>{tr("Subtotal")}</span><span className="tabular-nums">{money(q.subtotal_minor)}</span></p>
             <p className="flex justify-between text-ink-soft"><span>{tr("Tax")}</span><span className="tabular-nums">{money(q.tax_minor)}</span></p>
             <p className="flex justify-between border-t border-line pt-2 font-display text-xl"><span>{tr("Total")}</span><span className="tabular-nums">{total}</span></p>
+            {depositPercent ? (
+              <p className="flex justify-between font-medium">
+                <span>{tr("Deposit to start ({percent})", { percent: formatPercent(depositPercent * 100, L) })}</span>
+                <span className="tabular-nums">{money(Math.round((q.total_minor * depositPercent) / 100))}</span>
+              </p>
+            ) : null}
           </div>
 
           {q.notes ? (

@@ -57,6 +57,12 @@ const SAFE_MESSAGES = [
   "repeat invoices are part of pro",
   "a business can repeat up to 100 invoices",
   "choose a date in the next year",
+  "this invoice has payments: remove them first",
+  "payments can only be recorded on a sent, unpaid invoice",
+  "that is more than what is still owed",
+  "a payment date cannot be in the future",
+  "choose a payment date in the last ten years",
+  "payments on this invoice can no longer be changed",
 ];
 
 /** Where to go next when a plan limit is hit. */

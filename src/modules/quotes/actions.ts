@@ -369,3 +369,30 @@ export async function duplicateQuote(_prev: ActionState, formData: FormData): Pr
 
   redirect(`/o/${organizationId}/quotes/${copy.id}`);
 }
+
+const depositInput = z.object({
+  organizationId: z.uuid(),
+  quoteId: z.uuid(),
+  depositPercent: z.union([z.literal(""), z.coerce.number().int().min(1).max(99)]).transform((v) => (v === "" ? null : v)),
+});
+
+/** The share asked for upfront. The invoice made from the quote keeps it. */
+export async function setQuoteDeposit(_prev: ActionState, formData: FormData): Promise<ActionState> {
+  await requireUser();
+  const parsed = depositInput.safeParse(formValues(formData, ["organizationId", "quoteId", "depositPercent"]));
+  if (!parsed.success) return errorState("Choose a deposit between 1% and 99%.");
+
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("quotes")
+    .update({ deposit_percent: parsed.data.depositPercent })
+    .eq("id", parsed.data.quoteId)
+    .eq("organization_id", parsed.data.organizationId)
+    .select("id");
+  if (error?.code === "42703" || error?.code === "PGRST204") return errorState("Deposits are being switched on. Try again in a few minutes.");
+  if (error) return errorState(friendlyDbError(error));
+  if (!data?.length) return errorState("You don't have permission to do that.");
+
+  refresh();
+  return { status: "success", message: parsed.data.depositPercent ? `Deposit set to ${parsed.data.depositPercent}%.` : "No deposit." };
+}

@@ -1920,6 +1920,98 @@ update public.organizations set created_at = now()
  where id in (pg_temp.get('org_a')::uuid, pg_temp.get('org_b')::uuid);
 
 -- =============================================================================
+-- Part payments and deposits
+-- =============================================================================
+select pg_temp.login('dddddddd-0000-4000-8000-000000000004');
+insert into public.quotes (organization_id, title, customer_name) values (pg_temp.get('org_a')::uuid, 'Deposit job', 'Customer');
+select pg_temp.put('q_dep', (select id::text from public.quotes where organization_id = pg_temp.get('org_a')::uuid and title = 'Deposit job'));
+insert into public.quote_items (organization_id, quote_id, position, description, quantity, unit_price_minor, tax_rate_bp)
+values (pg_temp.get('org_a')::uuid, pg_temp.get('q_dep')::uuid, 0, 'Work', 1, 100000, 0);
+update public.quotes set deposit_percent = 30 where id = pg_temp.get('q_dep')::uuid;
+select pg_temp.throws(format($q$update public.quotes set deposit_percent = 100 where id = %L$q$, pg_temp.get('q_dep')),
+  'Deposits. A deposit is less than the whole amount', '%check constraint%');
+update public.quotes set status = 'sent' where id = pg_temp.get('q_dep')::uuid;
+select pg_temp.throws(format($q$update public.quotes set deposit_percent = 50 where id = %L$q$, pg_temp.get('q_dep')),
+  'Deposits. A sent quote''s deposit is locked', '%locked%');
+select pg_temp.put('inv_dep', public.create_invoice_from_quote(pg_temp.get('q_dep')::uuid)::text);
+select pg_temp.ok((select deposit_percent from public.invoices where id = pg_temp.get('inv_dep')::uuid) = 30,
+  'Deposits. An invoice made from the quote keeps its deposit');
+select pg_temp.throws(format(
+  $q$insert into public.invoice_payments (organization_id, invoice_id, amount_minor, paid_on) values (%L, %L, 1000, current_date)$q$,
+  pg_temp.get('org_a'), pg_temp.get('inv_dep')),
+  'Payments. A draft cannot take payments', '%sent, unpaid%');
+update public.invoices set status = 'sent' where id = pg_temp.get('inv_dep')::uuid;
+insert into public.invoice_payments (organization_id, invoice_id, amount_minor, paid_on, method)
+values (pg_temp.get('org_a')::uuid, pg_temp.get('inv_dep')::uuid, 30000, current_date - 1, 'bank');
+select pg_temp.ok((select paid_minor = 30000 and status = 'sent' from public.invoices where id = pg_temp.get('inv_dep')::uuid),
+  'Payments. A part payment is counted and the invoice stays unpaid');
+select pg_temp.throws(format(
+  $q$insert into public.invoice_payments (organization_id, invoice_id, amount_minor, paid_on) values (%L, %L, 80000, current_date)$q$,
+  pg_temp.get('org_a'), pg_temp.get('inv_dep')),
+  'Payments. No more than what is still owed', '%more than what is still owed%');
+select pg_temp.throws(format(
+  $q$insert into public.invoice_payments (organization_id, invoice_id, amount_minor, paid_on) values (%L, %L, 100, current_date + 5)$q$,
+  pg_temp.get('org_a'), pg_temp.get('inv_dep')),
+  'Payments. Not in the future', '%future%');
+select pg_temp.throws(format($q$update public.invoices set status = 'void' where id = %L$q$, pg_temp.get('inv_dep')),
+  'Payments. An invoice with payments cannot be voided', '%has payments%');
+select pg_temp.throws(format($q$update public.invoices set status = 'draft' where id = %L$q$, pg_temp.get('inv_dep')),
+  'Payments. An invoice with payments cannot go back to draft', '%has payments%');
+select pg_temp.throws(format($q$update public.invoices set paid_minor = 0 where id = %L$q$, pg_temp.get('inv_dep')),
+  'Payments. Nobody sets the paid amount by hand', '%permission denied%');
+select pg_temp.login('cccccccc-0000-4000-8000-000000000003');
+select pg_temp.throws(format(
+  $q$insert into public.invoice_payments (organization_id, invoice_id, amount_minor, paid_on) values (%L, %L, 100, current_date)$q$,
+  pg_temp.get('org_a'), pg_temp.get('inv_dep')),
+  'Payments. Viewers cannot record payments', '%row-level security%');
+select pg_temp.ok((select count(*) from public.invoice_payments where invoice_id = pg_temp.get('inv_dep')::uuid) = 1,
+  'Payments. Viewers see the payments');
+select pg_temp.login('99999999-0000-4000-8000-000000000007');
+select pg_temp.ok((select count(*) from public.invoice_payments where invoice_id = pg_temp.get('inv_dep')::uuid) = 0,
+  'Payments. Outsiders see no payments');
+select pg_temp.throws(format(
+  $q$insert into public.invoice_payments (organization_id, invoice_id, amount_minor, paid_on) values (%L, %L, 100, current_date)$q$,
+  pg_temp.get('org_a'), pg_temp.get('inv_dep')),
+  'Payments. Outsiders cannot record payments', '%row-level security%');
+select pg_temp.throws(format($q$select public.settle_invoice(%L)$q$, pg_temp.get('inv_dep')),
+  'Payments. Outsiders cannot settle an invoice', '%permission%');
+select pg_temp.login('dddddddd-0000-4000-8000-000000000004');
+select pg_temp.put('settled', public.settle_invoice(pg_temp.get('inv_dep')::uuid, 'cash')::text);
+select pg_temp.ok(pg_temp.get('settled') = '70000'
+                  and (select paid_minor = 100000 and status = 'paid' and paid_at is not null
+                         from public.invoices where id = pg_temp.get('inv_dep')::uuid),
+  'Payments. Paid in full records the rest and marks it paid');
+select pg_temp.throws(format($q$update public.invoices set status = 'sent' where id = %L$q$, pg_temp.get('inv_dep')),
+  'Payments. Paid by payments stays paid until one is removed', '%has payments%');
+reset role;
+select pg_temp.put('inv_dep_key', (select public_key from public.invoices where id = pg_temp.get('inv_dep')::uuid));
+select pg_temp.put('q_dep_key', (select public_key from public.quotes where id = pg_temp.get('q_dep')::uuid));
+set local role anon;
+select pg_temp.ok(jsonb_array_length(public.get_public_balance(pg_temp.get('inv_dep_key')) -> 'payments') = 2
+                  and (public.get_public_balance(pg_temp.get('inv_dep_key')) ->> 'deposit_percent')::int = 30
+                  and (public.get_public_balance(pg_temp.get('q_dep_key')) ->> 'deposit_percent')::int = 30
+                  and public.get_public_balance('0123456789abcdef0123456789abcdef') is null,
+  'Payments. The customer sees the deposit and what they paid');
+reset role;
+select pg_temp.login('dddddddd-0000-4000-8000-000000000004');
+delete from public.invoice_payments where invoice_id = pg_temp.get('inv_dep')::uuid and amount_minor = 70000;
+select pg_temp.ok((select paid_minor = 30000 and status = 'sent' and paid_at is null
+                     from public.invoices where id = pg_temp.get('inv_dep')::uuid),
+  'Payments. Removing a payment makes the invoice unpaid again');
+select pg_temp.ok((select unpaid_total_minor from public.invoice_summary(pg_temp.get('org_a')::uuid))
+                  = (select coalesce(sum(total_minor - paid_minor), 0) from public.invoices i
+                      join public.organizations o on o.id = i.organization_id
+                     where i.organization_id = pg_temp.get('org_a')::uuid and i.status = 'sent' and i.currency_code = o.currency_code),
+  'Payments. What is still owed leaves out what was paid');
+select pg_temp.ok((public.get_insights(pg_temp.get('org_a')::uuid) -> 'months' -> 11 ->> 'paid_minor')::bigint >= 30000
+                  or extract(day from current_date) = 1,
+  'Payments. Insights count part payments as money received');
+reset role;
+select pg_temp.ok((select count(*) from public.audit_logs
+                    where entity_id = pg_temp.get('inv_dep')::uuid and action in ('invoice.payment_recorded', 'invoice.payment_removed')) = 3,
+  'Payments. Payments are in the activity log');
+
+-- =============================================================================
 -- Summary
 -- =============================================================================
 reset role;

@@ -7,6 +7,7 @@ import { requireUser } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { errorState, formValues, type ActionState } from "@/lib/action-state";
 import { friendlyDbError } from "@/lib/db-errors";
+import { parseMoney } from "@/lib/money";
 import { LINE_ITEM_FIELDS, parseLineItem } from "@/lib/line-items";
 import { invoiceInput, invoiceStatusInput } from "./schema";
 
@@ -322,4 +323,136 @@ export async function stopInvoiceSchedule(_prev: ActionState, formData: FormData
   if (error) return errorState(friendlyDbError(error));
   refresh();
   return { status: "success", message: "Repeat stopped." };
+}
+
+// -----------------------------------------------------------------------------
+// Payments and deposits
+// -----------------------------------------------------------------------------
+
+/** Postgres "undefined column/table/function": the payments migration hasn't run. */
+const NOT_READY = new Set(["42703", "42P01", "42883", "PGRST202", "PGRST204", "PGRST205"]);
+const NOT_READY_MESSAGE = "Payments are being switched on. Try again in a few minutes.";
+
+const paymentInput = z.object({
+  organizationId: z.uuid(),
+  invoiceId: z.uuid(),
+  amount: z.string().trim().min(1, "Enter the amount received"),
+  paidOn: z.iso.date("Choose the date it was paid"),
+  method: z.enum(["bank", "cash", "card", "other", ""]).transform((v) => (v === "" ? null : v)),
+  note: z.string().trim().max(200, "Keep the note under 200 characters").transform((v) => v || null),
+});
+
+/** Records money received against a sent invoice (a deposit, a part, or the rest). */
+export async function recordPayment(_prev: ActionState, formData: FormData): Promise<ActionState> {
+  await requireUser();
+  const values = formValues(formData, ["organizationId", "invoiceId", "amount", "paidOn", "method", "note"]);
+  const parsed = paymentInput.safeParse({ method: "", note: "", ...values });
+  if (!parsed.success) return invalid(parsed.error, values);
+  const d = parsed.data;
+
+  const supabase = await createClient();
+  const { data: inv } = await supabase
+    .from("invoices")
+    .select("currency_code")
+    .eq("id", d.invoiceId)
+    .eq("organization_id", d.organizationId)
+    .maybeSingle();
+  if (!inv) return errorState("Invoice not found.");
+  const amountMinor = parseMoney(d.amount, inv.currency_code);
+  if (!amountMinor || amountMinor <= 0) {
+    return errorState("Please fix the highlighted fields.", { fieldErrors: { amount: ["Enter an amount like 250 or 250.50"] }, values });
+  }
+
+  const { error } = await supabase.from("invoice_payments").insert({
+    organization_id: d.organizationId,
+    invoice_id: d.invoiceId,
+    amount_minor: amountMinor,
+    paid_on: d.paidOn,
+    method: d.method,
+    note: d.note,
+  });
+  if (error) return errorState(NOT_READY.has(error.code) ? NOT_READY_MESSAGE : friendlyDbError(error), { values });
+
+  refresh();
+  return { status: "success", message: "Payment recorded." };
+}
+
+export async function removePayment(_prev: ActionState, formData: FormData): Promise<ActionState> {
+  await requireUser();
+  const parsed = z
+    .object({ organizationId: z.uuid(), paymentId: z.uuid() })
+    .safeParse(formValues(formData, ["organizationId", "paymentId"]));
+  if (!parsed.success) return errorState("Invalid request.");
+
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("invoice_payments")
+    .delete()
+    .eq("id", parsed.data.paymentId)
+    .eq("organization_id", parsed.data.organizationId)
+    .select("id");
+  if (error) return errorState(friendlyDbError(error));
+  if (!data?.length) return errorState("You don't have permission to do that.");
+
+  refresh();
+  return { status: "success" };
+}
+
+/**
+ * "Paid in full": records whatever is still owed as a payment today, which
+ * marks the invoice paid. Before the payments migration it just marks it paid.
+ */
+export async function settleInvoice(_prev: ActionState, formData: FormData): Promise<ActionState> {
+  await requireUser();
+  const values = formValues(formData, ["organizationId", "invoiceId", "method"]);
+  const idCheck = ids.safeParse(values);
+  const method = z.enum(["bank", "cash", "card", "other"]).nullable().catch(null).parse(values.method || null);
+  if (!idCheck.success) return errorState("Invalid request.");
+
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("settle_invoice", {
+    p_invoice_id: idCheck.data.invoiceId,
+    ...(method ? { p_method: method } : {}),
+  });
+  if (error && NOT_READY.has(error.code)) {
+    const { data, error: updateError } = await supabase
+      .from("invoices")
+      .update({ status: "paid" })
+      .eq("id", idCheck.data.invoiceId)
+      .eq("organization_id", idCheck.data.organizationId)
+      .select("id");
+    if (updateError) return errorState(friendlyDbError(updateError));
+    if (!data?.length) return errorState("You don't have permission to do that.");
+  } else if (error) {
+    return errorState(friendlyDbError(error));
+  }
+
+  refresh();
+  return { status: "success" };
+}
+
+const depositInput = z.object({
+  organizationId: z.uuid(),
+  invoiceId: z.uuid(),
+  depositPercent: z.union([z.literal(""), z.coerce.number().int().min(1).max(99)]).transform((v) => (v === "" ? null : v)),
+});
+
+/** The share of the total asked for upfront, on a draft invoice. */
+export async function setInvoiceDeposit(_prev: ActionState, formData: FormData): Promise<ActionState> {
+  await requireUser();
+  const parsed = depositInput.safeParse(formValues(formData, ["organizationId", "invoiceId", "depositPercent"]));
+  if (!parsed.success) return errorState("Choose a deposit between 1% and 99%.");
+
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("invoices")
+    .update({ deposit_percent: parsed.data.depositPercent })
+    .eq("id", parsed.data.invoiceId)
+    .eq("organization_id", parsed.data.organizationId)
+    .select("id");
+  if (error) return errorState(NOT_READY.has(error.code) ? "Deposits are being switched on. Try again in a few minutes." : friendlyDbError(error));
+  if (!data?.length) return errorState("You don't have permission to do that.");
+
+  refresh();
+  return { status: "success", message: parsed.data.depositPercent ? `Deposit set to ${parsed.data.depositPercent}%.` : "No deposit." };
 }

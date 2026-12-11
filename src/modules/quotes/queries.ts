@@ -48,6 +48,10 @@ export type Quote = QuoteListItem & {
   /** The name the customer typed when accepting. */
   acceptedName: string | null;
   declineReason: string | null;
+  /** Share asked for upfront, 1–99. */
+  depositPercent: number | null;
+  /** False until the deposits migration has run. */
+  depositsReady: boolean;
   messages: QuoteMessage[];
   items: QuoteItem[];
 };
@@ -127,7 +131,7 @@ export async function getQuote(orgId: string, quoteId: string): Promise<Quote> {
   if (!z.uuid().safeParse(quoteId).success) notFound();
   await getOrganizationContext(orgId);
   const supabase = await createClient();
-  const [{ data: q, error }, { data: items, error: itemsError }, answer, thread] = await Promise.all([
+  const [{ data: q, error }, { data: items, error: itemsError }, answer, thread, deposit] = await Promise.all([
     supabase
       .from("quotes")
       .select(
@@ -152,6 +156,7 @@ export async function getQuote(orgId: string, quoteId: string): Promise<Quote> {
       .eq("quote_id", quoteId)
       .order("created_at")
       .limit(200),
+    supabase.from("quotes").select("deposit_percent").eq("organization_id", orgId).eq("id", quoteId).maybeSingle(),
   ]);
   if (error || itemsError) throw new Error("Could not load quote");
   if (!q) notFound();
@@ -170,6 +175,8 @@ export async function getQuote(orgId: string, quoteId: string): Promise<Quote> {
     respondedAt: q.responded_at,
     acceptedName: answer.data?.accepted_name ?? null,
     declineReason: answer.data?.decline_reason ?? null,
+    depositPercent: deposit.data?.deposit_percent ?? null,
+    depositsReady: !deposit.error,
     messages: (thread.data ?? []).map((m) => ({ id: m.id, author: m.author, body: m.body, createdAt: m.created_at })),
     items: items.map((i) => ({
       id: i.id,

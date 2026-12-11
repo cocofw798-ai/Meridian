@@ -26,7 +26,9 @@ import { listInvoices } from "@/modules/invoices/queries";
 import { invoiceNumber } from "@/modules/invoices/status";
 import { getLead } from "@/modules/leads/queries";
 import { getOrganizationContext } from "@/modules/organizations/queries";
-import { addQuoteItem, deleteQuote, duplicateQuote, deleteQuoteItem, setQuoteStatus, updateQuote, updateQuoteItem } from "@/modules/quotes/actions";
+import { addQuoteItem, deleteQuote, duplicateQuote, deleteQuoteItem, setQuoteDeposit, setQuoteStatus, updateQuote, updateQuoteItem } from "@/modules/quotes/actions";
+import { DepositForm } from "@/components/payments/deposit-form";
+import { depositMinor } from "@/modules/invoices/status";
 import { getQuote } from "@/modules/quotes/queries";
 import { QUOTE_STATUS_META, quoteNumber } from "@/modules/quotes/status";
 
@@ -117,6 +119,12 @@ export default async function QuotePage({ params }: PageProps<"/o/[orgId]/quotes
                 {formatMoney(quote.subtotalMinor, cur)} + {formatMoney(quote.taxMinor, cur)} tax · {quote.items.length}{" "}
                 {quote.items.length === 1 ? "line" : "lines"}
               </p>
+              {quote.depositPercent ? (
+                <p className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1 text-xs font-medium text-white">
+                  <Icon name="clock" className="h-3.5 w-3.5" />
+                  {quote.depositPercent}% deposit to start: {formatMoney(depositMinor(quote.totalMinor, quote.depositPercent), cur)}
+                </p>
+              ) : null}
             </div>
           </section>
 
@@ -285,6 +293,23 @@ export default async function QuotePage({ params }: PageProps<"/o/[orgId]/quotes
                 <StatusButton orgId={orgId} quoteId={quote.id} status="draft" variant="ghost" className="w-full">
                   <Icon name="pencil" className="h-4 w-4" /> Back to draft to edit
                 </StatusButton>
+              </CardBody>
+            </Card>
+          ) : null}
+
+          {editable && quote.depositsReady ? (
+            <Card>
+              <CardHeader title="Deposit" description="Ask for part of the money before you start. The invoice keeps it." />
+              <CardBody>
+                <DepositForm
+                  action={setQuoteDeposit}
+                  orgId={orgId}
+                  parentField="quoteId"
+                  parentId={quote.id}
+                  depositPercent={quote.depositPercent}
+                  totalMinor={quote.totalMinor}
+                  currency={cur}
+                />
               </CardBody>
             </Card>
           ) : null}

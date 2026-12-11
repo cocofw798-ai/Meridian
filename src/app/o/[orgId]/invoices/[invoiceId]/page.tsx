@@ -23,14 +23,18 @@ import {
   deleteInvoice,
   deleteInvoiceItem,
   duplicateInvoice,
+  setInvoiceDeposit,
   setInvoiceStatus,
+  settleInvoice,
   updateInvoice,
   updateInvoiceItem,
 } from "@/modules/invoices/actions";
 import { getInvoice, getInvoiceSchedule } from "@/modules/invoices/queries";
 import { RepeatCard } from "@/components/invoices/repeat-card";
 import { getPlanInfo } from "@/modules/billing/queries";
-import { displayStatus, INVOICE_STATUS_META, invoiceNumber } from "@/modules/invoices/status";
+import { amountDueNow, badgeStatus, depositMinor, INVOICE_STATUS_META, invoiceNumber, todayIn } from "@/modules/invoices/status";
+import { DepositForm } from "@/components/payments/deposit-form";
+import { PaymentsCard } from "@/components/payments/payments-card";
 import { getOrganizationContext, getPaymentSettings } from "@/modules/organizations/queries";
 
 export default async function InvoicePage({ params }: PageProps<"/o/[orgId]/invoices/[invoiceId]">) {
@@ -50,8 +54,18 @@ export default async function InvoicePage({ params }: PageProps<"/o/[orgId]/invo
   ]);
   const tz = organization.timezone;
   const cur = invoice.currencyCode;
-  const status = displayStatus(invoice.status, invoice.dueDate, tz);
+  const status = badgeStatus(invoice.status, invoice.dueDate, tz, invoice.paidMinor);
   const meta = INVOICE_STATUS_META[status];
+  const open = invoice.status === "sent";
+  const balanceMinor = Math.max(0, invoice.totalMinor - invoice.paidMinor);
+  const dueNow = amountDueNow(invoice);
+  const deposit = depositMinor(invoice.totalMinor, invoice.depositPercent);
+  const askMinor = open ? dueNow.amountMinor : invoice.totalMinor;
+  const askText = dueNow.isDeposit
+    ? `a deposit of ${formatMoney(askMinor, cur)} (${invoice.depositPercent}% of ${formatMoney(invoice.totalMinor, cur)})`
+    : invoice.paidMinor > 0
+      ? `the remaining ${formatMoney(askMinor, cur)}`
+      : formatMoney(askMinor, cur);
   const publicUrl = `${env.siteUrl}/i/${invoice.publicKey}`;
   const label = invoiceNumber(invoice.number);
   const common = { action: setInvoiceStatus, orgId, parentField: "invoiceId" as const, parentId: invoice.id };
@@ -88,18 +102,29 @@ export default async function InvoicePage({ params }: PageProps<"/o/[orgId]/invo
             <div aria-hidden className={`animate-drift absolute -top-20 -right-16 h-56 w-56 rounded-full blur-3xl ${status === "overdue" ? "bg-red-500/25" : "bg-brand-500/25"}`} />
             <div className="relative">
               <p className="text-xs font-medium tracking-wide text-chrome-soft uppercase">
-                {status === "paid" ? "Paid" : status === "void" ? "Void" : "Amount due"}
+                {status === "paid" ? "Paid" : status === "void" ? "Void" : open && invoice.paidMinor > 0 ? "Still to pay" : "Amount due"}
               </p>
               <p className={`mt-1 text-4xl font-semibold tracking-tight tabular-nums sm:text-5xl ${status === "void" ? "text-chrome-soft line-through" : ""}`}>
-                <CountUp value={invoice.totalMinor} currency={cur} />
+                <CountUp value={open ? balanceMinor : invoice.totalMinor} currency={cur} />
               </p>
               <p className="mt-2 text-sm text-chrome-soft">
+                {open && invoice.paidMinor > 0 ? `${formatMoney(invoice.paidMinor, cur)} of ${formatMoney(invoice.totalMinor, cur)} paid · ` : ""}
                 {invoice.dueDate && invoice.status === "sent"
                   ? `${status === "overdue" ? "Was due" : "Due"} ${shortDate(invoice.dueDate)}`
                   : invoice.status === "paid" && invoice.paidAt
                     ? `Paid ${dateTime(invoice.paidAt, tz)}`
                     : `${formatMoney(invoice.subtotalMinor, cur)} + ${formatMoney(invoice.taxMinor, cur)} tax`}
               </p>
+              {deposit > 0 && invoice.status !== "void" ? (
+                <p className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1 text-xs font-medium text-white">
+                  <Icon name="clock" className="h-3.5 w-3.5" />
+                  {dueNow.isDeposit
+                    ? `Deposit due first: ${formatMoney(dueNow.amountMinor, cur)}`
+                    : invoice.status === "draft"
+                      ? `${invoice.depositPercent}% deposit: ${formatMoney(deposit, cur)} upfront`
+                      : `${invoice.depositPercent}% deposit received`}
+                </p>
+              ) : null}
             </div>
           </section>
 
@@ -173,17 +198,22 @@ export default async function InvoicePage({ params }: PageProps<"/o/[orgId]/invo
                   subject={`Invoice ${label}: ${invoice.title}`}
                   message={
                     status === "overdue"
-                      ? `Hi ${invoice.customerName.split(" ")[0]}, a friendly reminder that invoice ${label} from ${organization.name} (${formatMoney(invoice.totalMinor, cur)}) is now due. You can view it and the payment details here: ${publicUrl}`
-                      : `Hi ${invoice.customerName.split(" ")[0]}, here is invoice ${label} from ${organization.name} for ${formatMoney(invoice.totalMinor, cur)}. You can view it and the payment details here: ${publicUrl}`
+                      ? `Hi ${invoice.customerName.split(" ")[0]}, a friendly reminder that invoice ${label} from ${organization.name} is now due: ${askText}. You can view it and the payment details here: ${publicUrl}`
+                      : `Hi ${invoice.customerName.split(" ")[0]}, here is invoice ${label} from ${organization.name}, for ${askText}. You can view it and the payment details here: ${publicUrl}`
                   }
                   email={invoice.customerEmail}
                   phone={contact?.phone ?? null}
                 />
-                <div className="mt-4">
-                  <StatusButton {...common} status="paid" variant="accent" className="w-full">
-                    <Icon name="check" className="h-4 w-4" strokeWidth={2.25} /> Mark as paid
-                  </StatusButton>
-                </div>
+                {canWrite ? (
+                  <ActionForm action={settleInvoice} hideSuccess className="mt-4 space-y-2">
+                    <input type="hidden" name="organizationId" value={orgId} />
+                    <input type="hidden" name="invoiceId" value={invoice.id} />
+                    <SubmitButton variant="accent" className="w-full" pendingLabel="One moment…">
+                      <Icon name="check" className="h-4 w-4" strokeWidth={2.25} />
+                      {invoice.paidMinor > 0 ? `Rest paid (${formatMoney(balanceMinor, cur)})` : "Paid in full"}
+                    </SubmitButton>
+                  </ActionForm>
+                ) : null}
                 <a href={publicUrl} target="_blank" rel="noopener noreferrer" className="mt-3 inline-flex min-h-10 items-center gap-1.5 text-sm text-brand-400 hover:underline">
                   See what the customer sees <Icon name="arrowRight" className="h-4 w-4" />
                 </a>
@@ -201,6 +231,39 @@ export default async function InvoicePage({ params }: PageProps<"/o/[orgId]/invo
             </section>
           ) : null}
 
+          {invoice.paymentsReady && (open || invoice.payments.length > 0) ? (
+            <PaymentsCard
+              orgId={orgId}
+              invoiceId={invoice.id}
+              currency={cur}
+              totalMinor={invoice.totalMinor}
+              paidMinor={invoice.paidMinor}
+              payments={invoice.payments}
+              canRecord={canWrite && open}
+              canRemove={canWrite && (invoice.status === "sent" || invoice.status === "paid")}
+              suggestedMinor={dueNow.amountMinor}
+              suggestedIsDeposit={dueNow.isDeposit}
+              today={todayIn(tz)}
+            />
+          ) : null}
+
+          {editable && invoice.paymentsReady ? (
+            <Card>
+              <CardHeader title="Deposit" description="Ask for part of the money before you start." />
+              <CardBody>
+                <DepositForm
+                  action={setInvoiceDeposit}
+                  orgId={orgId}
+                  parentField="invoiceId"
+                  parentId={invoice.id}
+                  depositPercent={invoice.depositPercent}
+                  totalMinor={invoice.totalMinor}
+                  currency={cur}
+                />
+              </CardBody>
+            </Card>
+          ) : null}
+
           {canWrite && repeat.available && invoice.status !== "void" ? (
             <RepeatCard orgId={orgId} invoiceId={invoice.id} plan={plan.plan} schedule={repeat.schedule} timeZone={tz} />
           ) : null}
@@ -209,17 +272,26 @@ export default async function InvoicePage({ params }: PageProps<"/o/[orgId]/invo
             <Card>
               <CardHeader title="Other actions" />
               <CardBody className="space-y-2">
-                {invoice.status === "paid" ? (
+                {invoice.paidMinor > 0 ? (
+                  <p className="text-sm text-ink-soft">
+                    {invoice.status === "paid" && invoice.paidMinor >= invoice.totalMinor
+                      ? "Paid through the payments above. Remove one to mark it unpaid again."
+                      : "This invoice has payments. Remove them first to edit or void it."}
+                  </p>
+                ) : null}
+                {invoice.status === "paid" && invoice.paidMinor < invoice.totalMinor ? (
                   <StatusButton {...common} status="sent" className="w-full">Mark as unpaid</StatusButton>
-                ) : (
+                ) : invoice.status === "sent" && invoice.paidMinor === 0 ? (
                   <StatusButton {...common} status="draft" variant="ghost" className="w-full">
                     <Icon name="pencil" className="h-4 w-4" /> Back to draft to edit
                   </StatusButton>
-                )}
-                <Confirm label="Void this invoice…">
-                  <p className="mb-2 text-sm text-ink-soft">Voiding cancels the invoice for good. It keeps its number for your records.</p>
-                  <StatusButton {...common} status="void" variant="danger" className="w-full">Yes, void {label}</StatusButton>
-                </Confirm>
+                ) : null}
+                {invoice.paidMinor === 0 ? (
+                  <Confirm label="Void this invoice…">
+                    <p className="mb-2 text-sm text-ink-soft">Voiding cancels the invoice for good. It keeps its number for your records.</p>
+                    <StatusButton {...common} status="void" variant="danger" className="w-full">Yes, void {label}</StatusButton>
+                  </Confirm>
+                ) : null}
               </CardBody>
             </Card>
           ) : null}
@@ -241,6 +313,7 @@ export default async function InvoicePage({ params }: PageProps<"/o/[orgId]/invo
                   {invoice.customerAddress ? <div><dt className="text-ink-soft">Address</dt><dd className="whitespace-pre-line break-words">{invoice.customerAddress}</dd></div> : null}
                   <div><dt className="text-ink-soft">Issued</dt><dd>{invoice.issueDate ? shortDate(invoice.issueDate) : "—"}</dd></div>
                   <div><dt className="text-ink-soft">Due</dt><dd>{invoice.dueDate ? shortDate(invoice.dueDate) : "—"}</dd></div>
+                  {deposit > 0 ? <div><dt className="text-ink-soft">Deposit</dt><dd>{invoice.depositPercent}% ({formatMoney(deposit, cur)})</dd></div> : null}
                 </dl>
               )}
             </CardBody>

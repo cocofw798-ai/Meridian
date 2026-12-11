@@ -10,8 +10,8 @@ import { formatMoney, formatPercent, formatQuantity } from "@/lib/money";
 import { stagger } from "@/lib/motion";
 import { inkOn } from "@/lib/color";
 import { epcPayload, findIban } from "@/lib/payment-qr";
-import type { PublicInvoice } from "@/modules/invoices/queries";
-import { invoiceNumber } from "@/modules/invoices/status";
+import type { PublicBalance, PublicInvoice } from "@/modules/invoices/queries";
+import { amountDueNow, invoiceNumber } from "@/modules/invoices/status";
 
 /**
  * The invoice as the customer sees it, in their language (`locale`).
@@ -25,6 +25,7 @@ export function PublicInvoiceView({
   demo = false,
   brandColor = null,
   paymentLink = null,
+  balance = null,
 }: {
   inv: PublicInvoice;
   publicKey: string;
@@ -34,17 +35,26 @@ export function PublicInvoiceView({
   /** Pro: the business's colour and its own payment link. */
   brandColor?: string | null;
   paymentLink?: string | null;
+  /** Deposit and payments so far (null before the payments migration). */
+  balance?: PublicBalance | null;
 }) {
   const tr = (text: string, vars?: Record<string, string | number>) => t(locale, text, vars);
   const day = (iso: string) => longDate(iso, locale);
   const L = intlLocale(locale);
   const money = (minor: number) => formatMoney(minor, inv.currency_code, { locale: L });
   const total = money(inv.total_minor);
+  const paidMinor = balance?.paid_minor ?? 0;
+  const depositPercent = balance?.deposit_percent ?? null;
+  const dueNow = amountDueNow({ status: inv.status, totalMinor: inv.total_minor, paidMinor, depositPercent });
+  // What to pay now: the deposit while it's open, otherwise what is left.
+  const askMinor = inv.status === "sent" ? dueNow.amountMinor : inv.total_minor;
+  const ask = money(askMinor);
+  const payments = balance?.payments ?? [];
   const number = invoiceNumber(inv.number);
   const [payBefore, payAfter = ""] = tr("Please mention {number} with your payment.").split("{number}");
   const iban = inv.status === "sent" && inv.payment_details ? findIban(inv.payment_details) : null;
   const qr = iban
-    ? epcPayload({ name: inv.organization_name, iban, amountMinor: inv.total_minor, currency: inv.currency_code, reference: number })
+    ? epcPayload({ name: inv.organization_name, iban, amountMinor: askMinor, currency: inv.currency_code, reference: number })
     : null;
 
   return (
@@ -84,8 +94,10 @@ export function PublicInvoiceView({
               <p className="mt-1 text-sm text-ink-soft">{tr("For {name}", { name: inv.customer_name })}</p>
             </div>
             <div className="text-left sm:text-right">
-              <p className="text-xs text-ink-soft">{inv.status === "sent" ? tr("Amount due") : tr("Total")}</p>
-              <p className={`font-display text-4xl tabular-nums ${inv.status === "void" ? "text-ink-faint line-through" : ""}`}>{total}</p>
+              <p className="text-xs text-ink-soft">
+                {inv.status !== "sent" ? tr("Total") : dueNow.isDeposit ? tr("Deposit due now") : paidMinor > 0 ? tr("Still to pay") : tr("Amount due")}
+              </p>
+              <p className={`font-display text-4xl tabular-nums ${inv.status === "void" ? "text-ink-faint line-through" : ""}`}>{inv.status === "sent" ? ask : total}</p>
             </div>
           </div>
 
@@ -115,7 +127,42 @@ export function PublicInvoiceView({
             <p className="flex justify-between text-ink-soft"><span>{tr("Subtotal")}</span><span className="tabular-nums">{money(inv.subtotal_minor)}</span></p>
             <p className="flex justify-between text-ink-soft"><span>{tr("Tax")}</span><span className="tabular-nums">{money(inv.tax_minor)}</span></p>
             <p className="flex justify-between border-t border-line pt-2 font-display text-xl"><span>{tr("Total")}</span><span className="tabular-nums">{total}</span></p>
+            {depositPercent && inv.status !== "void" ? (
+              <p className="flex justify-between text-ink-soft">
+                <span>{tr("Deposit ({percent})", { percent: formatPercent(depositPercent * 100, L) })}</span>
+                <span className="tabular-nums">{money(Math.round((inv.total_minor * depositPercent) / 100))}</span>
+              </p>
+            ) : null}
+            {paidMinor > 0 && inv.status === "sent" ? (
+              <>
+                <p className="flex justify-between text-ink-soft"><span>{tr("Paid so far")}</span><span className="tabular-nums">−{money(paidMinor)}</span></p>
+                <p className="flex justify-between font-semibold"><span>{tr("Still to pay")}</span><span className="tabular-nums">{money(inv.total_minor - paidMinor)}</span></p>
+              </>
+            ) : null}
           </div>
+
+          {payments.length > 0 && inv.status !== "void" ? (
+            <div className="mt-6 rounded-2xl bg-muted p-4 text-sm break-inside-avoid">
+              <p className="text-xs font-medium tracking-wide text-ink-soft uppercase">{tr("Payments received")}</p>
+              <ul className="mt-2 space-y-1.5">
+                {payments.map((p, i) => (
+                  <li key={i} className="flex items-center justify-between gap-3">
+                    <span className="flex items-center gap-2">
+                      <Icon name="check" className="h-4 w-4 text-brand-600" strokeWidth={2.25} />
+                      {day(p.paid_on)}
+                    </span>
+                    <span className="font-medium tabular-nums">{money(p.amount_minor)}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ) : null}
+
+          {dueNow.isDeposit ? (
+            <p className="mt-6 rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900 break-inside-avoid">
+              {tr("Please pay the deposit of {amount} first.", { amount: ask })}
+            </p>
+          ) : null}
 
           {inv.status === "sent" && paymentLink ? (
             <div className="mt-7 break-inside-avoid print:hidden">
@@ -126,7 +173,7 @@ export function PublicInvoiceView({
                 className="flex min-h-14 items-center justify-center gap-2 rounded-2xl px-5 text-[17px] font-semibold shadow-soft-lg transition-transform hover:-translate-y-px active:scale-[.99]"
                 style={{ backgroundColor: brandColor ?? "#18181b", color: inkOn(brandColor ?? "#18181b") }}
               >
-                {tr("Pay online")} · <span className="tabular-nums">{total}</span>
+                {tr("Pay online")} · <span className="tabular-nums">{ask}</span>
                 <Icon name="arrowRight" className="h-5 w-5" />
               </a>
               <p className="mt-2 text-center text-xs text-ink-soft">{tr("Opens a secure payment page from {business}.", { business: inv.organization_name })}</p>

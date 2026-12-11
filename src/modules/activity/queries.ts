@@ -1,5 +1,6 @@
 import "server-only";
 import { createClient } from "@/lib/supabase/server";
+import { formatMoney } from "@/lib/money";
 import { ROLE_LABELS } from "@/lib/permissions";
 import type { OrgRole } from "@/lib/types";
 import { invoiceNumber } from "@/modules/invoices/status";
@@ -163,8 +164,18 @@ export async function listActivity(orgId: string, before?: { at: string; id: str
           return { ...base, who: "Repeat invoice", byCustomer: false, what: `prepared ${named} as a draft`, href };
         case "reminded":
           return by(`reminded the customer about ${named}`, href);
+        case "payment_recorded":
+        case "payment_removed": {
+          const amount = num(m.amount_minor);
+          const cur = str(m.currency);
+          const money = amount !== null && cur ? `${formatMoney(amount, cur)} ` : "";
+          return verb === "payment_recorded"
+            ? by(`recorded a ${money}payment on ${named}`, href)
+            : by(`removed a ${money}payment from ${named}`, href);
+        }
         case "status_changed": {
           const to = str(m.to);
+          if (to === "sent" && str(m.from) === "paid") return by(`marked ${named} as unpaid`, href);
           if (to === "sent") return by(`sent ${named}`, href);
           if (to === "paid") return by(`marked ${named} as paid`, href);
           if (to === "void") return by(`voided ${named}`, href);

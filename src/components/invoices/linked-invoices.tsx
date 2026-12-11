@@ -5,7 +5,7 @@ import { buttonClasses } from "@/components/ui/button";
 import { Card, CardBody, CardHeader } from "@/components/ui/card";
 import { formatMoney } from "@/lib/money";
 import type { InvoiceListItem } from "@/modules/invoices/queries";
-import { displayStatus, INVOICE_STATUS_META, invoiceNumber } from "@/modules/invoices/status";
+import { badgeStatus, INVOICE_STATUS_META, invoiceNumber } from "@/modules/invoices/status";
 
 export function LinkedInvoices({
   orgId,
@@ -26,7 +26,7 @@ export function LinkedInvoices({
       {invoices.length > 0 ? (
         <ul className="divide-y divide-line/70">
           {invoices.map((inv) => {
-            const meta = INVOICE_STATUS_META[displayStatus(inv.status, inv.dueDate, timeZone)];
+            const meta = INVOICE_STATUS_META[badgeStatus(inv.status, inv.dueDate, timeZone, inv.paidMinor)];
             return (
               <li key={inv.id}>
                 <Link href={`/o/${orgId}/invoices/${inv.id}`} className="flex items-center gap-3 px-4 py-3 hover:bg-muted/60 sm:px-5">

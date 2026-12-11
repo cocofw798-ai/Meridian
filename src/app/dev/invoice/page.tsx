@@ -8,12 +8,21 @@ import { pickLocale } from "@/lib/i18n/public";
 
 async function Invoice({ searchParams }: { searchParams: PageProps<"/dev/invoice">["searchParams"] }) {
   await connection();
-  const { lang, brand } = await searchParams;
+  const { lang, brand, paid } = await searchParams;
   const locale = pickLocale(null, Array.isArray(lang) ? lang[0] : lang);
   // ?brand=1 shows a Pro invoice: brand colour and pay-online button.
+  // ?paid=deposit asks for a 30% deposit; ?paid=part adds a part payment.
+  const inv = demoInvoice();
+  const balance =
+    paid === "deposit"
+      ? { deposit_percent: 30, paid_minor: 0, payments: [] }
+      : paid === "part"
+        ? { deposit_percent: 30, paid_minor: Math.round(inv.total_minor * 0.3), payments: [{ paid_on: "2026-12-02", amount_minor: Math.round(inv.total_minor * 0.3) }] }
+        : null;
   return (
     <PublicInvoiceView
-      inv={demoInvoice()}
+      inv={inv}
+      balance={balance}
       publicKey={DEMO_INVOICE_KEY}
       locale={locale}
       demo
