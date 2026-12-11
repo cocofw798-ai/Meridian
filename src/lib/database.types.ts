@@ -295,14 +295,14 @@ isOneToOne: false
                   ]
                 },"contacts": {
                   Row: {
-                    "created_at": string,"created_by": string | null,"email": string | null,"id": string,"name": string,"organization_id": string,"phone": string | null,"updated_at": string
+                    "created_at": string,"created_by": string | null,"email": string | null,"id": string,"name": string,"organization_id": string,"phone": string | null,"portal_key": string,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "created_at"?: string,"created_by"?: string | null,"email"?: string | null,"id"?: string,"name": string,"organization_id": string,"phone"?: string | null,"updated_at"?: string
+                    "created_at"?: string,"created_by"?: string | null,"email"?: string | null,"id"?: string,"name": string,"organization_id": string,"phone"?: string | null,"portal_key"?: string,"updated_at"?: string
                   }
                   Update: {
-                    "created_at"?: string,"created_by"?: string | null,"email"?: string | null,"id"?: string,"name"?: string,"organization_id"?: string,"phone"?: string | null,"updated_at"?: string
+                    "created_at"?: string,"created_by"?: string | null,"email"?: string | null,"id"?: string,"name"?: string,"organization_id"?: string,"phone"?: string | null,"portal_key"?: string,"updated_at"?: string
                   }
                   Relationships: [
                     {
@@ -315,14 +315,14 @@ isOneToOne: false
                   ]
                 },"document_photos": {
                   Row: {
-                    "caption": string | null,"created_at": string,"created_by": string | null,"id": string,"image": string,"invoice_id": string | null,"organization_id": string,"position": number,"quote_id": string | null
+                    "caption": string | null,"created_at": string,"created_by": string | null,"id": string,"image": string,"invoice_id": string | null,"job_id": string | null,"organization_id": string,"position": number,"quote_id": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "caption"?: string | null,"created_at"?: string,"created_by"?: string | null,"id"?: string,"image": string,"invoice_id"?: string | null,"organization_id": string,"position"?: number,"quote_id"?: string | null
+                    "caption"?: string | null,"created_at"?: string,"created_by"?: string | null,"id"?: string,"image": string,"invoice_id"?: string | null,"job_id"?: string | null,"organization_id": string,"position"?: number,"quote_id"?: string | null
                   }
                   Update: {
-                    "caption"?: string | null,"created_at"?: string,"created_by"?: string | null,"id"?: string,"image"?: string,"invoice_id"?: string | null,"organization_id"?: string,"position"?: number,"quote_id"?: string | null
+                    "caption"?: string | null,"created_at"?: string,"created_by"?: string | null,"id"?: string,"image"?: string,"invoice_id"?: string | null,"job_id"?: string | null,"organization_id"?: string,"position"?: number,"quote_id"?: string | null
                   }
                   Relationships: [
                     {
@@ -330,6 +330,12 @@ isOneToOne: false
       columns: ["invoice_id","organization_id"]
 isOneToOne: false
       referencedRelation: "invoices"
+      referencedColumns: ["id","organization_id"]
+    },{
+      foreignKeyName: "document_photos_job_same_org"
+      columns: ["job_id","organization_id"]
+isOneToOne: false
+      referencedRelation: "jobs"
       referencedColumns: ["id","organization_id"]
     },{
       foreignKeyName: "document_photos_organization_id_fkey"
@@ -509,6 +515,64 @@ isOneToOne: false
       referencedColumns: ["id"]
     },{
       foreignKeyName: "invoices_quote_same_org"
+      columns: ["quote_id","organization_id"]
+isOneToOne: false
+      referencedRelation: "quotes"
+      referencedColumns: ["id","organization_id"]
+    }
+                  ]
+                },"job_checklist_items": {
+                  Row: {
+                    "body": string,"created_at": string,"done": boolean,"done_at": string | null,"done_by": string | null,"id": string,"job_id": string,"organization_id": string,"position": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "body": string,"created_at"?: string,"done"?: boolean,"done_at"?: string | null,"done_by"?: string | null,"id"?: string,"job_id": string,"organization_id": string,"position"?: number
+                  }
+                  Update: {
+                    "body"?: string,"created_at"?: string,"done"?: boolean,"done_at"?: string | null,"done_by"?: string | null,"id"?: string,"job_id"?: string,"organization_id"?: string,"position"?: number
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "job_checklist_items_job_same_org"
+      columns: ["job_id","organization_id"]
+isOneToOne: false
+      referencedRelation: "jobs"
+      referencedColumns: ["id","organization_id"]
+    }
+                  ]
+                },"jobs": {
+                  Row: {
+                    "address": string | null,"assigned_to": string | null,"contact_id": string | null,"created_at": string,"created_by": string | null,"ends_at": string | null,"id": string,"invoice_id": string | null,"notes": string | null,"organization_id": string,"quote_id": string | null,"starts_at": string | null,"status": Database["public"]['Enums']["job_status"],"status_changed_at": string,"title": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "address"?: string | null,"assigned_to"?: string | null,"contact_id"?: string | null,"created_at"?: string,"created_by"?: string | null,"ends_at"?: string | null,"id"?: string,"invoice_id"?: string | null,"notes"?: string | null,"organization_id": string,"quote_id"?: string | null,"starts_at"?: string | null,"status"?: Database["public"]['Enums']["job_status"],"status_changed_at"?: string,"title": string,"updated_at"?: string
+                  }
+                  Update: {
+                    "address"?: string | null,"assigned_to"?: string | null,"contact_id"?: string | null,"created_at"?: string,"created_by"?: string | null,"ends_at"?: string | null,"id"?: string,"invoice_id"?: string | null,"notes"?: string | null,"organization_id"?: string,"quote_id"?: string | null,"starts_at"?: string | null,"status"?: Database["public"]['Enums']["job_status"],"status_changed_at"?: string,"title"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "jobs_contact_same_org"
+      columns: ["contact_id","organization_id"]
+isOneToOne: false
+      referencedRelation: "contacts"
+      referencedColumns: ["id","organization_id"]
+    },{
+      foreignKeyName: "jobs_invoice_same_org"
+      columns: ["invoice_id","organization_id"]
+isOneToOne: false
+      referencedRelation: "invoices"
+      referencedColumns: ["id","organization_id"]
+    },{
+      foreignKeyName: "jobs_organization_id_fkey"
+      columns: ["organization_id"]
+isOneToOne: false
+      referencedRelation: "organizations"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "jobs_quote_same_org"
       columns: ["quote_id","organization_id"]
 isOneToOne: false
       referencedRelation: "quotes"
@@ -747,6 +811,32 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"time_entries": {
+                  Row: {
+                    "created_at": string,"ended_at": string | null,"id": string,"invoice_id": string | null,"job_id": string,"note": string | null,"organization_id": string,"started_at": string,"user_id": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"ended_at"?: string | null,"id"?: string,"invoice_id"?: string | null,"job_id": string,"note"?: string | null,"organization_id": string,"started_at"?: string,"user_id"?: string | null
+                  }
+                  Update: {
+                    "created_at"?: string,"ended_at"?: string | null,"id"?: string,"invoice_id"?: string | null,"job_id"?: string,"note"?: string | null,"organization_id"?: string,"started_at"?: string,"user_id"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "time_entries_invoice_same_org"
+      columns: ["invoice_id","organization_id"]
+isOneToOne: false
+      referencedRelation: "invoices"
+      referencedColumns: ["id","organization_id"]
+    },{
+      foreignKeyName: "time_entries_job_same_org"
+      columns: ["job_id","organization_id"]
+isOneToOne: false
+      referencedRelation: "jobs"
+      referencedColumns: ["id","organization_id"]
+    }
+                  ]
                 }
           }
           Views: {
@@ -758,6 +848,9 @@ isOneToOne: false
                            },
 "answer_quote":
 { Args: { "p_accept": boolean,"p_extras"?: (string)[],"p_name"?: string,"p_package"?: number,"p_public_key": string,"p_reason"?: string }; Returns: Database["public"]['Enums']["quote_status"]
+                           },
+"bill_job_hours":
+{ Args: { "p_job_id": string,"p_rate_minor": number,"p_tax_rate_bp"?: number }; Returns: string
                            },
 "book_slot":
 { Args: { "p_email": string,"p_message": string,"p_name": string,"p_phone": string,"p_slug": string,"p_starts_at": string }; Returns: undefined
@@ -804,6 +897,9 @@ isOneToOne: false
                            },
 "get_business_page":
 { Args: { "p_slug": string }; Returns: Json
+                           },
+"get_customer_portal":
+{ Args: { "p_key": string }; Returns: Json
                            },
 "get_inquiry_form":
 { Args: { "p_public_key": string }; Returns: {
@@ -881,6 +977,9 @@ isOneToOne: false
 "remove_sample_data":
 { Args: { "p_organization_id": string }; Returns: undefined
                            },
+"reset_customer_portal":
+{ Args: { "p_contact_id": string }; Returns: string
+                           },
 "respond_to_quote":
 { Args: { "p_accept": boolean,"p_public_key": string }; Returns: Database["public"]['Enums']["quote_status"]
                            },
@@ -903,7 +1002,7 @@ isOneToOne: false
                            }
           }
           Enums: {
-            "booking_status": "requested"|"confirmed"|"cancelled","invoice_status": "draft"|"sent"|"paid"|"void"|"issued","lead_source": "form"|"manual"|"booking","lead_status": "new"|"contacted"|"quoted"|"won"|"lost","message_author": "customer"|"business","org_role": "owner"|"admin"|"member"|"viewer","quote_status": "draft"|"sent"|"accepted"|"declined"
+            "booking_status": "requested"|"confirmed"|"cancelled","invoice_status": "draft"|"sent"|"paid"|"void"|"issued","job_status": "planned"|"busy"|"done"|"invoiced"|"cancelled","lead_source": "form"|"manual"|"booking","lead_status": "new"|"contacted"|"quoted"|"won"|"lost","message_author": "customer"|"business","org_role": "owner"|"admin"|"member"|"viewer","quote_status": "draft"|"sent"|"accepted"|"declined"
           }
           CompositeTypes: {
             [_ in never]: never
@@ -1019,7 +1118,7 @@ export type CompositeTypes<
 export const Constants = {
   "public": {
           Enums: {
-            "booking_status": ["requested", "confirmed", "cancelled"],"invoice_status": ["draft", "sent", "paid", "void", "issued"],"lead_source": ["form", "manual", "booking"],"lead_status": ["new", "contacted", "quoted", "won", "lost"],"message_author": ["customer", "business"],"org_role": ["owner", "admin", "member", "viewer"],"quote_status": ["draft", "sent", "accepted", "declined"]
+            "booking_status": ["requested", "confirmed", "cancelled"],"invoice_status": ["draft", "sent", "paid", "void", "issued"],"job_status": ["planned", "busy", "done", "invoiced", "cancelled"],"lead_source": ["form", "manual", "booking"],"lead_status": ["new", "contacted", "quoted", "won", "lost"],"message_author": ["customer", "business"],"org_role": ["owner", "admin", "member", "viewer"],"quote_status": ["draft", "sent", "accepted", "declined"]
           }
         }
 } as const

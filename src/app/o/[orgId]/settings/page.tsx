@@ -52,6 +52,24 @@ export default async function SettingsPage({ params }: PageProps<"/o/[orgId]/set
           <Icon name="chevronRight" className="h-4 w-4 text-ink-faint" />
         </Link>
 
+        <Link href={`/o/${orgId}/jobs`} className="lift flex items-center gap-3 rounded-2xl border border-line bg-surface p-4 shadow-card">
+          <span className="grid h-10 w-10 place-items-center rounded-xl bg-brand-50 text-brand-700"><Icon name="briefcase" /></span>
+          <span className="flex-1">
+            <span className="block font-medium">Jobs</span>
+            <span className="block text-sm text-ink-soft">Plan the work, checklists, photos and hours</span>
+          </span>
+          <Icon name="chevronRight" className="h-4 w-4 text-ink-faint" />
+        </Link>
+
+        <Link href={`/o/${orgId}/schedule`} className="lift flex items-center gap-3 rounded-2xl border border-line bg-surface p-4 shadow-card">
+          <span className="grid h-10 w-10 place-items-center rounded-xl bg-brand-50 text-brand-700"><Icon name="calendar" /></span>
+          <span className="flex-1">
+            <span className="block font-medium">Schedule</span>
+            <span className="block text-sm text-ink-soft">Jobs and bookings, day by day</span>
+          </span>
+          <Icon name="chevronRight" className="h-4 w-4 text-ink-faint" />
+        </Link>
+
         <Link href={`/o/${orgId}/website`} className="lift flex items-center gap-3 rounded-2xl border border-line bg-surface p-4 shadow-card">
           <span className="grid h-10 w-10 place-items-center rounded-xl bg-brand-50 text-brand-700"><Icon name="globe" /></span>
           <span className="flex-1">

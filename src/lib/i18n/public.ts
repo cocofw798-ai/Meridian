@@ -193,6 +193,18 @@ const nl: Dictionary = {
   "That time was just taken. Please pick another.": "Die tijd is net bezet. Kies een andere.",
   "Lots of bookings right now. Please try again in an hour.": "Er wordt nu veel geboekt. Probeer het over een uur opnieuw.",
   "We couldn't book that time. Please try again.": "We konden die tijd niet boeken. Probeer het opnieuw.",
+  "Your quotes and invoices": "Uw offertes en facturen",
+  "{count} to pay": "{count} te betalen",
+  "Invoices": "Facturen",
+  "Quotes": "Offertes",
+  "due {date}": "te betalen vóór {date}",
+  "To pay": "Te betalen",
+  "Paid": "Betaald",
+  "Cancelled": "Geannuleerd",
+  "Waiting for your answer": "Wacht op uw antwoord",
+  "Accepted": "Geaccepteerd",
+  "Declined": "Afgewezen",
+  "Nothing here yet.": "Hier staat nog niets.",
 };
 
 const de: Dictionary = {
@@ -355,6 +367,18 @@ const de: Dictionary = {
   "That time was just taken. Please pick another.": "Dieser Termin wurde gerade vergeben. Bitte wählen Sie einen anderen.",
   "Lots of bookings right now. Please try again in an hour.": "Gerade sehr viele Buchungen. Bitte versuchen Sie es in einer Stunde erneut.",
   "We couldn't book that time. Please try again.": "Der Termin konnte nicht gebucht werden. Bitte erneut versuchen.",
+  "Your quotes and invoices": "Ihre Angebote und Rechnungen",
+  "{count} to pay": "{count} zu bezahlen",
+  "Invoices": "Rechnungen",
+  "Quotes": "Angebote",
+  "due {date}": "fällig am {date}",
+  "To pay": "Offen",
+  "Paid": "Bezahlt",
+  "Cancelled": "Storniert",
+  "Waiting for your answer": "Wartet auf Ihre Antwort",
+  "Accepted": "Angenommen",
+  "Declined": "Abgelehnt",
+  "Nothing here yet.": "Noch nichts hier.",
 };
 
 const fr: Dictionary = {
@@ -514,6 +538,18 @@ const fr: Dictionary = {
   "That time was just taken. Please pick another.": "Ce créneau vient d'être pris. Choisissez-en un autre.",
   "Lots of bookings right now. Please try again in an hour.": "Beaucoup de réservations en ce moment. Réessayez dans une heure.",
   "We couldn't book that time. Please try again.": "Impossible de réserver ce créneau. Réessayez.",
+  "Your quotes and invoices": "Vos devis et factures",
+  "{count} to pay": "{count} à payer",
+  "Invoices": "Factures",
+  "Quotes": "Devis",
+  "due {date}": "échéance le {date}",
+  "To pay": "À payer",
+  "Paid": "Payée",
+  "Cancelled": "Annulée",
+  "Waiting for your answer": "En attente de votre réponse",
+  "Accepted": "Accepté",
+  "Declined": "Refusé",
+  "Nothing here yet.": "Rien pour le moment.",
 };
 
 const es: Dictionary = {
@@ -671,6 +707,18 @@ const es: Dictionary = {
   "That time was just taken. Please pick another.": "Esa hora se acaba de ocupar. Elige otra.",
   "Lots of bookings right now. Please try again in an hour.": "Hay muchas reservas ahora. Inténtalo de nuevo en una hora.",
   "We couldn't book that time. Please try again.": "No pudimos reservar esa hora. Inténtalo de nuevo.",
+  "Your quotes and invoices": "Tus presupuestos y facturas",
+  "{count} to pay": "{count} por pagar",
+  "Invoices": "Facturas",
+  "Quotes": "Presupuestos",
+  "due {date}": "vence el {date}",
+  "To pay": "Por pagar",
+  "Paid": "Pagada",
+  "Cancelled": "Anulada",
+  "Waiting for your answer": "Esperando tu respuesta",
+  "Accepted": "Aceptado",
+  "Declined": "Rechazado",
+  "Nothing here yet.": "Todavía no hay nada.",
 };
 
 const DICTIONARIES: Record<Exclude<Locale, "en">, Dictionary> = { nl, de, fr, es };

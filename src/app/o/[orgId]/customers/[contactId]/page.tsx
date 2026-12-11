@@ -13,15 +13,26 @@ import { getContact } from "@/modules/contacts/queries";
 import { getOrganizationContext } from "@/modules/organizations/queries";
 import { listQuotes } from "@/modules/quotes/queries";
 import { listInvoices } from "@/modules/invoices/queries";
+import { SharePanel } from "@/components/documents/share-panel";
+import { Badge } from "@/components/ui/badge";
+import { InlineFormMessage } from "@/components/ui/action-form";
+import { env } from "@/lib/env";
+import { listJobs } from "@/modules/jobs/queries";
+import { JOB_STATUS_META } from "@/modules/jobs/status";
+import { resetPortalLink } from "@/modules/portal/actions";
+import { getPortalKey } from "@/modules/portal/queries";
 
 export default async function CustomerPage({ params }: PageProps<"/o/[orgId]/customers/[contactId]">) {
   const { orgId, contactId } = await params;
   const { role, organization } = await getOrganizationContext(orgId);
-  const [contact, quotes, invoices] = await Promise.all([
+  const [contact, quotes, invoices, jobs, portalKey] = await Promise.all([
     getContact(orgId, contactId),
     listQuotes(orgId, { contactId }),
     listInvoices(orgId, { contactId }),
+    listJobs(orgId, { contactId, limit: 20 }),
+    getPortalKey(orgId, contactId),
   ]);
+  const portalUrl = portalKey ? `${env.siteUrl}/c/${portalKey}` : null;
   const canWrite = can.writeContacts(role);
   const fmt = (d: string) =>
     new Date(d).toLocaleString("en", { dateStyle: "medium", timeStyle: "short", timeZone: organization.timezone });
@@ -85,6 +96,52 @@ export default async function CustomerPage({ params }: PageProps<"/o/[orgId]/cus
       <div className="order-1 space-y-4 lg:order-2">
         <LinkedQuotes orgId={orgId} quotes={quotes} newHref={`/o/${orgId}/quotes/new?contact=${contact.id}`} canWrite={can.writeQuotes(role)} />
         <LinkedInvoices orgId={orgId} invoices={invoices} newHref={`/o/${orgId}/invoices/new?contact=${contact.id}`} canWrite={can.writeInvoices(role)} timeZone={organization.timezone} />
+        {jobs.ready ? (
+          <Card>
+            <CardHeader
+              title="Jobs"
+              action={can.writeQuotes(role) ? <Link href={`/o/${orgId}/jobs/new?customer=${contact.id}`} className="text-sm font-medium text-brand-700">New job</Link> : undefined}
+            />
+            {jobs.jobs.length ? (
+              <ul className="divide-y divide-line border-t border-line">
+                {jobs.jobs.map((j) => (
+                  <li key={j.id}>
+                    <Link href={`/o/${orgId}/jobs/${j.id}`} className="flex items-center justify-between gap-3 px-5 py-3 text-sm hover:bg-muted/60">
+                      <span className="min-w-0 truncate font-medium">{j.title}</span>
+                      <Badge tone={JOB_STATUS_META[j.status].tone}>{JOB_STATUS_META[j.status].label}</Badge>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <CardBody className="pt-0 text-sm text-ink-soft">No jobs yet.</CardBody>
+            )}
+          </Card>
+        ) : null}
+        {portalUrl ? (
+          <Card>
+            <CardHeader title="Customer page" description="One private link with every quote and invoice you sent them. Drafts stay hidden." />
+            <CardBody className="space-y-3 pt-0">
+              <SharePanel
+                url={portalUrl}
+                subject={`Your quotes and invoices from ${organization.name}`}
+                message={`Hi ${contact.name.split(" ")[0]}, here are all your quotes and invoices from ${organization.name}: ${portalUrl}`}
+                email={contact.email}
+                phone={contact.phone}
+              />
+              {can.writeQuotes(role) ? (
+                <Confirm label="Make a new link">
+                  <ActionForm action={resetPortalLink} hideSuccess={false} className="space-y-2">
+                    <input type="hidden" name="contactId" value={contact.id} />
+                    <p className="text-sm text-ink-soft">The old link stops working. Use this if it was sent to the wrong person.</p>
+                    <SubmitButton variant="danger" size="sm" pendingLabel="Making…">Make a new link</SubmitButton>
+                    <InlineFormMessage />
+                  </ActionForm>
+                </Confirm>
+              ) : null}
+            </CardBody>
+          </Card>
+        ) : null}
       </div>
       </div>
     </>

@@ -32,6 +32,8 @@ import { depositMinor } from "@/modules/invoices/status";
 import { OptionsCard } from "@/components/quotes/options-card";
 import { PhotosCard } from "@/components/photos/photos-card";
 import { listDocumentPhotos } from "@/modules/photos/queries";
+import { planJobFromQuote } from "@/modules/jobs/actions";
+import { jobForQuote } from "@/modules/jobs/queries";
 import { totalsFor } from "@/modules/quotes/options";
 import { getQuote } from "@/modules/quotes/queries";
 import { QUOTE_STATUS_META, quoteNumber } from "@/modules/quotes/status";
@@ -70,12 +72,13 @@ export default async function QuotePage({ params }: PageProps<"/o/[orgId]/quotes
   const quote = await getQuote(orgId, quoteId);
   const canWrite = can.writeQuotes(role);
   const editable = canWrite && quote.status === "draft";
-  const [lead, contact, invoices, catalog, photos] = await Promise.all([
+  const [lead, contact, invoices, catalog, photos, jobId] = await Promise.all([
     quote.leadId ? getLead(orgId, quote.leadId) : null,
     quote.contactId ? getContact(orgId, quote.contactId) : null,
     listInvoices(orgId, { quoteId: quote.id }),
     editable ? listCatalog(orgId) : [],
     listDocumentPhotos(orgId, { quoteId: quote.id }),
+    quote.status === "accepted" ? jobForQuote(orgId, quote.id) : null,
   ]);
   const canDelete = quote.status === "draft" ? canWrite : can.deleteAnyQuote(role);
   const meta = QUOTE_STATUS_META[quote.status];
@@ -256,6 +259,21 @@ export default async function QuotePage({ params }: PageProps<"/o/[orgId]/quotes
                     <input type="hidden" name="quoteId" value={quote.id} />
                     <SubmitButton variant="secondary" className="w-full border-transparent" pendingLabel="Creating invoice…">
                       <Icon name="receipt" className="h-4 w-4" /> Create invoice from this quote
+                    </SubmitButton>
+                  </ActionForm>
+                )
+              ) : null}
+              {canWrite ? (
+                jobId ? (
+                  <Link href={`/o/${orgId}/jobs/${jobId}`} className={buttonClasses("onDark", "md", "relative mt-2 w-full")}>
+                    <Icon name="briefcase" className="h-4 w-4" /> Open the job
+                  </Link>
+                ) : (
+                  <ActionForm action={planJobFromQuote} className="relative mt-2 space-y-2">
+                    <input type="hidden" name="organizationId" value={orgId} />
+                    <input type="hidden" name="quoteId" value={quote.id} />
+                    <SubmitButton variant="onDark" className="w-full" pendingLabel="Planning…">
+                      <Icon name="briefcase" className="h-4 w-4" /> Plan the job
                     </SubmitButton>
                   </ActionForm>
                 )

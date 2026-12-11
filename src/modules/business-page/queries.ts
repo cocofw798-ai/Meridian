@@ -208,3 +208,30 @@ export async function countOpenBookings(orgId: string): Promise<number> {
     .gte("starts_at", new Date().toISOString());
   return error ? 0 : (count ?? 0);
 }
+
+/** Live bookings that start in [from, to), for the schedule. */
+export async function listBookingsBetween(orgId: string, from: string, to: string): Promise<Booking[]> {
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("bookings")
+    .select("id, lead_id, starts_at, ends_at, name, email, phone, message, status, created_at")
+    .eq("organization_id", orgId)
+    .neq("status", "cancelled")
+    .gte("starts_at", from)
+    .lt("starts_at", to)
+    .order("starts_at")
+    .limit(500);
+  if (error) return [];
+  return data.map((b) => ({
+    id: b.id,
+    leadId: b.lead_id,
+    startsAt: b.starts_at,
+    endsAt: b.ends_at,
+    name: b.name,
+    email: b.email,
+    phone: b.phone,
+    message: b.message,
+    status: b.status,
+    createdAt: b.created_at,
+  }));
+}

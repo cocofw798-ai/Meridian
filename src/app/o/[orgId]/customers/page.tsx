@@ -22,7 +22,14 @@ export default async function CustomersPage({ params, searchParams }: PageProps<
       <PageHeader
         title="Customers"
         description="People and businesses you work with."
-        action={canWrite ? <ButtonLink href={`/o/${orgId}/customers/new`}><Icon name="plus" className="h-4 w-4" /> Add customer</ButtonLink> : undefined}
+        action={
+          canWrite ? (
+            <div className="flex gap-2">
+              <ButtonLink href={`/o/${orgId}/customers/import`} variant="secondary"><Icon name="download" className="h-4 w-4" /> Import</ButtonLink>
+              <ButtonLink href={`/o/${orgId}/customers/new`}><Icon name="plus" className="h-4 w-4" /> Add customer</ButtonLink>
+            </div>
+          ) : undefined
+        }
       />
 
       <form role="search" className="relative mb-4">

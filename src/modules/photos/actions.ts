@@ -12,13 +12,15 @@ const PHOTO = /^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/]+={0,2}$/;
 
 const input = z.object({
   organizationId: z.uuid(),
-  parentField: z.enum(["quoteId", "invoiceId"]),
+  parentField: z.enum(["quoteId", "invoiceId", "jobId"]),
   parentId: z.uuid(),
   image: z.string().max(PHOTO_MAX_LENGTH, "That photo is too large").regex(PHOTO, "Pick a photo first"),
   caption: z.string().trim().max(200, "Keep it under 200 characters"),
 });
 
-/** Adds a photo (already shrunk in the browser) to a quote or invoice. */
+const COLUMN = { quoteId: "quote_id", invoiceId: "invoice_id", jobId: "job_id" } as const;
+
+/** Adds a photo (already shrunk in the browser) to a quote, invoice or job. */
 export async function addDocumentPhoto(_prev: ActionState, formData: FormData): Promise<ActionState> {
   await requireUser();
   const values = formValues(formData, ["organizationId", "parentField", "parentId", "image", "caption"]);
@@ -32,10 +34,11 @@ export async function addDocumentPhoto(_prev: ActionState, formData: FormData): 
   const { count } = await supabase
     .from("document_photos")
     .select("id", { count: "exact", head: true })
-    .eq(d.parentField === "quoteId" ? "quote_id" : "invoice_id", d.parentId);
+    .eq(COLUMN[d.parentField], d.parentId);
   const { error } = await supabase.from("document_photos").insert({
     organization_id: d.organizationId,
-    ...(d.parentField === "quoteId" ? { quote_id: d.parentId } : { invoice_id: d.parentId }),
+    // Only the one column, so quote and invoice photos keep working before the jobs update.
+    ...(d.parentField === "quoteId" ? { quote_id: d.parentId } : d.parentField === "invoiceId" ? { invoice_id: d.parentId } : { job_id: d.parentId }),
     image: d.image,
     caption: d.caption || null,
     position: Math.min(count ?? 0, 100),

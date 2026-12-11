@@ -31,6 +31,7 @@ const PATHS = {
   trendingUp: "M22 7l-8.5 8.5-5-5L2 17M16 7h6v6",
   /** Drawn specially below: the Community mark as a line icon. */
   community: "M5.07 16.5 12 4.5l6.93 12",
+  calendar: "M4 7a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2zM4 10h16M8 3v4M16 3v4",
   briefcase: "M4 8h16v11a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1zM9 8V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v3M4 13h16",
   graduation: "M2 9l10-5 10 5-10 5zM6 11v5c3 2 9 2 12 0v-5M22 9v6",
   flag: "M5 21V4M5 4h11l-2 4 2 4H5",

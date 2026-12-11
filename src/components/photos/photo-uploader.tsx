@@ -29,7 +29,7 @@ function Save() {
 }
 
 /** Pick or snap a photo, add a caption, and add it. */
-export function PhotoUploader({ orgId, parentField, parentId }: { orgId: string; parentField: "quoteId" | "invoiceId"; parentId: string }) {
+export function PhotoUploader({ orgId, parentField, parentId }: { orgId: string; parentField: "quoteId" | "invoiceId" | "jobId"; parentId: string }) {
   const [image, setImage] = useState("");
   const [state, action] = useActionState(async (prev: typeof idleState, formData: FormData) => {
     const result = await addDocumentPhoto(prev, formData);

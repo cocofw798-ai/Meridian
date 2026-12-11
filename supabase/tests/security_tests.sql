@@ -2400,6 +2400,109 @@ select pg_temp.throws(format($q$select public.book_slot('my-shop', %L, 'Max', nu
 reset role;
 
 -- =============================================================================
+-- Jobs, checklists, job photos, time and the customer page
+-- =============================================================================
+select pg_temp.login('dddddddd-0000-4000-8000-000000000004');
+select pg_temp.throws(format($q$insert into public.jobs (organization_id, title, assigned_to) values (%L, 'Roof', 'bbbbbbbb-0000-4000-8000-000000000002')$q$, pg_temp.get('org_a')),
+  'Jobs. Only given to someone in the team', '%someone in your team%');
+insert into public.jobs (organization_id, contact_id, title, address, assigned_to, starts_at, ends_at)
+values (pg_temp.get('org_a')::uuid, pg_temp.get('contact_a')::uuid, '  Fix roof ', ' ', 'dddddddd-0000-4000-8000-000000000004',
+        now() + interval '1 day', now() + interval '1 day 3 hours');
+select pg_temp.put('job1', (select id::text from public.jobs where title = 'Fix roof'));
+select pg_temp.ok((select status = 'planned' and address is null and created_by = 'dddddddd-0000-4000-8000-000000000004'::uuid
+                     from public.jobs where id = pg_temp.get('job1')::uuid),
+  'Jobs. Members plan a job');
+select pg_temp.throws(format($q$update public.jobs set ends_at = starts_at - interval '1 hour' where id = %L$q$, pg_temp.get('job1')),
+  'Jobs. A job ends after it starts', '%check constraint%');
+insert into public.job_checklist_items (organization_id, job_id, body) values (pg_temp.get('org_a')::uuid, pg_temp.get('job1')::uuid, ' Bring ladder ');
+select pg_temp.put('check1', (select id::text from public.job_checklist_items where job_id = pg_temp.get('job1')::uuid));
+update public.job_checklist_items set done = true where id = pg_temp.get('check1')::uuid;
+select pg_temp.ok((select body = 'Bring ladder' and done_at is not null and done_by = 'dddddddd-0000-4000-8000-000000000004'::uuid
+                     from public.job_checklist_items where id = pg_temp.get('check1')::uuid),
+  'Jobs. Ticking a checklist item records who and when');
+update public.job_checklist_items set done = false where id = pg_temp.get('check1')::uuid;
+select pg_temp.ok((select done_at is null and done_by is null from public.job_checklist_items where id = pg_temp.get('check1')::uuid),
+  'Jobs. Unticking clears it');
+insert into public.document_photos (organization_id, job_id, image, caption)
+values (pg_temp.get('org_a')::uuid, pg_temp.get('job1')::uuid, 'data:image/jpeg;base64,/9j/', 'Before');
+select pg_temp.ok((select count(*) = 1 from public.document_photos where job_id = pg_temp.get('job1')::uuid),
+  'Jobs. Members add before and after photos');
+select pg_temp.throws(format($q$insert into public.document_photos (organization_id, job_id, quote_id, image) values (%L, %L, %L, 'data:image/png;base64,AA==')$q$,
+  pg_temp.get('org_a'), pg_temp.get('job1'), pg_temp.get('q_opt')),
+  'Jobs. A photo belongs to one job or document', '%check constraint%');
+
+insert into public.time_entries (organization_id, job_id, started_at, ended_at, note)
+values (pg_temp.get('org_a')::uuid, pg_temp.get('job1')::uuid, now() - interval '3 hours', now() - interval '30 minutes', ' Tiles ');
+select pg_temp.put('time1', (select id::text from public.time_entries where job_id = pg_temp.get('job1')::uuid));
+insert into public.time_entries (organization_id, job_id, started_at)
+values (pg_temp.get('org_a')::uuid, pg_temp.get('job1')::uuid, now() - interval '10 minutes');
+select pg_temp.ok((select count(*) = 2 and bool_and(user_id = 'dddddddd-0000-4000-8000-000000000004'::uuid)
+                     from public.time_entries where job_id = pg_temp.get('job1')::uuid),
+  'Time. Members log time; it is theirs');
+select pg_temp.throws(format($q$insert into public.time_entries (organization_id, job_id) values (%L, %L)$q$, pg_temp.get('org_a'), pg_temp.get('job1')),
+  'Time. One running timer per person', '%duplicate key%');
+select pg_temp.throws(format($q$insert into public.time_entries (organization_id, job_id, started_at, ended_at) values (%L, %L, now(), now() + interval '2 hours')$q$, pg_temp.get('org_a'), pg_temp.get('job1')),
+  'Time. Nobody logs time in the future', '%future%');
+
+select pg_temp.login('cccccccc-0000-4000-8000-000000000003');
+select pg_temp.ok((select count(*) = 1 from public.jobs where id = pg_temp.get('job1')::uuid)
+                  and pg_temp.affected(format($q$update public.jobs set status = 'busy' where id = %L$q$, pg_temp.get('job1'))) = 0,
+  'Jobs. Viewers see jobs but cannot change them');
+select pg_temp.throws(format($q$select public.bill_job_hours(%L, 6000, 2100)$q$, pg_temp.get('job1')),
+  'Time. Viewers cannot bill hours', '%job not found%');
+select pg_temp.login('99999999-0000-4000-8000-000000000007');
+select pg_temp.ok((select count(*) from public.jobs) = 0 and (select count(*) from public.time_entries) = 0
+                  and (select count(*) from public.job_checklist_items) = 0,
+  'Jobs. Outsiders see nothing');
+
+select pg_temp.login('dddddddd-0000-4000-8000-000000000004');
+select pg_temp.put('job_inv', public.bill_job_hours(pg_temp.get('job1')::uuid, 6000, 2100)::text);
+select pg_temp.ok((select i.status = 'draft' and i.contact_id = pg_temp.get('contact_a')::uuid and i.title = 'Fix roof'
+                          and (select count(*) = 1 and min(quantity) = 2.50 and min(unit_price_minor) = 6000
+                                 from public.invoice_items where invoice_id = i.id)
+                     from public.invoices i where i.id = pg_temp.get('job_inv')::uuid),
+  'Time. Billing puts the finished hours on a draft invoice');
+select pg_temp.ok((select status = 'invoiced' and invoice_id = pg_temp.get('job_inv')::uuid from public.jobs where id = pg_temp.get('job1')::uuid)
+                  and (select count(*) = 1 from public.time_entries where job_id = pg_temp.get('job1')::uuid and invoice_id is not null),
+  'Time. The job is invoiced; the running timer is not billed');
+select pg_temp.throws(format($q$select public.bill_job_hours(%L, 6000, 2100)$q$, pg_temp.get('job1')),
+  'Time. Hours are billed once', '%no unbilled hours%');
+select pg_temp.throws(format($q$update public.time_entries set ended_at = ended_at - interval '1 hour' where id = %L$q$, pg_temp.get('time1')),
+  'Time. Billed time is locked', '%billed time cannot be changed%');
+select pg_temp.throws(format($q$update public.time_entries set invoice_id = null where id = %L$q$, pg_temp.get('time1')),
+  'Time. Billed time cannot be unlinked by hand', '%billed time cannot be changed%');
+delete from public.invoices where id = pg_temp.get('job_inv')::uuid;
+select pg_temp.ok((select invoice_id is null from public.time_entries where id = pg_temp.get('time1')::uuid),
+  'Time. Deleting the draft invoice frees the hours again');
+
+insert into public.quotes (organization_id, title, customer_name, contact_id)
+values (pg_temp.get('org_a')::uuid, 'Portal draft', 'Draft customer', pg_temp.get('contact_a')::uuid);
+reset role;
+select pg_temp.put('portal_key', (select portal_key from public.contacts where id = pg_temp.get('contact_a')::uuid));
+select pg_temp.put('portal_name', (select name from public.contacts where id = pg_temp.get('contact_a')::uuid));
+select pg_temp.put('portal_sent', (select count(*)::text from public.quotes where contact_id = pg_temp.get('contact_a')::uuid and status <> 'draft'));
+select pg_temp.login(null);
+select pg_temp.ok((select j->>'customer' = pg_temp.get('portal_name') and j->>'business' = 'Org A'
+                          and jsonb_array_length(j->'quotes') = pg_temp.get('portal_sent')::int
+                          and not (j->'quotes' @> '[{"title": "Portal draft"}]'::jsonb)
+                          and jsonb_typeof(j->'quotes') = 'array' and jsonb_typeof(j->'invoices') = 'array'
+                          and not (j->'quotes' @> '[{"status": "draft"}]'::jsonb)
+                          and not (j->'invoices' @> '[{"status": "draft"}]'::jsonb)
+                     from (select public.get_customer_portal(pg_temp.get('portal_key')) as j) x)
+                  and public.get_customer_portal(repeat('0', 32)) is null,
+  'Customer page. The link shows the customer''s sent documents, never drafts');
+select pg_temp.throws($q$select * from public.jobs$q$, 'Jobs. Visitors read nothing', '%permission denied%');
+select pg_temp.login('cccccccc-0000-4000-8000-000000000003');
+select pg_temp.throws(format($q$select public.reset_customer_portal(%L)$q$, pg_temp.get('contact_a')),
+  'Customer page. Viewers cannot replace the link', '%customer not found%');
+select pg_temp.login('dddddddd-0000-4000-8000-000000000004');
+select pg_temp.ok(public.reset_customer_portal(pg_temp.get('contact_a')::uuid) <> pg_temp.get('portal_key'),
+  'Customer page. Members replace the link');
+select pg_temp.login(null);
+select pg_temp.ok(public.get_customer_portal(pg_temp.get('portal_key')) is null, 'Customer page. The old link stops working');
+reset role;
+
+-- =============================================================================
 -- Summary
 -- =============================================================================
 reset role;

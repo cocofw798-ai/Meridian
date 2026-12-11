@@ -9,11 +9,11 @@ const NOT_READY = new Set(["42P01", "42703", "PGRST205", "PGRST204"]);
 /** Photos on a quote or invoice, in order, without the images. `ready` is false until the migration has run. */
 export async function listDocumentPhotos(
   orgId: string,
-  doc: { quoteId: string } | { invoiceId: string },
+  doc: { quoteId: string } | { invoiceId: string } | { jobId: string },
 ): Promise<{ ready: boolean; photos: DocumentPhoto[] }> {
   const supabase = await createClient();
   let query = supabase.from("document_photos").select("id, caption").eq("organization_id", orgId);
-  query = "quoteId" in doc ? query.eq("quote_id", doc.quoteId) : query.eq("invoice_id", doc.invoiceId);
+  query = "quoteId" in doc ? query.eq("quote_id", doc.quoteId) : "invoiceId" in doc ? query.eq("invoice_id", doc.invoiceId) : query.eq("job_id", doc.jobId);
   const { data, error } = await query.order("position").order("created_at");
   if (error && NOT_READY.has(error.code)) return { ready: false, photos: [] };
   if (error) return { ready: true, photos: [] };

@@ -15,11 +15,11 @@ export function PhotosCard({
   kind,
 }: {
   orgId: string;
-  parentField: "quoteId" | "invoiceId";
+  parentField: "quoteId" | "invoiceId" | "jobId";
   parentId: string;
   photos: DocumentPhoto[];
   editable: boolean;
-  kind: "quote" | "invoice";
+  kind: "quote" | "invoice" | "job";
 }) {
   if (!editable && photos.length === 0) return null;
   return (
@@ -27,9 +27,11 @@ export function PhotosCard({
       <CardHeader
         title="Photos"
         description={
-          photos.length
-            ? `${photos.length} of 8 · the customer sees them on the ${kind} link.`
-            : `Show the situation, a material or the finished work. The customer sees them on the ${kind} link.`
+          kind === "job"
+            ? `${photos.length} of 30 · before and after, for your team. Customers don't see these.`
+            : photos.length
+              ? `${photos.length} of 8 · the customer sees them on the ${kind} link.`
+              : `Show the situation, a material or the finished work. The customer sees them on the ${kind} link.`
         }
       />
       <CardBody className="space-y-4">
@@ -56,7 +58,7 @@ export function PhotosCard({
             ))}
           </ul>
         ) : null}
-        {editable && photos.length < 8 ? <PhotoUploader orgId={orgId} parentField={parentField} parentId={parentId} /> : null}
+        {editable && photos.length < (kind === "job" ? 30 : 8) ? <PhotoUploader orgId={orgId} parentField={parentField} parentId={parentId} /> : null}
       </CardBody>
     </Card>
   );
