@@ -4,6 +4,7 @@
  */
 
 import { lineId, type InvoiceDraft } from "@/modules/tools/invoice-draft";
+import { MORE_TRADES } from "@/modules/tools/trades-more";
 
 type SampleLine = [description: string, quantity: string, price: string, vat: string];
 
@@ -22,7 +23,7 @@ export type Trade = {
 
 const PAY = "Please pay within 14 days to the account below, mentioning the invoice number.\nIBAN: (your IBAN)";
 
-export const TRADES: Trade[] = [
+const BASE_TRADES: Trade[] = [
   {
     slug: "plumber",
     name: "Plumber",
@@ -258,6 +259,8 @@ export const TRADES: Trade[] = [
     ],
   },
 ];
+
+export const TRADES: Trade[] = [...BASE_TRADES, ...MORE_TRADES];
 
 export function findTrade(slug: string): Trade | undefined {
   return TRADES.find((t) => t.slug === slug);
