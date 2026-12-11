@@ -8,9 +8,11 @@ import { cn } from "@/lib/cn";
 const ITEMS: Array<{ key: string; label: string; href: string; icon: IconName }> = [
   { key: "overview", label: "Home", href: "", icon: "home" },
   { key: "leads", label: "Leads", href: "/leads", icon: "leads" },
+  { key: "bookings", label: "Bookings", href: "/bookings", icon: "clock" },
   { key: "quotes", label: "Quotes", href: "/quotes", icon: "quote" },
   { key: "invoices", label: "Invoices", href: "/invoices", icon: "receipt" },
   { key: "customers", label: "Customers", href: "/customers", icon: "customers" },
+  { key: "website", label: "Your page", href: "/website", icon: "globe" },
   { key: "expenses", label: "Expenses", href: "/expenses", icon: "card" },
   { key: "insights", label: "Insights", href: "/insights", icon: "chart" },
   { key: "tax", label: "Tax summary", href: "/tax", icon: "note" },

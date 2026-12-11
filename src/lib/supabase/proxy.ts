@@ -5,7 +5,7 @@ import { NextResponse, type NextRequest } from "next/server";
 const PUBLIC_PATHS = ["/", "/demo", "/login", "/register", "/forgot-password", "/check-email", "/auth/confirm", "/manifest.webmanifest", "/terms", "/privacy"];
 
 /** Path prefixes reachable without signing in (public forms, documents and the demo). */
-const PUBLIC_PREFIXES = ["/f/", "/q/", "/i/", "/demo/", "/r/"];
+const PUBLIC_PREFIXES = ["/f/", "/q/", "/i/", "/b/", "/photo/", "/demo/", "/r/"];
 
 /** Design previews with made-up data; they exist only in local development. */
 const DEV_PREFIX = "/dev/";

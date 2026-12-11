@@ -52,7 +52,7 @@ export default async function LeadPage({ params }: PageProps<"/o/[orgId]/leads/[
           <div className="mt-1.5 flex flex-wrap items-center gap-2 text-sm text-ink-soft">
             <Badge tone={meta.tone} dot>{meta.label}</Badge>
             {lead.company ? <span className="inline-flex items-center gap-1"><Icon name="building" className="h-4 w-4" />{lead.company}</span> : null}
-            <span>· {lead.source === "form" ? "Inquiry form" : "Added manually"} · {relativeTime(lead.createdAt, tz)}</span>
+            <span>· {lead.source === "form" ? "Inquiry form" : lead.source === "booking" ? "Online booking" : "Added manually"} · {relativeTime(lead.createdAt, tz)}</span>
           </div>
         </div>
       </div>

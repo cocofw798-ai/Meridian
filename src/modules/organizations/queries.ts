@@ -107,20 +107,21 @@ export async function getBranding(orgId: string): Promise<Branding> {
   return { available: true, brandColor: data.brand_color, paymentLink: data.payment_link };
 }
 
-export type PublicBranding = { sentWith: boolean; brandColor: string | null; paymentLink: string | null };
+export type PublicBranding = { sentWith: boolean; brandColor: string | null; paymentLink: string | null; reviewLink: string | null };
 
 /** How a customer-facing quote or invoice should look. Free (or unknown): "Sent with Meridian". */
 export async function getPublicBranding(publicKey: string): Promise<PublicBranding> {
-  const fallback = { sentWith: true, brandColor: null, paymentLink: null };
+  const fallback = { sentWith: true, brandColor: null, paymentLink: null, reviewLink: null };
   if (!/^[0-9a-f]{32}$/.test(publicKey)) return fallback;
   const supabase = await createClient();
   const { data, error } = await supabase.rpc("get_public_branding", { p_public_key: publicKey });
   if (error || !data || typeof data !== "object") return fallback;
-  const b = data as { sent_with?: boolean; brand_color?: string | null; payment_link?: string | null };
+  const b = data as { sent_with?: boolean; brand_color?: string | null; payment_link?: string | null; review_link?: string | null };
   return {
     sentWith: b.sent_with !== false,
     brandColor: typeof b.brand_color === "string" && /^#[0-9a-f]{6}$/.test(b.brand_color) ? b.brand_color : null,
     paymentLink: typeof b.payment_link === "string" && /^https:\/\/[^\s<>"]+$/.test(b.payment_link) ? b.payment_link : null,
+    reviewLink: typeof b.review_link === "string" && /^https:\/\/[^\s<>"]+$/.test(b.review_link) ? b.review_link : null,
   };
 }
 

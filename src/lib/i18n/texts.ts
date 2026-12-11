@@ -55,3 +55,21 @@ export const INQUIRY_TEXTS = {
   sending: "Sending…",
 };
 export type InquiryTexts = typeof INQUIRY_TEXTS;
+
+export const BOOKING_TEXTS = {
+  pickDay: "Pick a day",
+  pickTime: "Pick a time",
+  noTimes: "No free times right now. Send a message instead.",
+  yourTime: "Your time",
+  change: "Change",
+  name: "Your name",
+  email: "Email",
+  phone: "Phone",
+  phoneHint: "Email or phone, whichever you prefer.",
+  message: "Anything they should know? (optional)",
+  book: "Book this time",
+  booking: "Booking…",
+  thanks: "Booked! See you then.",
+  soon: "They'll contact you to confirm.",
+};
+export type BookingTexts = typeof BOOKING_TEXTS;

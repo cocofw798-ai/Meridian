@@ -29,6 +29,7 @@ export function PublicInvoiceView({
   paymentLink = null,
   balance = null,
   photos = [],
+  reviewLink = null,
 }: {
   inv: PublicInvoice;
   publicKey: string;
@@ -42,6 +43,8 @@ export function PublicInvoiceView({
   balance?: PublicBalance | null;
   /** The business's photos, shown under the lines. */
   photos?: DocumentPhoto[];
+  /** Where a paying customer can leave a review. */
+  reviewLink?: string | null;
 }) {
   const tr = (text: string, vars?: Record<string, string | number>) => t(locale, text, vars);
   const day = (iso: string) => longDate(iso, locale);
@@ -92,6 +95,16 @@ export function PublicInvoiceView({
               <p className="font-semibold">{tr("Paid, thank you!")}</p>
               {inv.paid_at ? <p className="text-sm text-brand-50/90">{day(inv.paid_at)}</p> : null}
             </div>
+            {reviewLink && !isCredit ? (
+              <a
+                href={reviewLink}
+                target="_blank"
+                rel="noopener noreferrer nofollow"
+                className="ml-auto inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-full bg-white px-4 text-sm font-semibold text-brand-700 transition-colors hover:bg-brand-50 print:hidden"
+              >
+                <Icon name="sparkles" className="h-4 w-4" /> {tr("Leave a review")}
+              </a>
+            ) : null}
           </div>
         ) : inv.status === "void" ? (
           <div className="bg-muted px-5 py-4 text-sm text-ink-soft sm:px-7">

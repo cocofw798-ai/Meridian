@@ -8,6 +8,7 @@ import { SignOutButton, UnreadCount } from "@/components/top-bar";
 import { PageSkeleton } from "@/components/ui/skeleton";
 import { ROLE_LABELS } from "@/lib/permissions";
 import { countNewLeads } from "@/modules/leads/queries";
+import { countOpenBookings } from "@/modules/business-page/queries";
 import { getOrganizationContext } from "@/modules/organizations/queries";
 
 type Params = LayoutProps<"/o/[orgId]">["params"];
@@ -84,7 +85,8 @@ async function Navigation({ params, variant }: { params: Params; variant: "side"
   const { orgId } = await params;
   // notFound() for anyone who is not a member of this organization.
   await getOrganizationContext(orgId);
-  const badges = { leads: await countNewLeads(orgId) };
+  const [leads, bookings] = await Promise.all([countNewLeads(orgId), countOpenBookings(orgId)]);
+  const badges = { leads, bookings };
   return variant === "side" ? <SideNav orgId={orgId} badges={badges} /> : <BottomNav orgId={orgId} badges={badges} />;
 }
 

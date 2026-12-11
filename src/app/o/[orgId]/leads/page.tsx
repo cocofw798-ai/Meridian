@@ -107,8 +107,10 @@ export default async function LeadsPage({ params, searchParams }: PageProps<"/o/
                     <span className="min-w-0 flex-1">
                       <span className="flex items-center gap-2">
                         <span className="truncate font-medium">{l.name}</span>
-                        {l.source === "form" ? (
-                          <span className="shrink-0 rounded-md bg-muted px-1.5 py-0.5 text-[10px] font-semibold tracking-wide text-ink-soft uppercase">Form</span>
+                        {l.source !== "manual" ? (
+                          <span className="shrink-0 rounded-md bg-muted px-1.5 py-0.5 text-[10px] font-semibold tracking-wide text-ink-soft uppercase">
+                            {l.source === "booking" ? "Booking" : "Form"}
+                          </span>
                         ) : null}
                       </span>
                       <span className="block truncate text-sm text-ink-soft">

@@ -25,6 +25,72 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"booking_settings": {
+                  Row: {
+                    "created_at": string,"day_end": string,"day_start": string,"days_ahead": number,"enabled": boolean,"note": string | null,"notice_hours": number,"organization_id": string,"slot_minutes": number,"updated_at": string,"weekdays": (number)[]
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"day_end"?: string,"day_start"?: string,"days_ahead"?: number,"enabled"?: boolean,"note"?: string | null,"notice_hours"?: number,"organization_id": string,"slot_minutes"?: number,"updated_at"?: string,"weekdays"?: (number)[]
+                  }
+                  Update: {
+                    "created_at"?: string,"day_end"?: string,"day_start"?: string,"days_ahead"?: number,"enabled"?: boolean,"note"?: string | null,"notice_hours"?: number,"organization_id"?: string,"slot_minutes"?: number,"updated_at"?: string,"weekdays"?: (number)[]
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "booking_settings_organization_id_fkey"
+      columns: ["organization_id"]
+isOneToOne: true
+      referencedRelation: "organizations"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"bookings": {
+                  Row: {
+                    "created_at": string,"email": string | null,"ends_at": string,"id": string,"lead_id": string | null,"message": string | null,"name": string,"organization_id": string,"phone": string | null,"starts_at": string,"status": Database["public"]['Enums']["booking_status"],"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"email"?: string | null,"ends_at": string,"id"?: string,"lead_id"?: string | null,"message"?: string | null,"name": string,"organization_id": string,"phone"?: string | null,"starts_at": string,"status"?: Database["public"]['Enums']["booking_status"],"updated_at"?: string
+                  }
+                  Update: {
+                    "created_at"?: string,"email"?: string | null,"ends_at"?: string,"id"?: string,"lead_id"?: string | null,"message"?: string | null,"name"?: string,"organization_id"?: string,"phone"?: string | null,"starts_at"?: string,"status"?: Database["public"]['Enums']["booking_status"],"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "bookings_lead_same_org"
+      columns: ["lead_id","organization_id"]
+isOneToOne: false
+      referencedRelation: "leads"
+      referencedColumns: ["id","organization_id"]
+    },{
+      foreignKeyName: "bookings_organization_id_fkey"
+      columns: ["organization_id"]
+isOneToOne: false
+      referencedRelation: "organizations"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"business_pages": {
+                  Row: {
+                    "about": string | null,"created_at": string,"headline": string | null,"organization_id": string,"published": boolean,"service_area": string | null,"show_contact": boolean,"show_prices": boolean,"slug": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "about"?: string | null,"created_at"?: string,"headline"?: string | null,"organization_id": string,"published"?: boolean,"service_area"?: string | null,"show_contact"?: boolean,"show_prices"?: boolean,"slug": string,"updated_at"?: string
+                  }
+                  Update: {
+                    "about"?: string | null,"created_at"?: string,"headline"?: string | null,"organization_id"?: string,"published"?: boolean,"service_area"?: string | null,"show_contact"?: boolean,"show_prices"?: boolean,"slug"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "business_pages_organization_id_fkey"
+      columns: ["organization_id"]
+isOneToOne: true
+      referencedRelation: "organizations"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"catalog_items": {
                   Row: {
                     "created_at": string,"id": string,"name": string,"organization_id": string,"tax_rate_bp": number,"unit_price_minor": number,"updated_at": string
@@ -557,14 +623,14 @@ isOneToOne: false
                   ]
                 },"organizations": {
                   Row: {
-                    "brand_color": string | null,"business_address": string | null,"contact_email": string | null,"contact_phone": string | null,"created_at": string,"currency_code": string,"id": string,"invoice_default_notes": string | null,"logo": string | null,"monthly_goal_minor": number | null,"name": string,"payment_details": string | null,"payment_link": string | null,"payment_terms_days": number,"quote_default_notes": string | null,"quote_valid_days": number | null,"tax_id": string | null,"timezone": string,"updated_at": string
+                    "brand_color": string | null,"business_address": string | null,"contact_email": string | null,"contact_phone": string | null,"created_at": string,"currency_code": string,"id": string,"invoice_default_notes": string | null,"logo": string | null,"monthly_goal_minor": number | null,"name": string,"payment_details": string | null,"payment_link": string | null,"payment_terms_days": number,"quote_default_notes": string | null,"quote_valid_days": number | null,"review_link": string | null,"tax_id": string | null,"timezone": string,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "brand_color"?: string | null,"business_address"?: string | null,"contact_email"?: string | null,"contact_phone"?: string | null,"created_at"?: string,"currency_code"?: string,"id"?: string,"invoice_default_notes"?: string | null,"logo"?: string | null,"monthly_goal_minor"?: number | null,"name": string,"payment_details"?: string | null,"payment_link"?: string | null,"payment_terms_days"?: number,"quote_default_notes"?: string | null,"quote_valid_days"?: number | null,"tax_id"?: string | null,"timezone"?: string,"updated_at"?: string
+                    "brand_color"?: string | null,"business_address"?: string | null,"contact_email"?: string | null,"contact_phone"?: string | null,"created_at"?: string,"currency_code"?: string,"id"?: string,"invoice_default_notes"?: string | null,"logo"?: string | null,"monthly_goal_minor"?: number | null,"name": string,"payment_details"?: string | null,"payment_link"?: string | null,"payment_terms_days"?: number,"quote_default_notes"?: string | null,"quote_valid_days"?: number | null,"review_link"?: string | null,"tax_id"?: string | null,"timezone"?: string,"updated_at"?: string
                   }
                   Update: {
-                    "brand_color"?: string | null,"business_address"?: string | null,"contact_email"?: string | null,"contact_phone"?: string | null,"created_at"?: string,"currency_code"?: string,"id"?: string,"invoice_default_notes"?: string | null,"logo"?: string | null,"monthly_goal_minor"?: number | null,"name"?: string,"payment_details"?: string | null,"payment_link"?: string | null,"payment_terms_days"?: number,"quote_default_notes"?: string | null,"quote_valid_days"?: number | null,"tax_id"?: string | null,"timezone"?: string,"updated_at"?: string
+                    "brand_color"?: string | null,"business_address"?: string | null,"contact_email"?: string | null,"contact_phone"?: string | null,"created_at"?: string,"currency_code"?: string,"id"?: string,"invoice_default_notes"?: string | null,"logo"?: string | null,"monthly_goal_minor"?: number | null,"name"?: string,"payment_details"?: string | null,"payment_link"?: string | null,"payment_terms_days"?: number,"quote_default_notes"?: string | null,"quote_valid_days"?: number | null,"review_link"?: string | null,"tax_id"?: string | null,"timezone"?: string,"updated_at"?: string
                   }
                   Relationships: [
                     
@@ -693,6 +759,9 @@ isOneToOne: false
 "answer_quote":
 { Args: { "p_accept": boolean,"p_extras"?: (string)[],"p_name"?: string,"p_package"?: number,"p_public_key": string,"p_reason"?: string }; Returns: Database["public"]['Enums']["quote_status"]
                            },
+"book_slot":
+{ Args: { "p_email": string,"p_message": string,"p_name": string,"p_phone": string,"p_slug": string,"p_starts_at": string }; Returns: undefined
+                           },
 "change_member_role":
 { Args: { "p_membership_id": string,"p_role": Database["public"]['Enums']["org_role"] }; Returns: undefined
                            },
@@ -729,6 +798,12 @@ isOneToOne: false
                            },
 "create_organization":
 { Args: { "p_currency_code"?: string,"p_name": string,"p_timezone"?: string }; Returns: string
+                           },
+"get_booking_slots":
+{ Args: { "p_slug": string }; Returns: Json
+                           },
+"get_business_page":
+{ Args: { "p_slug": string }; Returns: Json
                            },
 "get_inquiry_form":
 { Args: { "p_public_key": string }; Returns: {
@@ -828,7 +903,7 @@ isOneToOne: false
                            }
           }
           Enums: {
-            "invoice_status": "draft"|"sent"|"paid"|"void"|"issued","lead_source": "form"|"manual","lead_status": "new"|"contacted"|"quoted"|"won"|"lost","message_author": "customer"|"business","org_role": "owner"|"admin"|"member"|"viewer","quote_status": "draft"|"sent"|"accepted"|"declined"
+            "booking_status": "requested"|"confirmed"|"cancelled","invoice_status": "draft"|"sent"|"paid"|"void"|"issued","lead_source": "form"|"manual"|"booking","lead_status": "new"|"contacted"|"quoted"|"won"|"lost","message_author": "customer"|"business","org_role": "owner"|"admin"|"member"|"viewer","quote_status": "draft"|"sent"|"accepted"|"declined"
           }
           CompositeTypes: {
             [_ in never]: never
@@ -944,7 +1019,7 @@ export type CompositeTypes<
 export const Constants = {
   "public": {
           Enums: {
-            "invoice_status": ["draft", "sent", "paid", "void", "issued"],"lead_source": ["form", "manual"],"lead_status": ["new", "contacted", "quoted", "won", "lost"],"message_author": ["customer", "business"],"org_role": ["owner", "admin", "member", "viewer"],"quote_status": ["draft", "sent", "accepted", "declined"]
+            "booking_status": ["requested", "confirmed", "cancelled"],"invoice_status": ["draft", "sent", "paid", "void", "issued"],"lead_source": ["form", "manual", "booking"],"lead_status": ["new", "contacted", "quoted", "won", "lost"],"message_author": ["customer", "business"],"org_role": ["owner", "admin", "member", "viewer"],"quote_status": ["draft", "sent", "accepted", "declined"]
           }
         }
 } as const

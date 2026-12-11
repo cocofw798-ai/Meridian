@@ -41,7 +41,7 @@ async function InvoiceDocument({ params, searchParams }: PageProps<"/i/[key]">) 
 
   return (
     <>
-      <PublicInvoiceView inv={inv} publicKey={key} logo={logo} locale={locale} brandColor={brand.brandColor} paymentLink={brand.paymentLink} balance={balance} photos={photos} />
+      <PublicInvoiceView inv={inv} publicKey={key} logo={logo} locale={locale} brandColor={brand.brandColor} paymentLink={brand.paymentLink} balance={balance} photos={photos} reviewLink={brand.reviewLink} />
       {brand.sentWith ? <SentWith label={tr("Sent with")} /> : null}
     </>
   );

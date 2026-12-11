@@ -2284,6 +2284,122 @@ select pg_temp.throws($q$select * from public.document_photos$q$, 'Photos. Nobod
 reset role;
 
 -- =============================================================================
+-- Business page, review link and online booking
+-- =============================================================================
+select pg_temp.login('aaaaaaaa-0000-4000-8000-000000000001');
+insert into public.catalog_items (organization_id, name, unit_price_minor, tax_rate_bp)
+values (pg_temp.get('org_a')::uuid, 'Page service', 5000, 2100);
+insert into public.business_pages (organization_id, slug, headline, about)
+values (pg_temp.get('org_a')::uuid, ' My-Shop ', '  Fast fixes ', '');
+select pg_temp.ok((select slug = 'my-shop' and headline = 'Fast fixes' and about is null and not published
+                     from public.business_pages where organization_id = pg_temp.get('org_a')::uuid),
+  'Page. The owner makes a page; the address and texts are tidied');
+select pg_temp.throws(format($q$update public.business_pages set slug = 'a--b' where organization_id = %L$q$, pg_temp.get('org_a')),
+  'Page. No double hyphens in the address', '%check constraint%');
+select pg_temp.throws(format($q$update public.business_pages set slug = 'ab' where organization_id = %L$q$, pg_temp.get('org_a')),
+  'Page. The address is at least 3 characters', '%check constraint%');
+select pg_temp.throws(format($q$update public.organizations set review_link = 'http://example.com' where id = %L$q$, pg_temp.get('org_a')),
+  'Reviews. Only https links', '%check constraint%');
+update public.organizations set review_link = 'https://g.page/r/example/review' where id = pg_temp.get('org_a')::uuid;
+select pg_temp.login('dddddddd-0000-4000-8000-000000000004');
+select pg_temp.ok(pg_temp.affected(format($q$update public.business_pages set published = true where organization_id = %L$q$, pg_temp.get('org_a'))) = 0,
+  'Page. Members cannot change it');
+select pg_temp.ok(pg_temp.affected(format($q$update public.organizations set review_link = null where id = %L$q$, pg_temp.get('org_a'))) = 0,
+  'Reviews. Members cannot change the review link');
+select pg_temp.ok((public.get_business_page('my-shop')->>'published')::boolean = false,
+  'Page. Members preview the unpublished page');
+select pg_temp.login('bbbbbbbb-0000-4000-8000-000000000002');
+select pg_temp.ok((select count(*) from public.business_pages) = 0 and public.get_business_page('my-shop') is null,
+  'Page. Another business sees neither the row nor the unpublished page');
+select pg_temp.throws(format($q$insert into public.business_pages (organization_id, slug) values (%L, 'MY-SHOP')$q$, pg_temp.get('org_b')),
+  'Page. Each address is used once', '%duplicate key%');
+select pg_temp.throws(format($q$insert into public.business_pages (organization_id, slug) values (%L, 'stolen-page')$q$, pg_temp.get('org_a')),
+  'Page. Not for another business', '%row-level security%');
+select pg_temp.login(null);
+select pg_temp.ok(public.get_business_page('my-shop') is null, 'Page. Visitors see nothing before it is published');
+reset role;
+select pg_temp.login('aaaaaaaa-0000-4000-8000-000000000001');
+update public.business_pages set published = true, show_contact = false where organization_id = pg_temp.get('org_a')::uuid;
+select pg_temp.login(null);
+select pg_temp.ok((select j->>'name' = 'Org A' and j->>'review_link' = 'https://g.page/r/example/review'
+                          and j->'phone' = 'null'::jsonb and j->'email' = 'null'::jsonb
+                          and j->'services' @> '[{"name": "Page service", "unit_price_minor": 5000, "tax_rate_bp": 2100}]'::jsonb
+                          and (j->>'booking')::boolean = false
+                     from (select public.get_business_page('MY-SHOP') as j) x),
+  'Page. Visitors see the published page, without contact details when hidden');
+select pg_temp.ok(public.get_public_branding(pg_temp.get('rmi_key'))->>'review_link' = 'https://g.page/r/example/review'
+                  and public.get_public_branding(pg_temp.get('q_opt_key'))->'review_link' = 'null'::jsonb,
+  'Reviews. The review link shows on a paid invoice only');
+select pg_temp.throws($q$select * from public.business_pages$q$, 'Page. Visitors do not read the table', '%permission denied%');
+select pg_temp.ok(public.get_booking_slots('my-shop') is null, 'Booking. Off until the owner turns it on');
+reset role;
+
+select pg_temp.login('aaaaaaaa-0000-4000-8000-000000000001');
+select pg_temp.throws(format($q$insert into public.booking_settings (organization_id, enabled, day_start, day_end, slot_minutes) values (%L, true, '09:00', '09:30', 60)$q$, pg_temp.get('org_a')),
+  'Booking. A visit must fit in the day', '%must fit%');
+select pg_temp.throws(format($q$insert into public.booking_settings (organization_id, enabled, slot_minutes) values (%L, true, 50)$q$, pg_temp.get('org_a')),
+  'Booking. Visits are whole quarters of an hour', '%check constraint%');
+insert into public.booking_settings (organization_id, enabled, weekdays, day_start, day_end, slot_minutes, notice_hours, days_ahead, note)
+values (pg_temp.get('org_a')::uuid, true, '{7,1,2,3,4,5,6,1}', '09:00', '17:00', 60, 0, 7, '  I confirm by phone. ');
+select pg_temp.ok((select weekdays = '{1,2,3,4,5,6,7}'::smallint[] and note = 'I confirm by phone.'
+                     from public.booking_settings where organization_id = pg_temp.get('org_a')::uuid),
+  'Booking. The owner turns it on; days are tidied');
+select pg_temp.login('dddddddd-0000-4000-8000-000000000004');
+select pg_temp.ok(pg_temp.affected(format($q$update public.booking_settings set enabled = false where organization_id = %L$q$, pg_temp.get('org_a'))) = 0,
+  'Booking. Members cannot change the settings');
+select pg_temp.login(null);
+select pg_temp.ok((select jsonb_array_length(j->'slots') between 1 and 800 and (j->>'slot_minutes')::int = 60
+                          and j->>'timezone' = 'Europe/Amsterdam' and j->>'note' = 'I confirm by phone.'
+                     from (select public.get_booking_slots('my-shop') as j) x),
+  'Booking. Visitors see the free times');
+reset role;
+select pg_temp.put('slot1', (select public.get_booking_slots('my-shop')->'slots'->>0));
+select pg_temp.login(null);
+select pg_temp.throws(format($q$select public.book_slot('my-shop', %L::timestamptz + interval '7 minutes', 'Vera', 'vera@example.com', null, null)$q$, pg_temp.get('slot1')),
+  'Booking. Only the offered times', '%no longer free%');
+select pg_temp.throws(format($q$select public.book_slot('my-shop', %L, 'Vera', ' ', ' ', null)$q$, pg_temp.get('slot1')),
+  'Booking. An email or phone is needed', '%email address or phone%');
+select public.book_slot('my-shop', pg_temp.get('slot1')::timestamptz, ' Vera ', ' Vera@Example.com ', null, 'Leaking tap');
+select pg_temp.ok(not (public.get_booking_slots('my-shop')->'slots' @> to_jsonb(array[pg_temp.get('slot1')::timestamptz])),
+  'Booking. A booked time is no longer offered');
+select pg_temp.throws(format($q$select public.book_slot('my-shop', %L, 'Max', null, '0612345678', null)$q$, pg_temp.get('slot1')),
+  'Booking. Nobody books the same time twice', '%no longer free%');
+select pg_temp.throws($q$select * from public.bookings$q$, 'Booking. Visitors do not read bookings', '%permission denied%');
+reset role;
+select pg_temp.login('dddddddd-0000-4000-8000-000000000004');
+select pg_temp.put('booking1', (select id::text from public.bookings where organization_id = pg_temp.get('org_a')::uuid));
+select pg_temp.ok((select b.name = 'Vera' and b.email = 'vera@example.com' and b.ends_at = b.starts_at + interval '60 minutes'
+                          and l.source = 'booking' and l.message = 'Leaking tap'
+                     from public.bookings b join public.leads l on l.id = b.lead_id
+                    where b.id = pg_temp.get('booking1')::uuid),
+  'Booking. The team sees the booking, and it is a lead too');
+select pg_temp.ok(pg_temp.affected(format($q$update public.bookings set status = 'confirmed' where id = %L$q$, pg_temp.get('booking1'))) = 1,
+  'Booking. Members confirm a booking');
+select pg_temp.throws(format($q$update public.bookings set starts_at = now() where id = %L$q$, pg_temp.get('booking1')),
+  'Booking. Nobody moves a booking', '%permission denied%');
+select pg_temp.login('cccccccc-0000-4000-8000-000000000003');
+select pg_temp.ok(pg_temp.affected(format($q$update public.bookings set status = 'cancelled' where id = %L$q$, pg_temp.get('booking1'))) = 0,
+  'Booking. Viewers cannot cancel');
+select pg_temp.login('99999999-0000-4000-8000-000000000007');
+select pg_temp.ok((select count(*) from public.bookings) = 0, 'Booking. Outsiders see none');
+select pg_temp.login('dddddddd-0000-4000-8000-000000000004');
+update public.bookings set status = 'cancelled' where id = pg_temp.get('booking1')::uuid;
+select pg_temp.throws(format($q$update public.bookings set status = 'confirmed' where id = %L$q$, pg_temp.get('booking1')),
+  'Booking. A cancelled booking stays cancelled', '%cannot be brought back%');
+select pg_temp.login(null);
+select pg_temp.ok(public.get_booking_slots('my-shop')->'slots' @> to_jsonb(array[pg_temp.get('slot1')::timestamptz]),
+  'Booking. A cancelled time is free again');
+reset role;
+select pg_temp.login('aaaaaaaa-0000-4000-8000-000000000001');
+update public.business_pages set published = false where organization_id = pg_temp.get('org_a')::uuid;
+select pg_temp.login(null);
+select pg_temp.ok(public.get_booking_slots('my-shop') is null and public.get_business_page('my-shop') is null,
+  'Booking. Unpublishing the page closes booking');
+select pg_temp.throws(format($q$select public.book_slot('my-shop', %L, 'Max', null, '0612345678', null)$q$, pg_temp.get('slot1')),
+  'Booking. Nothing to book on an unpublished page', '%not available%');
+reset role;
+
+-- =============================================================================
 -- Summary
 -- =============================================================================
 reset role;
