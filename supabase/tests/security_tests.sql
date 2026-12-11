@@ -2539,6 +2539,7 @@ select pg_temp.throws($q$select public.save_push_subscription('https://push.exam
 select pg_temp.throws($q$select * from public.push_targets('quote', 'x')$q$, 'Push: signed-out visitors cannot list devices', '%permission denied%');
 
 reset role;
+select pg_temp.put('push_form_key', (select public_key from public.inquiry_forms where organization_id = pg_temp.get('org_a')::uuid));
 select set_config('request.jwt.claims', '', true);
 set local role service_role;
 select pg_temp.ok(
@@ -2555,7 +2556,7 @@ select pg_temp.ok(
     = array['https://push.example.com/bob-phone'],
   'Push: a customer of B reaches Bob only');
 select pg_temp.ok(
-  (select count(*) from public.push_targets('form', (select public_key from public.inquiry_forms where organization_id = pg_temp.get('org_a')::uuid))) = 2,
+  (select count(*) from public.push_targets('form', pg_temp.get('push_form_key'))) = 2,
   'Push: an inquiry to A reaches A''s team');
 select public.forget_push_subscription('https://push.example.com/bob-phone');
 select pg_temp.ok((select count(*) from public.push_subscriptions where endpoint like '%bob-phone') = 0, 'Push: the server removes a device the push service forgot');
