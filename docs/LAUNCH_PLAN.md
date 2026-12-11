@@ -25,20 +25,22 @@ That is exactly what Meridian does today. Once 2–3 of them use it, you can say
 
 ## 2. The offer
 
-Suggested starting price (you decide):
+What Meridian offers today (built into the app):
 
 | | |
 |---|---|
-| **Founding customer price** | **€19 / month per business**, locked in for life |
-| First month | free, no card needed |
-| Setup | you set it up with them (10 minutes on their phone) |
+| **Now (early access)** | Everything free, including Team features. No card needed. |
+| **When paid plans start** | Free plan stays (10 quotes + 10 invoices a month). Pro €15/month, Team €39/month. |
+| **Businesses that join before that** | Keep everything free for 30 days after paid plans start. |
+| **Each business they invite** | +1 free month after paid plans start, up to 12. |
+| **Setup** | You set it up with them (10 minutes on their phone). |
 
 Why this works:
-- €19 is less than one hour of their work. One extra job won pays for a year.
-- "Locked for life" rewards early customers and creates urgency ("only for the first 20").
+- Free removes every reason to say no today. The goal now is **active users**, not money.
+- €15 is less than one hour of their work. One extra job won pays for a year.
 - Setting it up for them removes the biggest reason people don't start.
 
-Later, normal price can be €29–39/month. Check 2–3 competitors' pricing pages before deciding.
+Ready-to-send messages are in `docs/OUTREACH.md`.
 
 ---
 
@@ -62,7 +64,7 @@ Later, normal price can be €29–39/month. Check 2–3 competitors' pricing pa
   3. the customer taps **Accept** on their phone → it shows as won.
 
 ### Week 4: close and follow up
-- Offer the founding price, set it up together right there.
+- Set it up together right there (free during early access).
 - Anyone who said "maybe": follow up after 3 days, then after a week. Most sales happen on the 2nd–4th follow-up.
 
 ---
@@ -106,10 +108,10 @@ Monthly costs once you have paying customers (approximate, check current prices)
 | Supabase Pro (backups, no pausing) | ~$25/month | at ~5 paying customers |
 | Card payments (Stripe) | small % per payment | when billing goes live |
 
-**Break-even: about 3 customers at €19/month.** Everything after that is profit.
-10 customers ≈ €190/month; 50 customers ≈ €950/month.
+**Break-even: about 4 customers on Pro at €15/month.** Everything after that is profit.
+10 Pro customers ≈ €150/month; 50 ≈ €750/month; Team customers count 2.6× as much.
 
-**Until online billing is built:** invoice your founding customers with Meridian's own
+**Until online billing is switched on:** invoice your founding customers with Meridian's own
 invoices (Invoices → New invoice), paid by bank transfer. It works today.
 
 ---
@@ -121,7 +123,7 @@ invoices (Invoices → New invoice), paid by bank transfer. It works today.
 | Buy a domain | You | waiting for money |
 | Email sending (signup emails) with that domain | You + Claude | after domain |
 | Privacy policy + terms | Claude (needs: business name, country, contact email) | waiting for details |
-| Online subscription billing (Stripe) | Claude (needs: a free Stripe account) | not started |
+| Online subscription billing (Stripe) | Built. Needs a bank account + Stripe keys (see `docs/GETTING_PAID.md`) | waiting |
 | Register as a business / tax number if your country requires it | You | check locally |
 
 ---
