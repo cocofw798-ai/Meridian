@@ -2616,8 +2616,13 @@ reset role;
 -- Founder tools: dashboard, feedback, community reports
 -- =============================================================================
 reset role;
+-- On the live project the founder's real account already exists: use it
+-- (only as a login inside this rolled-back test) instead of a stand-in.
+insert into auth.users (id, email, email_confirmed_at, raw_user_meta_data)
+select 'f0000000-0000-4000-8000-0000000000f1', 'avenordigitalstudios@gmail.com', now(), '{"display_name":"Founder"}'
+ where not exists (select 1 from auth.users where lower(email) = 'avenordigitalstudios@gmail.com');
+select pg_temp.put('founder', (select id::text from auth.users where lower(email) = 'avenordigitalstudios@gmail.com' limit 1));
 insert into auth.users (id, email, email_confirmed_at, raw_user_meta_data) values
-  ('f0000000-0000-4000-8000-0000000000f1', 'avenordigitalstudios@gmail.com', now(), '{"display_name":"Founder"}'),
   ('f0000000-0000-4000-8000-0000000000f2', 'someone@test.meridian', null, '{}'),
   ('f0000000-0000-4000-8000-0000000000f3', 'seller@test.meridian', now(), '{"display_name":"Seller"}');
 
@@ -2646,18 +2651,20 @@ select pg_temp.login('f0000000-0000-4000-8000-0000000000f2');
 select pg_temp.ok(not public.is_operator(), 'Founder: an unconfirmed account is not the founder');
 
 -- The founder
-select pg_temp.login('f0000000-0000-4000-8000-0000000000f1');
+select pg_temp.login(pg_temp.get('founder')::uuid);
 select pg_temp.ok(public.is_operator(), 'Founder: the confirmed founder address is recognised');
 select pg_temp.ok((public.founder_stats() ->> 'people')::int >= 10 and jsonb_array_length(public.founder_stats() -> 'weeks') = 12,
   'Founder: the dashboard counts people and shows 12 weeks');
-select pg_temp.ok((public.founder_stats() ->> 'feedback_open')::int = 10, 'Founder: open feedback is counted');
+select pg_temp.put('fb_open', public.founder_stats() ->> 'feedback_open');
+select pg_temp.ok(pg_temp.get('fb_open')::int >= 10, 'Founder: open feedback is counted');
 select pg_temp.ok((select message from public.founder_feedback() where page = '/o/x/quotes') = 'The quote page is great',
   'Founder: reads feedback, trimmed');
 select pg_temp.ok((select sender_email from public.founder_feedback() where page = '/o/x/quotes') = 'a@test.meridian',
   'Founder: sees who sent it, to reply');
 select public.founder_mark_feedback((select id from public.founder_feedback() where page = '/o/x/quotes'), true);
-select pg_temp.ok((public.founder_stats() ->> 'feedback_open')::int = 9, 'Founder: marks feedback done');
-select pg_temp.ok((select count(*) from public.quotes) = 0 and (select count(*) from public.contacts) = 0,
+select pg_temp.ok((public.founder_stats() ->> 'feedback_open')::int = pg_temp.get('fb_open')::int - 1, 'Founder: marks feedback done');
+select pg_temp.ok((select count(*) from public.quotes where organization_id in (pg_temp.get('org_a')::uuid, pg_temp.get('org_b')::uuid)) = 0
+                  and (select count(*) from public.contacts where organization_id in (pg_temp.get('org_a')::uuid, pg_temp.get('org_b')::uuid)) = 0,
   'Founder: still sees nobody''s quotes or customers');
 
 -- Reports
@@ -2671,20 +2678,20 @@ select pg_temp.login('aaaaaaaa-0000-4000-8000-000000000001');
 select pg_temp.ok((select count(*) from public.community_posts where id = pg_temp.get('spam_post')::uuid) = 1, 'Reports: one report does not hide a post');
 select pg_temp.throws(format($q$select public.founder_moderate(%L, 'remove')$q$, pg_temp.get('spam_post')), 'Reports: only the founder can remove posts', '%founders only%');
 
-select pg_temp.login('f0000000-0000-4000-8000-0000000000f1');
+select pg_temp.login(pg_temp.get('founder')::uuid);
 select pg_temp.ok((select reports from public.founder_reports() where post_id = pg_temp.get('spam_post')::uuid) = 1
   and (select details[1] from public.founder_reports() where post_id = pg_temp.get('spam_post')::uuid) = 'Selling watches',
   'Reports: the founder sees the report and what was said');
 select public.founder_moderate(pg_temp.get('spam_post')::uuid, 'remove');
 select pg_temp.login('aaaaaaaa-0000-4000-8000-000000000001');
 select pg_temp.ok((select count(*) from public.community_posts where id = pg_temp.get('spam_post')::uuid) = 0, 'Reports: a removed post disappears');
-select pg_temp.login('f0000000-0000-4000-8000-0000000000f1');
+select pg_temp.login(pg_temp.get('founder')::uuid);
 select pg_temp.ok((select count(*) from public.founder_reports() where post_id = pg_temp.get('spam_post')::uuid) = 0, 'Reports: a decided report leaves the list');
 select public.founder_moderate(pg_temp.get('spam_post')::uuid, 'keep');
 select pg_temp.login('aaaaaaaa-0000-4000-8000-000000000001');
 select pg_temp.ok((select count(*) from public.community_posts where id = pg_temp.get('spam_post')::uuid) = 1, 'Reports: a kept post comes back');
 
-select pg_temp.login('f0000000-0000-4000-8000-0000000000f1');
+select pg_temp.login(pg_temp.get('founder')::uuid);
 select public.founder_moderate(pg_temp.get('spam_post')::uuid, 'suspend');
 select pg_temp.login('f0000000-0000-4000-8000-0000000000f3');
 select pg_temp.throws($q$insert into public.community_posts (author_id, body) values ('f0000000-0000-4000-8000-0000000000f3', 'Back again')$q$,
@@ -2692,7 +2699,7 @@ select pg_temp.throws($q$insert into public.community_posts (author_id, body) va
 select pg_temp.login('aaaaaaaa-0000-4000-8000-000000000001');
 select pg_temp.ok((select count(*) from public.community_posts where author_id = 'f0000000-0000-4000-8000-0000000000f3') = 0,
   'Reports: a suspended account''s posts disappear');
-select pg_temp.login('f0000000-0000-4000-8000-0000000000f1');
+select pg_temp.login(pg_temp.get('founder')::uuid);
 select public.founder_moderate(pg_temp.get('spam_post')::uuid, 'unsuspend');
 select pg_temp.login('f0000000-0000-4000-8000-0000000000f3');
 insert into public.community_posts (author_id, body) values ('f0000000-0000-4000-8000-0000000000f3', 'Sorry, I will behave');
