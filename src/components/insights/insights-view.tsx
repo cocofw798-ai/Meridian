@@ -1,5 +1,6 @@
 import { PlanBadge, UpgradeNote } from "@/components/billing/upgrade-note";
 import { Icon } from "@/components/icons";
+import { ButtonLink } from "@/components/ui/button";
 import { Card, CardBody, CardHeader } from "@/components/ui/card";
 import { PageHeader } from "@/components/ui/page-header";
 import { formatMoney } from "@/lib/money";
@@ -137,7 +138,15 @@ export function InsightsView({
 
   return (
     <>
-      <PageHeader title="Insights" description="From your own quotes and invoices over the last 12 months. Example data isn't counted." />
+      <PageHeader
+        title="Insights"
+        description="From your own quotes and invoices over the last 12 months. Example data isn't counted."
+        action={
+          <ButtonLink href={`/o/${orgId}/tax`} variant="secondary">
+            <Icon name="note" className="h-4 w-4" /> Tax summary
+          </ButtonLink>
+        }
+      />
 
       <div className="space-y-4">
         <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">

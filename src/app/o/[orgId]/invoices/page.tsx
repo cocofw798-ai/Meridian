@@ -124,6 +124,9 @@ export default async function InvoicesPage({ params, searchParams }: PageProps<"
               <a href={`/o/${orgId}/invoices/export`} download className={buttonClasses("secondary", "sm")}>
                 All invoices
               </a>
+              <Link href={`/o/${orgId}/tax`} className={buttonClasses("ghost", "sm")}>
+                Tax summary <Icon name="arrowRight" className="h-4 w-4" />
+              </Link>
             </div>
           </div>
         </section>

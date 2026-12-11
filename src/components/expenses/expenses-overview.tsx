@@ -229,6 +229,9 @@ export function ExpensesOverview({
                     <a href={`/o/${orgId}/expenses/export?year=${year}`} download className={buttonClasses("secondary", "sm")}>
                       <Icon name="download" className="h-4 w-4" /> {year}
                     </a>
+                    <Link href={`/o/${orgId}/tax${year === thisYear ? "" : `?year=${year}`}`} className={buttonClasses("ghost", "sm")}>
+                      Tax summary <Icon name="arrowRight" className="h-4 w-4" />
+                    </Link>
                   </div>
                 </div>
               </section>
