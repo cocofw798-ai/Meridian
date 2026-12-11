@@ -2564,6 +2564,54 @@ select pg_temp.ok((select public_key from public.push_keys('pub-2', 'priv-2')) =
 reset role;
 
 -- =============================================================================
+-- 2-step login
+-- =============================================================================
+create function pg_temp.login_aal(p_user uuid, p_aal text)
+returns void language plpgsql as $$
+begin
+  perform set_config('request.jwt.claims', json_build_object('sub', p_user, 'role', 'authenticated', 'aal', p_aal)::text, true);
+  perform set_config('role', 'authenticated', true);
+end $$;
+
+select pg_temp.login_aal('aaaaaaaa-0000-4000-8000-000000000001', 'aal1');
+select pg_temp.ok(not public.two_step_enabled(), '2-step: off by default');
+select pg_temp.put('two_step_orgs', (select count(*)::text from public.organizations));
+select pg_temp.throws($q$select public.turn_on_two_step()$q$, '2-step: cannot be turned on without typing a code', '%code from your app%');
+
+select pg_temp.login_aal('aaaaaaaa-0000-4000-8000-000000000001', 'aal2');
+select public.turn_on_two_step();
+select pg_temp.ok(public.two_step_enabled(), '2-step: on after typing a code');
+select pg_temp.ok((select count(*) from public.organizations)::text = pg_temp.get('two_step_orgs'), '2-step: with the code, Alice sees her businesses');
+select pg_temp.ok((select count(*) from public.quotes) > 0, '2-step: ... and their quotes');
+select pg_temp.put('two_step_member', (select id::text from public.organization_memberships
+  where organization_id = pg_temp.get('org_a')::uuid and user_id = 'dddddddd-0000-4000-8000-000000000004'));
+
+select pg_temp.login_aal('aaaaaaaa-0000-4000-8000-000000000001', 'aal1');
+select pg_temp.ok((select count(*) from public.organizations) = 0, '2-step: password only: no businesses');
+select pg_temp.ok((select count(*) from public.quotes) = 0, '2-step: password only: no quotes');
+select pg_temp.ok((select count(*) from public.contacts) = 0, '2-step: password only: no customers');
+select pg_temp.ok((select count(*) from public.invoices) = 0, '2-step: password only: no invoices');
+select pg_temp.ok(not private.is_member(pg_temp.get('org_a')::uuid), '2-step: password only: not treated as a member');
+select pg_temp.ok(pg_temp.affected(format($q$update public.organizations set name = 'Hacked' where id = %L$q$, pg_temp.get('org_a'))) = 0,
+  '2-step: password only: cannot rename the business');
+select pg_temp.throws(format($q$select public.create_invitation(%L, 'intruder@example.com', 'admin')$q$, pg_temp.get('org_a')),
+  '2-step: password only: cannot invite someone in');
+select pg_temp.throws(format($q$select public.remove_member(%L)$q$, pg_temp.get('two_step_member')),
+  '2-step: password only: cannot remove team members', '%2-step%');
+select pg_temp.throws(format($q$select public.change_member_role(%L, 'admin')$q$, pg_temp.get('two_step_member')),
+  '2-step: password only: cannot change roles', '%2-step%');
+select pg_temp.throws($q$select public.turn_off_two_step()$q$, '2-step: password only: cannot turn it off', '%code from your app%');
+
+select pg_temp.login('dddddddd-0000-4000-8000-000000000004');
+select pg_temp.ok(private.is_member(pg_temp.get('org_a')::uuid), '2-step: Alice''s setting does not affect her team');
+
+select pg_temp.login_aal('aaaaaaaa-0000-4000-8000-000000000001', 'aal2');
+select public.turn_off_two_step();
+select pg_temp.login_aal('aaaaaaaa-0000-4000-8000-000000000001', 'aal1');
+select pg_temp.ok((select count(*) from public.organizations)::text = pg_temp.get('two_step_orgs'), '2-step: turned off, the password is enough again');
+reset role;
+
+-- =============================================================================
 -- Summary
 -- =============================================================================
 reset role;

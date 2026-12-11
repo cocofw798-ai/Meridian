@@ -1029,6 +1029,15 @@ isOneToOne: false
                            },
 "submit_inquiry":
 { Args: { "p_company": string,"p_email": string,"p_message": string,"p_name": string,"p_phone": string,"p_public_key": string }; Returns: undefined
+                           },
+"turn_off_two_step":
+{ Args: Record<PropertyKey, never>; Returns: undefined
+                           },
+"turn_on_two_step":
+{ Args: Record<PropertyKey, never>; Returns: undefined
+                           },
+"two_step_enabled":
+{ Args: Record<PropertyKey, never>; Returns: boolean
                            }
           }
           Enums: {

@@ -2,12 +2,13 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { ActionForm, SubmitButton, TextField } from "@/components/ui/action-form";
 import { saveWelcomeName } from "@/modules/auth/actions";
-import { getMyDisplayName } from "@/modules/auth/queries";
+import { getMyDisplayName, getProviderName } from "@/modules/auth/queries";
 
 export const metadata: Metadata = { title: "Welcome" };
 
 async function NameForm({ searchParams }: { searchParams: PageProps<"/welcome">["searchParams"] }) {
-  const [{ next }, name] = await Promise.all([searchParams, getMyDisplayName()]);
+  const [{ next }, saved, fromProvider] = await Promise.all([searchParams, getMyDisplayName(), getProviderName()]);
+  const name = saved ?? fromProvider;
   return (
     <ActionForm action={saveWelcomeName}>
       <input type="hidden" name="next" value={typeof next === "string" ? next : ""} />

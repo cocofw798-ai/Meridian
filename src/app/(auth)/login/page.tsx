@@ -4,13 +4,20 @@ import { Suspense } from "react";
 import { ActionForm, SubmitButton, TextField } from "@/components/ui/action-form";
 import { Alert } from "@/components/ui/alert";
 import { signIn } from "@/modules/auth/actions";
+import { GoogleButton } from "@/components/auth/google-button";
 
 export const metadata: Metadata = { title: "Sign in" };
 
 async function LinkError({ searchParams }: { searchParams: PageProps<"/login">["searchParams"] }) {
   const { error } = await searchParams;
+  if (error === "google") return <Alert tone="error">Google sign-in didn&apos;t work just now. Please try again or use your email.</Alert>;
   if (error !== "link") return null;
   return <Alert tone="error">That link is invalid or has expired. Please try again.</Alert>;
+}
+
+async function Google({ searchParams }: { searchParams: PageProps<"/login">["searchParams"] }) {
+  const { next } = await searchParams;
+  return <GoogleButton next={typeof next === "string" ? next : undefined} />;
 }
 
 async function NextField({ searchParams }: { searchParams: PageProps<"/login">["searchParams"] }) {
@@ -25,6 +32,9 @@ export default function LoginPage({ searchParams }: PageProps<"/login">) {
       <p className="mt-1 mb-5 text-sm text-ink-soft">Welcome back to Meridian.</p>
       <Suspense>
         <LinkError searchParams={searchParams} />
+      </Suspense>
+      <Suspense>
+        <Google searchParams={searchParams} />
       </Suspense>
       <ActionForm action={signIn} className="mt-4">
         <Suspense>

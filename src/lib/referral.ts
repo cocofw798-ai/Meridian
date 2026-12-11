@@ -10,3 +10,6 @@ export function isReferralCode(value: unknown): value is string {
 export function referralUrl(code: string): string {
   return `${env.siteUrl}/r/${code}`;
 }
+
+/** Holds an invite code while someone signs up with Google. */
+export const REF_COOKIE = "meridian_ref";

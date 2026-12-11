@@ -1,5 +1,6 @@
 "use server";
 
+import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { refresh } from "next/cache";
 import { z } from "zod";
@@ -7,7 +8,8 @@ import { env } from "@/lib/env";
 import { requireUser, safeNextPath } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { errorState, formValues, type ActionState } from "@/lib/action-state";
-import { isReferralCode } from "@/lib/referral";
+import { isReferralCode, REF_COOKIE } from "@/lib/referral";
+import { TWO_STEP_PATH } from "@/lib/two-step";
 import { newPasswordInput, profileInput, resetRequestInput, signInInput, signUpInput } from "./schema";
 
 function invalid(error: z.ZodError, values: Record<string, string>): ActionState {
@@ -68,6 +70,12 @@ export async function signIn(_prev: ActionState, formData: FormData): Promise<Ac
       return errorState("Too many attempts. Please wait a few minutes and try again.", { values: echo });
     }
     return errorState("Incorrect email or password.", { values: echo });
+  }
+
+  // 2-step login on: ask for the code from their app next.
+  const { data: level } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
+  if (level?.nextLevel === "aal2" && level.currentLevel !== "aal2") {
+    redirect(`${TWO_STEP_PATH}?next=${encodeURIComponent(safeNextPath(values.next))}`);
   }
 
   redirect(safeNextPath(values.next));
@@ -151,4 +159,24 @@ export async function saveWelcomeName(_prev: ActionState, formData: FormData): P
 
   if (error || !data?.length) return errorState("We couldn't save your name. Please try again.", { values });
   redirect(safeNextPath(values.next));
+}
+
+/** Continue with Google (only offered when Google is switched on in Supabase). */
+export async function signInWithGoogle(formData: FormData): Promise<void> {
+  const next = safeNextPath(formData.get("next"));
+  const ref = formData.get("ref");
+  if (isReferralCode(ref)) {
+    // Google can't carry the invite code; keep it for the moment they come back.
+    (await cookies()).set(REF_COOKIE, ref, { httpOnly: true, sameSite: "lax", secure: process.env.NODE_ENV === "production", maxAge: 3600, path: "/" });
+  }
+  const supabase = await createClient();
+  const { data, error } = await supabase.auth.signInWithOAuth({
+    provider: "google",
+    options: { redirectTo: `${env.siteUrl}/auth/confirm?next=${encodeURIComponent(next)}` },
+  });
+  if (error || !data.url) {
+    console.error("[auth] google failed", error?.code);
+    redirect("/login?error=google");
+  }
+  redirect(data.url);
 }

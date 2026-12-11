@@ -16,3 +16,12 @@ export const getMyDisplayName = cache(async (): Promise<string | null | undefine
   const name = data.display_name?.trim();
   return name ? name : null;
 });
+
+/** The name Google (or another sign-in provider) gave us, to prefill the name step. */
+export async function getProviderName(): Promise<string | null> {
+  const supabase = await createClient();
+  const { data } = await supabase.auth.getClaims();
+  const meta = (data?.claims?.user_metadata ?? {}) as Record<string, unknown>;
+  const name = [meta.full_name, meta.name].find((v): v is string => typeof v === "string" && v.trim().length > 0);
+  return name ? name.trim().slice(0, 100) : null;
+}

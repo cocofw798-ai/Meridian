@@ -6,6 +6,7 @@ import { ActionForm, SubmitButton, TextField } from "@/components/ui/action-form
 import { isReferralCode } from "@/lib/referral";
 import { getReferralInvite } from "@/modules/referrals/queries";
 import { signUp } from "@/modules/auth/actions";
+import { GoogleButton } from "@/components/auth/google-button";
 
 export const metadata: Metadata = { title: "Create account" };
 
@@ -36,6 +37,11 @@ async function InvitedBy({ searchParams }: { searchParams: PageProps<"/register"
   );
 }
 
+async function Google({ searchParams }: { searchParams: PageProps<"/register">["searchParams"] }) {
+  const { next, ref } = await searchParams;
+  return <GoogleButton next={typeof next === "string" ? next : undefined} refCode={isReferralCode(ref) ? ref : undefined} />;
+}
+
 export default function RegisterPage({ searchParams }: PageProps<"/register">) {
   return (
     <>
@@ -44,6 +50,9 @@ export default function RegisterPage({ searchParams }: PageProps<"/register">) {
       </Suspense>
       <h1 className="text-[30px] leading-[1.04]">Create your account</h1>
       <p className="mt-1 mb-5 text-sm text-ink-soft">You&apos;ll confirm your email before signing in.</p>
+      <Suspense>
+        <Google searchParams={searchParams} />
+      </Suspense>
       <ActionForm action={signUp}>
         <Suspense>
           <NextField searchParams={searchParams} />

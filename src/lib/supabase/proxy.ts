@@ -1,5 +1,6 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
+import { TWO_STEP_PATH } from "@/lib/two-step";
 
 /** Routes reachable without signing in. Everything else requires a session. */
 const PUBLIC_PATHS = ["/", "/demo", "/login", "/register", "/forgot-password", "/check-email", "/auth/confirm", "/manifest.webmanifest", "/terms", "/privacy", "/offline", "/sw.js"];
@@ -57,6 +58,20 @@ export async function updateSession(request: NextRequest) {
     url.search = "";
     url.searchParams.set("next", pathname + search);
     return redirectWithCookies(url, response);
+  }
+
+  // 2-step login: someone who turned it on but hasn't typed the code yet in
+  // this session goes to the code screen. (The database enforces the same
+  // thing; this just sends them to the right place.)
+  if (signedIn && data?.claims?.aal === "aal1" && !isPublic(pathname) && pathname !== TWO_STEP_PATH) {
+    const { data: level } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
+    if (level?.nextLevel === "aal2") {
+      const url = request.nextUrl.clone();
+      url.pathname = TWO_STEP_PATH;
+      url.search = "";
+      url.searchParams.set("next", pathname + search);
+      return redirectWithCookies(url, response);
+    }
   }
 
   if (signedIn && (pathname === "/login" || pathname === "/register")) {

@@ -4,10 +4,11 @@ import type { Database } from "@/lib/database.types";
 import { env } from "@/lib/env";
 
 /**
- * The secret key bypasses Row Level Security. It is used for one thing only:
+ * The secret key bypasses Row Level Security. It is used for two things only:
  * recording a Stripe subscription in organization_billing, after the server
- * has checked it with Stripe. Never import this into anything that runs in
- * the browser, and never use it for data people send.
+ * has checked it with Stripe, and sending phone notifications (through
+ * functions granted to the server alone). Never import this into anything
+ * that runs in the browser, and never use it for data people send.
  */
 function secretKey(): string | undefined {
   return process.env.SUPABASE_SECRET_KEY || process.env.SUPABASE_SERVICE_ROLE_KEY || undefined;

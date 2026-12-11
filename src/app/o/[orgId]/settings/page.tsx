@@ -1,5 +1,6 @@
 import { LogoUploader } from "@/components/org/logo-uploader";
 import { ThemePicker } from "@/components/theme-picker";
+import { TwoStepCard } from "@/components/two-step-card";
 import { NotificationsCard } from "@/components/notifications-card";
 import { getPushPublicKey } from "@/modules/notifications/push";
 import { OrganizationFields } from "@/components/org/organization-fields";
@@ -39,6 +40,8 @@ export default async function SettingsPage({ params }: PageProps<"/o/[orgId]/set
   const paid = isPaid(plan.plan);
   const cur = organization.currencyCode;
   const supabase = await createClient();
+  const { data: factors } = await supabase.auth.mfa.listFactors();
+  const twoStepOn = Boolean(factors?.totp?.length);
   const { data: profile } = await supabase.from("profiles").select("display_name").eq("id", userId).maybeSingle();
 
   return (
@@ -373,6 +376,16 @@ export default async function SettingsPage({ params }: PageProps<"/o/[orgId]/set
             </CardBody>
           </Card>
         ) : null}
+
+        <Card>
+          <CardHeader
+            title="2-step login"
+            description="After your password, Meridian also asks for a code from an app on your phone. Someone who learns your password still can't get in."
+          />
+          <CardBody>
+            <TwoStepCard enabled={twoStepOn} />
+          </CardBody>
+        </Card>
 
         <Card>
           <CardHeader title="Appearance" description="Dark mode is easier on the eyes at night. Saved on this phone or computer." />
