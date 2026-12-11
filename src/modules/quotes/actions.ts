@@ -10,6 +10,7 @@ import { friendlyDbError } from "@/lib/db-errors";
 import { pickLocale, translateState } from "@/lib/i18n/public";
 import { LINE_ITEM_FIELDS, parseLineItem } from "@/lib/line-items";
 import { quoteInput, statusInput } from "./schema";
+import { templateItemSchema } from "./templates";
 
 const QUOTE_FIELDS = ["title", "customerName", "customerEmail", "notes", "validUntil"];
 const ids = z.object({ organizationId: z.uuid(), quoteId: z.uuid() });
@@ -40,10 +41,10 @@ function toRow(d: z.infer<typeof quoteInput>) {
 
 export async function createQuote(_prev: ActionState, formData: FormData): Promise<ActionState> {
   await requireUser();
-  const values = formValues(formData, [...QUOTE_FIELDS, "organizationId", "leadId", "contactId"]);
+  const values = formValues(formData, [...QUOTE_FIELDS, "organizationId", "leadId", "contactId", "templateId"]);
   const links = z
-    .object({ organizationId: z.uuid(), leadId: optionalUuid, contactId: optionalUuid })
-    .safeParse({ leadId: "", contactId: "", ...values });
+    .object({ organizationId: z.uuid(), leadId: optionalUuid, contactId: optionalUuid, templateId: optionalUuid })
+    .safeParse({ leadId: "", contactId: "", templateId: "", ...values });
   if (!links.success) return errorState("Invalid request.");
   const parsed = quoteInput.safeParse(values);
   if (!parsed.success) return invalid(parsed.error, values);
@@ -60,8 +61,108 @@ export async function createQuote(_prev: ActionState, formData: FormData): Promi
     .select("id")
     .single();
   if (error || !data) return errorState(friendlyDbError(error), { values });
+  if (links.data.templateId) await applyTemplate(links.data.organizationId, data.id, links.data.templateId);
 
   redirect(`/o/${links.data.organizationId}/quotes/${data.id}`);
+}
+
+/** Copies a template's lines, options and deposit into a new quote. */
+async function applyTemplate(orgId: string, quoteId: string, templateId: string) {
+  const supabase = await createClient();
+  const { data: t } = await supabase
+    .from("quote_templates")
+    .select("package_names, recommended_package, deposit_percent, items")
+    .eq("organization_id", orgId)
+    .eq("id", templateId)
+    .maybeSingle();
+  if (!t) return;
+  const items = z.array(templateItemSchema).catch([]).parse(t.items);
+  if (items.length) {
+    const { error } = await supabase.from("quote_items").insert(
+      items.map((i, n) => ({
+        organization_id: orgId,
+        quote_id: quoteId,
+        position: n,
+        description: i.description,
+        quantity: i.quantity,
+        unit_price_minor: i.unit_price_minor,
+        tax_rate_bp: i.tax_rate_bp,
+        package: i.package,
+        optional: i.optional,
+      })),
+    );
+    if (error) console.error("[quote] template lines", error.code);
+  }
+  const extra = {
+    ...(t.package_names ? { package_names: t.package_names, recommended_package: t.recommended_package } : {}),
+    ...(t.deposit_percent ? { deposit_percent: t.deposit_percent } : {}),
+  };
+  if (Object.keys(extra).length) await supabase.from("quotes").update(extra).eq("organization_id", orgId).eq("id", quoteId);
+}
+
+/** Saves a quote as a template: title, note, options, deposit and lines. */
+export async function saveQuoteTemplate(_prev: ActionState, formData: FormData): Promise<ActionState> {
+  await requireUser();
+  const values = formValues(formData, ["organizationId", "quoteId", "name"]);
+  const parsed = ids.extend({ name: z.string().trim().min(1, "Give the template a name").max(100, "Keep it under 100 characters") }).safeParse(values);
+  if (!parsed.success) return invalid(parsed.error, values);
+  const { organizationId, quoteId, name } = parsed.data;
+
+  const supabase = await createClient();
+  const [{ data: q }, { data: items }, { data: opts }, { data: itemOpts }, { data: deposit }] = await Promise.all([
+    supabase.from("quotes").select("title, notes").eq("organization_id", organizationId).eq("id", quoteId).maybeSingle(),
+    supabase
+      .from("quote_items")
+      .select("id, description, quantity, unit_price_minor, tax_rate_bp")
+      .eq("organization_id", organizationId)
+      .eq("quote_id", quoteId)
+      .order("position")
+      .order("created_at"),
+    supabase.from("quotes").select("package_names, recommended_package").eq("organization_id", organizationId).eq("id", quoteId).maybeSingle(),
+    supabase.from("quote_items").select("id, package, optional").eq("organization_id", organizationId).eq("quote_id", quoteId),
+    supabase.from("quotes").select("deposit_percent").eq("organization_id", organizationId).eq("id", quoteId).maybeSingle(),
+  ]);
+  if (!q || !items) return errorState("Quote not found.");
+  const optionOf = new Map((itemOpts ?? []).map((i) => [i.id, i]));
+
+  const { error } = await supabase.from("quote_templates").insert({
+    organization_id: organizationId,
+    name,
+    title: q.title,
+    notes: q.notes,
+    package_names: opts?.package_names ?? null,
+    recommended_package: opts?.recommended_package ?? null,
+    deposit_percent: deposit?.deposit_percent ?? null,
+    items: items.map((i) => ({
+      description: i.description,
+      quantity: Number(i.quantity),
+      unit_price_minor: i.unit_price_minor,
+      tax_rate_bp: i.tax_rate_bp,
+      package: optionOf.get(i.id)?.package ?? null,
+      optional: optionOf.get(i.id)?.optional ?? false,
+    })),
+  });
+  if (error?.code === "42P01" || error?.code === "PGRST205") return errorState("Templates are being switched on. Try again in a few minutes.", { values });
+  if (error) return errorState(friendlyDbError(error), { values });
+  refresh();
+  return { status: "success", message: `Saved as “${name}”. Pick it when you start a new quote.` };
+}
+
+export async function deleteQuoteTemplate(_prev: ActionState, formData: FormData): Promise<ActionState> {
+  await requireUser();
+  const parsed = z.object({ organizationId: z.uuid(), templateId: z.uuid() }).safeParse(formValues(formData, ["organizationId", "templateId"]));
+  if (!parsed.success) return errorState("Invalid request.");
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("quote_templates")
+    .delete()
+    .eq("organization_id", parsed.data.organizationId)
+    .eq("id", parsed.data.templateId)
+    .select("id");
+  if (error) return errorState(friendlyDbError(error));
+  if (!data?.length) return errorState("You don't have permission to do that.");
+  refresh();
+  return { status: "success" };
 }
 
 export async function updateQuote(_prev: ActionState, formData: FormData): Promise<ActionState> {

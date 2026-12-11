@@ -597,6 +597,26 @@ isOneToOne: false
       referencedColumns: ["id","organization_id"]
     }
                   ]
+                },"quote_templates": {
+                  Row: {
+                    "created_at": string,"created_by": string | null,"deposit_percent": number | null,"id": string,"items": NonNullable<Json>,"name": string,"notes": string | null,"organization_id": string,"package_names": (string)[] | null,"recommended_package": number | null,"title": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"created_by"?: string | null,"deposit_percent"?: number | null,"id"?: string,"items"?: NonNullable<Json>,"name": string,"notes"?: string | null,"organization_id": string,"package_names"?: (string)[] | null,"recommended_package"?: number | null,"title": string,"updated_at"?: string
+                  }
+                  Update: {
+                    "created_at"?: string,"created_by"?: string | null,"deposit_percent"?: number | null,"id"?: string,"items"?: NonNullable<Json>,"name"?: string,"notes"?: string | null,"organization_id"?: string,"package_names"?: (string)[] | null,"recommended_package"?: number | null,"title"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "quote_templates_organization_id_fkey"
+      columns: ["organization_id"]
+isOneToOne: false
+      referencedRelation: "organizations"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"quotes": {
                   Row: {
                     "accepted_name": string | null,"chosen_extras": (string)[],"chosen_package": number | null,"contact_id": string | null,"created_at": string,"created_by": string | null,"currency_code": string,"customer_email": string | null,"customer_name": string,"decline_reason": string | null,"deposit_percent": number | null,"first_viewed_at": string | null,"id": string,"last_viewed_at": string | null,"lead_id": string | null,"notes": string | null,"number": number,"organization_id": string,"package_names": (string)[] | null,"public_key": string,"recommended_package": number | null,"reminded_at": string | null,"responded_at": string | null,"sent_at": string | null,"status": Database["public"]['Enums']["quote_status"],"status_changed_at": string,"subtotal_minor": number,"tax_minor": number,"title": string,"total_minor": number,"updated_at": string,"valid_until": string | null,"view_count": number

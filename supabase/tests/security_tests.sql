@@ -2212,6 +2212,35 @@ select pg_temp.ok((select recommended_package is null and total_minor = 305000 f
 reset role;
 
 -- =============================================================================
+-- Quote templates
+-- =============================================================================
+select pg_temp.login('dddddddd-0000-4000-8000-000000000004');
+insert into public.quote_templates (organization_id, name, title, items)
+values (pg_temp.get('org_a')::uuid, ' Bathroom ', 'Bathroom renovation',
+        '[{"description": "Labour", "quantity": 8, "unit_price_minor": 4500, "tax_rate_bp": 2100}]');
+select pg_temp.ok((select name = 'Bathroom' and created_by = 'dddddddd-0000-4000-8000-000000000004'::uuid
+                     from public.quote_templates where organization_id = pg_temp.get('org_a')::uuid),
+  'Quote templates. Members save templates');
+select pg_temp.put('tpl1', (select id::text from public.quote_templates where organization_id = pg_temp.get('org_a')::uuid and name = 'Bathroom'));
+select pg_temp.throws(format($q$insert into public.quote_templates (organization_id, name, title, items) values (%L, 'X', 'X', '{"a": 1}')$q$,
+  pg_temp.get('org_a')),
+  'Quote templates. Lines are a list', '%check constraint%');
+select pg_temp.login('cccccccc-0000-4000-8000-000000000003');
+select pg_temp.ok((select count(*) from public.quote_templates where id = pg_temp.get('tpl1')::uuid) = 1,
+  'Quote templates. Viewers see them');
+select pg_temp.ok(pg_temp.affected(format($q$delete from public.quote_templates where id = %L$q$, pg_temp.get('tpl1'))) = 0,
+  'Quote templates. Viewers cannot delete them');
+select pg_temp.login('99999999-0000-4000-8000-000000000007');
+select pg_temp.ok((select count(*) from public.quote_templates where id = pg_temp.get('tpl1')::uuid) = 0,
+  'Quote templates. Outsiders see none');
+select pg_temp.throws(format($q$insert into public.quote_templates (organization_id, name, title) values (%L, 'X', 'X')$q$, pg_temp.get('org_a')),
+  'Quote templates. Outsiders cannot add them', '%row-level security%');
+select pg_temp.login('dddddddd-0000-4000-8000-000000000004');
+select pg_temp.ok(pg_temp.affected(format($q$delete from public.quote_templates where id = %L$q$, pg_temp.get('tpl1'))) = 1,
+  'Quote templates. Members delete them');
+reset role;
+
+-- =============================================================================
 -- Summary
 -- =============================================================================
 reset role;

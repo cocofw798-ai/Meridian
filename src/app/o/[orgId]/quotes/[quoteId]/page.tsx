@@ -7,7 +7,7 @@ import { MessageThread } from "@/components/quotes/conversation";
 import { ReplyForm } from "@/components/quotes/conversation-forms";
 import { QuoteFields } from "@/components/quotes/quote-fields";
 import { SharePanel } from "@/components/documents/share-panel";
-import { ActionForm, InlineFormMessage, SubmitButton } from "@/components/ui/action-form";
+import { ActionForm, InlineFormMessage, SubmitButton, TextField } from "@/components/ui/action-form";
 import { Badge } from "@/components/ui/badge";
 import { buttonClasses } from "@/components/ui/button";
 import { Card, CardBody, CardHeader } from "@/components/ui/card";
@@ -26,7 +26,7 @@ import { listInvoices } from "@/modules/invoices/queries";
 import { invoiceNumber } from "@/modules/invoices/status";
 import { getLead } from "@/modules/leads/queries";
 import { getOrganizationContext } from "@/modules/organizations/queries";
-import { addQuoteItem, deleteQuote, duplicateQuote, deleteQuoteItem, setQuoteDeposit, setQuoteStatus, updateQuote, updateQuoteItem } from "@/modules/quotes/actions";
+import { addQuoteItem, deleteQuote, duplicateQuote, saveQuoteTemplate, deleteQuoteItem, setQuoteDeposit, setQuoteStatus, updateQuote, updateQuoteItem } from "@/modules/quotes/actions";
 import { DepositForm } from "@/components/payments/deposit-form";
 import { depositMinor } from "@/modules/invoices/status";
 import { OptionsCard } from "@/components/quotes/options-card";
@@ -369,6 +369,26 @@ export default async function QuotePage({ params }: PageProps<"/o/[orgId]/quotes
               </SubmitButton>
               <InlineFormMessage />
             </ActionForm>
+          ) : null}
+
+          {canWrite && quote.items.length > 0 ? (
+            <details className="group rounded-2xl border border-line bg-surface">
+              <summary className="flex min-h-12 cursor-pointer list-none items-center gap-2 px-4 text-sm font-medium [&::-webkit-details-marker]:hidden">
+                <Icon name="repeat" className="h-4 w-4 text-violet-600" /> Save as template
+                <Icon name="chevronRight" className="ml-auto h-4 w-4 text-ink-faint transition-transform group-open:rotate-90" />
+              </summary>
+              <div className="border-t border-line/70 px-4 py-4">
+                <ActionForm action={saveQuoteTemplate}>
+                  <input type="hidden" name="organizationId" value={orgId} />
+                  <input type="hidden" name="quoteId" value={quote.id} />
+                  <TextField name="name" label="Template name" defaultValue={quote.title} maxLength={100} autoComplete="off" hint="Lines, options, note and deposit are saved. The customer isn't." />
+                  <SubmitButton variant="secondary" size="sm" pendingLabel="Saving…">Save template</SubmitButton>
+                </ActionForm>
+                <Link href={`/o/${orgId}/quotes/templates`} className="mt-2 inline-flex min-h-10 items-center text-sm text-ink-soft hover:text-ink">
+                  Your templates <Icon name="arrowRight" className="ml-1 h-4 w-4" />
+                </Link>
+              </div>
+            </details>
           ) : null}
 
           {canDelete ? (

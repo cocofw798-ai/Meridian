@@ -38,9 +38,14 @@ export default async function QuotesPage({ params, searchParams }: PageProps<"/o
         description="Price the job, send a link, get a yes."
         action={
           canWrite ? (
-            <ButtonLink href={`/o/${orgId}/quotes/new`}>
-              <Icon name="plus" className="h-4 w-4" /> New quote
-            </ButtonLink>
+            <div className="flex flex-wrap gap-2">
+              <ButtonLink href={`/o/${orgId}/quotes/templates`} variant="secondary">
+                <Icon name="repeat" className="h-4 w-4" /> Templates
+              </ButtonLink>
+              <ButtonLink href={`/o/${orgId}/quotes/new`}>
+                <Icon name="plus" className="h-4 w-4" /> New quote
+              </ButtonLink>
+            </div>
           ) : undefined
         }
       />
