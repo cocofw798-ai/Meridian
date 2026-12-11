@@ -1,11 +1,13 @@
 import { formatMoney, formatPercent, formatQuantity } from "@/lib/money";
+import { KINDS, type DocKind } from "@/modules/tools/doc-kinds";
 import { computeInvoice, showDate, type InvoiceDraft } from "@/modules/tools/invoice-draft";
 
 /**
  * The invoice as it prints, for the free invoice maker and the example pages.
  * No hooks, so it renders on the server too.
  */
-export function InvoicePaper({ draft, siteHost }: { draft: InvoiceDraft; siteHost?: string }) {
+export function InvoicePaper({ draft, siteHost, kind = "invoice" }: { draft: InvoiceDraft; siteHost?: string; kind?: DocKind }) {
+  const k = KINDS[kind];
   const inv = computeInvoice(draft);
   const money = (minor: number) => formatMoney(minor, draft.currency);
   const fromName = draft.from.name.trim();
@@ -19,20 +21,21 @@ export function InvoicePaper({ draft, siteHost }: { draft: InvoiceDraft; siteHos
           {draft.from.details.trim() ? <p className="mt-1 whitespace-pre-line text-zinc-600">{draft.from.details.trim()}</p> : null}
         </div>
         <div className="text-left sm:text-right">
-          <p className="font-display text-3xl leading-none tracking-tight sm:text-4xl">Invoice</p>
+          <p className="font-display text-3xl leading-none tracking-tight sm:text-4xl">{k.title}</p>
+          {k.stamp ? <p className="mt-2 inline-block rounded-md border-2 border-emerald-600 px-2 py-0.5 text-xs font-bold tracking-[0.2em] text-emerald-700 uppercase">{k.stamp}</p> : null}
           <p className="mt-2 font-mono text-xs text-zinc-500">No. {draft.number.trim() || "—"}</p>
         </div>
       </header>
 
       <div className="mt-6 grid gap-4 sm:grid-cols-[1.4fr_1fr]">
         <div className="min-w-0">
-          <p className="text-[11px] font-medium tracking-[0.14em] text-zinc-500 uppercase">Bill to</p>
+          <p className="text-[11px] font-medium tracking-[0.14em] text-zinc-500 uppercase">{k.customer}</p>
           <p className="mt-1 font-semibold break-words">{toName || <span className="font-normal text-zinc-400">Customer name</span>}</p>
           {draft.to.details.trim() ? <p className="whitespace-pre-line text-zinc-600">{draft.to.details.trim()}</p> : null}
         </div>
         <dl className="grid grid-cols-2 gap-3 rounded-xl bg-zinc-100 p-3 sm:grid-cols-1 sm:gap-1.5 print:bg-transparent print:p-0">
-          <div className="sm:flex sm:justify-between sm:gap-3"><dt className="text-zinc-500">Invoice date</dt><dd className="font-medium">{showDate(draft.issueDate)}</dd></div>
-          <div className="sm:flex sm:justify-between sm:gap-3"><dt className="text-zinc-500">Due date</dt><dd className="font-medium">{showDate(draft.dueDate)}</dd></div>
+          <div className="sm:flex sm:justify-between sm:gap-3"><dt className="text-zinc-500">{k.firstDate}</dt><dd className="font-medium">{showDate(draft.issueDate)}</dd></div>
+          {k.secondDate ? <div className="sm:flex sm:justify-between sm:gap-3"><dt className="text-zinc-500">{k.secondDate}</dt><dd className="font-medium">{showDate(draft.dueDate)}</dd></div> : null}
         </dl>
       </div>
 
@@ -80,19 +83,19 @@ export function InvoicePaper({ draft, siteHost }: { draft: InvoiceDraft; siteHos
             <p key={t.bp} className="flex justify-between text-zinc-600"><span>VAT {formatPercent(t.bp)}</span><span className="tabular-nums">{money(t.minor)}</span></p>
           ))
         )}
-        <p className="flex justify-between border-t border-zinc-300 pt-2 font-display text-xl font-semibold"><span>Total</span><span className="tabular-nums">{money(inv.totalMinor)}</span></p>
+        <p className="flex justify-between border-t border-zinc-300 pt-2 font-display text-xl font-semibold"><span>{k.totalLabel}</span><span className="tabular-nums">{money(inv.totalMinor)}</span></p>
       </div>
 
       {draft.notes.trim() ? (
         <div className="mt-6 rounded-xl bg-zinc-100 p-4 break-inside-avoid print:border print:border-zinc-300 print:bg-transparent">
-          <p className="text-[11px] font-medium tracking-[0.14em] text-zinc-500 uppercase">Payment details</p>
+          <p className="text-[11px] font-medium tracking-[0.14em] text-zinc-500 uppercase">{k.notesHeading}</p>
           <p className="mt-1 whitespace-pre-line break-words">{draft.notes.trim()}</p>
         </div>
       ) : null}
 
       {draft.badge ? (
         <p className="mt-8 border-t border-zinc-200 pt-3 text-center text-[11px] text-zinc-400">
-          Made with Meridian, the free invoice maker{siteHost ? ` · ${siteHost}` : ""}
+          {k.badge}{siteHost ? ` · ${siteHost}` : ""}
         </p>
       ) : null}
     </article>

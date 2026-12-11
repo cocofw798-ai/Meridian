@@ -11,6 +11,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const pages: Array<[string, number]> = [
     ["/", 1],
     ["/tools/invoice-maker", 0.9],
+    ["/tools/quote-maker", 0.9],
+    ["/tools/receipt-maker", 0.8],
     ["/templates", 0.8],
     ...TRADES.map((t): [string, number] => [`/templates/${t.slug}`, 0.7]),
     ["/demo", 0.6],

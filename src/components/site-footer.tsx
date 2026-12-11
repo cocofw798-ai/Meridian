@@ -9,6 +9,8 @@ const PRODUCT = [
   { href: "/demo/quote", label: "Example quote" },
   { href: "/demo/invoice", label: "Example invoice" },
   { href: "/tools/invoice-maker", label: "Free invoice maker" },
+  { href: "/tools/quote-maker", label: "Free quote maker" },
+  { href: "/tools/receipt-maker", label: "Free receipt maker" },
   { href: "/templates", label: "Invoice templates" },
   { href: "/register", label: "Start free" },
   { href: "/login", label: "Sign in" },

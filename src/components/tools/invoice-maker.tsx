@@ -11,7 +11,6 @@ import { cn } from "@/lib/cn";
 import { formatMoney } from "@/lib/money";
 import {
   CURRENCIES,
-  DRAFT_KEY,
   computeInvoice,
   emptyDraft,
   emptyLine,
@@ -20,6 +19,7 @@ import {
   type DraftLine,
   type InvoiceDraft,
 } from "@/modules/tools/invoice-draft";
+import { KINDS, type DocKind, type KindText } from "@/modules/tools/doc-kinds";
 import { findTrade, tradeDraft } from "@/modules/tools/trades";
 
 const noop = () => () => {};
@@ -28,7 +28,7 @@ const noop = () => () => {};
  * The free invoice maker. Everything stays in this browser: the invoice is
  * kept in localStorage and turned into a PDF by the phone's own print screen.
  */
-export function InvoiceMaker({ siteHost }: { siteHost: string }) {
+export function InvoiceMaker({ siteHost, kind = "invoice" }: { siteHost: string; kind?: DocKind }) {
   // Only in the browser: the saved invoice and today's date live there.
   const ready = useSyncExternalStore(noop, () => true, () => false);
   if (!ready) {
@@ -39,26 +39,27 @@ export function InvoiceMaker({ siteHost }: { siteHost: string }) {
       </div>
     );
   }
-  return <Maker siteHost={siteHost} />;
+  return <Maker siteHost={siteHost} k={KINDS[kind]} />;
 }
 
-function save(draft: InvoiceDraft) {
+function save(key: string, draft: InvoiceDraft) {
   try {
-    localStorage.setItem(DRAFT_KEY, JSON.stringify(draft));
+    localStorage.setItem(key, JSON.stringify(draft));
   } catch {
     // Private mode or storage full: it just won't be remembered.
   }
 }
 
-function startingDraft(): { draft: InvoiceDraft; from: string | null } {
-  const { today, due } = localDates(14);
+function startingDraft(k: KindText): { draft: InvoiceDraft; from: string | null } {
+  const { today, due } = localDates(k.secondDateDays);
   let saved: InvoiceDraft | null = null;
   try {
-    saved = parseDraft(localStorage.getItem(DRAFT_KEY));
+    saved = parseDraft(localStorage.getItem(k.storageKey));
   } catch {}
   const trade = findTrade(new URLSearchParams(window.location.search).get("t") ?? "");
   if (trade) {
     const example = tradeDraft(trade, today, due);
+    if (k.kind !== "invoice") example.notes = "";
     // Keep their own business details if they filled them in before.
     if (saved?.from.name.trim()) example.from = saved.from;
     return { draft: example, from: trade.name };
@@ -73,15 +74,15 @@ function nextNumber(n: string) {
   return m[1] + String(Number(m[2]) + 1).padStart(m[2].length, "0");
 }
 
-function Maker({ siteHost }: { siteHost: string }) {
-  const [{ draft, from }, setState] = useState(startingDraft);
+function Maker({ siteHost, k }: { siteHost: string; k: KindText }) {
+  const [{ draft, from }, setState] = useState(() => startingDraft(k));
   const [view, setView] = useState<"edit" | "preview">("edit");
   const inv = computeInvoice(draft);
 
   // A template link (?t=plumber) is used once; reloading keeps their edits.
   useEffect(() => {
     if (from) {
-      save(draft);
+      save(k.storageKey, draft);
       window.history.replaceState(null, "", window.location.pathname);
     }
     // Only on the first render.
@@ -91,7 +92,7 @@ function Maker({ siteHost }: { siteHost: string }) {
   function update(change: (d: InvoiceDraft) => InvoiceDraft) {
     setState((s) => {
       const draft = change(s.draft);
-      save(draft);
+      save(k.storageKey, draft);
       return { draft, from: s.from };
     });
   }
@@ -100,7 +101,7 @@ function Maker({ siteHost }: { siteHost: string }) {
     update((d) => ({ ...d, lines: d.lines.map((l) => (l.id === id ? { ...l, ...patch } : l)) }));
 
   function newInvoice() {
-    const { today, due } = localDates(14);
+    const { today, due } = localDates(k.secondDateDays);
     update((d) => ({
       ...emptyDraft(today, due),
       from: d.from,
@@ -116,15 +117,15 @@ function Maker({ siteHost }: { siteHost: string }) {
 
   function clearAll() {
     if (!window.confirm("Clear everything, including your business details?")) return;
-    const { today, due } = localDates(14);
+    const { today, due } = localDates(k.secondDateDays);
     update(() => emptyDraft(today, due));
     setView("edit");
   }
 
   function download() {
     const title = document.title;
-    const name = [draft.from.name.trim(), "invoice", draft.number.trim()].filter(Boolean).join(" ");
-    document.title = name || "Invoice";
+    const name = [draft.from.name.trim(), k.lower, draft.number.trim()].filter(Boolean).join(" ");
+    document.title = name || k.title;
     window.addEventListener("afterprint", () => (document.title = title), { once: true });
     window.print();
   }
@@ -141,7 +142,7 @@ function Maker({ siteHost }: { siteHost: string }) {
       ) : null}
 
       {/* Phones: switch between filling in and seeing the result. */}
-      <div role="tablist" aria-label="Invoice maker" className="mb-5 grid grid-cols-2 gap-1 rounded-xl bg-muted p-1 lg:hidden print:hidden">
+      <div role="tablist" aria-label={`${k.title} maker`} className="mb-5 grid grid-cols-2 gap-1 rounded-xl bg-muted p-1 lg:hidden print:hidden">
         {(["edit", "preview"] as const).map((v) => (
           <button
             key={v}
@@ -151,7 +152,7 @@ function Maker({ siteHost }: { siteHost: string }) {
             onClick={() => setView(v)}
             className={cn("min-h-10 rounded-lg text-sm font-medium transition-colors", view === v ? "bg-surface text-ink shadow-soft-sm" : "text-ink-soft")}
           >
-            {v === "edit" ? "Fill in" : "See invoice"}
+            {v === "edit" ? "Fill in" : k.preview}
           </button>
         ))}
       </div>
@@ -160,7 +161,7 @@ function Maker({ siteHost }: { siteHost: string }) {
         <form
           onSubmit={(e) => e.preventDefault()}
           className={cn("space-y-5 print:hidden", view === "preview" && "hidden lg:block")}
-          aria-label="Invoice details"
+          aria-label={`${k.title} details`}
         >
           <Section title="You" icon="building">
             <Field label="Business name">
@@ -180,9 +181,9 @@ function Maker({ siteHost }: { siteHost: string }) {
             </Field>
           </Section>
 
-          <Section title="Invoice" icon="receipt">
+          <Section title={k.title} icon="receipt">
             <div className="grid grid-cols-2 gap-3">
-              <Field label="Invoice number">
+              <Field label={`${k.title} number`}>
                 {(id) => <input id={id} className={inputClasses} value={draft.number} maxLength={40} onChange={(e) => update((d) => ({ ...d, number: e.target.value }))} />}
               </Field>
               <Field label="Currency">
@@ -192,12 +193,14 @@ function Maker({ siteHost }: { siteHost: string }) {
                   </select>
                 )}
               </Field>
-              <Field label="Invoice date">
+              <Field label={k.firstDate}>
                 {(id) => <input id={id} type="date" className={inputClasses} value={/^\d{4}-\d{2}-\d{2}$/.test(draft.issueDate) ? draft.issueDate : ""} onChange={(e) => update((d) => ({ ...d, issueDate: e.target.value }))} />}
               </Field>
-              <Field label="Due date">
+              {k.secondDate ? (
+              <Field label={k.secondDate}>
                 {(id) => <input id={id} type="date" className={inputClasses} value={/^\d{4}-\d{2}-\d{2}$/.test(draft.dueDate) ? draft.dueDate : ""} onChange={(e) => update((d) => ({ ...d, dueDate: e.target.value }))} />}
               </Field>
+              ) : null}
             </div>
           </Section>
 
@@ -246,9 +249,9 @@ function Maker({ siteHost }: { siteHost: string }) {
             ) : null}
           </Section>
 
-          <Section title="How to pay" icon="card">
-            <Field label="Payment details and notes" hint="Your IBAN, when to pay, or anything else the customer should know.">
-              {(id) => <textarea id={id} rows={4} className={cn(inputClasses, "py-3 leading-relaxed")} value={draft.notes} maxLength={2000} placeholder={"Please pay within 14 days.\nIBAN: NL00 BANK 0123 4567 89"} onChange={(e) => update((d) => ({ ...d, notes: e.target.value }))} />}
+          <Section title={k.notesSection} icon="card">
+            <Field label={k.notesLabel} hint={k.notesHint}>
+              {(id) => <textarea id={id} rows={4} className={cn(inputClasses, "py-3 leading-relaxed")} value={draft.notes} maxLength={2000} placeholder={k.notesPlaceholder} onChange={(e) => update((d) => ({ ...d, notes: e.target.value }))} />}
             </Field>
             <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-line bg-surface px-3.5 py-3">
               <input type="checkbox" checked={draft.badge} onChange={(e) => update((d) => ({ ...d, badge: e.target.checked }))} className="mt-0.5 h-5 w-5 shrink-0 accent-brand-600" />
@@ -261,7 +264,7 @@ function Maker({ siteHost }: { siteHost: string }) {
 
           <div className="flex flex-wrap gap-2">
             <button type="button" onClick={newInvoice} className={buttonClasses("secondary", "md")}>
-              <Icon name="repeat" className="h-4 w-4" /> Next invoice
+              <Icon name="repeat" className="h-4 w-4" /> {k.next}
             </button>
             <button type="button" onClick={clearAll} className={buttonClasses("ghost", "md")}>
               Clear everything
@@ -270,14 +273,14 @@ function Maker({ siteHost }: { siteHost: string }) {
         </form>
 
         <div className={cn("space-y-4 lg:sticky lg:top-6", view === "edit" && "hidden lg:block", "print:block")}>
-          <InvoicePaper draft={draft} siteHost={siteHost} />
+          <InvoicePaper draft={draft} siteHost={siteHost} kind={k.kind} />
           <div className="hidden flex-wrap items-center gap-3 lg:flex print:hidden">
             <button type="button" onClick={download} className={buttonClasses("signal", "md")}>
               <Icon name="download" className="h-4 w-4" /> Download PDF
             </button>
             <p className="text-xs text-ink-soft">Pick &ldquo;Save as PDF&rdquo; in the print screen.</p>
           </div>
-          <SaveNote />
+          <SaveNote k={k} />
         </div>
       </div>
 
@@ -297,7 +300,7 @@ function Maker({ siteHost }: { siteHost: string }) {
   );
 }
 
-function SaveNote() {
+function SaveNote({ k }: { k: KindText }) {
   return (
     <div className="space-y-3 print:hidden">
       <p className="flex items-start gap-2 text-xs text-ink-soft">
@@ -305,9 +308,9 @@ function SaveNote() {
         Saved on this device only. Nothing you type here is sent to us.
       </p>
       <div className="rounded-2xl bg-chrome p-5 text-chrome-ink">
-        <p className="font-display text-lg leading-snug">Send it as a link instead of a PDF?</p>
+        <p className="font-display text-lg leading-snug">{k.pitchTitle}</p>
         <p className="mt-1 text-sm text-chrome-soft">
-          With a free Meridian account you see when it&apos;s opened, customers pay by scanning a QR code, and paid invoices are ticked off for you.
+          {k.pitchBody}
         </p>
         <Link href="/register" className={buttonClasses("onDark", "md", "mt-4")}>
           Start free <Icon name="arrowRight" className="h-4 w-4" />
