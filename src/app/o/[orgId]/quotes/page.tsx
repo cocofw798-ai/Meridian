@@ -98,7 +98,7 @@ export default async function QuotesPage({ params, searchParams }: PageProps<"/o
             title={filter === "all" ? "No quotes yet" : `No ${QUOTE_STATUS_META[filter].label.toLowerCase()} quotes`}
             description="Add the work and prices, send the customer a link, and they can accept it from their phone."
             action={canWrite && filter === "all" ? (
-              <ButtonLink href={`/o/${orgId}/quotes/new`}><Icon name="plus" className="h-4 w-4" /> Create your first quote</ButtonLink>
+              <ButtonLink href={`/o/${orgId}/quotes/first`}><Icon name="plus" className="h-4 w-4" /> Create your first quote</ButtonLink>
             ) : undefined}
           />
         ) : (

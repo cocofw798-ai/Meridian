@@ -6,6 +6,7 @@ import { Card, CardBody, CardHeader } from "@/components/ui/card";
 import { PageHeader } from "@/components/ui/page-header";
 import { getPlan, isPaid, planPrice, type Plan } from "@/lib/plans";
 import { openBillingPortal, startCheckout } from "@/modules/billing/actions";
+import { sendFeedback } from "@/modules/feedback/actions";
 import type { PlanInfo } from "@/modules/billing/queries";
 import { PlanCards } from "./plan-cards";
 import { UsageMeter } from "./upgrade-note";
@@ -147,11 +148,37 @@ export function BillingView({
 
         <PlanCards current={info.ready && !early ? info.plan : undefined} action={action} />
 
+        {early ? <ProInterest orgId={orgId} /> : null}
+
         <p className="text-sm leading-relaxed text-ink-soft">
           Paid plans are billed monthly through Stripe, per business. Cancel any time: you keep your plan until the end of the month you paid for,
           then move to Free with all your data. See the <a href="/terms#plans-and-payment" className="font-medium text-ink underline underline-offset-2">Terms</a>.
         </p>
       </div>
     </>
+  );
+}
+
+/** Asks early-access businesses whether Pro is worth €15 to them; answers reach the founder page. */
+function ProInterest({ orgId }: { orgId: string }) {
+  const answer = (message: string, label: string, variant: "primary" | "secondary") => (
+    <ActionForm action={sendFeedback} className="space-y-2">
+      <input type="hidden" name="message" value={message} />
+      <input type="hidden" name="page" value={`/o/${orgId}/billing`} />
+      <input type="hidden" name="organizationId" value={orgId} />
+      <SubmitButton variant={variant} className="w-full" pendingLabel="Sending…">{label}</SubmitButton>
+    </ActionForm>
+  );
+  return (
+    <Card>
+      <CardHeader
+        title="Would Pro be worth €15 a month to you?"
+        description="Paid plans aren't open yet. Your answer helps decide what Pro includes and when it starts."
+      />
+      <CardBody className="grid gap-2 sm:grid-cols-2">
+        {answer("Pro interest: yes, I'd pay €15 a month for Pro.", "Yes, tell me when it opens", "primary")}
+        {answer("Pro interest: not yet, Free is enough for now.", "Not yet, Free is enough", "secondary")}
+      </CardBody>
+    </Card>
   );
 }

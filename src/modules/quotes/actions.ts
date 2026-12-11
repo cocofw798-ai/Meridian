@@ -608,3 +608,34 @@ export async function setQuoteOptions(_prev: ActionState, formData: FormData): P
   refresh();
   return { status: "success", message: d.mode === "set" ? "Options saved." : "Options removed. Every line counts again." };
 }
+
+/**
+ * The guided first quote: customer, job and one price in a single form. Makes
+ * the quote with that line, sends it (so its link works) and opens it on the
+ * share panel. If sending is refused (a plan limit), the draft still opens.
+ */
+export async function createFirstQuote(_prev: ActionState, formData: FormData): Promise<ActionState> {
+  await requireUser();
+  const values = formValues(formData, ["organizationId", "title", "customerName", "customerEmail", "unitPrice", "taxRate"]);
+  const org = z.uuid().safeParse(values.organizationId);
+  if (!org.success) return errorState("Invalid request.");
+  const parsed = quoteInput.safeParse({ ...values, notes: "", validUntil: "" });
+  if (!parsed.success) return invalid(parsed.error, values);
+
+  const supabase = await createClient();
+  const { data: o } = await supabase.from("organizations").select("currency_code").eq("id", org.data).maybeSingle();
+  if (!o) return errorState("Invalid request.");
+  const item = parseLineItem({ description: parsed.data.title, quantity: "1", unitPrice: values.unitPrice ?? "", taxRate: values.taxRate || "0" }, o.currency_code);
+  if (item.error) return errorState("Please fix the highlighted fields.", { fieldErrors: item.error, values });
+
+  const { data, error } = await supabase
+    .from("quotes")
+    .insert({ organization_id: org.data, ...toRow(parsed.data) })
+    .select("id")
+    .single();
+  if (error || !data) return errorState(friendlyDbError(error), { values });
+  const line = await supabase.from("quote_items").insert({ organization_id: org.data, quote_id: data.id, position: 0, ...item.data });
+  if (!line.error) await supabase.from("quotes").update({ status: "sent" }).eq("id", data.id).eq("organization_id", org.data);
+
+  redirect(`/o/${org.data}/quotes/${data.id}`);
+}
