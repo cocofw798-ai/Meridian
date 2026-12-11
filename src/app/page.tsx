@@ -7,6 +7,7 @@ import { CommunityLogo, Logo } from "@/components/logo";
 import { PlanCards } from "@/components/billing/plan-cards";
 import { EARLY_ACCESS } from "@/lib/plans";
 import { Reveal } from "@/components/reveal";
+import { DemoFilm } from "@/components/marketing/demo-film";
 import { SiteFooter } from "@/components/site-footer";
 import { ButtonLink } from "@/components/ui/button";
 import { getCurrentUser } from "@/lib/auth";
@@ -19,13 +20,6 @@ async function RedirectIfSignedIn() {
   if (await getCurrentUser()) redirect("/organizations");
   return null;
 }
-
-const STEPS = [
-  { title: "Get the inquiry", body: "Share one link on your site, Instagram or van. Every request lands in your leads." },
-  { title: "Send a quote", body: "Tap your saved prices and send it by WhatsApp or email in under a minute." },
-  { title: "Get the yes", body: "Your customer accepts from their phone. You see it the moment they do." },
-  { title: "Get paid", body: "Turn the yes into an invoice with your payment details in one tap." },
-];
 
 /** The smaller things that make the day easier, shown as a grid of tiles. */
 const EXTRAS: Array<{ icon: IconName; title: string; body: string }> = [
@@ -501,15 +495,9 @@ export default function HomePage() {
           <Eyebrow>How it works</Eyebrow>
           <SectionTitle>From first message to money in the bank.</SectionTitle>
         </Reveal>
-        <ol className="mt-12 grid gap-4 sm:grid-cols-2 md:gap-5 lg:grid-cols-4">
-          {STEPS.map((s, i) => (
-            <li key={s.title} className="spotlight group relative rounded-3xl border border-line bg-surface p-6 shadow-card sm:p-7">
-              <span className="num-fade block font-display text-7xl leading-none tracking-[-0.06em]">0{i + 1}</span>
-              <h3 className="mt-6 text-lg font-semibold tracking-tight">{s.title}</h3>
-              <p className="mt-2 text-[15px] leading-relaxed text-ink-soft">{s.body}</p>
-            </li>
-          ))}
-        </ol>
+        <div className="mt-12">
+          <DemoFilm />
+        </div>
         <div className="mt-5 flex flex-col items-start gap-4 rounded-3xl border border-dashed border-ink/20 p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6">
           <p className="text-[15px]">
             <span className="font-semibold">Curious what your customer sees?</span> <span className="text-ink-soft">Open an example.</span>
