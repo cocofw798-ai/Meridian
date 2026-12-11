@@ -4,8 +4,17 @@ import { Logo } from "@/components/logo";
 import { SiteFooter } from "@/components/site-footer";
 import { ButtonLink } from "@/components/ui/button";
 
+const NAV: Record<string, { templates: string; signIn: string; start: string; href: string }> = {
+  en: { templates: "Templates", signIn: "Sign in", start: "Start free", href: "/templates" },
+  nl: { templates: "Sjablonen", signIn: "Inloggen", start: "Gratis starten", href: "/nl/templates" },
+  de: { templates: "Vorlagen", signIn: "Anmelden", start: "Kostenlos starten", href: "/de/templates" },
+  fr: { templates: "Modèles", signIn: "Connexion", start: "Commencer gratuitement", href: "/fr/templates" },
+  es: { templates: "Plantillas", signIn: "Entrar", start: "Empezar gratis", href: "/es/templates" },
+};
+
 /** Header and footer for the free tools and the invoice templates. Neither prints. */
-export function PublicFrame({ children }: { children: ReactNode }) {
+export function PublicFrame({ children, locale = "en" }: { children: ReactNode; locale?: string }) {
+  const nav = NAV[locale] ?? NAV.en;
   return (
     <div className="min-h-dvh print:min-h-0">
       <header className="border-b border-line bg-canvas print:hidden">
@@ -13,11 +22,11 @@ export function PublicFrame({ children }: { children: ReactNode }) {
           <Link href="/" aria-label="Meridian home" className="mr-auto">
             <Logo />
           </Link>
-          <Link href="/templates" className="hidden min-h-9 items-center rounded-lg px-3 text-sm text-ink-soft hover:text-ink sm:inline-flex">
-            Templates
+          <Link href={nav.href} className="hidden min-h-9 items-center rounded-lg px-3 text-sm text-ink-soft hover:text-ink sm:inline-flex">
+            {nav.templates}
           </Link>
-          <ButtonLink href="/login" variant="ghost" size="sm">Sign in</ButtonLink>
-          <ButtonLink href="/register" variant="signal" size="sm">Start free</ButtonLink>
+          <ButtonLink href="/login" variant="ghost" size="sm">{nav.signIn}</ButtonLink>
+          <ButtonLink href="/register" variant="signal" size="sm">{nav.start}</ButtonLink>
         </nav>
       </header>
       {children}

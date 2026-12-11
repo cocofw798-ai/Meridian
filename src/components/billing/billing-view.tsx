@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { T } from "@/components/i18n/lang-provider";
 import { Icon } from "@/components/icons";
 import { ActionForm, SubmitButton } from "@/components/ui/action-form";
@@ -153,7 +154,7 @@ export function BillingView({
 
         <p className="text-sm leading-relaxed text-ink-soft">
           Paid plans are billed monthly through Stripe, per business. Cancel any time: you keep your plan until the end of the month you paid for,
-          then move to Free with all your data. See the <a href="/terms#plans-and-payment" className="font-medium text-ink underline underline-offset-2"><T>Terms</T></a>.
+          then move to Free with all your data. See the <Link href="/terms#plans-and-payment" className="font-medium text-ink underline underline-offset-2"><T>Terms</T></Link>.
         </p>
       </div>
     </>

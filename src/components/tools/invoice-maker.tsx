@@ -21,6 +21,7 @@ import {
 } from "@/modules/tools/invoice-draft";
 import { KINDS, type DocKind, type KindText } from "@/modules/tools/doc-kinds";
 import { findTrade, tradeDraft } from "@/modules/tools/trades";
+import { PAPER_LANGS, PAPER_LANG_NAMES, isPaperLang } from "@/modules/tools/paper-labels";
 
 const noop = () => () => {};
 
@@ -108,6 +109,7 @@ function Maker({ siteHost, k }: { siteHost: string; k: KindText }) {
       currency: d.currency,
       notes: d.notes,
       badge: d.badge,
+      lang: d.lang,
       number: nextNumber(d.number),
       lines: [emptyLine(d.lines[0]?.vat ?? "")],
     }));
@@ -193,6 +195,15 @@ function Maker({ siteHost, k }: { siteHost: string; k: KindText }) {
                   </select>
                 )}
               </Field>
+              {k.kind === "invoice" ? (
+                <Field label="Language on the invoice" className="col-span-2">
+                  {(id) => (
+                    <select id={id} className={inputClasses} value={draft.lang ?? "en"} onChange={(e) => update((d) => ({ ...d, lang: isPaperLang(e.target.value) && e.target.value !== "en" ? e.target.value : undefined }))}>
+                      {PAPER_LANGS.map((l) => <option key={l} value={l}>{PAPER_LANG_NAMES[l]}</option>)}
+                    </select>
+                  )}
+                </Field>
+              ) : null}
               <Field label={k.firstDate}>
                 {(id) => <input id={id} type="date" className={inputClasses} value={/^\d{4}-\d{2}-\d{2}$/.test(draft.issueDate) ? draft.issueDate : ""} onChange={(e) => update((d) => ({ ...d, issueDate: e.target.value }))} />}
               </Field>

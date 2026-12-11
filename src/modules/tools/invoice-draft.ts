@@ -5,6 +5,7 @@
  * moving to Meridian later gives the same numbers.
  */
 import { parseMoney, parsePercentToBp, parseQuantity } from "@/lib/money";
+import { PAPER_INTL, isPaperLang, type PaperLang } from "@/modules/tools/paper-labels";
 
 export type DraftLine = { id: string; description: string; quantity: string; price: string; vat: string };
 
@@ -20,6 +21,8 @@ export type InvoiceDraft = {
   notes: string;
   /** "Made with Meridian" at the bottom. */
   badge: boolean;
+  /** Language of the words printed on it; English when not set. */
+  lang?: PaperLang;
 };
 
 export const CURRENCIES = ["EUR", "GBP", "USD", "CHF", "SEK", "DKK", "NOK", "PLN", "CZK"] as const;
@@ -123,6 +126,7 @@ export function parseDraft(raw: string | null): InvoiceDraft | null {
       })),
       notes: str(d.notes),
       badge: d.badge !== false,
+      ...(isPaperLang(d.lang) && d.lang !== "en" ? { lang: d.lang } : {}),
     };
   } catch {
     return null;
@@ -130,11 +134,11 @@ export function parseDraft(raw: string | null): InvoiceDraft | null {
 }
 
 /** "2026-12-11" as "11 Dec 2026"; anything else as typed. */
-export function showDate(value: string): string {
+export function showDate(value: string, lang: PaperLang = "en"): string {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return value || "—";
   const d = new Date(`${value}T12:00:00Z`);
   if (Number.isNaN(d.getTime())) return value;
-  return new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" }).format(d);
+  return new Intl.DateTimeFormat(PAPER_INTL[lang], { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" }).format(d);
 }
 
 /** Today and today + `days`, as "YYYY-MM-DD" in the visitor's own time zone. */

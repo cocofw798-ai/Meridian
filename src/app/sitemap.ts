@@ -1,5 +1,6 @@
 import type { MetadataRoute } from "next";
 import { TRADES } from "@/modules/tools/trades";
+import { TEMPLATE_LOCALES, templatePath } from "@/modules/tools/trades-i18n";
 
 const SITE_URL = (
   process.env.NEXT_PUBLIC_SITE_URL ??
@@ -15,6 +16,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     ["/tools/receipt-maker", 0.8],
     ["/templates", 0.8],
     ...TRADES.map((t): [string, number] => [`/templates/${t.slug}`, 0.7]),
+    ...TEMPLATE_LOCALES.flatMap((l): Array<[string, number]> => [[templatePath(l), 0.7], ...TRADES.map((t): [string, number] => [templatePath(l, t.slug), 0.6])]),
     ["/demo", 0.6],
     ["/demo/quote", 0.4],
     ["/demo/invoice", 0.4],
