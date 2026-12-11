@@ -1,3 +1,4 @@
+import { tx } from "@/components/i18n/tx";
 import { cn } from "@/lib/cn";
 
 export function Alert({ tone, children }: { tone: "error" | "success" | "info"; children: React.ReactNode }) {
@@ -11,7 +12,7 @@ export function Alert({ tone, children }: { tone: "error" | "success" | "info"; 
         tone === "info" && "border-line bg-muted text-ink",
       )}
     >
-      {children}
+      {tx(children)}
     </div>
   );
 }

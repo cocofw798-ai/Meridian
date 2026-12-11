@@ -1,3 +1,4 @@
+import { tx } from "@/components/i18n/tx";
 import { cn } from "@/lib/cn";
 
 const tones = {
@@ -16,7 +17,7 @@ export function Badge({ tone = "neutral", dot, children }: { tone?: BadgeTone; d
   return (
     <span className={cn("inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-medium ring-1 ring-inset", tones[tone])}>
       {dot ? <span aria-hidden className="h-1.5 w-1.5 rounded-full bg-current opacity-70" /> : null}
-      {children}
+      {tx(children)}
     </span>
   );
 }

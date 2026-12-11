@@ -1,13 +1,15 @@
 import Link from "next/link";
-import { Suspense } from "react";
+import { Suspense, type ReactNode } from "react";
 import { Icon } from "@/components/icons";
 import { Logo } from "@/components/logo";
 import { AppRuntime } from "@/components/app-runtime";
 import { FeedbackButton } from "@/components/feedback-button";
+import { LangProvider } from "@/components/i18n/lang-provider";
 import { BottomNav, SideNav } from "@/components/org/org-nav";
 import { SearchShortcut } from "@/components/org/search-shortcut";
 import { SignOutButton, UnreadCount } from "@/components/top-bar";
 import { PageSkeleton } from "@/components/ui/skeleton";
+import { appDictionary, getAppLocale, getAppT } from "@/lib/i18n/app";
 import { ROLE_LABELS } from "@/lib/permissions";
 import { countNewLeads } from "@/modules/leads/queries";
 import { countOpenBookings } from "@/modules/business-page/queries";
@@ -17,23 +19,23 @@ type Params = LayoutProps<"/o/[orgId]">["params"];
 
 async function OrgSwitcher({ params, variant }: { params: Params; variant: "side" | "top" }) {
   const { orgId } = await params;
-  const { organization, role } = await getOrganizationContext(orgId);
+  const [{ organization, role }, t] = await Promise.all([getOrganizationContext(orgId), getAppT()]);
   if (variant === "top") {
     return (
-      <Link href="/organizations" className="flex min-h-11 min-w-0 items-center gap-1.5 rounded-xl px-2 text-sm font-semibold text-ink hover:bg-muted" title="Switch organization">
+      <Link href="/organizations" className="flex min-h-11 min-w-0 items-center gap-1.5 rounded-xl px-2 text-sm font-semibold text-ink hover:bg-muted" title={t("Switch organization")}>
         <span className="truncate">{organization.name}</span>
         <Icon name="chevronsUpDown" className="h-4 w-4 text-ink-faint" />
       </Link>
     );
   }
   return (
-    <Link href="/organizations" title="Switch organization" className="flex items-center gap-3 rounded-xl border border-line bg-surface px-3 py-2.5 shadow-card transition-colors hover:border-ink-faint/40">
+    <Link href="/organizations" title={t("Switch organization")} className="flex items-center gap-3 rounded-xl border border-line bg-surface px-3 py-2.5 shadow-card transition-colors hover:border-ink-faint/40">
       <span className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-ink text-sm font-semibold text-surface">
         {organization.name.trim().charAt(0).toUpperCase()}
       </span>
       <span className="min-w-0 flex-1">
         <span className="block truncate text-sm font-semibold text-ink">{organization.name}</span>
-        <span className="block text-xs text-ink-soft">{ROLE_LABELS[role]}</span>
+        <span className="block text-xs text-ink-soft">{t(ROLE_LABELS[role])}</span>
       </span>
       <Icon name="chevronsUpDown" className="h-4 w-4 text-ink-faint" />
     </Link>
@@ -41,9 +43,9 @@ async function OrgSwitcher({ params, variant }: { params: Params; variant: "side
 }
 
 async function SettingsLink({ params }: { params: Params }) {
-  const { orgId } = await params;
+  const [{ orgId }, t] = await Promise.all([params, getAppT()]);
   return (
-    <Link href={`/o/${orgId}/settings`} aria-label="Settings" className="grid h-11 w-11 place-items-center rounded-xl text-ink-soft hover:bg-muted hover:text-ink">
+    <Link href={`/o/${orgId}/settings`} aria-label={t("Settings")} className="grid h-11 w-11 place-items-center rounded-xl text-ink-soft hover:bg-muted hover:text-ink">
       <Icon name="settings" className="h-5 w-5" />
     </Link>
   );
@@ -55,7 +57,7 @@ async function SidebarFeedback({ params }: { params: Params }) {
 }
 
 async function SidebarSearch({ params }: { params: Params }) {
-  const { orgId } = await params;
+  const [{ orgId }, t] = await Promise.all([params, getAppT()]);
   return (
     <>
       <form action={`/o/${orgId}/search`} role="search" className="relative mt-3">
@@ -66,8 +68,8 @@ async function SidebarSearch({ params }: { params: Params }) {
           name="q"
           autoComplete="off"
           maxLength={100}
-          placeholder="Search"
-          aria-label="Search customers, inquiries, quotes and invoices"
+          placeholder={t("Search")}
+          aria-label={t("Search customers, inquiries, quotes and invoices")}
           className="peer block min-h-10 w-full rounded-xl border border-line bg-surface pr-9 pl-9 text-sm text-ink placeholder:text-ink-faint transition-[border-color,box-shadow] focus:border-brand-500 focus:shadow-[0_0_0_4px_rgb(16_185_129/0.15)] focus:outline-none"
         />
         <kbd className="pointer-events-none absolute top-1/2 right-2.5 -translate-y-1/2 rounded border border-line px-1.5 font-mono text-[11px] text-ink-faint peer-focus:hidden">
@@ -80,9 +82,9 @@ async function SidebarSearch({ params }: { params: Params }) {
 }
 
 async function SearchLink({ params }: { params: Params }) {
-  const { orgId } = await params;
+  const [{ orgId }, t] = await Promise.all([params, getAppT()]);
   return (
-    <Link href={`/o/${orgId}/search`} aria-label="Search" className="grid h-11 w-11 place-items-center rounded-xl text-ink-soft hover:bg-muted hover:text-ink">
+    <Link href={`/o/${orgId}/search`} aria-label={t("Search")} className="grid h-11 w-11 place-items-center rounded-xl text-ink-soft hover:bg-muted hover:text-ink">
       <Icon name="search" className="h-5 w-5" />
     </Link>
   );
@@ -97,9 +99,32 @@ async function Navigation({ params, variant }: { params: Params; variant: "side"
   return variant === "side" ? <SideNav orgId={orgId} badges={badges} /> : <BottomNav orgId={orgId} badges={badges} />;
 }
 
-export default function OrganizationLayout({ children, params }: LayoutProps<"/o/[orgId]">) {
+/** The app in the language picked in Settings. */
+async function AppLang({ children }: { children: ReactNode }) {
+  const locale = await getAppLocale();
   return (
-    <div data-app className="min-h-dvh">
+    <div data-app lang={locale} className="min-h-dvh">
+      <LangProvider locale={locale} dict={appDictionary(locale)}>
+        {children}
+      </LangProvider>
+    </div>
+  );
+}
+
+export default function OrganizationLayout(props: LayoutProps<"/o/[orgId]">) {
+  return (
+    <Suspense fallback={<div data-app className="min-h-dvh" />}>
+      <AppLang>
+        <Frame {...props} />
+      </AppLang>
+    </Suspense>
+  );
+}
+
+async function Frame({ children, params }: LayoutProps<"/o/[orgId]">) {
+  const t = await getAppT();
+  return (
+    <>
       <Suspense fallback={null}>
         <AppRuntime />
       </Suspense>
@@ -122,11 +147,11 @@ export default function OrganizationLayout({ children, params }: LayoutProps<"/o
         <div className="space-y-0.5 border-t border-line pt-3">
           <Link href="/community" className="group flex min-h-10 items-center gap-3 rounded-xl px-3 text-sm font-medium text-ink-soft transition-colors hover:bg-muted hover:text-ink">
             <Icon name="community" className="h-[18px] w-[18px] text-ink-faint group-hover:text-ink-soft" />
-            Community
+            {t("Community")}
           </Link>
           <Link href="/messages" className="group flex min-h-10 items-center gap-3 rounded-xl px-3 text-sm font-medium text-ink-soft transition-colors hover:bg-muted hover:text-ink">
             <Icon name="message" className="h-[18px] w-[18px] text-ink-faint group-hover:text-ink-soft" />
-            <span className="flex-1">Messages</span>
+            <span className="flex-1">{t("Messages")}</span>
             <Suspense>
               <UnreadCount />
             </Suspense>
@@ -148,7 +173,7 @@ export default function OrganizationLayout({ children, params }: LayoutProps<"/o
             <OrgSwitcher params={params} variant="top" />
           </Suspense>
           <div className="ml-auto flex items-center">
-            <Link href="/messages" aria-label="Messages" className="relative grid h-11 w-11 place-items-center rounded-xl text-ink-soft hover:bg-muted hover:text-ink">
+            <Link href="/messages" aria-label={t("Messages")} className="relative grid h-11 w-11 place-items-center rounded-xl text-ink-soft hover:bg-muted hover:text-ink">
               <Icon name="message" className="h-5 w-5" />
               <Suspense>
                 <UnreadCount />
@@ -172,6 +197,6 @@ export default function OrganizationLayout({ children, params }: LayoutProps<"/o
       <Suspense>
         <Navigation params={params} variant="bottom" />
       </Suspense>
-    </div>
+    </>
   );
 }

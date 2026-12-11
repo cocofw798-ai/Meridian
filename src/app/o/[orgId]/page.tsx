@@ -1,5 +1,7 @@
 import { HubView, type HubAction, type HubStep } from "@/components/hub/hub-view";
 import { dayPartFor } from "@/components/hub/day-part";
+import { getAppLocale } from "@/lib/i18n/app";
+import { intlLocale } from "@/lib/i18n/public";
 import { can } from "@/lib/permissions";
 import { countContacts } from "@/modules/contacts/queries";
 import { listFollowUps } from "@/modules/follow-ups/queries";
@@ -17,7 +19,7 @@ const JUST_BUILT_MS = 15 * 60_000;
 
 export default async function HomePage({ params }: PageProps<"/o/[orgId]">) {
   const { orgId } = await params;
-  const { organization, role, userId } = await getOrganizationContext(orgId);
+  const [{ organization, role, userId }, locale] = await Promise.all([getOrganizationContext(orgId), getAppLocale()]);
   // Pro: repeat invoices that are due become drafts now.
   await runInvoiceSchedules(orgId);
   const [contactCount, members, leadCounts, openLeads, form, quotes, recentQuotes, invoices, payment, sample, followUps, business, goalMinor, months, logo] =
@@ -74,7 +76,7 @@ export default async function HomePage({ params }: PageProps<"/o/[orgId]">) {
         firstName: me?.displayName?.split(" ")[0] ?? null,
         justBuilt: now.getTime() - Date.parse(organization.createdAt) < JUST_BUILT_MS ? organization.name : null,
         dayPart: dayPartFor(hour),
-        today: now.toLocaleDateString("en", { weekday: "long", day: "numeric", month: "long", timeZone: tz }),
+        today: now.toLocaleDateString(intlLocale(locale), { weekday: "long", day: "numeric", month: "long", timeZone: tz }),
         timeZone: tz,
         currency: quotes.currencyCode,
         quotes,

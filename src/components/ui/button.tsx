@@ -1,5 +1,6 @@
 import Link from "next/link";
 import type { ComponentProps } from "react";
+import { tx } from "@/components/i18n/tx";
 import { cn } from "@/lib/cn";
 
 type Variant = "primary" | "secondary" | "ghost" | "danger" | "accent" | "signal" | "onDark" | "glass";
@@ -45,16 +46,26 @@ export function Button({
   size = "md",
   className,
   type = "button",
+  children,
   ...props
 }: ComponentProps<"button"> & { variant?: Variant; size?: Size }) {
-  return <button type={type} className={buttonClasses(variant, size, className)} {...props} />;
+  return (
+    <button type={type} className={buttonClasses(variant, size, className)} {...props}>
+      {tx(children)}
+    </button>
+  );
 }
 
 export function ButtonLink({
   variant = "primary",
   size = "md",
   className,
+  children,
   ...props
 }: ComponentProps<typeof Link> & { variant?: Variant; size?: Size }) {
-  return <Link className={buttonClasses(variant, size, className)} {...props} />;
+  return (
+    <Link className={buttonClasses(variant, size, className)} {...props}>
+      {tx(children)}
+    </Link>
+  );
 }

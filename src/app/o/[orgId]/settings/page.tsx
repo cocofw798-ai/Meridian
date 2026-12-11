@@ -1,4 +1,5 @@
 import { LogoUploader } from "@/components/org/logo-uploader";
+import { LanguagePicker } from "@/components/i18n/language-picker";
 import { ThemePicker } from "@/components/theme-picker";
 import { FeedbackButton } from "@/components/feedback-button";
 import { TwoStepCard } from "@/components/two-step-card";
@@ -394,6 +395,13 @@ export default async function SettingsPage({ params }: PageProps<"/o/[orgId]/set
           <CardHeader title="Appearance" description="Dark mode is easier on the eyes at night. Saved on this phone or computer." />
           <CardBody>
             <ThemePicker />
+          </CardBody>
+        </Card>
+
+        <Card>
+          <CardHeader title="Language" description="The language of the app on this phone or computer. Customers always see quotes and invoices in their own language." />
+          <CardBody>
+            <LanguagePicker />
           </CardBody>
         </Card>
       </div>

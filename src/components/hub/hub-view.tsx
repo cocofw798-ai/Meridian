@@ -1,6 +1,8 @@
-import type { CSSProperties } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import Link from "next/link";
 import { Icon, type IconName } from "@/components/icons";
+import { T } from "@/components/i18n/lang-provider";
+import { tx } from "@/components/i18n/tx";
 import { SampleDataCard } from "@/components/org/sample-data-card";
 import { QuoteRow } from "@/components/quotes/quote-row";
 import { ActionForm, SubmitButton, TextField } from "@/components/ui/action-form";
@@ -63,32 +65,45 @@ const FUNNEL: Array<{ key: LeadStatus; bar: string }> = [
   { key: "won", bar: "bg-brand-500" },
 ];
 
-function plural(n: number, one: string, many: string) {
-  return `${n} ${n === 1 ? one : many}`;
+/** "3 quotes out", in the app's language. */
+function Count({ n, one, many }: { n: number; one: string; many: string }) {
+  return <T vars={{ n }}>{`{n} ${n === 1 ? one : many}`}</T>;
 }
 
 /** One sentence that says what today is about. */
-function todayLine(d: HubData): string {
-  const parts: string[] = [];
-  if (d.newLeads.length) parts.push(`${plural(d.newLeads.length, "new inquiry", "new inquiries")} to answer`);
+function TodayLine({ d }: { d: HubData }) {
+  const parts: ReactNode[] = [];
+  if (d.newLeads.length) parts.push(<Count n={d.newLeads.length} one="new inquiry to answer" many="new inquiries to answer" />);
   const questions = d.followUps.filter((f) => f.question).length;
   const toInvoice = d.followUps.filter((f) => f.toInvoice).length;
   const reminders = d.followUps.length - questions - toInvoice;
-  if (questions) parts.push(`${plural(questions, "question", "questions")} to reply to`);
-  if (toInvoice) parts.push(`${plural(toInvoice, "accepted quote", "accepted quotes")} to invoice`);
-  if (reminders) parts.push(`${plural(reminders, "customer", "customers")} to remind`);
-  if (d.invoices.unpaidTotalMinor > 0) parts.push(`${formatMoney(d.invoices.unpaidTotalMinor, d.currency, { compact: true })} on its way to you`);
-  if (parts.length === 0) return d.quotes.openCount ? "All caught up. Your quotes are with your customers." : "A clear day. A good one to send a quote.";
-  if (parts.length === 1) return `Today: ${parts[0]}.`;
-  return `Today: ${parts.slice(0, -1).join(", ")} and ${parts.at(-1)}.`;
+  if (questions) parts.push(<Count n={questions} one="question to reply to" many="questions to reply to" />);
+  if (toInvoice) parts.push(<Count n={toInvoice} one="accepted quote to invoice" many="accepted quotes to invoice" />);
+  if (reminders) parts.push(<Count n={reminders} one="customer to remind" many="customers to remind" />);
+  if (d.invoices.unpaidTotalMinor > 0) {
+    parts.push(<T vars={{ amount: formatMoney(d.invoices.unpaidTotalMinor, d.currency, { compact: true }) }}>{"{amount} on its way to you"}</T>);
+  }
+  if (parts.length === 0) return <T>{d.quotes.openCount ? "All caught up. Your quotes are with your customers." : "A clear day. A good one to send a quote."}</T>;
+  return (
+    <>
+      <T>Today:</T>{" "}
+      {parts.map((part, i) => (
+        <span key={i}>
+          {i > 0 ? (i === parts.length - 1 ? <> <T>and</T> </> : ", ") : null}
+          {part}
+        </span>
+      ))}
+      .
+    </>
+  );
 }
 
-function followUpReason(f: FollowUp, tz: string): string {
+function followUpReason(f: FollowUp, tz: string): ReactNode {
   if (f.question) return `“${f.question}”`;
-  if (f.toInvoice) return "Accepted · no invoice yet";
+  if (f.toInvoice) return <T>Accepted · no invoice yet</T>;
   if (f.kind === "invoice") {
     const days = Math.max(1, Math.floor((Date.now() - new Date(f.since).getTime()) / 86_400_000));
-    return `Payment ${plural(days, "day", "days")} late`;
+    return <Count n={days} one="day late" many="days late" />;
   }
   if (f.expiry?.expired) return `Expired ${f.expiry.label}. Renew and resend`;
   if (f.expiry) return `Expires ${f.expiry.label}${f.viewCount > 0 ? ` · opened ${f.viewCount === 1 ? "once" : `${f.viewCount}×`}` : ""}`;
@@ -111,22 +126,22 @@ export function HubView({ data: d }: { data: HubData }) {
       <header className="animate-enter" style={stagger(0)}>
         <p className="text-xs font-medium tracking-[0.12em] text-ink-faint uppercase">{d.today}</p>
         <h1 className="mt-1.5 text-[32px] leading-tight sm:text-[40px]">
-          {GREETING[d.dayPart]}
+          <T>{GREETING[d.dayPart]}</T>
           {d.firstName ? `, ${d.firstName}` : ""}
         </h1>
-        <p className="mt-1.5 max-w-xl text-[15px] text-ink-soft">{todayLine(d)}</p>
+        <p className="mt-1.5 max-w-xl text-[15px] text-ink-soft"><TodayLine d={d} /></p>
       </header>
 
       {/* This month, against the goal */}
       <section className="hero-panel animate-enter relative mt-5 overflow-hidden rounded-2xl bg-chrome p-5 text-chrome-ink shadow-glow sm:p-6" style={stagger(1)}>
         <div className="flex items-start justify-between gap-4">
           <div className="min-w-0">
-            <p className="text-xs font-medium tracking-[0.12em] text-chrome-soft uppercase">Won this month</p>
+            <p className="text-xs font-medium tracking-[0.12em] text-chrome-soft uppercase"><T>Won this month</T></p>
             <p className="mt-1.5 font-display text-[40px] leading-none tabular-nums sm:text-5xl">
               <CountUp value={d.quotes.wonMonthTotalMinor} currency={cur} compact />
             </p>
             <p className="mt-2 text-sm text-chrome-soft">
-              {plural(d.quotes.wonMonthCount, "accepted quote", "accepted quotes")}
+              <Count n={d.quotes.wonMonthCount} one="accepted quote" many="accepted quotes" />
               {d.months.length > 1 ? <MonthChange months={d.months} /> : null}
             </p>
           </div>
@@ -136,7 +151,7 @@ export function HubView({ data: d }: { data: HubData }) {
       </section>
 
       {/* Quick actions */}
-      <nav aria-label="Quick actions" className="mt-4">
+      <nav className="mt-4">
         <ul className="grid auto-cols-fr grid-flow-col gap-2 sm:flex sm:flex-wrap">
           {d.actions.map((a, i) => (
             <li key={a.label} className="animate-enter min-w-0" style={stagger(i + 2)}>
@@ -148,7 +163,7 @@ export function HubView({ data: d }: { data: HubData }) {
                 )}
               >
                 <Icon name={a.icon} className={cn("h-4 w-4", i === 0 ? "text-signal" : "text-ink-soft")} />
-                {a.label}
+                <T>{a.label}</T>
               </Link>
             </li>
           ))}
@@ -156,14 +171,14 @@ export function HubView({ data: d }: { data: HubData }) {
       </nav>
 
       {/* Money, from promise to paid */}
-      <section aria-label="Money" className="mt-5 grid grid-cols-2 gap-3 lg:grid-cols-4">
+      <section className="mt-5 grid grid-cols-2 gap-3 lg:grid-cols-4">
         <MoneyTile
           i={1}
           href={`/o/${d.orgId}/quotes?status=sent`}
           label="Waiting on customers"
           value={d.quotes.openTotalMinor}
           currency={cur}
-          note={plural(d.quotes.openCount, "quote out", "quotes out")}
+          note={<Count n={d.quotes.openCount} one="quote out" many="quotes out" />}
           tone="saffron"
           icon="clock"
         />
@@ -172,7 +187,7 @@ export function HubView({ data: d }: { data: HubData }) {
           href={`/o/${d.orgId}/leads`}
           label="Open leads"
           value={d.leadCounts.new + d.leadCounts.contacted + d.leadCounts.quoted}
-          note={d.leadCounts.new ? `${d.leadCounts.new} new` : "None waiting"}
+          note={d.leadCounts.new ? <T vars={{ n: d.leadCounts.new }}>{"{n} new"}</T> : "None waiting"}
           tone="brand"
           icon="leads"
         />
@@ -182,7 +197,7 @@ export function HubView({ data: d }: { data: HubData }) {
           label="To be paid"
           value={d.invoices.unpaidTotalMinor}
           currency={cur}
-          note={d.invoices.overdueCount ? `${d.invoices.overdueCount} overdue` : plural(d.invoices.unpaidCount, "invoice", "invoices")}
+          note={d.invoices.overdueCount ? <T vars={{ n: d.invoices.overdueCount }}>{"{n} overdue"}</T> : <Count n={d.invoices.unpaidCount} one="invoice" many="invoices" />}
           alert={d.invoices.overdueCount > 0}
           tone="clay"
           icon="receipt"
@@ -193,7 +208,7 @@ export function HubView({ data: d }: { data: HubData }) {
           label="Paid this month"
           value={d.invoices.paidMonthTotalMinor}
           currency={cur}
-          note={plural(d.invoices.paidMonthCount, "payment", "payments")}
+          note={<Count n={d.invoices.paidMonthCount} one="payment" many="payments" />}
           tone="plum"
           icon="check"
         />
@@ -203,7 +218,7 @@ export function HubView({ data: d }: { data: HubData }) {
       <Card className="animate-enter mt-5 overflow-hidden" style={stagger(3)}>
         <CardHeader
           title="Your day"
-          description={agendaCount ? `${plural(agendaCount, "thing", "things")} that turn into money` : undefined}
+          description={agendaCount ? <Count n={agendaCount} one="thing that turns into money" many="things that turn into money" /> : undefined}
         />
         {agendaCount === 0 ? (
           <CardBody className="flex items-center gap-4">
@@ -211,8 +226,8 @@ export function HubView({ data: d }: { data: HubData }) {
               <Icon name="check" className="h-5 w-5" strokeWidth={2.25} />
             </span>
             <p className="text-sm text-ink-soft">
-              <span className="block font-medium text-ink">All caught up.</span>
-              New inquiries and customers to nudge will appear here.
+              <span className="block font-medium text-ink"><T>All caught up.</T></span>
+              <T>New inquiries and customers to nudge will appear here.</T>
             </p>
           </CardBody>
         ) : (
@@ -226,9 +241,9 @@ export function HubView({ data: d }: { data: HubData }) {
                   </span>
                   <span className="min-w-0 flex-1">
                     <span className="block truncate font-medium">{l.name}</span>
-                    <span className="block truncate text-sm text-ink-soft">{l.message ? `“${l.message}”` : "New inquiry"} · {relativeTime(l.createdAt, d.timeZone)}</span>
+                    <span className="block truncate text-sm text-ink-soft">{l.message ? `“${l.message}”` : <T>New inquiry</T>} · {relativeTime(l.createdAt, d.timeZone)}</span>
                   </span>
-                  <span className="text-xs font-semibold text-brand-700">Reply →</span>
+                  <span className="text-xs font-semibold text-brand-700"><T>Reply →</T></span>
                 </Link>
               </li>
             ))}
@@ -271,11 +286,11 @@ export function HubView({ data: d }: { data: HubData }) {
                   <span className="relative flex shrink-0 flex-col items-end gap-1">
                     <span className="font-semibold tabular-nums">{formatMoney(f.totalMinor, f.currencyCode, { compact: true })}</span>
                     {asked ? (
-                      <span className="text-xs font-semibold text-brand-700">Reply →</span>
+                      <span className="text-xs font-semibold text-brand-700"><T>Reply →</T></span>
                     ) : f.toInvoice ? (
-                      <span className="text-xs font-semibold text-brand-700">Invoice →</span>
+                      <span className="text-xs font-semibold text-brand-700"><T>Invoice →</T></span>
                     ) : !f.reminder ? (
-                      <span className="text-xs font-semibold text-brand-700">Open →</span>
+                      <span className="text-xs font-semibold text-brand-700"><T>Open →</T></span>
                     ) : (
                       <RemindLink orgId={d.orgId} kind={f.kind} id={f.id} phone={f.phone} message={f.reminder} />
                     )}
@@ -301,8 +316,8 @@ export function HubView({ data: d }: { data: HubData }) {
         <Card className="animate-enter" style={stagger(4)}>
           <CardHeader
             title="Pipeline"
-            description={plural(d.leadCounts.new + d.leadCounts.contacted + d.leadCounts.quoted, "open lead", "open leads")}
-            action={<Link href={`/o/${d.orgId}/leads`} className="text-sm font-medium text-brand-700 hover:underline">Leads</Link>}
+            description={<Count n={d.leadCounts.new + d.leadCounts.contacted + d.leadCounts.quoted} one="open lead" many="open leads" />}
+            action={<Link href={`/o/${d.orgId}/leads`} className="text-sm font-medium text-brand-700 hover:underline"><T>Leads</T></Link>}
           />
           <CardBody>
             <ul className="space-y-3.5">
@@ -310,7 +325,7 @@ export function HubView({ data: d }: { data: HubData }) {
                 <li key={f.key}>
                   <Link href={`/o/${d.orgId}/leads?status=${f.key}`} className="group block">
                     <span className="mb-1.5 flex items-center justify-between text-sm">
-                      <span className="text-ink-soft group-hover:text-ink">{STATUS_META[f.key].label}</span>
+                      <span className="text-ink-soft group-hover:text-ink"><T>{STATUS_META[f.key].label}</T></span>
                       <span className="font-semibold tabular-nums">{d.leadCounts[f.key]}</span>
                     </span>
                     <span className="block h-3 overflow-hidden rounded-full bg-muted">
@@ -329,7 +344,7 @@ export function HubView({ data: d }: { data: HubData }) {
         {/* Setup, or the business at a glance */}
         {doneCount < d.setup.length ? (
           <Card className="animate-enter" style={stagger(5)}>
-            <CardHeader title="Get set up" description={`${doneCount} of ${d.setup.length} done`} />
+            <CardHeader title="Get set up" description={<T vars={{ done: doneCount, total: d.setup.length }}>{"{done} of {total} done"}</T>} />
             <div className="px-4 pt-3 sm:px-5">
               <span className="block h-1.5 overflow-hidden rounded-full bg-muted">
                 <span className="animate-grow-x block h-full rounded-full bg-brand-600" style={{ width: `${(doneCount / d.setup.length) * 100}%` }} />
@@ -342,7 +357,7 @@ export function HubView({ data: d }: { data: HubData }) {
                     <span className={cn("grid h-7 w-7 place-items-center rounded-full", s.done ? "bg-brand-500 text-white" : "border border-line text-ink-faint")}>
                       <Icon name={s.done ? "check" : s.icon} className="h-3.5 w-3.5" strokeWidth={s.done ? 2.5 : 1.75} />
                     </span>
-                    <span className={cn("flex-1", s.done ? "text-ink-faint line-through" : "font-medium")}>{s.label}</span>
+                    <span className={cn("flex-1", s.done ? "text-ink-faint line-through" : "font-medium")}><T>{s.label}</T></span>
                     {!s.done ? <Icon name="chevronRight" className="h-4 w-4 text-ink-faint" /> : null}
                   </Link>
                 </li>
@@ -357,7 +372,7 @@ export function HubView({ data: d }: { data: HubData }) {
             ].map((s, i) => (
               <Link key={s.label} href={s.href} className="animate-enter lift group rounded-2xl border border-line bg-surface p-4 shadow-card" style={stagger(i + 5)}>
                 <span className="flex items-center justify-between text-sm text-ink-soft">
-                  {s.label}
+                  <T>{s.label}</T>
                   <Icon name={s.icon} className="h-[18px] w-[18px] text-ink-faint group-hover:text-brand-600" />
                 </span>
                 <span className="mt-2 block font-display text-3xl font-semibold tabular-nums"><CountUp value={s.value} /></span>
@@ -371,10 +386,10 @@ export function HubView({ data: d }: { data: HubData }) {
         <Card className="animate-enter overflow-hidden" style={stagger(6)}>
           <CardHeader
             title="Recent quotes"
-            action={<Link href={`/o/${d.orgId}/quotes`} className="text-sm font-medium text-brand-700 hover:underline">View all</Link>}
+            action={<Link href={`/o/${d.orgId}/quotes`} className="text-sm font-medium text-brand-700 hover:underline"><T>View all</T></Link>}
           />
           {d.recentQuotes.length === 0 ? (
-            <CardBody><p className="text-sm text-ink-soft">No quotes yet. Create one from a lead or from Quotes.</p></CardBody>
+            <CardBody><p className="text-sm text-ink-soft"><T>No quotes yet. Create one from a lead or from Quotes.</T></p></CardBody>
           ) : (
             <ul className="divide-y divide-line/70">
               {d.recentQuotes.slice(0, 5).map((q, i) => (
@@ -387,10 +402,10 @@ export function HubView({ data: d }: { data: HubData }) {
         <Card className="animate-enter" style={stagger(7)}>
           <CardHeader
             title="Open leads"
-            action={<Link href={`/o/${d.orgId}/leads`} className="text-sm font-medium text-brand-700 hover:underline">View all</Link>}
+            action={<Link href={`/o/${d.orgId}/leads`} className="text-sm font-medium text-brand-700 hover:underline"><T>View all</T></Link>}
           />
           {d.openLeads.length === 0 ? (
-            <CardBody><p className="text-sm text-ink-soft">No open leads right now.</p></CardBody>
+            <CardBody><p className="text-sm text-ink-soft"><T>No open leads right now.</T></p></CardBody>
           ) : (
             <ul className="divide-y divide-line/70">
               {d.openLeads.slice(0, 5).map((l, i) => (
@@ -401,7 +416,7 @@ export function HubView({ data: d }: { data: HubData }) {
                       <span className="block truncate font-medium">{l.name}</span>
                       <span className="block text-xs text-ink-faint">{relativeTime(l.createdAt, d.timeZone)}</span>
                     </span>
-                    <span className={cn("rounded-full px-2.5 py-0.5 text-xs font-medium", LEAD_CHIP[l.status])}>{STATUS_META[l.status].label}</span>
+                    <span className={cn("rounded-full px-2.5 py-0.5 text-xs font-medium", LEAD_CHIP[l.status])}><T>{STATUS_META[l.status].label}</T></span>
                   </Link>
                 </li>
               ))}
@@ -419,8 +434,8 @@ export function HubView({ data: d }: { data: HubData }) {
           <Icon name="share" className="h-[18px] w-[18px] text-signal" />
         </span>
         <span className="min-w-0 flex-1">
-          <span className="block font-medium">Know a business that could use this?</span>
-          <span className="block text-sm text-ink-soft">Send them your invite link.</span>
+          <span className="block font-medium"><T>Know a business that could use this?</T></span>
+          <span className="block text-sm text-ink-soft"><T>Send them your invite link.</T></span>
         </span>
         <Icon name="chevronRight" className="h-4 w-4 text-ink-faint" />
       </Link>
@@ -459,7 +474,7 @@ function MoneyTile({
   label: string;
   value: number;
   currency?: string;
-  note: string;
+  note: ReactNode;
   tone: keyof typeof TILE_TONES;
   icon: IconName;
   alert?: boolean;
@@ -469,13 +484,13 @@ function MoneyTile({
     <Link href={href} className="animate-enter lift group rounded-2xl border border-line bg-surface p-4 shadow-card" style={stagger(i)}>
       <span className="flex items-center gap-2 text-[13px] leading-tight text-ink-soft">
         <span aria-hidden className={cn("h-2 w-2 shrink-0 rounded-full", t)} />
-        {label}
+        <T>{label}</T>
       </span>
       <span className="mt-2.5 block font-display text-[28px] leading-none tabular-nums">
         {currency ? <CountUp value={value} currency={currency} compact /> : <CountUp value={value} />}
       </span>
       <span className={cn("mt-2 flex items-center justify-between text-xs", alert ? "font-semibold text-brick-700" : "text-ink-faint")}>
-        {note}
+        {tx(note)}
         <Icon name={icon} className="h-4 w-4 text-ink-faint opacity-0 transition-opacity group-hover:opacity-100" />
       </span>
     </Link>
@@ -486,17 +501,17 @@ function GoalForm({ orgId, goalMinor, currency, label }: { orgId: string; goalMi
   return (
     <details className="group relative shrink-0">
       <summary className="inline-flex min-h-9 min-w-9 cursor-pointer list-none items-center justify-center gap-1.5 rounded-lg border border-white/15 px-2.5 sm:px-3 text-sm font-medium text-chrome-ink hover:bg-white/10 [&::-webkit-details-marker]:hidden">
-        <Icon name="pencil" className="h-3.5 w-3.5" /> <span className="sr-only sm:not-sr-only">{label}</span>
+        <Icon name="pencil" className="h-3.5 w-3.5" /> <span className="sr-only sm:not-sr-only"><T>{label}</T></span>
       </summary>
       <div className="absolute top-full right-0 z-10 mt-2 w-64 rounded-xl border border-line bg-surface p-4 text-ink shadow-raised">
         <ActionForm action={setMonthlyGoal} className="space-y-3">
           <input type="hidden" name="organizationId" value={orgId} />
           <TextField
             name="goal"
-            label={`Sales goal per month (${currency})`}
+            label="Sales goal per month"
             hint="Accepted quotes count towards it. Leave empty to remove."
             inputMode="decimal"
-            placeholder="5000"
+            placeholder={`5000 ${currency}`}
             defaultValue={goalMinor ? minorToInput(goalMinor, currency) : ""}
             maxLength={20}
             autoComplete="off"
@@ -513,7 +528,7 @@ function GoalBar({ valueMinor, goalMinor, currency }: { valueMinor: number; goal
   return (
     <div className="mt-5">
       <div className="flex items-baseline justify-between text-sm">
-        <span className="text-chrome-soft">Monthly goal {formatMoney(goalMinor, currency, { compact: true })}</span>
+        <span className="text-chrome-soft"><T vars={{ amount: formatMoney(goalMinor, currency, { compact: true }) }}>{"Monthly goal {amount}"}</T></span>
         <span className="font-medium tabular-nums">{pct}%</span>
       </div>
       <span className="mt-2 block h-1.5 overflow-hidden rounded-full bg-white/10">
@@ -531,8 +546,7 @@ function MonthChange({ months }: { months: MonthTotal[] }) {
   return (
     <span className={change >= 0 ? "text-chrome-good" : "text-chrome-bad"}>
       {" · "}
-      {change >= 0 ? "+" : "−"}
-      {Math.abs(change)}% on last month
+      <T vars={{ change: `${change >= 0 ? "+" : "−"}${Math.abs(change)}%` }}>{"{change} on last month"}</T>
     </span>
   );
 }

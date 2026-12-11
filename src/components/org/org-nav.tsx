@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Icon, type IconName } from "@/components/icons";
+import { useT } from "@/components/i18n/lang-provider";
 import { cn } from "@/lib/cn";
 
 const ITEMS: Array<{ key: string; label: string; href: string; icon: IconName }> = [
@@ -36,8 +37,9 @@ function useActive(base: string) {
 export function SideNav({ orgId, badges = {} }: { orgId: string; badges?: Record<string, number> }) {
   const base = `/o/${orgId}`;
   const isActive = useActive(base);
+  const t = useT();
   return (
-    <nav aria-label="Main">
+    <nav aria-label={t("Main")}>
       <ul className="space-y-0.5">
         {ITEMS.map((item) => {
           const active = isActive(item.href);
@@ -52,7 +54,7 @@ export function SideNav({ orgId, badges = {} }: { orgId: string; badges?: Record
                 )}
               >
                 <Icon name={item.icon} className={cn("h-[18px] w-[18px]", active ? "text-ink" : "text-ink-faint group-hover:text-ink-soft")} />
-                <span className="flex-1">{item.label}</span>
+                <span className="flex-1">{t(item.label)}</span>
                 {badges[item.key] ? (
                   <span className="min-w-5 rounded-full bg-clay-500 px-1.5 text-center text-xs font-semibold text-white tabular-nums">{badges[item.key]}</span>
                 ) : null}
@@ -69,9 +71,10 @@ export function SideNav({ orgId, badges = {} }: { orgId: string; badges?: Record
 export function BottomNav({ orgId, badges = {} }: { orgId: string; badges?: Record<string, number> }) {
   const base = `/o/${orgId}`;
   const isActive = useActive(base);
+  const t = useT();
   return (
     <nav
-      aria-label="Main"
+      aria-label={t("Main")}
       className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-surface/90 pb-[env(safe-area-inset-bottom)] backdrop-blur-lg md:hidden"
     >
       <ul className="grid grid-cols-5">
@@ -95,7 +98,7 @@ export function BottomNav({ orgId, badges = {} }: { orgId: string; badges?: Reco
                     </span>
                   ) : null}
                 </span>
-                {item.label}
+                {t(item.label)}
               </Link>
             </li>
           );

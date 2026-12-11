@@ -3,6 +3,8 @@
 import { createContext, useActionState, useContext, useId, type ComponentProps, type ReactNode } from "react";
 import { useFormStatus } from "react-dom";
 import { idleState, type ActionState } from "@/lib/action-state";
+import { useT } from "@/components/i18n/lang-provider";
+import { tx } from "@/components/i18n/tx";
 import { cn } from "@/lib/cn";
 import { Alert } from "./alert";
 import { buttonClasses } from "./button";
@@ -66,19 +68,20 @@ function FieldShell({
   errors?: string[];
   children: ReactNode;
 }) {
+  const t = useT();
   return (
     <div className="space-y-1.5">
       <label htmlFor={id} className="block text-[13px] font-medium text-ink">
-        {label}
+        {t(label)}
       </label>
       {children}
       {errors?.length ? (
         <p id={`${id}-error`} className="text-sm text-red-700">
-          {errors[0]}
+          {t(errors[0])}
         </p>
       ) : hint ? (
         <p id={`${id}-hint`} className="text-xs text-ink-soft">
-          {hint}
+          {t(hint)}
         </p>
       ) : null}
     </div>
@@ -99,6 +102,7 @@ export function TextAreaField({
 }) {
   const state = useFormResult();
   const id = useId();
+  const t = useT();
   const errors = state.fieldErrors?.[name];
   const value = state.values?.[name] ?? defaultValue ?? "";
   return (
@@ -112,6 +116,7 @@ export function TextAreaField({
         aria-invalid={errors?.length ? true : undefined}
         className={cn(inputClasses, "py-3 leading-relaxed")}
         {...props}
+        placeholder={typeof props.placeholder === "string" ? t(props.placeholder) : undefined}
       />
     </FieldShell>
   );
@@ -131,6 +136,7 @@ export function TextField({
 }) {
   const state = useFormResult();
   const id = useId();
+  const t = useT();
   const errors = state.fieldErrors?.[name];
   const value = state.values?.[name] ?? defaultValue ?? "";
   return (
@@ -145,6 +151,7 @@ export function TextField({
         aria-describedby={errors?.length ? `${id}-error` : hint ? `${id}-hint` : undefined}
         className={inputClasses}
         {...props}
+        placeholder={typeof props.placeholder === "string" ? t(props.placeholder) : undefined}
       />
     </FieldShell>
   );
@@ -166,6 +173,7 @@ export function SelectField({
 }) {
   const state = useFormResult();
   const id = useId();
+  const t = useT();
   const errors = state.fieldErrors?.[name];
   const value = state.values?.[name] ?? defaultValue;
   return (
@@ -181,7 +189,7 @@ export function SelectField({
       >
         {options.map((o) => (
           <option key={o.value} value={o.value}>
-            {o.label}
+            {t(o.label)}
           </option>
         ))}
       </select>
@@ -203,6 +211,7 @@ export function CheckboxField({
 }) {
   const state = useFormResult();
   const id = useId();
+  const t = useT();
   // After an error the echoed values say whether it was ticked (absent = not ticked).
   const checked = state.values ? state.values[name] === "on" : Boolean(defaultChecked);
   return (
@@ -216,8 +225,8 @@ export function CheckboxField({
         className="mt-0.5 h-5 w-5 shrink-0 cursor-pointer rounded accent-brand-600"
       />
       <span className="min-w-0">
-        <span className="block text-sm font-medium text-ink">{label}</span>
-        {hint ? <span className="mt-0.5 block text-xs text-ink-soft">{hint}</span> : null}
+        <span className="block text-sm font-medium text-ink">{t(label)}</span>
+        {hint ? <span className="mt-0.5 block text-xs text-ink-soft">{t(hint)}</span> : null}
       </span>
     </label>
   );
@@ -237,9 +246,10 @@ export function SubmitButton({
   className?: string;
 }) {
   const { pending } = useFormStatus();
+  const t = useT();
   return (
     <button type="submit" disabled={pending} aria-busy={pending} className={buttonClasses(variant, size, className)}>
-      {pending ? (pendingLabel ?? "Saving…") : children}
+      {pending ? t(pendingLabel ?? "Saving…") : tx(children)}
     </button>
   );
 }
@@ -247,6 +257,7 @@ export function SubmitButton({
 /** Inline result for small forms (role selects, revoke buttons). */
 export function InlineFormMessage() {
   const state = useFormResult();
+  const t = useT();
   if (state.status !== "error" || !state.message) return null;
-  return <p className="text-sm text-red-700">{state.message}</p>;
+  return <p className="text-sm text-red-700">{t(state.message)}</p>;
 }
