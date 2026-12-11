@@ -4,6 +4,7 @@ import { PublicShell, SentWith } from "@/components/documents/public-shell";
 import { Icon } from "@/components/icons";
 import { PublicInvoiceView } from "@/components/invoices/public-invoice-view";
 import { Skeleton } from "@/components/ui/skeleton";
+import { getPublicPhotos } from "@/modules/photos/queries";
 import { t } from "@/lib/i18n/public";
 import { customerLocale } from "@/lib/i18n/server";
 import { getPublicBalance, getPublicInvoice } from "@/modules/invoices/queries";
@@ -18,12 +19,13 @@ export const metadata: Metadata = {
 
 async function InvoiceDocument({ params, searchParams }: PageProps<"/i/[key]">) {
   const { key } = await params;
-  const [inv, logo, locale, brand, balance] = await Promise.all([
+  const [inv, logo, locale, brand, balance, photos] = await Promise.all([
     getPublicInvoice(key),
     getPublicLogo(key),
     customerLocale(searchParams),
     getPublicBranding(key),
     getPublicBalance(key),
+    getPublicPhotos(key),
   ]);
   const tr = (text: string, vars?: Record<string, string | number>) => t(locale, text, vars);
 
@@ -39,7 +41,7 @@ async function InvoiceDocument({ params, searchParams }: PageProps<"/i/[key]">) 
 
   return (
     <>
-      <PublicInvoiceView inv={inv} publicKey={key} logo={logo} locale={locale} brandColor={brand.brandColor} paymentLink={brand.paymentLink} balance={balance} />
+      <PublicInvoiceView inv={inv} publicKey={key} logo={logo} locale={locale} brandColor={brand.brandColor} paymentLink={brand.paymentLink} balance={balance} photos={photos} />
       {brand.sentWith ? <SentWith label={tr("Sent with")} /> : null}
     </>
   );

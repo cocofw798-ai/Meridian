@@ -30,6 +30,8 @@ import { addQuoteItem, deleteQuote, duplicateQuote, saveQuoteTemplate, deleteQuo
 import { DepositForm } from "@/components/payments/deposit-form";
 import { depositMinor } from "@/modules/invoices/status";
 import { OptionsCard } from "@/components/quotes/options-card";
+import { PhotosCard } from "@/components/photos/photos-card";
+import { listDocumentPhotos } from "@/modules/photos/queries";
 import { totalsFor } from "@/modules/quotes/options";
 import { getQuote } from "@/modules/quotes/queries";
 import { QUOTE_STATUS_META, quoteNumber } from "@/modules/quotes/status";
@@ -68,11 +70,12 @@ export default async function QuotePage({ params }: PageProps<"/o/[orgId]/quotes
   const quote = await getQuote(orgId, quoteId);
   const canWrite = can.writeQuotes(role);
   const editable = canWrite && quote.status === "draft";
-  const [lead, contact, invoices, catalog] = await Promise.all([
+  const [lead, contact, invoices, catalog, photos] = await Promise.all([
     quote.leadId ? getLead(orgId, quote.leadId) : null,
     quote.contactId ? getContact(orgId, quote.contactId) : null,
     listInvoices(orgId, { quoteId: quote.id }),
     editable ? listCatalog(orgId) : [],
+    listDocumentPhotos(orgId, { quoteId: quote.id }),
   ]);
   const canDelete = quote.status === "draft" ? canWrite : can.deleteAnyQuote(role);
   const meta = QUOTE_STATUS_META[quote.status];
@@ -161,6 +164,10 @@ export default async function QuotePage({ params }: PageProps<"/o/[orgId]/quotes
               customerFirstName={quote.customerName.split(" ")[0]}
               accepted={quote.status === "accepted"}
             />
+          ) : null}
+
+          {photos.ready ? (
+            <PhotosCard orgId={orgId} parentField="quoteId" parentId={quote.id} photos={photos.photos} editable={canWrite} kind="quote" />
           ) : null}
 
           {quote.notes && !editable ? (

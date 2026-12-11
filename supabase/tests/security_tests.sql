@@ -2241,6 +2241,49 @@ select pg_temp.ok(pg_temp.affected(format($q$delete from public.quote_templates 
 reset role;
 
 -- =============================================================================
+-- Photos on quotes and invoices
+-- =============================================================================
+select pg_temp.login('dddddddd-0000-4000-8000-000000000004');
+insert into public.document_photos (organization_id, quote_id, image, caption)
+values (pg_temp.get('org_a')::uuid, pg_temp.get('q_opt')::uuid, 'data:image/webp;base64,UklGRg==', '  Before ');
+select pg_temp.put('photo1', (select id::text from public.document_photos where quote_id = pg_temp.get('q_opt')::uuid));
+select pg_temp.ok((select caption = 'Before' and created_by = 'dddddddd-0000-4000-8000-000000000004'::uuid
+                     from public.document_photos where id = pg_temp.get('photo1')::uuid),
+  'Photos. Members add photos to a quote');
+select pg_temp.throws(format($q$insert into public.document_photos (organization_id, quote_id, invoice_id, image) values (%L, %L, %L, 'data:image/png;base64,AA==')$q$,
+  pg_temp.get('org_a'), pg_temp.get('q_opt'), pg_temp.get('inv_opt')),
+  'Photos. A photo belongs to one document', '%check constraint%');
+select pg_temp.throws(format($q$insert into public.document_photos (organization_id, invoice_id, image) values (%L, %L, 'data:image/svg+xml;base64,PHN2Zz4=')$q$,
+  pg_temp.get('org_a'), pg_temp.get('inv_opt')),
+  'Photos. Only plain images', '%check constraint%');
+select pg_temp.throws(format($q$insert into public.document_photos (organization_id, quote_id, image) values (%L, %L, 'data:image/png;base64,AA==')$q$,
+  pg_temp.get('org_b'), pg_temp.get('q_opt')),
+  'Photos. Not on another business''s quote', '%row-level security%');
+select pg_temp.login('cccccccc-0000-4000-8000-000000000003');
+select pg_temp.ok((select count(*) from public.document_photos where id = pg_temp.get('photo1')::uuid) = 1,
+  'Photos. Viewers see them');
+select pg_temp.ok(pg_temp.affected(format($q$delete from public.document_photos where id = %L$q$, pg_temp.get('photo1'))) = 0,
+  'Photos. Viewers cannot remove them');
+select pg_temp.login('99999999-0000-4000-8000-000000000007');
+select pg_temp.ok((select count(*) from public.document_photos where id = pg_temp.get('photo1')::uuid) = 0,
+  'Photos. Outsiders see none');
+reset role;
+-- q_opt is a draft again (earlier test): its link shows nothing.
+set local role anon;
+select pg_temp.ok(jsonb_array_length(public.get_public_photos(pg_temp.get('q_opt_key'))) = 0
+                  and public.get_public_photo(pg_temp.get('q_opt_key'), pg_temp.get('photo1')::uuid) is null,
+  'Photos. A draft''s photos are not public');
+reset role;
+update public.quotes set status = 'sent' where id = pg_temp.get('q_opt')::uuid;
+set local role anon;
+select pg_temp.ok(jsonb_array_length(public.get_public_photos(pg_temp.get('q_opt_key'))) = 1
+                  and public.get_public_photo(pg_temp.get('q_opt_key'), pg_temp.get('photo1')::uuid) like 'data:image/webp%'
+                  and public.get_public_photo(pg_temp.get('cn1_key'), pg_temp.get('photo1')::uuid) is null,
+  'Photos. The customer sees a sent quote''s photos, and only with its own link');
+select pg_temp.throws($q$select * from public.document_photos$q$, 'Photos. Nobody reads the table without signing in', '%permission denied%');
+reset role;
+
+-- =============================================================================
 -- Summary
 -- =============================================================================
 reset role;

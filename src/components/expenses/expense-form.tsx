@@ -7,6 +7,7 @@ import { Alert } from "@/components/ui/alert";
 import { ButtonLink, buttonClasses } from "@/components/ui/button";
 import type { ActionState } from "@/lib/action-state";
 import { cn } from "@/lib/cn";
+import { shrinkPhoto } from "@/lib/image-shrink";
 import { formatPercent, minorToInput, parseMoney } from "@/lib/money";
 import { EXPENSE_CATEGORIES, RECEIPT_MAX_LENGTH } from "@/modules/expenses/categories";
 
@@ -19,42 +20,6 @@ const ATTEMPTS: [maxSide: number, quality: number][] = [
   [800, 0.55],
   [640, 0.5],
 ];
-
-/**
- * Shrinks a photo in the browser so it fits what the database accepts.
- * Re-drawing it also drops everything that isn't pixels (location data).
- */
-async function shrinkReceipt(file: File): Promise<string> {
-  if (!file.type.startsWith("image/")) throw new Error("not an image");
-  if (file.size > 30 * 1024 * 1024) throw new Error("too large");
-  const url = URL.createObjectURL(file);
-  try {
-    const img = new Image();
-    img.src = url;
-    await img.decode();
-    const width = img.naturalWidth || 1000;
-    const height = img.naturalHeight || 1000;
-    for (const [maxSide, quality] of ATTEMPTS) {
-      const scale = Math.min(1, maxSide / Math.max(width, height));
-      const canvas = document.createElement("canvas");
-      canvas.width = Math.max(1, Math.round(width * scale));
-      canvas.height = Math.max(1, Math.round(height * scale));
-      const ctx = canvas.getContext("2d");
-      if (!ctx) throw new Error("no canvas");
-      ctx.fillStyle = "#fff";
-      ctx.fillRect(0, 0, canvas.width, canvas.height);
-      ctx.imageSmoothingQuality = "high";
-      ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-      let data = canvas.toDataURL("image/webp", quality);
-      // Browsers that cannot write WebP hand back PNG: use JPEG instead.
-      if (!data.startsWith("data:image/webp")) data = canvas.toDataURL("image/jpeg", quality);
-      if (data.length <= RECEIPT_MAX_LENGTH - 1000) return data;
-    }
-    throw new Error("too large");
-  } finally {
-    URL.revokeObjectURL(url);
-  }
-}
 
 type Action = (state: ActionState, formData: FormData) => Promise<ActionState>;
 
@@ -163,7 +128,7 @@ function ReceiptPicker({ stored }: { stored: string | null }) {
     setProblem(null);
     setReading(true);
     try {
-      setValue(await shrinkReceipt(file));
+      setValue(await shrinkPhoto(file, ATTEMPTS, RECEIPT_MAX_LENGTH - 1000));
     } catch {
       setProblem("That photo could not be used. Try another one.");
     } finally {

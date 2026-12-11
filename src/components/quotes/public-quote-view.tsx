@@ -1,4 +1,6 @@
 import { Parties } from "@/components/documents/parties";
+import { PublicPhotos } from "@/components/photos/public-photos";
+import type { DocumentPhoto } from "@/modules/photos/queries";
 import { BusinessMark } from "@/components/documents/public-shell";
 import { RecordView } from "@/components/documents/record-view";
 import { Icon } from "@/components/icons";
@@ -26,6 +28,7 @@ export function PublicQuoteView({
   locale = "en",
   brandColor = null,
   depositPercent = null,
+  photos = [],
 }: {
   q: PublicQuote;
   publicKey: string;
@@ -36,6 +39,8 @@ export function PublicQuoteView({
   brandColor?: string | null;
   /** Share asked for upfront, 1–99. */
   depositPercent?: number | null;
+  /** The business's photos, shown under the lines. */
+  photos?: DocumentPhoto[];
 }) {
   const L = intlLocale(locale);
   const tr = (text: string, vars?: Record<string, string | number>) => t(locale, text, vars);
@@ -168,6 +173,8 @@ export function PublicQuoteView({
               </div>
             </>
           )}
+
+          <PublicPhotos publicKey={key} photos={photos} title={tr("Photos")} />
 
           {q.notes ? (
             <div className="mt-6 rounded-2xl border border-line p-4 break-inside-avoid">

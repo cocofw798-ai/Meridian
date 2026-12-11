@@ -82,6 +82,7 @@ const nl: Dictionary = {
   Subtotal: "Subtotaal",
   Tax: "Btw",
   "Note from {business}": "Notitie van {business}",
+  Photos: "Foto's",
   Messages: "Berichten",
   "Questions about this quote?": "Vragen over deze offerte?",
   "Ask {business} here. Your message and their answer stay on this page.":
@@ -211,6 +212,7 @@ const de: Dictionary = {
   Subtotal: "Zwischensumme",
   Tax: "MwSt.",
   "Note from {business}": "Hinweis von {business}",
+  Photos: "Fotos",
   Messages: "Nachrichten",
   "Questions about this quote?": "Fragen zu diesem Angebot?",
   "Ask {business} here. Your message and their answer stay on this page.":
@@ -343,6 +345,7 @@ const fr: Dictionary = {
   Subtotal: "Sous-total",
   Tax: "TVA",
   "Note from {business}": "Note de {business}",
+  Photos: "Photos",
   Messages: "Messages",
   "Questions about this quote?": "Des questions sur ce devis ?",
   "Ask {business} here. Your message and their answer stay on this page.":
@@ -473,6 +476,7 @@ const es: Dictionary = {
   Subtotal: "Subtotal",
   Tax: "IVA",
   "Note from {business}": "Nota de {business}",
+  Photos: "Fotos",
   Messages: "Mensajes",
   "Questions about this quote?": "¿Preguntas sobre este presupuesto?",
   "Ask {business} here. Your message and their answer stay on this page.":

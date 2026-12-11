@@ -1,4 +1,6 @@
 import { Parties } from "@/components/documents/parties";
+import { PublicPhotos } from "@/components/photos/public-photos";
+import type { DocumentPhoto } from "@/modules/photos/queries";
 import { BusinessMark } from "@/components/documents/public-shell";
 import { RecordView } from "@/components/documents/record-view";
 import { Icon } from "@/components/icons";
@@ -26,6 +28,7 @@ export function PublicInvoiceView({
   brandColor = null,
   paymentLink = null,
   balance = null,
+  photos = [],
 }: {
   inv: PublicInvoice;
   publicKey: string;
@@ -37,6 +40,8 @@ export function PublicInvoiceView({
   paymentLink?: string | null;
   /** Deposit and payments so far (null before the payments migration). */
   balance?: PublicBalance | null;
+  /** The business's photos, shown under the lines. */
+  photos?: DocumentPhoto[];
 }) {
   const tr = (text: string, vars?: Record<string, string | number>) => t(locale, text, vars);
   const day = (iso: string) => longDate(iso, locale);
@@ -233,6 +238,8 @@ export function PublicInvoiceView({
               </div>
             </div>
           ) : null}
+
+          <PublicPhotos publicKey={key} photos={photos} title={tr("Photos")} />
 
           {inv.notes ? (
             <div className="mt-6 rounded-2xl border border-line/80 p-4 break-inside-avoid">

@@ -247,6 +247,38 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"document_photos": {
+                  Row: {
+                    "caption": string | null,"created_at": string,"created_by": string | null,"id": string,"image": string,"invoice_id": string | null,"organization_id": string,"position": number,"quote_id": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "caption"?: string | null,"created_at"?: string,"created_by"?: string | null,"id"?: string,"image": string,"invoice_id"?: string | null,"organization_id": string,"position"?: number,"quote_id"?: string | null
+                  }
+                  Update: {
+                    "caption"?: string | null,"created_at"?: string,"created_by"?: string | null,"id"?: string,"image"?: string,"invoice_id"?: string | null,"organization_id"?: string,"position"?: number,"quote_id"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "document_photos_invoice_same_org"
+      columns: ["invoice_id","organization_id"]
+isOneToOne: false
+      referencedRelation: "invoices"
+      referencedColumns: ["id","organization_id"]
+    },{
+      foreignKeyName: "document_photos_organization_id_fkey"
+      columns: ["organization_id"]
+isOneToOne: false
+      referencedRelation: "organizations"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "document_photos_quote_same_org"
+      columns: ["quote_id","organization_id"]
+isOneToOne: false
+      referencedRelation: "quotes"
+      referencedColumns: ["id","organization_id"]
+    }
+                  ]
                 },"expense_receipts": {
                   Row: {
                     "created_at": string,"expense_id": string,"image": string,"organization_id": string
@@ -730,6 +762,12 @@ isOneToOne: false
                            },
 "get_public_logo":
 { Args: { "p_public_key": string }; Returns: string
+                           },
+"get_public_photo":
+{ Args: { "p_key": string,"p_photo": string }; Returns: string
+                           },
+"get_public_photos":
+{ Args: { "p_key": string }; Returns: Json
                            },
 "get_public_quote":
 { Args: { "p_public_key": string }; Returns: Json

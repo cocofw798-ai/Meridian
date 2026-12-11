@@ -72,6 +72,7 @@ const SAFE_MESSAGES = [
   "choose an expense date in the last ten years",
   "give two or three options a name of up to 60 characters",
   "you can keep up to 50 templates: delete one first",
+  "a quote or invoice can have up to 8 photos",
 ];
 
 /** Where to go next when a plan limit is hit. */

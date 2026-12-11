@@ -36,16 +36,19 @@ import { amountDueNow, badgeStatus, balanceMinor as owedOn, depositMinor, INVOIC
 import { CreditNotesCard } from "@/components/invoices/credit-notes-card";
 import { DepositForm } from "@/components/payments/deposit-form";
 import { PaymentsCard } from "@/components/payments/payments-card";
+import { PhotosCard } from "@/components/photos/photos-card";
+import { listDocumentPhotos } from "@/modules/photos/queries";
 import { getOrganizationContext, getPaymentSettings } from "@/modules/organizations/queries";
 
 export default async function InvoicePage({ params }: PageProps<"/o/[orgId]/invoices/[invoiceId]">) {
   const { orgId, invoiceId } = await params;
   const { role, organization } = await getOrganizationContext(orgId);
-  const [invoice, payment, repeat, plan] = await Promise.all([
+  const [invoice, payment, repeat, plan, photos] = await Promise.all([
     getInvoice(orgId, invoiceId),
     getPaymentSettings(orgId),
     getInvoiceSchedule(orgId, invoiceId),
     getPlanInfo(orgId),
+    listDocumentPhotos(orgId, { invoiceId }),
   ]);
   const canWrite = can.writeInvoices(role);
   const editable = canWrite && invoice.status === "draft";
@@ -166,6 +169,10 @@ export default async function InvoicePage({ params }: PageProps<"/o/[orgId]/invo
             catalog={catalog}
             priceListHref={`/o/${orgId}/settings#price-list`}
           />
+
+          {photos.ready ? (
+            <PhotosCard orgId={orgId} parentField="invoiceId" parentId={invoice.id} photos={photos.photos} editable={canWrite} kind="invoice" />
+          ) : null}
 
           {invoice.notes && !editable ? (
             <Card>
