@@ -11,6 +11,7 @@ const ITEMS: Array<{ key: string; label: string; href: string; icon: IconName }>
   { key: "quotes", label: "Quotes", href: "/quotes", icon: "quote" },
   { key: "invoices", label: "Invoices", href: "/invoices", icon: "receipt" },
   { key: "customers", label: "Customers", href: "/customers", icon: "customers" },
+  { key: "expenses", label: "Expenses", href: "/expenses", icon: "card" },
   { key: "insights", label: "Insights", href: "/insights", icon: "chart" },
   { key: "members", label: "Team", href: "/members", icon: "team" },
   { key: "settings", label: "Settings", href: "/settings", icon: "settings" },

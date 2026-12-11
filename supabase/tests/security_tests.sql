@@ -2090,6 +2090,68 @@ select pg_temp.ok((public.get_public_balance(pg_temp.get('cn1_key')) ->> 'credit
 reset role;
 
 -- =============================================================================
+-- Expenses
+-- =============================================================================
+select pg_temp.login('dddddddd-0000-4000-8000-000000000004');
+insert into public.expenses (organization_id, spent_on, supplier, category, amount_minor, tax_minor)
+values (pg_temp.get('org_a')::uuid, current_date - 3, '  Tile Depot ', 'materials', 12100, 2100);
+select pg_temp.put('exp1', (select id::text from public.expenses where organization_id = pg_temp.get('org_a')::uuid and supplier = 'Tile Depot'));
+select pg_temp.ok((select currency_code = (select currency_code from public.organizations where id = pg_temp.get('org_a')::uuid)
+                          and created_by = 'dddddddd-0000-4000-8000-000000000004'::uuid and not has_receipt
+                     from public.expenses where id = pg_temp.get('exp1')::uuid),
+  'Expenses. Recorded in the business''s currency, by whoever added it');
+select pg_temp.throws(format(
+  $q$insert into public.expenses (organization_id, spent_on, supplier, amount_minor, tax_minor) values (%L, current_date, 'X', 100, 200)$q$,
+  pg_temp.get('org_a')),
+  'Expenses. VAT is part of the amount', '%check constraint%');
+select pg_temp.throws(format(
+  $q$insert into public.expenses (organization_id, spent_on, supplier, amount_minor) values (%L, current_date + 3, 'X', 100)$q$,
+  pg_temp.get('org_a')),
+  'Expenses. Not in the future', '%future%');
+select pg_temp.throws(format(
+  $q$insert into public.expenses (organization_id, spent_on, supplier, amount_minor, currency_code) values (%L, current_date, 'X', 100, 'USD')$q$,
+  pg_temp.get('org_a')),
+  'Expenses. The currency is the business''s own', '%permission denied%');
+insert into public.expense_receipts (expense_id, organization_id, image)
+values (pg_temp.get('exp1')::uuid, pg_temp.get('org_a')::uuid, 'data:image/webp;base64,UklGRg==');
+select pg_temp.ok((select has_receipt from public.expenses where id = pg_temp.get('exp1')::uuid),
+  'Expenses. A receipt photo can be added');
+select pg_temp.throws(format(
+  $q$insert into public.expense_receipts (expense_id, organization_id, image) values (%L, %L, 'data:image/svg+xml;base64,PHN2Zz4=')$q$,
+  pg_temp.get('exp1'), pg_temp.get('org_a')),
+  'Expenses. Receipts are only plain images', '%check constraint%');
+select pg_temp.throws(format($q$update public.expenses set has_receipt = false where id = %L$q$, pg_temp.get('exp1')),
+  'Expenses. Nobody sets the receipt flag by hand', '%permission denied%');
+select pg_temp.login('cccccccc-0000-4000-8000-000000000003');
+select pg_temp.ok((select count(*) from public.expenses where id = pg_temp.get('exp1')::uuid) = 1
+                  and (select count(*) from public.expense_receipts where expense_id = pg_temp.get('exp1')::uuid) = 1,
+  'Expenses. Viewers see expenses and receipts');
+select pg_temp.throws(format(
+  $q$insert into public.expenses (organization_id, spent_on, supplier, amount_minor) values (%L, current_date, 'X', 100)$q$,
+  pg_temp.get('org_a')),
+  'Expenses. Viewers cannot add expenses', '%row-level security%');
+select pg_temp.ok(pg_temp.affected(format($q$delete from public.expenses where id = %L$q$, pg_temp.get('exp1'))) = 0,
+  'Expenses. Viewers cannot delete expenses');
+select pg_temp.login('99999999-0000-4000-8000-000000000007');
+select pg_temp.ok((select count(*) from public.expenses where id = pg_temp.get('exp1')::uuid) = 0
+                  and (select count(*) from public.expense_receipts where expense_id = pg_temp.get('exp1')::uuid) = 0,
+  'Expenses. Outsiders see no expenses or receipts');
+select pg_temp.throws(format(
+  $q$insert into public.expenses (organization_id, spent_on, supplier, amount_minor) values (%L, current_date, 'X', 100)$q$,
+  pg_temp.get('org_a')),
+  'Expenses. Outsiders cannot add expenses', '%row-level security%');
+select pg_temp.login('dddddddd-0000-4000-8000-000000000004');
+delete from public.expense_receipts where expense_id = pg_temp.get('exp1')::uuid;
+select pg_temp.ok((select not has_receipt from public.expenses where id = pg_temp.get('exp1')::uuid),
+  'Expenses. Removing the receipt is noted');
+update public.expenses set amount_minor = 24200, tax_minor = 4200 where id = pg_temp.get('exp1')::uuid;
+select pg_temp.ok((select amount_minor = 24200 from public.expenses where id = pg_temp.get('exp1')::uuid),
+  'Expenses. Members can correct an expense');
+reset role;
+select pg_temp.ok((select count(*) from public.audit_logs where entity_id = pg_temp.get('exp1')::uuid and action = 'expense.created') = 1,
+  'Expenses. Adding one is in the activity log');
+
+-- =============================================================================
 -- Summary
 -- =============================================================================
 reset role;

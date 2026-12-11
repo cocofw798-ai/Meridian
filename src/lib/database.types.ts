@@ -247,6 +247,46 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"expense_receipts": {
+                  Row: {
+                    "created_at": string,"expense_id": string,"image": string,"organization_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"expense_id": string,"image": string,"organization_id": string
+                  }
+                  Update: {
+                    "created_at"?: string,"expense_id"?: string,"image"?: string,"organization_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "expense_receipts_expense_same_org"
+      columns: ["expense_id","organization_id"]
+isOneToOne: false
+      referencedRelation: "expenses"
+      referencedColumns: ["id","organization_id"]
+    }
+                  ]
+                },"expenses": {
+                  Row: {
+                    "amount_minor": number,"category": string,"created_at": string,"created_by": string | null,"currency_code": string,"description": string | null,"has_receipt": boolean,"id": string,"organization_id": string,"spent_on": string,"supplier": string,"tax_minor": number,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "amount_minor": number,"category"?: string,"created_at"?: string,"created_by"?: string | null,"currency_code"?: string,"description"?: string | null,"has_receipt"?: boolean,"id"?: string,"organization_id": string,"spent_on": string,"supplier": string,"tax_minor"?: number,"updated_at"?: string
+                  }
+                  Update: {
+                    "amount_minor"?: number,"category"?: string,"created_at"?: string,"created_by"?: string | null,"currency_code"?: string,"description"?: string | null,"has_receipt"?: boolean,"id"?: string,"organization_id"?: string,"spent_on"?: string,"supplier"?: string,"tax_minor"?: number,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "expenses_organization_id_fkey"
+      columns: ["organization_id"]
+isOneToOne: false
+      referencedRelation: "organizations"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"inquiry_forms": {
                   Row: {
                     "created_at": string,"enabled": boolean,"organization_id": string,"public_key": string,"updated_at": string

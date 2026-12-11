@@ -68,6 +68,8 @@ const SAFE_MESSAGES = [
   "that is more than what is left to credit on this invoice",
   "this invoice has been credited in full",
   "this invoice has credit notes: void them first",
+  "an expense date cannot be in the future",
+  "choose an expense date in the last ten years",
 ];
 
 /** Where to go next when a plan limit is hit. */

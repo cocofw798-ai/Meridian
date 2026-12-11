@@ -94,18 +94,20 @@ export async function listActivity(orgId: string, before?: { at: string; id: str
   const more = data.length > PAGE && last ? `${last.created_at}_${last.id}` : null;
 
   const idsOf = (type: string) => [...new Set(rows.filter((r) => r.entity_type === type && r.entity_id).map((r) => r.entity_id as string))];
-  const [members, quotes, invoices, leads, contacts] = await Promise.all([
+  const [members, quotes, invoices, leads, contacts, expenses] = await Promise.all([
     listMembers(orgId),
     idsOf("quote").length ? supabase.from("quotes").select("id, number, title").eq("organization_id", orgId).in("id", idsOf("quote")) : null,
     idsOf("invoice").length ? supabase.from("invoices").select("id, number, title").eq("organization_id", orgId).in("id", idsOf("invoice")) : null,
     idsOf("lead").length ? supabase.from("leads").select("id, name").eq("organization_id", orgId).in("id", idsOf("lead")) : null,
     idsOf("contact").length ? supabase.from("contacts").select("id, name").eq("organization_id", orgId).in("id", idsOf("contact")) : null,
+    idsOf("expense").length ? supabase.from("expenses").select("id").eq("organization_id", orgId).in("id", idsOf("expense")) : null,
   ]);
   const people = new Map(members.map((m) => [m.userId, m.displayName || m.email.split("@")[0]]));
   const quoteById = new Map((quotes?.data ?? []).map((q) => [q.id, q]));
   const invoiceById = new Map((invoices?.data ?? []).map((i) => [i.id, i]));
   const leadById = new Map((leads?.data ?? []).map((l) => [l.id, l]));
   const contactById = new Map((contacts?.data ?? []).map((c) => [c.id, c]));
+  const expenseIds = new Set((expenses?.data ?? []).map((e) => e.id));
 
   const entries = rows.map((r): ActivityEntry => {
     const m = r.metadata ?? {};
@@ -211,6 +213,15 @@ export async function listActivity(orgId: string, before?: { at: string; id: str
       if (verb === "created") return by(`added customer ${c?.name ?? ""}`.trim(), href);
       if (verb === "updated") return by(`edited customer ${c?.name ?? ""}`.trim(), href);
       if (verb === "deleted") return by("deleted a customer");
+    }
+    if (type === "expense") {
+      const amount = num(m.amount_minor);
+      const currency = str(m.currency);
+      const money = amount !== null && currency ? `${formatMoney(amount, currency)} ` : "";
+      const supplier = str(m.supplier);
+      const what = `${money ? `a ${money}` : "an "}expense${supplier ? ` at ${supplier}` : ""}`;
+      if (verb === "created") return by(`added ${what}`, r.entity_id && expenseIds.has(r.entity_id) ? `/o/${orgId}/expenses/${r.entity_id}` : null);
+      if (verb === "deleted") return by(`deleted ${what}`);
     }
     const role = (v: unknown) => ROLE_LABELS[v as OrgRole]?.toLowerCase() ?? "teammate";
     switch (r.action) {
