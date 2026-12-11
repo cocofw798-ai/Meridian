@@ -127,7 +127,8 @@ const SECTIONS: LegalSection[] = [
       <p>
         Meridian sets only the cookies needed to keep you signed in. Your browser also remembers that you&apos;ve seen the opening screen (for this
         visit), your light or dark setting and, if you use it, your Markets watchlist. To work without a connection, the app keeps copies of up to
-        60 app pages you opened recently on your device; signing out deletes them. All of this stays on your device. There are no advertising
+        60 app pages you opened recently on your device; signing out deletes them. The free invoice maker keeps the invoice you&apos;re making in
+        your browser, and never sends it to us. All of this stays on your device. There are no advertising
         or tracking cookies. If you follow
         a partner link on the Markets page, you leave Meridian and the partner may record that you came from us, which is how a referral fee
         works, under its own privacy policy. We don&apos;t send partners your account details.

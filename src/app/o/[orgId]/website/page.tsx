@@ -10,10 +10,12 @@ import { CopyField } from "@/components/ui/copy-field";
 import { PageHeader } from "@/components/ui/page-header";
 import { env } from "@/lib/env";
 import { can } from "@/lib/permissions";
+import { WebsiteButtons } from "@/components/business-page/website-buttons";
 import { saveBookingSettings, saveBusinessPage, saveReviewLink } from "@/modules/business-page/actions";
 import { DEFAULT_BOOKING, getWebsiteSettings } from "@/modules/business-page/queries";
 import { getInquiryForm } from "@/modules/inquiry-forms/queries";
 import { getOrganizationContext } from "@/modules/organizations/queries";
+import { getReferrals } from "@/modules/referrals/queries";
 
 export const metadata: Metadata = { title: "Your page" };
 
@@ -43,7 +45,7 @@ export default async function WebsitePage({ params }: PageProps<"/o/[orgId]/webs
   const { orgId } = await params;
   const { organization, role } = await getOrganizationContext(orgId);
   const owner = can.editSettings(role);
-  const [settings, form] = await Promise.all([getWebsiteSettings(orgId), getInquiryForm(orgId)]);
+  const [settings, form, referrals] = await Promise.all([getWebsiteSettings(orgId), getInquiryForm(orgId), getReferrals(orgId)]);
 
   if (!settings.ready) {
     return (
@@ -211,6 +213,14 @@ export default async function WebsitePage({ params }: PageProps<"/o/[orgId]/webs
             )}
           </CardBody>
         </Card>
+
+        <WebsiteButtons
+          siteUrl={env.siteUrl}
+          pageUrl={page?.published && url ? url : null}
+          bookingOn={booking.enabled}
+          formUrl={formOn && form ? `${env.siteUrl}/f/${form.publicKey}` : null}
+          inviteUrl={referrals?.url ?? null}
+        />
       </div>
     </>
   );

@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="124" height="40" viewBox="0 0 124 40" role="img" aria-label="Made with Meridian">
+  <rect width="124" height="40" rx="10" fill="#09090b"/>
+  <g transform="translate(12 8)">
+    <circle cx="12" cy="12.5" r="8" fill="none" stroke="#fff" stroke-opacity=".4" stroke-width="1.5"/>
+    <path d="M12 4.5v16" stroke="#fff" stroke-width="1.5" stroke-linecap="round"/>
+    <circle cx="12" cy="4.5" r="2.6" fill="#34d399"/>
+  </g>
+  <text x="44" y="17" fill="#a1a1aa" font-family="system-ui,-apple-system,Segoe UI,Roboto,sans-serif" font-size="9.5" letter-spacing=".4">MADE WITH</text>
+  <text x="44" y="30" fill="#fafafa" font-family="system-ui,-apple-system,Segoe UI,Roboto,sans-serif" font-size="14" font-weight="600">Meridian</text>
+</svg>

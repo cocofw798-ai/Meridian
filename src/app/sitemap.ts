@@ -1,0 +1,24 @@
+import type { MetadataRoute } from "next";
+import { TRADES } from "@/modules/tools/trades";
+
+const SITE_URL = (
+  process.env.NEXT_PUBLIC_SITE_URL ??
+  (process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : "http://localhost:3000")
+).replace(/\/+$/, "");
+
+/** The public pages search engines may list. */
+export default function sitemap(): MetadataRoute.Sitemap {
+  const pages: Array<[string, number]> = [
+    ["/", 1],
+    ["/tools/invoice-maker", 0.9],
+    ["/templates", 0.8],
+    ...TRADES.map((t): [string, number] => [`/templates/${t.slug}`, 0.7]),
+    ["/demo", 0.6],
+    ["/demo/quote", 0.4],
+    ["/demo/invoice", 0.4],
+    ["/register", 0.5],
+    ["/terms", 0.2],
+    ["/privacy", 0.2],
+  ];
+  return pages.map(([path, priority]) => ({ url: `${SITE_URL}${path}`, priority }));
+}

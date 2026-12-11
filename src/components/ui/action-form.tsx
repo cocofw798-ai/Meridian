@@ -47,7 +47,7 @@ export function useFormResult() {
   return useContext(FormStateContext);
 }
 
-const inputClasses =
+export const inputClasses =
   "block w-full min-h-12 rounded-xl border border-line bg-surface px-3.5 text-base text-ink shadow-[inset_0_1px_2px_rgb(9_9_11/0.04)] sm:min-h-11 sm:text-sm " +
   "transition-[border-color,box-shadow] duration-200 placeholder:text-ink-faint hover:border-ink/20 " +
   "focus:border-brand-500 focus:shadow-[0_0_0_4px_rgb(16_185_129/0.15)] focus:outline-none " +

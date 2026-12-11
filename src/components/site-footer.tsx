@@ -8,6 +8,8 @@ const PRODUCT = [
   { href: "/demo", label: "Live demo" },
   { href: "/demo/quote", label: "Example quote" },
   { href: "/demo/invoice", label: "Example invoice" },
+  { href: "/tools/invoice-maker", label: "Free invoice maker" },
+  { href: "/templates", label: "Invoice templates" },
   { href: "/register", label: "Start free" },
   { href: "/login", label: "Sign in" },
 ];
