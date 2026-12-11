@@ -48,6 +48,8 @@ export async function saveBusinessPage(_prev: ActionState, formData: FormData): 
     published: formData.get("published") === "on",
     show_prices: formData.get("showPrices") === "on",
     show_contact: formData.get("showContact") === "on",
+    // Only sent when the form showed the choice (the database has the column).
+    ...(formData.has("directoryShown") ? { in_directory: formData.get("inDirectory") === "on" } : {}),
   };
 
   const supabase = await createClient();

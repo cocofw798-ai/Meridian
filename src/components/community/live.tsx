@@ -43,6 +43,7 @@ export function AutoRefresh({ seconds = 8 }: { seconds?: number }) {
 const TABS = [
   { href: "/community", label: "Feed" },
   { href: "/community/people", label: "People" },
+  { href: "/community/businesses", label: "Businesses" },
   { href: "/community/profile", label: "My profile" },
 ];
 

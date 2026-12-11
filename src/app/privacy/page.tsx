@@ -65,7 +65,19 @@ const SECTIONS: LegalSection[] = [
         <li>
           <b className="text-ink">Community, only if you join it:</b> your profile (name, headline, about, town, website, education and work), your
           posts, the messages you send and receive, and the people you block or report. Your profile and posts are visible to everyone signed in to
-          Meridian; messages only to the two people in the conversation. We look at reported content to keep the community safe.
+          Meridian; messages only to the two people in the conversation. We look at reported content to keep the community safe, and may remove
+          posts or suspend accounts that break the Terms.
+        </li>
+        <li>
+          <b className="text-ink">Your page and the directory:</b> if you publish a business page, anyone with its link sees what you put on it. If
+          you also list it in the directory, people signed in to Meridian can find it there.
+        </li>
+        <li>
+          <b className="text-ink">Feedback you send:</b> the message, the page you were on and your account, so we can reply.
+        </li>
+        <li>
+          <b className="text-ink">Totals for running Meridian:</b> we count sign-ups, businesses and sent documents. These counts never show anyone&apos;s
+          quotes, invoices or customers.
         </li>
       </ul>
     ),

@@ -2612,6 +2612,126 @@ select pg_temp.ok((select count(*) from public.organizations)::text = pg_temp.ge
 reset role;
 
 -- =============================================================================
+-- Founder tools: dashboard, feedback, community reports
+-- =============================================================================
+reset role;
+insert into auth.users (id, email, email_confirmed_at, raw_user_meta_data) values
+  ('f0000000-0000-4000-8000-0000000000f1', 'avenordigitalstudios@gmail.com', now(), '{"display_name":"Founder"}'),
+  ('f0000000-0000-4000-8000-0000000000f2', 'someone@test.meridian', null, '{}'),
+  ('f0000000-0000-4000-8000-0000000000f3', 'seller@test.meridian', now(), '{"display_name":"Seller"}');
+
+select pg_temp.login('aaaaaaaa-0000-4000-8000-000000000001');
+select pg_temp.ok(not public.is_operator(), 'Founder: a business owner is not the founder');
+select pg_temp.throws($q$select public.founder_stats()$q$, 'Founder: others cannot read the dashboard', '%founders only%');
+select pg_temp.throws($q$select * from public.founder_feedback()$q$, 'Founder: others cannot read feedback', '%founders only%');
+select pg_temp.throws($q$select * from public.founder_reports()$q$, 'Founder: others cannot read reports', '%founders only%');
+select pg_temp.throws($q$select * from private.operators$q$, 'Founder: the founder list is out of reach', '%permission denied%');
+
+-- Feedback
+insert into public.feedback (organization_id, page, message) values (pg_temp.get('org_a')::uuid, '/o/x/quotes', '  The quote page is great  ');
+select pg_temp.throws($q$select * from public.feedback$q$, 'Feedback: people cannot read feedback back', '%permission denied%');
+select pg_temp.throws(format($q$insert into public.feedback (organization_id, message) values (%L, 'Hi')$q$, pg_temp.get('org_b')),
+  'Feedback: cannot be filed under someone else''s business', '%row-level security%');
+select pg_temp.throws($q$insert into public.feedback (message) values ('   ')$q$, 'Feedback: cannot be empty');
+select pg_temp.throws($q$insert into public.feedback (user_id, message) values ('bbbbbbbb-0000-4000-8000-000000000002', 'Pretend')$q$,
+  'Feedback: cannot be sent as someone else', '%permission denied%');
+do $$ begin for i in 1..9 loop insert into public.feedback (message) values ('Idea ' || i); end loop; end $$;
+select pg_temp.throws($q$insert into public.feedback (message) values ('One too many')$q$, 'Feedback: at most 10 a day', '%too much feedback%');
+select pg_temp.login(null);
+select pg_temp.throws($q$insert into public.feedback (message) values ('Anon')$q$, 'Feedback: signed-out visitors cannot send it', '%permission denied%');
+
+-- Unconfirmed address with an operator-like setup does not count
+select pg_temp.login('f0000000-0000-4000-8000-0000000000f2');
+select pg_temp.ok(not public.is_operator(), 'Founder: an unconfirmed account is not the founder');
+
+-- The founder
+select pg_temp.login('f0000000-0000-4000-8000-0000000000f1');
+select pg_temp.ok(public.is_operator(), 'Founder: the confirmed founder address is recognised');
+select pg_temp.ok((public.founder_stats() ->> 'people')::int >= 10 and jsonb_array_length(public.founder_stats() -> 'weeks') = 12,
+  'Founder: the dashboard counts people and shows 12 weeks');
+select pg_temp.ok((public.founder_stats() ->> 'feedback_open')::int = 10, 'Founder: open feedback is counted');
+select pg_temp.ok((select message from public.founder_feedback() where page = '/o/x/quotes') = 'The quote page is great',
+  'Founder: reads feedback, trimmed');
+select pg_temp.ok((select sender_email from public.founder_feedback() where page = '/o/x/quotes') = 'a@test.meridian',
+  'Founder: sees who sent it, to reply');
+select public.founder_mark_feedback((select id from public.founder_feedback() where page = '/o/x/quotes'), true);
+select pg_temp.ok((public.founder_stats() ->> 'feedback_open')::int = 9, 'Founder: marks feedback done');
+select pg_temp.ok((select count(*) from public.quotes) = 0 and (select count(*) from public.contacts) = 0,
+  'Founder: still sees nobody''s quotes or customers');
+
+-- Reports
+select pg_temp.login('f0000000-0000-4000-8000-0000000000f3');
+insert into public.community_profiles (user_id, name, headline) values ('f0000000-0000-4000-8000-0000000000f3', 'Seller', 'Watches');
+insert into public.community_posts (author_id, body) values ('f0000000-0000-4000-8000-0000000000f3', 'Cheap watches, click here');
+select pg_temp.put('spam_post', (select id::text from public.community_posts where body = 'Cheap watches, click here'));
+select pg_temp.login('c0000000-0000-4000-8000-0000000000b2');
+insert into public.community_reports (reporter_id, post_id, reason, details) values ('c0000000-0000-4000-8000-0000000000b2', pg_temp.get('spam_post')::uuid, 'spam', 'Selling watches');
+select pg_temp.login('aaaaaaaa-0000-4000-8000-000000000001');
+select pg_temp.ok((select count(*) from public.community_posts where id = pg_temp.get('spam_post')::uuid) = 1, 'Reports: one report does not hide a post');
+select pg_temp.throws(format($q$select public.founder_moderate(%L, 'remove')$q$, pg_temp.get('spam_post')), 'Reports: only the founder can remove posts', '%founders only%');
+
+select pg_temp.login('f0000000-0000-4000-8000-0000000000f1');
+select pg_temp.ok((select reports from public.founder_reports() where post_id = pg_temp.get('spam_post')::uuid) = 1
+  and (select details[1] from public.founder_reports() where post_id = pg_temp.get('spam_post')::uuid) = 'Selling watches',
+  'Reports: the founder sees the report and what was said');
+select public.founder_moderate(pg_temp.get('spam_post')::uuid, 'remove');
+select pg_temp.login('aaaaaaaa-0000-4000-8000-000000000001');
+select pg_temp.ok((select count(*) from public.community_posts where id = pg_temp.get('spam_post')::uuid) = 0, 'Reports: a removed post disappears');
+select pg_temp.login('f0000000-0000-4000-8000-0000000000f1');
+select pg_temp.ok((select count(*) from public.founder_reports() where post_id = pg_temp.get('spam_post')::uuid) = 0, 'Reports: a decided report leaves the list');
+select public.founder_moderate(pg_temp.get('spam_post')::uuid, 'keep');
+select pg_temp.login('aaaaaaaa-0000-4000-8000-000000000001');
+select pg_temp.ok((select count(*) from public.community_posts where id = pg_temp.get('spam_post')::uuid) = 1, 'Reports: a kept post comes back');
+
+select pg_temp.login('f0000000-0000-4000-8000-0000000000f1');
+select public.founder_moderate(pg_temp.get('spam_post')::uuid, 'suspend');
+select pg_temp.login('f0000000-0000-4000-8000-0000000000f3');
+select pg_temp.throws($q$insert into public.community_posts (author_id, body) values ('f0000000-0000-4000-8000-0000000000f3', 'Back again')$q$,
+  'Reports: a suspended account cannot post', '%can no longer post%');
+select pg_temp.login('aaaaaaaa-0000-4000-8000-000000000001');
+select pg_temp.ok((select count(*) from public.community_posts where author_id = 'f0000000-0000-4000-8000-0000000000f3') = 0,
+  'Reports: a suspended account''s posts disappear');
+select pg_temp.login('f0000000-0000-4000-8000-0000000000f1');
+select public.founder_moderate(pg_temp.get('spam_post')::uuid, 'unsuspend');
+select pg_temp.login('f0000000-0000-4000-8000-0000000000f3');
+insert into public.community_posts (author_id, body) values ('f0000000-0000-4000-8000-0000000000f3', 'Sorry, I will behave');
+select pg_temp.pass('Reports: lifting the suspension lets them post again');
+reset role;
+
+-- =============================================================================
+-- Business directory
+-- =============================================================================
+select pg_temp.login('aaaaaaaa-0000-4000-8000-000000000001');
+update public.business_pages set published = true, in_directory = false, service_area = 'Utrecht 100% tiles'
+ where organization_id = pg_temp.get('org_a')::uuid;
+select pg_temp.put('dir_slug', (select slug from public.business_pages where organization_id = pg_temp.get('org_a')::uuid));
+select pg_temp.login('bbbbbbbb-0000-4000-8000-000000000002');
+select pg_temp.ok((select count(*) from public.business_directory() where slug = pg_temp.get('dir_slug')) = 0,
+  'Directory: a business is not listed until it chooses to be');
+select pg_temp.login('dddddddd-0000-4000-8000-000000000004');
+select pg_temp.ok(pg_temp.affected(format($q$update public.business_pages set in_directory = true where organization_id = %L$q$, pg_temp.get('org_a'))) = 0,
+  'Directory: only the owner can list the business');
+select pg_temp.login('aaaaaaaa-0000-4000-8000-000000000001');
+update public.business_pages set in_directory = true where organization_id = pg_temp.get('org_a')::uuid;
+select pg_temp.login('bbbbbbbb-0000-4000-8000-000000000002');
+select pg_temp.ok((select count(*) from public.business_directory() where slug = pg_temp.get('dir_slug')) = 1,
+  'Directory: listed once the owner switches it on');
+select pg_temp.ok((select count(*) from public.business_directory('utrecht') where slug = pg_temp.get('dir_slug')) = 1
+  and (select count(*) from public.business_directory('amsterdam') where slug = pg_temp.get('dir_slug')) = 0,
+  'Directory: search by place');
+select pg_temp.ok((select count(*) from public.business_directory('100%') where slug = pg_temp.get('dir_slug')) = 1
+  and (select count(*) from public.business_directory('1_0') where slug = pg_temp.get('dir_slug')) = 0,
+  'Directory: search treats % and _ as plain text');
+select pg_temp.login(null);
+select pg_temp.throws($q$select * from public.business_directory()$q$, 'Directory: signed-out visitors cannot browse it', '%permission denied%');
+select pg_temp.login('aaaaaaaa-0000-4000-8000-000000000001');
+update public.business_pages set published = false where organization_id = pg_temp.get('org_a')::uuid;
+select pg_temp.login('bbbbbbbb-0000-4000-8000-000000000002');
+select pg_temp.ok((select count(*) from public.business_directory() where slug = pg_temp.get('dir_slug')) = 0,
+  'Directory: an unpublished page leaves the directory');
+reset role;
+
+-- =============================================================================
 -- Summary
 -- =============================================================================
 reset role;

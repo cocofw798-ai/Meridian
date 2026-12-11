@@ -1,5 +1,6 @@
 import { LogoUploader } from "@/components/org/logo-uploader";
 import { ThemePicker } from "@/components/theme-picker";
+import { FeedbackButton } from "@/components/feedback-button";
 import { TwoStepCard } from "@/components/two-step-card";
 import { NotificationsCard } from "@/components/notifications-card";
 import { getPushPublicKey } from "@/modules/notifications/push";
@@ -58,6 +59,8 @@ export default async function SettingsPage({ params }: PageProps<"/o/[orgId]/set
           </span>
           <Icon name="chevronRight" className="h-4 w-4 text-ink-faint" />
         </Link>
+
+        <FeedbackButton organizationId={orgId} variant="card" />
 
         <Link href={`/o/${orgId}/jobs`} className="lift flex items-center gap-3 rounded-2xl border border-line bg-surface p-4 shadow-card">
           <span className="grid h-10 w-10 place-items-center rounded-xl bg-brand-50 text-brand-700"><Icon name="briefcase" /></span>

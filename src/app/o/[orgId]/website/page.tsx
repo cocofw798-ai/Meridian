@@ -108,6 +108,17 @@ export default async function WebsitePage({ params }: PageProps<"/o/[orgId]/webs
                 <CheckboxField name="showPrices" label="Show my price list" hint="Items from Settings, with prices including VAT." defaultChecked={page?.showPrices ?? true} />
                 <CheckboxField name="showContact" label="Show my phone, email and address" defaultChecked={page?.showContact ?? true} />
                 <CheckboxField name="published" label="Publish the page" hint="Turn off to hide it again at any time." defaultChecked={page?.published ?? false} />
+                {page?.inDirectory !== null && page?.inDirectory !== undefined ? (
+                  <>
+                    <input type="hidden" name="directoryShown" value="1" />
+                    <CheckboxField
+                      name="inDirectory"
+                      label="List it in the Meridian directory"
+                      hint="Other Meridian users can find your page under Community, Businesses. Only what your page shows."
+                      defaultChecked={page.inDirectory}
+                    />
+                  </>
+                ) : null}
                 <SubmitButton pendingLabel="Saving…">Save page</SubmitButton>
                 <InlineFormMessage />
               </ActionForm>

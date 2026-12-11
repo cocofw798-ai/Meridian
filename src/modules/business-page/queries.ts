@@ -12,6 +12,8 @@ export type PageSettings = {
   area: string | null;
   showPrices: boolean;
   showContact: boolean;
+  /** Listed in the Community directory; null until the database is updated. */
+  inDirectory: boolean | null;
 };
 
 export type BookingSettings = {
@@ -63,6 +65,12 @@ export async function getWebsiteSettings(orgId: string): Promise<{
   if (page.error || org.error || booking.error) throw new Error("Could not load your page settings");
   const p = page.data;
   const b = booking.data;
+  // Listed in the Community directory? (null until that database update runs)
+  let directory: boolean | null = null;
+  if (p) {
+    const d = await supabase.from("business_pages").select("in_directory").eq("organization_id", orgId).maybeSingle();
+    directory = d.error ? null : (d.data?.in_directory ?? false);
+  }
   return {
     ready: true,
     page: p
@@ -74,6 +82,7 @@ export async function getWebsiteSettings(orgId: string): Promise<{
           area: p.service_area,
           showPrices: p.show_prices,
           showContact: p.show_contact,
+          inDirectory: directory,
         }
       : null,
     reviewLink: org.data?.review_link ?? null,
@@ -234,4 +243,17 @@ export async function listBookingsBetween(orgId: string, from: string, to: strin
     status: b.status,
     createdAt: b.created_at,
   }));
+}
+
+export type DirectoryEntry = { slug: string; name: string; headline: string | null; area: string | null; logo: string | null; booking: boolean };
+
+/** Businesses listed in the Community directory. Null until the database is updated. */
+export async function listDirectory(q: string): Promise<DirectoryEntry[] | null> {
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("business_directory", { p_query: q || undefined, p_limit: 24 });
+  if (error) {
+    if (NOT_READY.has(error.code)) return null;
+    throw new Error("Could not load the directory");
+  }
+  return (data ?? []).map((d) => ({ slug: d.slug, name: d.name, headline: d.headline, area: d.area, logo: d.logo, booking: d.booking }));
 }

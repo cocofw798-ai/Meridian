@@ -73,14 +73,14 @@ isOneToOne: false
                   ]
                 },"business_pages": {
                   Row: {
-                    "about": string | null,"created_at": string,"headline": string | null,"organization_id": string,"published": boolean,"service_area": string | null,"show_contact": boolean,"show_prices": boolean,"slug": string,"updated_at": string
+                    "about": string | null,"created_at": string,"headline": string | null,"in_directory": boolean,"organization_id": string,"published": boolean,"service_area": string | null,"show_contact": boolean,"show_prices": boolean,"slug": string,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "about"?: string | null,"created_at"?: string,"headline"?: string | null,"organization_id": string,"published"?: boolean,"service_area"?: string | null,"show_contact"?: boolean,"show_prices"?: boolean,"slug": string,"updated_at"?: string
+                    "about"?: string | null,"created_at"?: string,"headline"?: string | null,"in_directory"?: boolean,"organization_id": string,"published"?: boolean,"service_area"?: string | null,"show_contact"?: boolean,"show_prices"?: boolean,"slug": string,"updated_at"?: string
                   }
                   Update: {
-                    "about"?: string | null,"created_at"?: string,"headline"?: string | null,"organization_id"?: string,"published"?: boolean,"service_area"?: string | null,"show_contact"?: boolean,"show_prices"?: boolean,"slug"?: string,"updated_at"?: string
+                    "about"?: string | null,"created_at"?: string,"headline"?: string | null,"in_directory"?: boolean,"organization_id"?: string,"published"?: boolean,"service_area"?: string | null,"show_contact"?: boolean,"show_prices"?: boolean,"slug"?: string,"updated_at"?: string
                   }
                   Relationships: [
                     {
@@ -385,6 +385,26 @@ isOneToOne: false
                   Relationships: [
                     {
       foreignKeyName: "expenses_organization_id_fkey"
+      columns: ["organization_id"]
+isOneToOne: false
+      referencedRelation: "organizations"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"feedback": {
+                  Row: {
+                    "created_at": string,"done": boolean,"id": string,"message": string,"organization_id": string | null,"page": string | null,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"done"?: boolean,"id"?: string,"message": string,"organization_id"?: string | null,"page"?: string | null,"user_id"?: string
+                  }
+                  Update: {
+                    "created_at"?: string,"done"?: boolean,"id"?: string,"message"?: string,"organization_id"?: string | null,"page"?: string | null,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "feedback_organization_id_fkey"
       columns: ["organization_id"]
 isOneToOne: false
       referencedRelation: "organizations"
@@ -869,6 +889,11 @@ isOneToOne: false
 "book_slot":
 { Args: { "p_email": string,"p_message": string,"p_name": string,"p_phone": string,"p_slug": string,"p_starts_at": string }; Returns: undefined
                            },
+"business_directory":
+{ Args: { "p_limit"?: number,"p_offset"?: number,"p_query"?: string }; Returns: {
+              "area": string,"booking": boolean,"headline": string,"logo": string,"name": string,"slug": string
+            }[]
+                           },
 "change_member_role":
 { Args: { "p_membership_id": string,"p_role": Database["public"]['Enums']["org_role"] }; Returns: undefined
                            },
@@ -908,6 +933,25 @@ isOneToOne: false
                            },
 "forget_push_subscription":
 { Args: { "p_endpoint": string }; Returns: undefined
+                           },
+"founder_feedback":
+{ Args: { "p_limit"?: number }; Returns: {
+              "business_name": string,"created_at": string,"done": boolean,"id": string,"message": string,"page": string,"sender_email": string,"sender_name": string
+            }[]
+                           },
+"founder_mark_feedback":
+{ Args: { "p_done": boolean,"p_id": string }; Returns: undefined
+                           },
+"founder_moderate":
+{ Args: { "p_action": string,"p_post_id": string }; Returns: undefined
+                           },
+"founder_reports":
+{ Args: Record<PropertyKey, never>; Returns: {
+              "author_id": string,"author_name": string,"author_suspended": boolean,"body": string,"decision": string,"details": (string)[],"hidden": boolean,"last_report_at": string,"post_id": string,"posted_at": string,"reasons": (string)[],"reports": number
+            }[]
+                           },
+"founder_stats":
+{ Args: Record<PropertyKey, never>; Returns: Json
                            },
 "get_booking_slots":
 { Args: { "p_slug": string }; Returns: Json
@@ -973,6 +1017,9 @@ isOneToOne: false
 { Args: { "p_organization_id": string }; Returns: {
               "currency_code": string,"draft_count": number,"overdue_count": number,"overdue_total_minor": number,"paid_month_count": number,"paid_month_total_minor": number,"unpaid_count": number,"unpaid_total_minor": number
             }[]
+                           },
+"is_operator":
+{ Args: Record<PropertyKey, never>; Returns: boolean
                            },
 "load_sample_data":
 { Args: { "p_organization_id": string }; Returns: undefined

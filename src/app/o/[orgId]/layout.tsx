@@ -3,6 +3,7 @@ import { Suspense } from "react";
 import { Icon } from "@/components/icons";
 import { Logo } from "@/components/logo";
 import { AppRuntime } from "@/components/app-runtime";
+import { FeedbackButton } from "@/components/feedback-button";
 import { BottomNav, SideNav } from "@/components/org/org-nav";
 import { SearchShortcut } from "@/components/org/search-shortcut";
 import { SignOutButton, UnreadCount } from "@/components/top-bar";
@@ -46,6 +47,11 @@ async function SettingsLink({ params }: { params: Params }) {
       <Icon name="settings" className="h-5 w-5" />
     </Link>
   );
+}
+
+async function SidebarFeedback({ params }: { params: Params }) {
+  const { orgId } = await params;
+  return <FeedbackButton organizationId={orgId} />;
 }
 
 async function SidebarSearch({ params }: { params: Params }) {
@@ -125,6 +131,9 @@ export default function OrganizationLayout({ children, params }: LayoutProps<"/o
               <UnreadCount />
             </Suspense>
           </Link>
+          <Suspense>
+            <SidebarFeedback params={params} />
+          </Suspense>
           <SignOutButton />
         </div>
       </aside>

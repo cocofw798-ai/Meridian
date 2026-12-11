@@ -7,6 +7,7 @@ import { Suspense } from "react";
 import { TopBar } from "@/components/top-bar";
 import { Icon } from "@/components/icons";
 import { CommunityMark } from "@/components/logo";
+import { isOperator } from "@/modules/founder/queries";
 import { BusinessTile, FirstBusiness, plural } from "@/components/org/business-tile";
 import { PageSkeleton } from "@/components/ui/skeleton";
 import { getMyDisplayName } from "@/modules/auth/queries";
@@ -91,7 +92,26 @@ async function Businesses() {
           <Icon name="arrowRight" className="h-4 w-4 transition-transform group-hover:translate-x-1" />
         </span>
       </Link>
+
+      <Suspense>
+        <FounderLink />
+      </Suspense>
     </>
+  );
+}
+
+/** Only the founder sees this. */
+async function FounderLink() {
+  if (!(await isOperator())) return null;
+  return (
+    <Link href="/founder" className="lift mt-4 flex items-center gap-3 rounded-2xl border border-line bg-surface p-4 shadow-card">
+      <span className="grid h-10 w-10 place-items-center rounded-xl bg-ink text-surface"><Icon name="chart" /></span>
+      <span className="flex-1">
+        <span className="block font-medium">Founder dashboard</span>
+        <span className="block text-sm text-ink-soft">Sign-ups, activity, feedback and reports</span>
+      </span>
+      <Icon name="chevronRight" className="h-4 w-4 text-ink-faint" />
+    </Link>
   );
 }
 
