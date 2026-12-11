@@ -3,7 +3,7 @@ import { timingSafeEqual } from "node:crypto";
 import { env } from "@/lib/env";
 import { adminConfigured, createAdminClient } from "@/lib/supabase/admin";
 import { invoiceNumber } from "@/modules/invoices/status";
-import { buildEmail, buildSms, type Kind } from "@/modules/sending/messages";
+import { buildEmail, buildSms, localeForTimeZone, withLang, type Kind } from "@/modules/sending/messages";
 import { emailConfigured, sendEmail, sendSms, smsConfigured } from "@/modules/sending/providers";
 
 export const maxDuration = 60;
@@ -67,13 +67,15 @@ export async function GET(request: NextRequest) {
     const messageId = claim.data;
     if (claim.error || !messageId) continue;
 
+    const locale = localeForTimeZone(r.timezone);
     const input = {
       kind,
       business: r.organization_name,
       businessPhone: r.business_phone ?? null,
       customerName: r.customer_name ?? "",
-      url,
+      url: url ? withLang(url, locale) : null,
       timeZone: r.timezone || "UTC",
+      locale,
     };
     const result =
       channel === "email"

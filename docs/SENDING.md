@@ -26,7 +26,7 @@ The founder page (`/founder`) shows which parts are switched on.
 - **Record.** Each quote and invoice shows what was sent, when, and whether
   it was delivered.
 
-Messages are in English. Replies to emails go to the business (its contact
+Messages go out in English, Dutch, German, French or Spanish: the business picks the language next to the Email and Text buttons (it starts on the language of its time zone), and automatic reminders use the time-zone language. The link opens the customer page in the same language. Replies to emails go to the business (its contact
 email in Settings, or the owner's email).
 
 ## Email (Resend)

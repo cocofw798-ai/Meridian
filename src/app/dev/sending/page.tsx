@@ -1,14 +1,17 @@
 import { connection } from "next/server";
 import { Suspense } from "react";
 import { SendToCustomer } from "@/components/documents/send-to-customer";
+import { isLocale } from "@/lib/i18n/public";
 import { buildEmail, buildSms, type MessageInput } from "@/modules/sending/messages";
 
 const ago = (min: number) => new Date(Date.now() - min * 60_000).toISOString();
 
 /** Preview of sending to customers with made-up data (local development only). */
-async function Preview() {
+async function Preview({ searchParams }: { searchParams: PageProps<"/dev/sending">["searchParams"] }) {
   await connection();
-  const base = { business: "Koster Tiling", businessPhone: "+31 6 1234 5678", customerName: "Lisa de Vries", timeZone: "Europe/Amsterdam" };
+  const sp = await searchParams;
+  const locale = isLocale(sp.lang) ? sp.lang : "en";
+  const base = { business: "Koster Tiling", businessPhone: "+31 6 1234 5678", customerName: "Lisa de Vries", timeZone: "Europe/Amsterdam", locale };
   const samples: { name: string; input: MessageInput }[] = [
     { name: "Invoice", input: { ...base, kind: { type: "invoice", label: "INV-0012", title: "Bathroom tiles", overdueSince: null }, url: "https://example.com/i/abc" } },
     { name: "Overdue reminder", input: { ...base, kind: { type: "invoice", label: "INV-0012", title: "Bathroom tiles", overdueSince: "2026-12-01" }, url: "https://example.com/i/abc" } },
@@ -50,10 +53,10 @@ async function Preview() {
   );
 }
 
-export default function SendingPreview() {
+export default function SendingPreview(props: PageProps<"/dev/sending">) {
   return (
     <Suspense>
-      <Preview />
+      <Preview searchParams={props.searchParams} />
     </Suspense>
   );
 }

@@ -8,7 +8,8 @@ import { createClient } from "@/lib/supabase/server";
 import { errorState, formValues, type ActionState } from "@/lib/action-state";
 import { invoiceNumber, todayIn } from "@/modules/invoices/status";
 import { quoteNumber } from "@/modules/quotes/status";
-import { buildEmail, buildSms, type Kind } from "./messages";
+import { isLocale } from "@/lib/i18n/public";
+import { buildEmail, buildSms, localeForTimeZone, withLang, type Kind } from "./messages";
 import { emailConfigured, sendEmail, sendSms, smsConfigured } from "./providers";
 
 const sendInput = z.object({
@@ -88,7 +89,9 @@ export async function sendToCustomer(_prev: ActionState, formData: FormData): Pr
   const row = begun.data?.[0];
   if (begun.error || !row) return errorState(beginError(begun.error?.message ?? "", channel));
 
-  const input = { kind: what, business: org.name, businessPhone: org.contact_phone, customerName: doc.customer_name, url, timeZone: org.timezone };
+  const lang = formData.get("lang");
+  const locale = isLocale(lang) ? lang : localeForTimeZone(org.timezone);
+  const input = { kind: what, business: org.name, businessPhone: org.contact_phone, customerName: doc.customer_name, url: withLang(url, locale), timeZone: org.timezone, locale };
   const result =
     channel === "email"
       ? await sendEmail({ fromName: org.name, to: row.send_to, replyTo: org.contact_email || user.email, ...buildEmail(input), idempotencyKey: row.message_id })
