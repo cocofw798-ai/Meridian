@@ -624,13 +624,13 @@ isOneToOne: false
 "convert_lead_to_contact":
 { Args: { "p_lead_id": string }; Returns: string
                            },
+"create_credit_note":
+{ Args: { "p_invoice_id": string }; Returns: string
+                           },
 "create_invitation":
 { Args: { "p_email": string,"p_organization_id": string,"p_role": Database["public"]['Enums']["org_role"] }; Returns: {
               "expires_at": string,"invitation_id": string,"token": string
             }[]
-                           },
-"create_credit_note":
-{ Args: { "p_invoice_id": string }; Returns: string
                            },
 "create_invoice_from_quote":
 { Args: { "p_quote_id": string }; Returns: string
