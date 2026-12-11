@@ -1,11 +1,14 @@
-import { TextField } from "@/components/ui/action-form";
+import { CheckboxField, SelectField, TextField } from "@/components/ui/action-form";
 
 export function ItemFields({
   currency,
   defaults,
+  options,
 }: {
   currency: string;
-  defaults?: { description?: string; quantity?: string; unitPrice?: string; taxRate?: string };
+  defaults?: { description?: string; quantity?: string; unitPrice?: string; taxRate?: string; package?: string; optional?: boolean };
+  /** Quotes after the options migration: which option the line is in, and whether it's an extra. */
+  options?: { names: string[] | null };
 }) {
   return (
     <>
@@ -15,6 +18,25 @@ export function ItemFields({
         <TextField name="unitPrice" label={`Price (${currency})`} inputMode="decimal" placeholder="0.00" defaultValue={defaults?.unitPrice} required maxLength={30} autoComplete="off" />
         <TextField name="taxRate" label="Tax %" inputMode="decimal" placeholder="0" defaultValue={defaults?.taxRate} maxLength={10} autoComplete="off" />
       </div>
+      {options ? (
+        <>
+          <input type="hidden" name="withOptions" value="1" />
+          {options.names ? (
+            <SelectField
+              name="package"
+              label="Part of"
+              defaultValue={defaults?.package ?? ""}
+              options={[{ value: "", label: "Every option" }, ...options.names.map((n, i) => ({ value: String(i + 1), label: `${n} only` }))]}
+            />
+          ) : null}
+          <CheckboxField
+            name="optional"
+            label="Optional extra"
+            hint="The customer can tick it to add it. It's not in the total until they do."
+            defaultChecked={defaults?.optional}
+          />
+        </>
+      ) : null}
     </>
   );
 }

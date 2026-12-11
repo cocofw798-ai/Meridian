@@ -19,6 +19,21 @@ export const RESPOND_TEXTS = {
 };
 export type RespondTexts = typeof RESPOND_TEXTS;
 
+export const CHOICE_TEXTS = {
+  chooseOption: "Choose an option",
+  recommended: "Recommended",
+  everyOption: "Included in every option",
+  extras: "Optional extras",
+  extrasHint: "Tick what you'd like to add.",
+  yourChoice: "Your choice",
+  subtotal: "Subtotal",
+  tax: "Tax",
+  total: "Total",
+  rateTax: "{rate} tax",
+  deposit: "Deposit to start ({percent})",
+};
+export type ChoiceTexts = typeof CHOICE_TEXTS;
+
 export const ASK_TEXTS = {
   label: "Message {business}",
   placeholder: "Ask a question or for a change, for example a different start date.",

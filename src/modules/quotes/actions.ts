@@ -15,6 +15,15 @@ const QUOTE_FIELDS = ["title", "customerName", "customerEmail", "notes", "validU
 const ids = z.object({ organizationId: z.uuid(), quoteId: z.uuid() });
 const optionalUuid = z.union([z.uuid(), z.literal("")]).transform((v) => (v === "" ? null : v));
 
+const OPTION_FIELDS = ["withOptions", "package", "optional"];
+
+/** The option fields of a line, when the form had them (after the options migration). */
+function lineOptions(values: Record<string, string>): { package: number | null; optional: boolean } | null {
+  if (values.withOptions !== "1") return null;
+  const pkg = Number(values.package);
+  return { package: Number.isInteger(pkg) && pkg >= 1 && pkg <= 3 ? pkg : null, optional: values.optional === "on" };
+}
+
 function invalid(error: z.ZodError, values: Record<string, string>): ActionState {
   return errorState("Please fix the highlighted fields.", { fieldErrors: z.flattenError(error).fieldErrors, values });
 }
@@ -90,7 +99,7 @@ async function quoteCurrency(orgId: string, quoteId: string): Promise<string | n
 
 export async function addQuoteItem(_prev: ActionState, formData: FormData): Promise<ActionState> {
   await requireUser();
-  const values = formValues(formData, [...LINE_ITEM_FIELDS, "organizationId", "quoteId"]);
+  const values = formValues(formData, [...LINE_ITEM_FIELDS, ...OPTION_FIELDS, "organizationId", "quoteId"]);
   const idCheck = ids.safeParse(values);
   if (!idCheck.success) return errorState("Invalid request.");
   const currency = await quoteCurrency(idCheck.data.organizationId, idCheck.data.quoteId);
@@ -108,17 +117,18 @@ export async function addQuoteItem(_prev: ActionState, formData: FormData): Prom
     quote_id: idCheck.data.quoteId,
     position: Math.min(count ?? 0, 1000),
     ...item.data,
+    ...lineOptions(values),
   });
   if (error) return errorState(friendlyDbError(error), { values });
 
   refresh();
-  // Keep the tax rate for the next line; clear the rest.
-  return { status: "success", values: { taxRate: values.taxRate ?? "" } };
+  // Keep the tax rate and option for the next line; clear the rest.
+  return { status: "success", values: { taxRate: values.taxRate ?? "", package: values.package ?? "" } };
 }
 
 export async function updateQuoteItem(_prev: ActionState, formData: FormData): Promise<ActionState> {
   await requireUser();
-  const values = formValues(formData, [...LINE_ITEM_FIELDS, "organizationId", "quoteId", "itemId"]);
+  const values = formValues(formData, [...LINE_ITEM_FIELDS, ...OPTION_FIELDS, "organizationId", "quoteId", "itemId"]);
   const idCheck = ids.extend({ itemId: z.uuid() }).safeParse(values);
   if (!idCheck.success) return errorState("Invalid request.");
   const currency = await quoteCurrency(idCheck.data.organizationId, idCheck.data.quoteId);
@@ -129,7 +139,7 @@ export async function updateQuoteItem(_prev: ActionState, formData: FormData): P
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("quote_items")
-    .update(item.data)
+    .update({ ...item.data, ...lineOptions(values) })
     .eq("id", idCheck.data.itemId)
     .eq("quote_id", idCheck.data.quoteId)
     .eq("organization_id", idCheck.data.organizationId)
@@ -207,6 +217,7 @@ function answerError(message: string): string {
   if (msg.startsWith("quote not found")) return "This quote is no longer available.";
   if (msg.startsWith("type your full name")) return "Type your full name to accept.";
   if (msg.startsWith("this quote is closed")) return "This quote is closed for messages.";
+  if (msg.startsWith("choose one of the options")) return "Choose one of the options first.";
   if (msg.startsWith("too many messages")) return "You've sent several messages just now. Please wait a few minutes.";
   if (msg.startsWith("write a message")) return "Write a message first.";
   if (msg.includes("too long")) return "That's a bit long. Please shorten it.";
@@ -238,12 +249,24 @@ async function answerQuote(_prev: ActionState, formData: FormData): Promise<Acti
     return errorState("Type your full name to accept.", { fieldErrors: { name: ["Type your full name to accept."] }, values });
   }
 
+  // The customer's choices, when the quote offers options or extras.
+  const pkg = Number(formData.get("package"));
+  const extras = formData
+    .getAll("extra")
+    .filter((v): v is string => typeof v === "string" && z.uuid().safeParse(v).success)
+    .slice(0, 100);
+  const choices =
+    answer === "accept" && (formData.has("package") || formData.has("choices"))
+      ? { p_package: Number.isInteger(pkg) && pkg >= 1 && pkg <= 3 ? pkg : undefined, p_extras: extras }
+      : {};
+
   const supabase = await createClient();
   let { error } = await supabase.rpc("answer_quote", {
     p_public_key: key,
     p_accept: answer === "accept",
     p_name: name || undefined,
     p_reason: reason || undefined,
+    ...choices,
   });
   // Until the database is updated, fall back to the plain answer.
   if (error?.code === "PGRST202") {
@@ -336,6 +359,11 @@ export async function duplicateQuote(_prev: ActionState, formData: FormData): Pr
       .order("created_at"),
   ]);
   if (!q || itemsError) return errorState("Quote not found.");
+  // Options arrive with a later migration; copy them when they exist.
+  const [{ data: opts, error: optsError }, { data: itemOpts }] = await Promise.all([
+    supabase.from("quotes").select("package_names, recommended_package").eq("organization_id", organizationId).eq("id", quoteId).maybeSingle(),
+    supabase.from("quote_items").select("position, package, optional").eq("organization_id", organizationId).eq("quote_id", quoteId).order("position").order("created_at"),
+  ]);
 
   const { data: copy, error } = await supabase
     .from("quotes")
@@ -354,7 +382,7 @@ export async function duplicateQuote(_prev: ActionState, formData: FormData): Pr
 
   if (items.length > 0) {
     const { error: copyError } = await supabase.from("quote_items").insert(
-      items.map((i) => ({
+      items.map((i, n) => ({
         organization_id: organizationId,
         quote_id: copy.id,
         position: i.position,
@@ -362,9 +390,17 @@ export async function duplicateQuote(_prev: ActionState, formData: FormData): Pr
         quantity: Number(i.quantity),
         unit_price_minor: i.unit_price_minor,
         tax_rate_bp: i.tax_rate_bp,
+        ...(itemOpts && !optsError ? { package: itemOpts[n]?.package ?? null, optional: itemOpts[n]?.optional ?? false } : {}),
       })),
     );
     if (copyError) return errorState(friendlyDbError(copyError));
+  }
+  if (opts?.package_names) {
+    await supabase
+      .from("quotes")
+      .update({ package_names: opts.package_names, recommended_package: opts.recommended_package })
+      .eq("organization_id", organizationId)
+      .eq("id", copy.id);
   }
 
   redirect(`/o/${organizationId}/quotes/${copy.id}`);
@@ -395,4 +431,58 @@ export async function setQuoteDeposit(_prev: ActionState, formData: FormData): P
 
   refresh();
   return { status: "success", message: parsed.data.depositPercent ? `Deposit set to ${parsed.data.depositPercent}%.` : "No deposit." };
+}
+
+const optionsInput = z.object({
+  organizationId: z.uuid(),
+  quoteId: z.uuid(),
+  mode: z.enum(["set", "clear"]),
+  name1: z.string().trim().max(60, "Keep it under 60 characters"),
+  name2: z.string().trim().max(60, "Keep it under 60 characters"),
+  name3: z.string().trim().max(60, "Keep it under 60 characters"),
+  recommended: z.string(),
+});
+
+/** Offer two or three options ("Good / Better / Best"), rename them, pick the recommended one, or stop offering them. */
+export async function setQuoteOptions(_prev: ActionState, formData: FormData): Promise<ActionState> {
+  await requireUser();
+  const values = formValues(formData, ["organizationId", "quoteId", "mode", "name1", "name2", "name3", "recommended"]);
+  const parsed = optionsInput.safeParse({ name1: "", name2: "", name3: "", recommended: "", ...values });
+  if (!parsed.success) return invalid(parsed.error, values);
+  const d = parsed.data;
+  const supabase = await createClient();
+
+  let names: string[] | null = null;
+  let recommended: number | null = null;
+  if (d.mode === "set") {
+    if (!d.name1 || !d.name2) {
+      return errorState("Name at least two options.", {
+        fieldErrors: { ...(d.name1 ? {} : { name1: ["Give it a name"] }), ...(d.name2 ? {} : { name2: ["Give it a name"] }) },
+        values,
+      });
+    }
+    names = d.name3 ? [d.name1, d.name2, d.name3] : [d.name1, d.name2];
+    const r = Number(d.recommended);
+    recommended = Number.isInteger(r) && r >= 1 && r <= names.length ? r : null;
+    if (names.length === 2) {
+      const { count } = await supabase
+        .from("quote_items")
+        .select("id", { count: "exact", head: true })
+        .eq("organization_id", d.organizationId)
+        .eq("quote_id", d.quoteId)
+        .eq("package", 3);
+      if (count) return errorState("Some lines belong to the third option. Move or remove them first.", { values });
+    }
+  }
+
+  const { data, error } = await supabase
+    .from("quotes")
+    .update({ package_names: names, recommended_package: recommended })
+    .eq("organization_id", d.organizationId)
+    .eq("id", d.quoteId)
+    .select("id");
+  if (error) return errorState(friendlyDbError(error), { values });
+  if (!data?.length) return errorState("You don't have permission to do that.");
+  refresh();
+  return { status: "success", message: d.mode === "set" ? "Options saved." : "Options removed. Every line counts again." };
 }

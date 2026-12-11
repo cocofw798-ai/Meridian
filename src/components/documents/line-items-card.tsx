@@ -16,6 +16,10 @@ export type LineItem = {
   unitPriceMinor: number;
   taxRateBp: number;
   subtotalMinor: number;
+  /** Quotes: the option the line belongs to (null = every option). */
+  package?: number | null;
+  /** Quotes: an extra the customer may add. */
+  optional?: boolean;
 };
 
 /**
@@ -34,6 +38,7 @@ export function LineItemsCard({
   actions,
   catalog = [],
   priceListHref,
+  options,
 }: {
   orgId: string;
   parentField: "quoteId" | "invoiceId";
@@ -46,6 +51,8 @@ export function LineItemsCard({
   actions: { add: Action; update: Action; remove: Action };
   catalog?: CatalogItem[];
   priceListHref?: string;
+  /** Quotes after the options migration: option names (or null) and the total of each option. */
+  options?: { names: string[] | null; recommended: number | null; totals: number[]; extrasMinor: number };
 }) {
   const hidden = (
     <>
@@ -70,6 +77,18 @@ export function LineItemsCard({
                     {formatQuantity(item.quantity)} × {formatMoney(item.unitPriceMinor, currency)}
                     {item.taxRateBp ? ` · ${formatPercent(item.taxRateBp)} tax` : ""}
                   </p>
+                  {(options?.names && item.package) || item.optional ? (
+                    <p className="mt-1.5 flex flex-wrap gap-1.5">
+                      {options?.names && item.package ? (
+                        <span className="rounded-full bg-violet-50 px-2 py-0.5 text-xs font-medium text-violet-800 ring-1 ring-violet-200">
+                          {options.names[item.package - 1] ?? `Option ${item.package}`} only
+                        </span>
+                      ) : null}
+                      {item.optional ? (
+                        <span className="rounded-full bg-amber-50 px-2 py-0.5 text-xs font-medium text-amber-900 ring-1 ring-amber-200">Optional extra</span>
+                      ) : null}
+                    </p>
+                  ) : null}
                 </div>
                 <span className="font-semibold tabular-nums">{formatMoney(item.subtotalMinor, currency)}</span>
               </div>
@@ -85,11 +104,14 @@ export function LineItemsCard({
                         <input type="hidden" name="itemId" value={item.id} />
                         <ItemFields
                           currency={currency}
+                          options={options}
                           defaults={{
                             description: item.description,
                             quantity: formatQuantity(item.quantity),
                             unitPrice: minorToInput(item.unitPriceMinor, currency),
                             taxRate: String(item.taxRateBp / 100),
+                            package: item.package ? String(item.package) : "",
+                            optional: item.optional,
                           }}
                         />
                         <SubmitButton size="sm" pendingLabel="Saving…">Save line</SubmitButton>
@@ -120,7 +142,28 @@ export function LineItemsCard({
         <div className="space-y-1 border-t border-line/70 bg-muted/40 px-4 py-3.5 text-sm sm:px-5">
           <p className="flex justify-between text-ink-soft"><span>Subtotal</span><span className="tabular-nums">{formatMoney(totals.subtotalMinor, currency)}</span></p>
           <p className="flex justify-between text-ink-soft"><span>Tax</span><span className="tabular-nums">{formatMoney(totals.taxMinor, currency)}</span></p>
-          <p className="flex justify-between pt-1 text-base font-semibold"><span>Total</span><span className="tabular-nums">{formatMoney(totals.totalMinor, currency)}</span></p>
+          <p className="flex justify-between pt-1 text-base font-semibold">
+            <span>{options?.names ? `Total (${options.names[(options.recommended ?? 1) - 1]})` : "Total"}</span>
+            <span className="tabular-nums">{formatMoney(totals.totalMinor, currency)}</span>
+          </p>
+          {options?.names ? (
+            <div className="mt-2 space-y-1 border-t border-line/70 pt-2">
+              {options.names.map((n, i) => (
+                <p key={n + i} className="flex justify-between text-ink-soft">
+                  <span>
+                    {n}
+                    {options.recommended === i + 1 ? " · recommended" : ""}
+                  </span>
+                  <span className="tabular-nums">{formatMoney(options.totals[i] ?? 0, currency)}</span>
+                </p>
+              ))}
+            </div>
+          ) : null}
+          {options && options.extrasMinor > 0 ? (
+            <p className="pt-1 text-xs text-ink-soft">
+              Optional extras ({formatMoney(options.extrasMinor, currency)}) count once the customer ticks them.
+            </p>
+          ) : null}
         </div>
       ) : null}
       {editable ? (
@@ -154,7 +197,7 @@ export function LineItemsCard({
           <p className="mb-3 flex items-center gap-2 text-sm font-semibold"><Icon name="plus" className="h-4 w-4 text-brand-600" /> Add a line</p>
           <ActionForm action={actions.add} hideSuccess>
             {hidden}
-            <ItemFields currency={currency} defaults={{ taxRate: lastTax ? String(lastTax / 100) : "" }} />
+            <ItemFields currency={currency} options={options} defaults={{ taxRate: lastTax ? String(lastTax / 100) : "" }} />
             <SubmitButton variant="secondary" className="w-full sm:w-auto" pendingLabel="Adding…">Add line</SubmitButton>
           </ActionForm>
         </CardBody>

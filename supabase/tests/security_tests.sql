@@ -2152,6 +2152,66 @@ select pg_temp.ok((select count(*) from public.audit_logs where entity_id = pg_t
   'Expenses. Adding one is in the activity log');
 
 -- =============================================================================
+-- Quote options and optional extras
+-- =============================================================================
+select pg_temp.login('dddddddd-0000-4000-8000-000000000004');
+insert into public.quotes (organization_id, title, customer_name) values (pg_temp.get('org_a')::uuid, 'Options job', 'Customer');
+select pg_temp.put('q_opt', (select id::text from public.quotes where organization_id = pg_temp.get('org_a')::uuid and title = 'Options job'));
+insert into public.quote_items (organization_id, quote_id, position, description, quantity, unit_price_minor, tax_rate_bp, package, optional)
+values (pg_temp.get('org_a')::uuid, pg_temp.get('q_opt')::uuid, 0, 'Call-out', 1, 5000, 0, null, false),
+       (pg_temp.get('org_a')::uuid, pg_temp.get('q_opt')::uuid, 1, 'Basic tiles', 1, 100000, 0, 1, false),
+       (pg_temp.get('org_a')::uuid, pg_temp.get('q_opt')::uuid, 2, 'Premium tiles', 1, 200000, 0, 2, false),
+       (pg_temp.get('org_a')::uuid, pg_temp.get('q_opt')::uuid, 3, 'Sealant', 1, 3000, 0, null, true),
+       (pg_temp.get('org_a')::uuid, pg_temp.get('q_opt')::uuid, 4, 'Premium grout', 1, 7000, 0, 2, true);
+select pg_temp.put('q_opt_sealant', (select id::text from public.quote_items where quote_id = pg_temp.get('q_opt')::uuid and description = 'Sealant'));
+select pg_temp.put('q_opt_grout', (select id::text from public.quote_items where quote_id = pg_temp.get('q_opt')::uuid and description = 'Premium grout'));
+select pg_temp.ok((select total_minor = 5000 + 100000 + 200000 from public.quotes where id = pg_temp.get('q_opt')::uuid),
+  'Quote options. Without packages every line counts, extras don''t');
+update public.quotes set package_names = array[' Good ', 'Better'], recommended_package = 2 where id = pg_temp.get('q_opt')::uuid;
+select pg_temp.ok((select total_minor = 5000 + 200000 and package_names = array['Good', 'Better'] from public.quotes where id = pg_temp.get('q_opt')::uuid),
+  'Quote options. The total follows the recommended package');
+select pg_temp.throws(format($q$update public.quotes set package_names = array['Only one'] where id = %L$q$, pg_temp.get('q_opt')),
+  'Quote options. Two or three named options', '%two or three%');
+select pg_temp.throws(format($q$update public.quotes set chosen_extras = array[%L]::uuid[] where id = %L$q$, pg_temp.get('q_opt_sealant'), pg_temp.get('q_opt')),
+  'Quote options. Only the customer chooses extras', '%permission denied%');
+select pg_temp.login('cccccccc-0000-4000-8000-000000000003');
+select pg_temp.ok(pg_temp.affected(format($q$update public.quotes set recommended_package = 1 where id = %L$q$, pg_temp.get('q_opt'))) = 0,
+  'Quote options. Viewers cannot change the offer');
+select pg_temp.login('dddddddd-0000-4000-8000-000000000004');
+update public.quotes set status = 'sent' where id = pg_temp.get('q_opt')::uuid;
+select pg_temp.throws(format($q$update public.quotes set recommended_package = 1 where id = %L$q$, pg_temp.get('q_opt')),
+  'Quote options. Locked once sent', '%locked%');
+reset role;
+select pg_temp.put('q_opt_key', (select public_key from public.quotes where id = pg_temp.get('q_opt')::uuid));
+set local role anon;
+select pg_temp.ok(jsonb_array_length(public.get_public_quote(pg_temp.get('q_opt_key')) -> 'package_names') = 2
+                  and (select count(*) from jsonb_array_elements(public.get_public_quote(pg_temp.get('q_opt_key')) -> 'items') e
+                        where (e ->> 'optional')::boolean) = 2,
+  'Quote options. The customer sees the options and extras');
+select pg_temp.throws(format($q$select public.answer_quote(%L, true, 'Ann', null, 3::smallint)$q$, pg_temp.get('q_opt_key')),
+  'Quote options. Only offered options can be chosen', '%choose one of the options%');
+select public.answer_quote(pg_temp.get('q_opt_key'), true, 'Ann', null, 1::smallint,
+  array[pg_temp.get('q_opt_sealant'), pg_temp.get('q_opt_grout'), gen_random_uuid()::text]::uuid[]);
+reset role;
+select pg_temp.ok((select status = 'accepted' and chosen_package = 1
+                          and chosen_extras = array[pg_temp.get('q_opt_sealant')::uuid]
+                          and total_minor = 5000 + 100000 + 3000
+                     from public.quotes where id = pg_temp.get('q_opt')::uuid),
+  'Quote options. Accepting records the choice; extras from other options are ignored');
+select pg_temp.login('dddddddd-0000-4000-8000-000000000004');
+select pg_temp.put('inv_opt', public.create_invoice_from_quote(pg_temp.get('q_opt')::uuid)::text);
+select pg_temp.ok((select count(*) = 3 and sum(subtotal_minor) = 108000 from public.invoice_items where invoice_id = pg_temp.get('inv_opt')::uuid),
+  'Quote options. The invoice gets what was accepted');
+update public.quotes set status = 'draft' where id = pg_temp.get('q_opt')::uuid;
+select pg_temp.ok((select chosen_package is null and chosen_extras = '{}' and total_minor = 5000 + 200000
+                     from public.quotes where id = pg_temp.get('q_opt')::uuid),
+  'Quote options. Back to draft clears the choice');
+update public.quotes set package_names = null where id = pg_temp.get('q_opt')::uuid;
+select pg_temp.ok((select recommended_package is null and total_minor = 305000 from public.quotes where id = pg_temp.get('q_opt')::uuid),
+  'Quote options. Removing options counts every line again');
+reset role;
+
+-- =============================================================================
 -- Summary
 -- =============================================================================
 reset role;

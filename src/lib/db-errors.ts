@@ -70,6 +70,7 @@ const SAFE_MESSAGES = [
   "this invoice has credit notes: void them first",
   "an expense date cannot be in the future",
   "choose an expense date in the last ten years",
+  "give two or three options a name of up to 60 characters",
 ];
 
 /** Where to go next when a plan limit is hit. */

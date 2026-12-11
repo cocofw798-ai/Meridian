@@ -31,10 +31,13 @@ export function RespondToQuote({
   customerName,
   lang = "en",
   texts: x = RESPOND_TEXTS,
+  choices,
 }: {
   publicKey: string;
   totalLabel: string;
   customerName?: string;
+  /** The option and extras the customer picked, sent with the answer. */
+  choices?: { package: number | null; extras: string[] };
   /** Sent with the answer so messages come back in the customer's language. */
   lang?: string;
   texts?: RespondTexts;
@@ -48,6 +51,15 @@ export function RespondToQuote({
     <form action={action} className="space-y-3">
       <input type="hidden" name="key" value={publicKey} />
       <input type="hidden" name="lang" value={lang} />
+      {choices ? (
+        <>
+          <input type="hidden" name="choices" value="1" />
+          {choices.package ? <input type="hidden" name="package" value={choices.package} /> : null}
+          {choices.extras.map((id) => (
+            <input key={id} type="hidden" name="extra" value={id} />
+          ))}
+        </>
+      ) : null}
       {state.status === "error" && state.message ? <Alert tone="error">{state.message}</Alert> : null}
       {step === "choose" ? (
         <>

@@ -29,6 +29,21 @@ export type QuoteItem = {
   taxRateBp: number;
   subtotalMinor: number;
   taxMinor: number;
+  /** Which option (1–3) the line belongs to; null = every option. */
+  package: number | null;
+  /** An extra the customer may tick when accepting. */
+  optional: boolean;
+};
+
+export type QuoteOptions = {
+  /** False until the quote options migration has run. */
+  ready: boolean;
+  /** Two or three option names, or null when the quote has none. */
+  names: string[] | null;
+  recommended: number | null;
+  /** What the customer chose when accepting. */
+  chosen: number | null;
+  chosenExtras: string[];
 };
 
 export type QuoteMessage = { id: string; author: "customer" | "business"; body: string; createdAt: string };
@@ -54,6 +69,7 @@ export type Quote = QuoteListItem & {
   depositsReady: boolean;
   messages: QuoteMessage[];
   items: QuoteItem[];
+  options: QuoteOptions;
 };
 
 const LIST_COLUMNS = "id, number, title, customer_name, status, total_minor, currency_code, created_at, status_changed_at, view_count";
@@ -131,7 +147,7 @@ export async function getQuote(orgId: string, quoteId: string): Promise<Quote> {
   if (!z.uuid().safeParse(quoteId).success) notFound();
   await getOrganizationContext(orgId);
   const supabase = await createClient();
-  const [{ data: q, error }, { data: items, error: itemsError }, answer, thread, deposit] = await Promise.all([
+  const [{ data: q, error }, { data: items, error: itemsError }, answer, thread, deposit, opts, itemOpts] = await Promise.all([
     supabase
       .from("quotes")
       .select(
@@ -157,7 +173,17 @@ export async function getQuote(orgId: string, quoteId: string): Promise<Quote> {
       .order("created_at")
       .limit(200),
     supabase.from("quotes").select("deposit_percent").eq("organization_id", orgId).eq("id", quoteId).maybeSingle(),
+    // Options arrive with a later migration: read them on their own too.
+    supabase
+      .from("quotes")
+      .select("package_names, recommended_package, chosen_package, chosen_extras")
+      .eq("organization_id", orgId)
+      .eq("id", quoteId)
+      .maybeSingle(),
+    supabase.from("quote_items").select("id, package, optional").eq("organization_id", orgId).eq("quote_id", quoteId),
   ]);
+  const optionsReady = !opts.error && !itemOpts.error;
+  const itemOption = new Map((itemOpts.data ?? []).map((i) => [i.id, i]));
   if (error || itemsError) throw new Error("Could not load quote");
   if (!q) notFound();
   return {
@@ -187,7 +213,16 @@ export async function getQuote(orgId: string, quoteId: string): Promise<Quote> {
       taxRateBp: i.tax_rate_bp,
       subtotalMinor: i.subtotal_minor ?? 0,
       taxMinor: i.tax_minor ?? 0,
+      package: itemOption.get(i.id)?.package ?? null,
+      optional: itemOption.get(i.id)?.optional ?? false,
     })),
+    options: {
+      ready: optionsReady,
+      names: optionsReady ? (opts.data?.package_names ?? null) : null,
+      recommended: optionsReady ? (opts.data?.recommended_package ?? null) : null,
+      chosen: optionsReady ? (opts.data?.chosen_package ?? null) : null,
+      chosenExtras: optionsReady ? (opts.data?.chosen_extras ?? []) : [],
+    },
   };
 }
 
@@ -237,6 +272,10 @@ const publicQuoteSchema = z.object({
   expired: z.boolean(),
   accepted_name: z.string().nullish().transform((v) => v ?? null),
   decline_reason: z.string().nullish().transform((v) => v ?? null),
+  package_names: z.array(z.string()).min(2).max(3).nullish().transform((v) => v ?? null),
+  recommended_package: z.number().int().nullish().transform((v) => v ?? null),
+  chosen_package: z.number().int().nullish().transform((v) => v ?? null),
+  chosen_extras: z.array(z.string()).nullish().transform((v) => v ?? []),
   messages: z
     .array(z.object({ author: z.enum(["customer", "business"]), body: z.string(), created_at: z.string() }))
     .optional()
@@ -248,6 +287,10 @@ const publicQuoteSchema = z.object({
       unit_price_minor: z.number(),
       tax_rate_bp: z.number(),
       subtotal_minor: z.number(),
+      id: z.string().optional(),
+      tax_minor: z.number().nullish().transform((v) => v ?? null),
+      package: z.number().int().nullish().transform((v) => v ?? null),
+      optional: z.boolean().nullish().transform((v) => v ?? false),
     }),
   ),
 });

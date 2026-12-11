@@ -553,14 +553,14 @@ isOneToOne: false
                   ]
                 },"quote_items": {
                   Row: {
-                    "created_at": string,"description": string,"id": string,"organization_id": string,"position": number,"quantity": number,"quote_id": string,"subtotal_minor": number | null,"tax_minor": number | null,"tax_rate_bp": number,"unit_price_minor": number
+                    "created_at": string,"description": string,"id": string,"optional": boolean,"organization_id": string,"package": number | null,"position": number,"quantity": number,"quote_id": string,"subtotal_minor": number | null,"tax_minor": number | null,"tax_rate_bp": number,"unit_price_minor": number
                   }
                   ComputedFields: never
                   Insert: {
-                    "created_at"?: string,"description": string,"id"?: string,"organization_id": string,"position"?: number,"quantity"?: number,"quote_id": string,"subtotal_minor"?: never,"tax_minor"?: never,"tax_rate_bp"?: number,"unit_price_minor": number
+                    "created_at"?: string,"description": string,"id"?: string,"optional"?: boolean,"organization_id": string,"package"?: number | null,"position"?: number,"quantity"?: number,"quote_id": string,"subtotal_minor"?: never,"tax_minor"?: never,"tax_rate_bp"?: number,"unit_price_minor": number
                   }
                   Update: {
-                    "created_at"?: string,"description"?: string,"id"?: string,"organization_id"?: string,"position"?: number,"quantity"?: number,"quote_id"?: string,"subtotal_minor"?: never,"tax_minor"?: never,"tax_rate_bp"?: number,"unit_price_minor"?: number
+                    "created_at"?: string,"description"?: string,"id"?: string,"optional"?: boolean,"organization_id"?: string,"package"?: number | null,"position"?: number,"quantity"?: number,"quote_id"?: string,"subtotal_minor"?: never,"tax_minor"?: never,"tax_rate_bp"?: number,"unit_price_minor"?: number
                   }
                   Relationships: [
                     {
@@ -599,14 +599,14 @@ isOneToOne: false
                   ]
                 },"quotes": {
                   Row: {
-                    "accepted_name": string | null,"contact_id": string | null,"created_at": string,"created_by": string | null,"currency_code": string,"customer_email": string | null,"customer_name": string,"decline_reason": string | null,"deposit_percent": number | null,"first_viewed_at": string | null,"id": string,"last_viewed_at": string | null,"lead_id": string | null,"notes": string | null,"number": number,"organization_id": string,"public_key": string,"reminded_at": string | null,"responded_at": string | null,"sent_at": string | null,"status": Database["public"]['Enums']["quote_status"],"status_changed_at": string,"subtotal_minor": number,"tax_minor": number,"title": string,"total_minor": number,"updated_at": string,"valid_until": string | null,"view_count": number
+                    "accepted_name": string | null,"chosen_extras": (string)[],"chosen_package": number | null,"contact_id": string | null,"created_at": string,"created_by": string | null,"currency_code": string,"customer_email": string | null,"customer_name": string,"decline_reason": string | null,"deposit_percent": number | null,"first_viewed_at": string | null,"id": string,"last_viewed_at": string | null,"lead_id": string | null,"notes": string | null,"number": number,"organization_id": string,"package_names": (string)[] | null,"public_key": string,"recommended_package": number | null,"reminded_at": string | null,"responded_at": string | null,"sent_at": string | null,"status": Database["public"]['Enums']["quote_status"],"status_changed_at": string,"subtotal_minor": number,"tax_minor": number,"title": string,"total_minor": number,"updated_at": string,"valid_until": string | null,"view_count": number
                   }
                   ComputedFields: never
                   Insert: {
-                    "accepted_name"?: string | null,"contact_id"?: string | null,"created_at"?: string,"created_by"?: string | null,"currency_code"?: string,"customer_email"?: string | null,"customer_name": string,"decline_reason"?: string | null,"deposit_percent"?: number | null,"first_viewed_at"?: string | null,"id"?: string,"last_viewed_at"?: string | null,"lead_id"?: string | null,"notes"?: string | null,"number"?: number,"organization_id": string,"public_key"?: string,"reminded_at"?: string | null,"responded_at"?: string | null,"sent_at"?: string | null,"status"?: Database["public"]['Enums']["quote_status"],"status_changed_at"?: string,"subtotal_minor"?: number,"tax_minor"?: number,"title": string,"total_minor"?: number,"updated_at"?: string,"valid_until"?: string | null,"view_count"?: number
+                    "accepted_name"?: string | null,"chosen_extras"?: (string)[],"chosen_package"?: number | null,"contact_id"?: string | null,"created_at"?: string,"created_by"?: string | null,"currency_code"?: string,"customer_email"?: string | null,"customer_name": string,"decline_reason"?: string | null,"deposit_percent"?: number | null,"first_viewed_at"?: string | null,"id"?: string,"last_viewed_at"?: string | null,"lead_id"?: string | null,"notes"?: string | null,"number"?: number,"organization_id": string,"package_names"?: (string)[] | null,"public_key"?: string,"recommended_package"?: number | null,"reminded_at"?: string | null,"responded_at"?: string | null,"sent_at"?: string | null,"status"?: Database["public"]['Enums']["quote_status"],"status_changed_at"?: string,"subtotal_minor"?: number,"tax_minor"?: number,"title": string,"total_minor"?: number,"updated_at"?: string,"valid_until"?: string | null,"view_count"?: number
                   }
                   Update: {
-                    "accepted_name"?: string | null,"contact_id"?: string | null,"created_at"?: string,"created_by"?: string | null,"currency_code"?: string,"customer_email"?: string | null,"customer_name"?: string,"decline_reason"?: string | null,"deposit_percent"?: number | null,"first_viewed_at"?: string | null,"id"?: string,"last_viewed_at"?: string | null,"lead_id"?: string | null,"notes"?: string | null,"number"?: number,"organization_id"?: string,"public_key"?: string,"reminded_at"?: string | null,"responded_at"?: string | null,"sent_at"?: string | null,"status"?: Database["public"]['Enums']["quote_status"],"status_changed_at"?: string,"subtotal_minor"?: number,"tax_minor"?: number,"title"?: string,"total_minor"?: number,"updated_at"?: string,"valid_until"?: string | null,"view_count"?: number
+                    "accepted_name"?: string | null,"chosen_extras"?: (string)[],"chosen_package"?: number | null,"contact_id"?: string | null,"created_at"?: string,"created_by"?: string | null,"currency_code"?: string,"customer_email"?: string | null,"customer_name"?: string,"decline_reason"?: string | null,"deposit_percent"?: number | null,"first_viewed_at"?: string | null,"id"?: string,"last_viewed_at"?: string | null,"lead_id"?: string | null,"notes"?: string | null,"number"?: number,"organization_id"?: string,"package_names"?: (string)[] | null,"public_key"?: string,"recommended_package"?: number | null,"reminded_at"?: string | null,"responded_at"?: string | null,"sent_at"?: string | null,"status"?: Database["public"]['Enums']["quote_status"],"status_changed_at"?: string,"subtotal_minor"?: number,"tax_minor"?: number,"title"?: string,"total_minor"?: number,"updated_at"?: string,"valid_until"?: string | null,"view_count"?: number
                   }
                   Relationships: [
                     {
@@ -639,7 +639,7 @@ isOneToOne: false
 { Args: { "p_token": string }; Returns: string
                            },
 "answer_quote":
-{ Args: { "p_accept": boolean,"p_name"?: string,"p_public_key": string,"p_reason"?: string }; Returns: Database["public"]['Enums']["quote_status"]
+{ Args: { "p_accept": boolean,"p_extras"?: (string)[],"p_name"?: string,"p_package"?: number,"p_public_key": string,"p_reason"?: string }; Returns: Database["public"]['Enums']["quote_status"]
                            },
 "change_member_role":
 { Args: { "p_membership_id": string,"p_role": Database["public"]['Enums']["org_role"] }; Returns: undefined

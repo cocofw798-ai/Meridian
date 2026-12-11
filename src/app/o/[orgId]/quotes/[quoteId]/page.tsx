@@ -29,6 +29,8 @@ import { getOrganizationContext } from "@/modules/organizations/queries";
 import { addQuoteItem, deleteQuote, duplicateQuote, deleteQuoteItem, setQuoteDeposit, setQuoteStatus, updateQuote, updateQuoteItem } from "@/modules/quotes/actions";
 import { DepositForm } from "@/components/payments/deposit-form";
 import { depositMinor } from "@/modules/invoices/status";
+import { OptionsCard } from "@/components/quotes/options-card";
+import { totalsFor } from "@/modules/quotes/options";
 import { getQuote } from "@/modules/quotes/queries";
 import { QUOTE_STATUS_META, quoteNumber } from "@/modules/quotes/status";
 
@@ -78,6 +80,9 @@ export default async function QuotePage({ params }: PageProps<"/o/[orgId]/quotes
   const cur = quote.currencyCode;
   const publicUrl = `${env.siteUrl}/q/${quote.publicKey}`;
   const awaitingReply = quote.messages.at(-1)?.author === "customer";
+  const opts = quote.options;
+  const optionTotals = opts.names ? opts.names.map((_, i) => totalsFor(quote.items, opts.names, i + 1).totalMinor) : [];
+  const extrasMinor = quote.items.filter((i) => i.optional).reduce((sum, i) => sum + i.subtotalMinor + i.taxMinor, 0);
 
   return (
     <>
@@ -111,7 +116,9 @@ export default async function QuotePage({ params }: PageProps<"/o/[orgId]/quotes
             <div aria-hidden className="bg-grid absolute inset-0 opacity-60" />
             <div aria-hidden className="animate-drift absolute -top-20 -right-16 h-56 w-56 rounded-full bg-brand-500/25 blur-3xl" />
             <div className="relative">
-              <p className="text-xs font-medium tracking-wide text-chrome-soft uppercase">Quote total</p>
+              <p className="text-xs font-medium tracking-wide text-chrome-soft uppercase">
+                {opts.names && quote.status !== "accepted" ? `Quote total · ${opts.names[(opts.recommended ?? 1) - 1]}` : "Quote total"}
+              </p>
               <p className="mt-1 text-4xl font-semibold tracking-tight tabular-nums sm:text-5xl">
                 <CountUp value={quote.totalMinor} currency={cur} />
               </p>
@@ -140,7 +147,21 @@ export default async function QuotePage({ params }: PageProps<"/o/[orgId]/quotes
             actions={{ add: addQuoteItem, update: updateQuoteItem, remove: deleteQuoteItem }}
             catalog={catalog}
             priceListHref={`/o/${orgId}/settings#price-list`}
+            options={opts.ready ? { names: opts.names, recommended: opts.recommended, totals: optionTotals, extrasMinor } : undefined}
           />
+
+          {opts.ready && (editable || opts.names || extrasMinor > 0) ? (
+            <OptionsCard
+              orgId={orgId}
+              quoteId={quote.id}
+              options={opts}
+              items={quote.items}
+              editable={editable}
+              currency={cur}
+              customerFirstName={quote.customerName.split(" ")[0]}
+              accepted={quote.status === "accepted"}
+            />
+          ) : null}
 
           {quote.notes && !editable ? (
             <Card>

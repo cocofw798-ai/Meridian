@@ -4,11 +4,13 @@ import { RecordView } from "@/components/documents/record-view";
 import { Icon } from "@/components/icons";
 import { MessageThread } from "@/components/quotes/conversation";
 import { AskForm } from "@/components/quotes/conversation-forms";
+import { QuoteChooser, type ChooserLine } from "@/components/quotes/quote-chooser";
 import { PrintButton, RespondToQuote } from "@/components/quotes/respond";
 import { intlLocale, longDate, t, translateAll, type Locale } from "@/lib/i18n/public";
-import { ASK_TEXTS, RESPOND_TEXTS } from "@/lib/i18n/texts";
+import { ASK_TEXTS, CHOICE_TEXTS, RESPOND_TEXTS } from "@/lib/i18n/texts";
 import { formatMoney, formatPercent, formatQuantity } from "@/lib/money";
 import { stagger } from "@/lib/motion";
+import { totalsFor } from "@/modules/quotes/options";
 import type { PublicQuote } from "@/modules/quotes/queries";
 import { quoteNumber } from "@/modules/quotes/status";
 
@@ -41,6 +43,26 @@ export function PublicQuoteView({
   const money = (minor: number) => formatMoney(minor, q.currency_code, { locale: L });
   const total = money(q.total_minor);
   const answered = q.status === "accepted" || q.status === "declined";
+  const open = q.status === "sent" && !q.expired;
+
+  // Options or extras: the customer chooses, and the total follows.
+  const chooserLines: ChooserLine[] | null =
+    (q.package_names || q.items.some((i) => i.optional)) && q.items.every((i) => i.id)
+      ? q.items.map((i) => ({
+          id: i.id as string,
+          description: i.description,
+          quantity: i.quantity,
+          unitPriceMinor: i.unit_price_minor,
+          taxRateBp: i.tax_rate_bp,
+          subtotalMinor: i.subtotal_minor,
+          taxMinor: i.tax_minor ?? Math.round((i.subtotal_minor * i.tax_rate_bp) / 10000),
+          package: i.package,
+          optional: i.optional,
+        }))
+      : null;
+  const names = q.package_names;
+  const fromTotal =
+    chooserLines && names && open ? Math.min(...names.map((_, i) => totalsFor(chooserLines, names, i + 1).totalMinor)) : null;
 
   return (
     <article lang={locale} className="mx-auto max-w-2xl">
@@ -86,8 +108,8 @@ export function PublicQuoteView({
               <p className="mt-1 text-sm text-ink-soft">{tr("For {name}", { name: q.customer_name })}</p>
             </div>
             <div className="text-left sm:text-right">
-              <p className="text-xs text-ink-soft">{tr("Total")}</p>
-              <p className="font-display text-4xl tabular-nums">{total}</p>
+              <p className="text-xs text-ink-soft">{fromTotal !== null ? tr("Starting at") : tr("Total")}</p>
+              <p className="font-display text-4xl tabular-nums">{fromTotal !== null ? money(fromTotal) : total}</p>
             </div>
           </div>
 
@@ -98,33 +120,54 @@ export function PublicQuoteView({
 
           <Parties organizationName={q.organization_name} business={q.business} locale={locale} />
 
-          {/* Lines */}
-          <ol className="mt-6 divide-y divide-line/70 border-y border-line/70">
-            {q.items.map((item, i) => (
-              <li key={i} className="animate-enter flex items-start gap-3 py-3.5 break-inside-avoid" style={stagger(i + 2)}>
-                <div className="min-w-0 flex-1">
-                  <p className="font-medium break-words">{item.description}</p>
-                  <p className="mt-0.5 text-sm text-ink-soft tabular-nums">
-                    {formatQuantity(item.quantity, L)} × {money(item.unit_price_minor)}
-                    {item.tax_rate_bp ? ` · ${tr("{rate} tax", { rate: formatPercent(item.tax_rate_bp, L) })}` : ""}
-                  </p>
-                </div>
-                <span className="font-medium tabular-nums">{money(item.subtotal_minor)}</span>
-              </li>
-            ))}
-          </ol>
+          {chooserLines ? (
+            <QuoteChooser
+              lines={chooserLines}
+              names={names}
+              recommended={q.recommended_package}
+              chosen={q.chosen_package}
+              chosenExtras={q.chosen_extras}
+              currency={q.currency_code}
+              locale={L}
+              depositPercent={depositPercent}
+              texts={translateAll(locale, CHOICE_TEXTS)}
+              answer={
+                open
+                  ? { publicKey: key, customerName: q.customer_name, lang: locale, texts: translateAll(locale, RESPOND_TEXTS) }
+                  : undefined
+              }
+            />
+          ) : (
+            <>
+              {/* Lines */}
+              <ol className="mt-6 divide-y divide-line/70 border-y border-line/70">
+                {q.items.map((item, i) => (
+                  <li key={i} className="animate-enter flex items-start gap-3 py-3.5 break-inside-avoid" style={stagger(i + 2)}>
+                    <div className="min-w-0 flex-1">
+                      <p className="font-medium break-words">{item.description}</p>
+                      <p className="mt-0.5 text-sm text-ink-soft tabular-nums">
+                        {formatQuantity(item.quantity, L)} × {money(item.unit_price_minor)}
+                        {item.tax_rate_bp ? ` · ${tr("{rate} tax", { rate: formatPercent(item.tax_rate_bp, L) })}` : ""}
+                      </p>
+                    </div>
+                    <span className="font-medium tabular-nums">{money(item.subtotal_minor)}</span>
+                  </li>
+                ))}
+              </ol>
 
-          <div className="mt-4 ml-auto max-w-xs space-y-1.5 text-sm break-inside-avoid">
-            <p className="flex justify-between text-ink-soft"><span>{tr("Subtotal")}</span><span className="tabular-nums">{money(q.subtotal_minor)}</span></p>
-            <p className="flex justify-between text-ink-soft"><span>{tr("Tax")}</span><span className="tabular-nums">{money(q.tax_minor)}</span></p>
-            <p className="flex justify-between border-t border-line pt-2 font-display text-xl"><span>{tr("Total")}</span><span className="tabular-nums">{total}</span></p>
-            {depositPercent ? (
-              <p className="flex justify-between font-medium">
-                <span>{tr("Deposit to start ({percent})", { percent: formatPercent(depositPercent * 100, L) })}</span>
-                <span className="tabular-nums">{money(Math.round((q.total_minor * depositPercent) / 100))}</span>
-              </p>
-            ) : null}
-          </div>
+              <div className="mt-4 ml-auto max-w-xs space-y-1.5 text-sm break-inside-avoid">
+                <p className="flex justify-between text-ink-soft"><span>{tr("Subtotal")}</span><span className="tabular-nums">{money(q.subtotal_minor)}</span></p>
+                <p className="flex justify-between text-ink-soft"><span>{tr("Tax")}</span><span className="tabular-nums">{money(q.tax_minor)}</span></p>
+                <p className="flex justify-between border-t border-line pt-2 font-display text-xl"><span>{tr("Total")}</span><span className="tabular-nums">{total}</span></p>
+                {depositPercent ? (
+                  <p className="flex justify-between font-medium">
+                    <span>{tr("Deposit to start ({percent})", { percent: formatPercent(depositPercent * 100, L) })}</span>
+                    <span className="tabular-nums">{money(Math.round((q.total_minor * depositPercent) / 100))}</span>
+                  </p>
+                ) : null}
+              </div>
+            </>
+          )}
 
           {q.notes ? (
             <div className="mt-6 rounded-2xl border border-line p-4 break-inside-avoid">
@@ -133,7 +176,7 @@ export function PublicQuoteView({
             </div>
           ) : null}
 
-          {q.status === "sent" && !q.expired ? (
+          {open && !chooserLines ? (
             <div className="mt-7 print:hidden">
               <RespondToQuote
                 publicKey={key}
