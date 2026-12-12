@@ -63,7 +63,7 @@ In Supabase → **Authentication**:
   - _Site URL_: your Vercel address (step 5), for example `https://meridian-yourname.vercel.app`
   - _Redirect URLs_: add `https://meridian-yourname.vercel.app/**` (and `http://localhost:3000/**` if you ever run it locally).
 
-Supabase's built-in email sender is only for testing and has a low hourly limit. That's fine for M0. For real customers, connect a free SMTP provider later (Authentication → Emails → SMTP Settings).
+Supabase's built-in email sender only mails your own Supabase team, so other people can't confirm their sign-up. Before going public, connect a free SMTP sender: see [docs/AUTH_EMAILS.md](docs/AUTH_EMAILS.md).
 
 ### 5. Deploy on Vercel
 

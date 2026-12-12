@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { refresh } from "next/cache";
 import { z } from "zod";
 import { env } from "@/lib/env";
+import { CONTACT_EMAIL } from "@/components/site-footer";
 import { requireUser, safeNextPath } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { errorState, formValues, type ActionState } from "@/lib/action-state";
@@ -40,6 +41,12 @@ export async function signUp(_prev: ActionState, formData: FormData): Promise<Ac
   if (error) {
     if (error.code === "weak_password") {
       return errorState(error.message, { values: echo });
+    }
+    // The confirmation email could not be sent (Supabase's test sender only
+    // mails the project team, and has a low hourly limit).
+    if (error.code === "email_address_not_authorized" || error.code === "over_email_send_rate_limit") {
+      console.error("[auth] sign-up email not sent", error.code);
+      return errorState(`We couldn't send your confirmation email just now. Please try again in an hour, or email ${CONTACT_EMAIL} and we'll set you up.`, { values: echo });
     }
     if (error.status === 429) {
       return errorState("Too many attempts. Please wait a few minutes and try again.", { values: echo });
