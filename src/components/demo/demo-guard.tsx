@@ -1,18 +1,29 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Icon } from "@/components/icons";
+
+/** A single example quote or invoice in the demo opens the public example page. */
+function exampleFor(href: string | null): string | null {
+  const path = href?.split(/[?#]/)[0] ?? "";
+  if (/^\/o\/[^/]+\/quotes\/[^/]+$/.test(path)) return "/demo/quote";
+  if (/^\/o\/[^/]+\/invoices\/[^/]+$/.test(path)) return "/demo/invoice";
+  return null;
+}
 
 /**
  * Wraps the public demo. Taps on anything that would change or open real
  * data are stopped and explained instead, so nothing pretends to work.
- * Elements marked `data-demo-allow` (and their contents) still work.
+ * Elements marked `data-demo-allow` (and their contents) still work, and a
+ * tap on one quote or invoice opens the matching example page.
  */
 export function DemoGuard({ children }: { children: ReactNode }) {
   const [shown, setShown] = useState(0);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const root = useRef<HTMLDivElement>(null);
+  const router = useRouter();
 
   const explain = () => {
     setShown((n) => n + 1);
@@ -46,7 +57,9 @@ export function DemoGuard({ children }: { children: ReactNode }) {
         if (!el || el.closest("[data-demo-allow]")) return;
         e.preventDefault();
         e.stopPropagation();
-        explain();
+        const example = el instanceof HTMLAnchorElement ? exampleFor(el.getAttribute("href")) : null;
+        if (example) router.push(example);
+        else explain();
       }}
     >
       {children}

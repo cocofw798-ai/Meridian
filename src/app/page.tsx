@@ -472,7 +472,8 @@ export default function HomePage() {
         <div aria-hidden className="aurora right-[-10%] bottom-[-40%] h-[420px] w-[620px] opacity-40" />
         <Reveal className="rise relative mx-auto max-w-6xl px-5 py-20 md:py-28">
           <p className="text-sm text-chrome-soft">What changes</p>
-          <p aria-label={`${NOT_ANYMORE.join(" ")} Just paid.`} className="mt-5 font-display text-[40px] leading-[1.06] tracking-[-0.045em] sm:text-6xl lg:text-[80px]">
+          <p className="mt-5 font-display text-[40px] leading-[1.06] tracking-[-0.045em] sm:text-6xl lg:text-[80px]">
+            <span className="sr-only">{`${NOT_ANYMORE.join(" ")} Just paid.`}</span>
             {NOT_ANYMORE.map((line, i) => (
               <span key={line} aria-hidden className="block overflow-hidden pb-[0.06em]">
                 <span className="block text-chrome-soft/60 line-through decoration-signal/60 decoration-[0.05em]" style={delay(i * 110)}>

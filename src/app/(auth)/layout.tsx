@@ -31,7 +31,8 @@ export default function AuthLayout({ children }: LayoutProps<"/">) {
           <Logo tone="light" className="text-lg" />
         </Link>
         <div className="relative mt-9 md:mt-0">
-          <p aria-label={LINES.map((l) => l.join(" ")).join(" ")} className="font-display text-[46px] leading-[1.02] sm:text-6xl md:text-[clamp(56px,6.2vw,104px)]">
+          <p className="font-display text-[46px] leading-[1.02] sm:text-6xl md:text-[clamp(56px,6.2vw,104px)]">
+            <span className="sr-only">{LINES.map((l) => l.join(" ")).join(" ")}</span>
             {LINES.map((words, line) => (
               <span key={line} aria-hidden className="block">
                 {words.map((w) => (
