@@ -4,6 +4,8 @@ import { Intro } from "@/components/intro";
 import { Spotlight } from "@/components/spotlight";
 import { INTRO_BOOT_SCRIPT } from "@/lib/intro";
 import { THEME_BOOT_SCRIPT } from "@/lib/theme";
+import { GOOGLE_SITE_VERIFICATION } from "@/lib/search-console";
+import { OPERATOR, CONTACT_EMAIL } from "@/components/site-footer";
 import "./globals.css";
 
 const sans = Geist({ subsets: ["latin"], variable: "--font-geist", display: "swap" });
@@ -30,7 +32,26 @@ export const metadata: Metadata = {
     images: [{ url: "/og.png", width: 1200, height: 630, alt: "Meridian: turn inquiries into paid work" }],
   },
   twitter: { card: "summary_large_image", images: ["/og.png"] },
+  ...(GOOGLE_SITE_VERIFICATION ? { verification: { google: GOOGLE_SITE_VERIFICATION } } : {}),
 };
+
+/** Tells search engines what Meridian is and who makes it. No ratings or reviews: we have none yet. */
+const STRUCTURED_DATA = JSON.stringify({
+  "@context": "https://schema.org",
+  "@graph": [
+    { "@type": "Organization", "@id": `${SITE_URL}/#org`, name: OPERATOR, email: CONTACT_EMAIL, url: SITE_URL },
+    {
+      "@type": "SoftwareApplication",
+      name: "Meridian",
+      url: SITE_URL,
+      applicationCategory: "BusinessApplication",
+      operatingSystem: "Web, Android, iOS",
+      description: DESCRIPTION,
+      publisher: { "@id": `${SITE_URL}/#org` },
+      offers: { "@type": "Offer", price: "0", priceCurrency: "EUR" },
+    },
+  ],
+}).replace(/</g, "\\u003c");
 
 export const viewport: Viewport = {
   width: "device-width",
@@ -47,6 +68,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     >
       <head>
         <script dangerouslySetInnerHTML={{ __html: INTRO_BOOT_SCRIPT + THEME_BOOT_SCRIPT }} />
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: STRUCTURED_DATA }} />
       </head>
       <body className="min-h-full">
         <Intro />

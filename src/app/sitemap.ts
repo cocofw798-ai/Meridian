@@ -17,6 +17,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     ["/templates", 0.8],
     ...TRADES.map((t): [string, number] => [`/templates/${t.slug}`, 0.7]),
     ...TEMPLATE_LOCALES.flatMap((l): Array<[string, number]> => [[templatePath(l), 0.7], ...TRADES.map((t): [string, number] => [templatePath(l, t.slug), 0.6])]),
+    ["/start", 0.7],
     ["/demo", 0.6],
     ["/demo/quote", 0.4],
     ["/demo/invoice", 0.4],

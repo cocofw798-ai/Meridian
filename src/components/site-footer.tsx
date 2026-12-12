@@ -12,6 +12,7 @@ const PRODUCT = [
   { href: "/tools/quote-maker", label: "Free quote maker" },
   { href: "/tools/receipt-maker", label: "Free receipt maker" },
   { href: "/templates", label: "Invoice templates" },
+  { href: "/start", label: "How to start" },
   { href: "/register", label: "Start free" },
   { href: "/login", label: "Sign in" },
 ];
