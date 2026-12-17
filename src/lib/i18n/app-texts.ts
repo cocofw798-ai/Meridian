@@ -908,6 +908,18 @@ export const APP_TEXTS: readonly Row[] = [
   ["No answered quotes yet, so this starts at 50%.", "Nog geen beantwoorde offertes, dus dit begint op 50%.", "Noch keine beantworteten Angebote, daher startet es bei 50%.", "Pas encore de devis répondus, on part donc de 50%.", "Aún no hay presupuestos respondidos, así que empieza en 50%."],
   ["Starts at your real win rate, {n}%.", "Begint bij je echte slagingspercentage, {n}%.", "Startet bei deiner echten Erfolgsquote, {n}%.", "Part de votre vrai taux de réussite, {n}%.", "Empieza en tu tasa de éxito real, {n}%."],
   ["Opened {n}×", "{n}× geopend", "{n}× geöffnet", "Ouvert {n}×", "Abierto {n}×"],
+  // Quick search
+  ["Type at least two letters.", "Typ minstens twee letters.", "Gib mindestens zwei Buchstaben ein.", "Tapez au moins deux lettres.", "Escribe al menos dos letras."],
+  ["Inquiries", "Aanvragen", "Anfragen", "Demandes", "Consultas"],
+  ["Search or jump to…", "Zoek of ga naar…", "Suchen oder springen zu…", "Rechercher ou aller à…", "Buscar o ir a…"],
+  ["Recent", "Recent", "Zuletzt", "Récent", "Reciente"],
+  ["Create", "Maken", "Erstellen", "Créer", "Crear"],
+  ["Go to", "Ga naar", "Gehe zu", "Aller à", "Ir a"],
+  ["Searching…", "Zoeken…", "Suche…", "Recherche…", "Buscando…"],
+  ["Nothing found for “{q}”", "Niets gevonden voor “{q}”", "Nichts gefunden für „{q}“", "Rien trouvé pour « {q} »", "Nada encontrado para “{q}”"],
+  ["to move", "om te bewegen", "zum Bewegen", "pour naviguer", "para moverte"],
+  ["to open", "om te openen", "zum Öffnen", "pour ouvrir", "para abrir"],
+  ["from anywhere", "overal", "von überall", "depuis partout", "desde cualquier lugar"],
   // Schedule
   ["Planned", "Gepland", "Geplant", "Prévu", "Planificado"],
   ["Busy", "Bezig", "In Arbeit", "En cours", "En curso"],

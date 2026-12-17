@@ -9,7 +9,7 @@ import { STATUS_META as LEAD_STATUS_META } from "@/modules/leads/status";
 import { QUOTE_STATUS_META, quoteNumber } from "@/modules/quotes/status";
 import type { SearchKind, SearchResult } from "@/modules/search/types";
 
-const GROUPS: {
+export const SEARCH_GROUPS: {
   kind: SearchKind;
   label: string;
   icon: IconName;
@@ -26,7 +26,7 @@ const GROUPS: {
   { kind: "invoice", label: "Invoices", icon: "receipt", path: "invoices" },
 ];
 
-function badge(r: SearchResult): { label: string; tone: BadgeTone } | null {
+export function badge(r: SearchResult): { label: string; tone: BadgeTone } | null {
   if (!r.status) return null;
   if (r.kind === "lead")
     return LEAD_STATUS_META[r.status as keyof typeof LEAD_STATUS_META] ?? null;
@@ -51,7 +51,7 @@ export function SearchResults({
 }) {
   return (
     <div className="mt-6 space-y-5">
-      {GROUPS.map((g, gi) => {
+      {SEARCH_GROUPS.map((g, gi) => {
         const rows = results.filter((r) => r.kind === g.kind);
         if (rows.length === 0) return null;
         return (

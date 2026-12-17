@@ -6,7 +6,7 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Icon } from "@/components/icons";
 
 /** A single example quote or invoice in the demo opens the public example page. */
-function exampleFor(href: string | null): string | null {
+export function exampleFor(href: string | null): string | null {
   const path = href?.split(/[?#]/)[0] ?? "";
   if (/^\/o\/[^/]+\/quotes\/[^/]+$/.test(path)) return "/demo/quote";
   if (/^\/o\/[^/]+\/invoices\/[^/]+$/.test(path)) return "/demo/invoice";

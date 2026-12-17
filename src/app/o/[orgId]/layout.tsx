@@ -6,11 +6,11 @@ import { AppRuntime } from "@/components/app-runtime";
 import { FeedbackButton } from "@/components/feedback-button";
 import { LangProvider } from "@/components/i18n/lang-provider";
 import { BottomNav, SideNav } from "@/components/org/org-nav";
-import { SearchShortcut } from "@/components/org/search-shortcut";
+import { CommandPalette } from "@/components/org/command-palette";
 import { SignOutButton, UnreadCount } from "@/components/top-bar";
 import { PageSkeleton } from "@/components/ui/skeleton";
 import { appDictionary, getAppLocale, getAppT } from "@/lib/i18n/app";
-import { ROLE_LABELS } from "@/lib/permissions";
+import { can, ROLE_LABELS } from "@/lib/permissions";
 import { countNewLeads } from "@/modules/leads/queries";
 import { countOpenBookings } from "@/modules/business-page/queries";
 import { getOrganizationContext } from "@/modules/organizations/queries";
@@ -58,12 +58,14 @@ async function SidebarFeedback({ params }: { params: Params }) {
 
 async function SidebarSearch({ params }: { params: Params }) {
   const [{ orgId }, t] = await Promise.all([params, getAppT()]);
+  const { role } = await getOrganizationContext(orgId);
   return (
     <>
       <form action={`/o/${orgId}/search`} role="search" className="relative mt-3">
         <Icon name="search" className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-ink-faint" />
         <input
           id="sidebar-search"
+          data-open-search
           type="search"
           name="q"
           autoComplete="off"
@@ -76,7 +78,7 @@ async function SidebarSearch({ params }: { params: Params }) {
           /
         </kbd>
       </form>
-      <SearchShortcut orgId={orgId} />
+      <CommandPalette orgId={orgId} canWrite={can.writeQuotes(role)} />
     </>
   );
 }
@@ -84,7 +86,7 @@ async function SidebarSearch({ params }: { params: Params }) {
 async function SearchLink({ params }: { params: Params }) {
   const [{ orgId }, t] = await Promise.all([params, getAppT()]);
   return (
-    <Link href={`/o/${orgId}/search`} aria-label={t("Search")} className="grid h-11 w-11 place-items-center rounded-xl text-ink-soft hover:bg-muted hover:text-ink">
+    <Link href={`/o/${orgId}/search`} data-open-search aria-label={t("Search")} className="grid h-11 w-11 place-items-center rounded-xl text-ink-soft hover:bg-muted hover:text-ink">
       <Icon name="search" className="h-5 w-5" />
     </Link>
   );

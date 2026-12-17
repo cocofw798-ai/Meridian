@@ -6,7 +6,7 @@ import { Icon, type IconName } from "@/components/icons";
 import { useT } from "@/components/i18n/lang-provider";
 import { cn } from "@/lib/cn";
 
-const ITEMS: Array<{ key: string; label: string; href: string; icon: IconName }> = [
+export const NAV_ITEMS: Array<{ key: string; label: string; href: string; icon: IconName }> = [
   { key: "overview", label: "Home", href: "", icon: "home" },
   { key: "leads", label: "Leads", href: "/leads", icon: "leads" },
   { key: "bookings", label: "Bookings", href: "/bookings", icon: "clock" },
@@ -41,7 +41,7 @@ export function SideNav({ orgId, badges = {} }: { orgId: string; badges?: Record
   return (
     <nav aria-label={t("Main")}>
       <ul className="space-y-0.5">
-        {ITEMS.map((item) => {
+        {NAV_ITEMS.map((item) => {
           const active = isActive(item.href);
           return (
             <li key={item.key}>
@@ -78,7 +78,7 @@ export function BottomNav({ orgId, badges = {} }: { orgId: string; badges?: Reco
       className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-surface/90 pb-[env(safe-area-inset-bottom)] backdrop-blur-lg md:hidden"
     >
       <ul className="grid grid-cols-5">
-        {ITEMS.filter((item) => PHONE_KEYS.has(item.key)).map((item) => {
+        {NAV_ITEMS.filter((item) => PHONE_KEYS.has(item.key)).map((item) => {
           const active = isActive(item.href);
           return (
             <li key={item.key}>

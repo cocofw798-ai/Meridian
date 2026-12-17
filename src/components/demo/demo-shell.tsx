@@ -1,12 +1,14 @@
 import type { ReactNode } from "react";
 import { Icon } from "@/components/icons";
 import { Logo } from "@/components/logo";
+import { CommandPalette } from "@/components/org/command-palette";
 import { BottomNav, SideNav } from "@/components/org/org-nav";
 
 /** The app's frame (sidebar, phone top bar, tab bar) for the demo and design previews. */
 export function DemoShell({ orgId, top = 0, children }: { orgId: string; top?: 0 | 11; children: ReactNode }) {
   return (
     <div className="min-h-dvh">
+      <CommandPalette orgId={orgId} canWrite={false} demo />
       <aside className={`fixed bottom-0 left-0 z-30 hidden w-64 flex-col border-r border-line bg-canvas px-3 py-4 md:flex ${top ? "top-11" : "top-0"}`}>
         <div className="mb-5 px-2">
           <Logo />
@@ -24,6 +26,8 @@ export function DemoShell({ orgId, top = 0, children }: { orgId: string; top?: 0
           <input
             type="search"
             readOnly
+            data-open-search
+            data-demo-allow
             placeholder="Search"
             aria-label="Search"
             className="block min-h-10 w-full rounded-xl border border-line bg-surface pr-9 pl-9 text-sm placeholder:text-ink-faint"
@@ -40,7 +44,7 @@ export function DemoShell({ orgId, top = 0, children }: { orgId: string; top?: 0
           <span className="text-sm font-semibold">Koster Tiling</span>
           <Icon name="chevronsUpDown" className="h-4 w-4 text-ink-faint" />
           <span className="ml-auto flex items-center">
-            <button type="button" aria-label="Search" className="grid h-11 w-11 place-items-center rounded-xl text-ink-soft">
+            <button type="button" data-open-search data-demo-allow aria-label="Search" className="grid h-11 w-11 place-items-center rounded-xl text-ink-soft">
               <Icon name="search" className="h-5 w-5" />
             </button>
             <button type="button" aria-label="Settings" className="grid h-11 w-11 place-items-center rounded-xl text-ink-soft">
