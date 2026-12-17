@@ -6,8 +6,8 @@ import { cn } from "@/lib/cn";
 import { THEME_KEY, type ThemeChoice } from "@/lib/theme";
 
 const OPTIONS: { value: ThemeChoice; label: string; icon: IconName }[] = [
-  { value: "light", label: "Light", icon: "sun" },
   { value: "dark", label: "Dark", icon: "moon" },
+  { value: "light", label: "Light", icon: "sun" },
   { value: "system", label: "Like my phone", icon: "smartphone" },
 ];
 
@@ -16,9 +16,9 @@ const listeners = new Set<() => void>();
 function read(): ThemeChoice {
   try {
     const v = localStorage.getItem(THEME_KEY);
-    return v === "dark" || v === "system" ? v : "light";
+    return v === "light" || v === "system" ? v : "dark";
   } catch {
-    return "light";
+    return "dark";
   }
 }
 
@@ -38,7 +38,7 @@ function subscribe(l: () => void) {
 
 /** Light, dark or follow the phone. Saved on this device. */
 export function ThemePicker() {
-  const value = useSyncExternalStore(subscribe, read, () => "light" as ThemeChoice);
+  const value = useSyncExternalStore(subscribe, read, () => "dark" as ThemeChoice);
   return (
     <div role="radiogroup" aria-label="Appearance" className="grid grid-cols-3 gap-2">
       {OPTIONS.map((o) => (

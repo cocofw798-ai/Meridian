@@ -2,8 +2,11 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
+import { createPortal } from "react-dom";
 import { Icon, type IconName } from "@/components/icons";
 import { useT } from "@/components/i18n/lang-provider";
+import { Logo } from "@/components/logo";
 import { cn } from "@/lib/cn";
 
 export const NAV_ITEMS: Array<{ key: string; label: string; href: string; icon: IconName }> = [
@@ -25,39 +28,93 @@ export const NAV_ITEMS: Array<{ key: string; label: string; href: string; icon: 
   { key: "invite", label: "Invite a business", href: "/invite", icon: "share" },
 ];
 
-/** Bottom bar on phones: the five everyday places. The rest are in Settings. */
-const PHONE_KEYS = new Set(["overview", "leads", "quotes", "invoices", "customers"]);
+/** Bottom bar on phones: the five everyday places. Everything is in the menu. */
+const PHONE_KEYS = ["overview", "leads", "quotes", "invoices", "customers"];
 
-function useActive(base: string) {
+/** Links outside the business: same in the sidebar footer and the phone menu. */
+const EXTRA: Array<{ label: string; href: string; icon: IconName }> = [
+  { label: "Community", href: "/community", icon: "community" },
+  { label: "Messages", href: "/messages", icon: "message" },
+];
+
+function useActiveKey(base: string): string | null {
   const pathname = usePathname();
-  return (href: string) => (href === "" ? pathname === base : pathname.startsWith(base + href));
+  // The longest match wins, so /o/x/quotes is Quotes, not Home.
+  let best: string | null = null;
+  let len = -1;
+  for (const item of NAV_ITEMS) {
+    const path = base + item.href;
+    const hit = item.href === "" ? pathname === base : pathname === path || pathname.startsWith(path + "/");
+    if (hit && path.length > len) {
+      best = item.key;
+      len = path.length;
+    }
+  }
+  return best;
 }
 
-/** Navigation inside the dark desktop sidebar. */
+const noop = () => () => {};
+function useMounted() {
+  return useSyncExternalStore(noop, () => true, () => false);
+}
+
+function Count({ n }: { n?: number }) {
+  return n ? (
+    <span className="animate-pop min-w-5 rounded-full bg-clay-500 px-1.5 text-center text-xs font-semibold text-white tabular-nums">{n}</span>
+  ) : null;
+}
+
+/** The sidebar's links. A glass highlight glides to the page you are on. */
 export function SideNav({ orgId, badges = {} }: { orgId: string; badges?: Record<string, number> }) {
   const base = `/o/${orgId}`;
-  const isActive = useActive(base);
+  const active = useActiveKey(base);
   const t = useT();
+  const rows = useRef(new Map<string, HTMLAnchorElement>());
+  const [pill, setPill] = useState<{ top: number; height: number } | null>(null);
+
+  useLayoutEffect(() => {
+    const el = active ? rows.current.get(active) : undefined;
+    if (!el) return setPill(null);
+    setPill({ top: el.offsetTop, height: el.offsetHeight });
+  }, [active]);
+
   return (
     <nav aria-label={t("Main")}>
-      <ul className="space-y-0.5">
-        {NAV_ITEMS.map((item) => {
-          const active = isActive(item.href);
+      <ul className="relative space-y-0.5">
+        {pill ? (
+          <span
+            aria-hidden
+            className="nav-pill absolute inset-x-0 top-0 rounded-xl bg-surface shadow-soft-sm ring-1 ring-line transition-[transform,height] duration-500 ease-[cubic-bezier(.34,1.4,.64,1)]"
+            style={{ transform: `translateY(${pill.top}px)`, height: pill.height }}
+          >
+            <span className="absolute top-1/2 left-0 h-4 w-[3px] -translate-y-1/2 rounded-full bg-brand-400 shadow-[0_0_12px_var(--color-brand-400)]" />
+          </span>
+        ) : null}
+        {NAV_ITEMS.map((item, i) => {
+          const on = item.key === active;
           return (
-            <li key={item.key}>
+            <li key={item.key} className="animate-enter relative" style={{ "--i": Math.min(i, 12) * 0.4 } as React.CSSProperties}>
               <Link
+                ref={(el) => {
+                  if (el) rows.current.set(item.key, el);
+                  else rows.current.delete(item.key);
+                }}
                 href={base + item.href}
-                aria-current={active ? "page" : undefined}
+                aria-current={on ? "page" : undefined}
                 className={cn(
-                  "group flex min-h-10 items-center gap-3 rounded-xl px-3 text-sm font-medium transition-colors",
-                  active ? "bg-surface text-ink shadow-soft-sm ring-1 ring-line" : "text-ink-soft hover:bg-muted hover:text-ink",
+                  "group flex min-h-10 items-center gap-3 rounded-xl px-3 text-sm font-medium transition-colors duration-300",
+                  on ? "text-ink" : "text-ink-soft hover:bg-ink/[.04] hover:text-ink",
                 )}
               >
-                <Icon name={item.icon} className={cn("h-[18px] w-[18px]", active ? "text-ink" : "text-ink-faint group-hover:text-ink-soft")} />
-                <span className="flex-1">{t(item.label)}</span>
-                {badges[item.key] ? (
-                  <span className="min-w-5 rounded-full bg-clay-500 px-1.5 text-center text-xs font-semibold text-white tabular-nums">{badges[item.key]}</span>
-                ) : null}
+                <Icon
+                  name={item.icon}
+                  className={cn(
+                    "h-[18px] w-[18px] transition-[color,transform] duration-300 group-hover:scale-110",
+                    on ? "text-brand-400" : "text-ink-faint group-hover:text-ink-soft",
+                  )}
+                />
+                <span className="flex-1 transition-transform duration-300 group-hover:translate-x-0.5">{t(item.label)}</span>
+                <Count n={badges[item.key]} />
               </Link>
             </li>
           );
@@ -67,33 +124,42 @@ export function SideNav({ orgId, badges = {} }: { orgId: string; badges?: Record
   );
 }
 
-/** Bottom tab bar on phones, within thumb reach. */
+/** Floating glass tab bar on phones, within thumb reach. */
 export function BottomNav({ orgId, badges = {} }: { orgId: string; badges?: Record<string, number> }) {
   const base = `/o/${orgId}`;
-  const isActive = useActive(base);
+  const active = useActiveKey(base);
   const t = useT();
+  const items = PHONE_KEYS.map((k) => NAV_ITEMS.find((i) => i.key === k)!);
+  const at = items.findIndex((i) => i.key === active);
   return (
     <nav
       aria-label={t("Main")}
-      className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-surface/90 pb-[env(safe-area-inset-bottom)] backdrop-blur-lg md:hidden"
+      className="glass glass-strong fixed inset-x-3 bottom-[calc(0.75rem+env(safe-area-inset-bottom))] z-30 rounded-2xl md:hidden"
     >
-      <ul className="grid grid-cols-5">
-        {NAV_ITEMS.filter((item) => PHONE_KEYS.has(item.key)).map((item) => {
-          const active = isActive(item.href);
+      <ul className="relative grid grid-cols-5 p-1">
+        {at >= 0 ? (
+          <span
+            aria-hidden
+            className="absolute top-1 bottom-1 left-1 w-[calc((100%-0.5rem)/5)] rounded-xl bg-ink/[.07] transition-transform duration-500 ease-[cubic-bezier(.34,1.4,.64,1)]"
+            style={{ transform: `translateX(${at * 100}%)` }}
+          />
+        ) : null}
+        {items.map((item) => {
+          const on = item.key === active;
           return (
-            <li key={item.key}>
+            <li key={item.key} className="relative">
               <Link
                 href={base + item.href}
-                aria-current={active ? "page" : undefined}
+                aria-current={on ? "page" : undefined}
                 className={cn(
-                  "flex min-h-16 flex-col items-center justify-center gap-1 text-[11px] font-medium",
-                  active ? "text-ink" : "text-ink-faint",
+                  "flex min-h-14 flex-col items-center justify-center gap-1 text-[11px] font-medium transition-colors duration-300 active:scale-95",
+                  on ? "text-ink" : "text-ink-faint",
                 )}
               >
-                <span className={cn("relative grid h-8 w-14 place-items-center rounded-full transition-colors duration-200", active ? "bg-ink/[.07]" : "")}>
-                  <Icon name={item.icon} className="h-5 w-5" />
+                <span className="relative">
+                  <Icon name={item.icon} className={cn("h-5 w-5 transition-transform duration-300", on && "-translate-y-0.5 text-brand-400")} />
                   {badges[item.key] ? (
-                    <span className="animate-pop absolute -top-1 right-1 grid h-[18px] min-w-[18px] place-items-center rounded-full bg-clay-500 px-1 text-[10px] font-bold text-white ring-2 ring-surface tabular-nums">
+                    <span className="animate-pop absolute -top-1.5 -right-2.5 grid h-[18px] min-w-[18px] place-items-center rounded-full bg-clay-500 px-1 text-[10px] font-bold text-white ring-2 ring-surface tabular-nums">
                       {badges[item.key] > 9 ? "9+" : badges[item.key]}
                     </span>
                   ) : null}
@@ -105,5 +171,120 @@ export function BottomNav({ orgId, badges = {} }: { orgId: string; badges?: Reco
         })}
       </ul>
     </nav>
+  );
+}
+
+/**
+ * The menu button on phones: opens a glass side panel with every page.
+ * Closes on a tap outside, Escape, or when a page opens.
+ */
+export function NavDrawer({ orgId, badges = {}, demo }: { orgId: string; badges?: Record<string, number>; demo?: boolean }) {
+  const base = `/o/${orgId}`;
+  const active = useActiveKey(base);
+  const pathname = usePathname();
+  const t = useT();
+  const mounted = useMounted();
+  const [openAt, setOpenAt] = useState<string | null>(null);
+  const open = openAt === pathname;
+  const close = () => setOpenAt(null);
+
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpenAt(null);
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    addEventListener("keydown", onKey);
+    return () => {
+      document.body.style.overflow = prev;
+      removeEventListener("keydown", onKey);
+    };
+  }, [open]);
+
+  const panel = (
+    <div className={cn("fixed inset-0 z-50", !open && "pointer-events-none")} aria-hidden={!open} inert={!open}>
+      <div
+        className={cn("absolute inset-0 bg-black/55 backdrop-blur-sm transition-opacity duration-300", open ? "opacity-100" : "opacity-0")}
+        onClick={close}
+        data-demo-allow
+      />
+      <aside
+        role="dialog"
+        aria-modal="true"
+        aria-label={t("Menu")}
+        className={cn(
+          "glass glass-strong absolute top-2 bottom-2 left-2 flex w-[min(19rem,84vw)] flex-col overflow-y-auto rounded-3xl p-3 transition-[transform,opacity] duration-500 ease-[cubic-bezier(.22,1,.36,1)]",
+          open ? "translate-x-0 opacity-100" : "-translate-x-[110%] opacity-0",
+        )}
+      >
+        <div className="mb-3 flex items-center justify-between px-2 pt-1">
+          <Logo />
+          <button
+            type="button"
+            onClick={close}
+            data-demo-allow
+            aria-label={t("Close")}
+            className="grid h-10 w-10 place-items-center rounded-xl text-ink-soft transition hover:bg-ink/5 hover:text-ink active:scale-90"
+          >
+            <Icon name="x" className="h-5 w-5" />
+          </button>
+        </div>
+        <ul className="space-y-0.5">
+          {NAV_ITEMS.map((item, i) => {
+            const on = item.key === active;
+            return (
+              <li
+                key={item.key}
+                className={cn("transition-[transform,opacity] duration-500 ease-[cubic-bezier(.22,1,.36,1)]", open ? "translate-x-0 opacity-100" : "-translate-x-4 opacity-0")}
+                style={{ transitionDelay: open ? `${80 + i * 22}ms` : "0ms" }}
+              >
+                <Link
+                  href={base + item.href}
+                  onClick={() => item.key === active && close()}
+                  aria-current={on ? "page" : undefined}
+                  className={cn(
+                    "flex min-h-11 items-center gap-3 rounded-xl px-3 text-[15px] font-medium transition-colors active:scale-[.98]",
+                    on ? "bg-surface text-ink shadow-soft-sm ring-1 ring-line" : "text-ink-soft hover:bg-ink/[.04] hover:text-ink",
+                  )}
+                >
+                  <Icon name={item.icon} className={cn("h-5 w-5", on ? "text-brand-400" : "text-ink-faint")} />
+                  <span className="flex-1">{t(item.label)}</span>
+                  <Count n={badges[item.key]} />
+                </Link>
+              </li>
+            );
+          })}
+        </ul>
+        <ul className="mt-3 space-y-0.5 border-t border-line pt-3">
+          {EXTRA.map((item, i) => (
+            <li
+              key={item.href}
+              className={cn("transition-[transform,opacity] duration-500 ease-[cubic-bezier(.22,1,.36,1)]", open ? "translate-x-0 opacity-100" : "-translate-x-4 opacity-0")}
+              style={{ transitionDelay: open ? `${80 + (NAV_ITEMS.length + i) * 22}ms` : "0ms" }}
+            >
+              <Link href={item.href} className="flex min-h-11 items-center gap-3 rounded-xl px-3 text-[15px] font-medium text-ink-soft transition-colors hover:bg-ink/[.04] hover:text-ink">
+                <Icon name={item.icon} className="h-5 w-5 text-ink-faint" />
+                {t(item.label)}
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </aside>
+    </div>
+  );
+
+  return (
+    <>
+      <button
+        type="button"
+        onClick={() => setOpenAt(pathname)}
+        aria-label={t("Menu")}
+        aria-expanded={open}
+        data-demo-allow={demo ? true : undefined}
+        className="grid h-11 w-11 shrink-0 place-items-center rounded-xl text-ink-soft transition hover:bg-ink/5 hover:text-ink active:scale-90"
+      >
+        <Icon name="menu" className="h-5 w-5" />
+      </button>
+      {mounted ? createPortal(panel, document.body) : null}
+    </>
   );
 }

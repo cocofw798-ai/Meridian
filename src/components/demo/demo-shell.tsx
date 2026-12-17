@@ -2,14 +2,15 @@ import type { ReactNode } from "react";
 import { Icon } from "@/components/icons";
 import { Logo } from "@/components/logo";
 import { CommandPalette } from "@/components/org/command-palette";
-import { BottomNav, SideNav } from "@/components/org/org-nav";
+import { BottomNav, NavDrawer, SideNav } from "@/components/org/org-nav";
 
 /** The app's frame (sidebar, phone top bar, tab bar) for the demo and design previews. */
 export function DemoShell({ orgId, top = 0, children }: { orgId: string; top?: 0 | 11; children: ReactNode }) {
   return (
-    <div className="min-h-dvh">
+    <div data-app className="min-h-dvh">
+      <div aria-hidden className="app-backdrop" />
       <CommandPalette orgId={orgId} canWrite={false} demo />
-      <aside className={`fixed bottom-0 left-0 z-30 hidden w-64 flex-col border-r border-line bg-canvas px-3 py-4 md:flex ${top ? "top-11" : "top-0"}`}>
+      <aside className={`glass fixed bottom-3 left-3 z-30 hidden w-64 flex-col overflow-y-auto rounded-3xl px-3 py-4 md:flex ${top ? "top-14" : "top-3"}`}>
         <div className="mb-5 px-2">
           <Logo />
         </div>
@@ -38,9 +39,9 @@ export function DemoShell({ orgId, top = 0, children }: { orgId: string; top?: 0
           <SideNav orgId={orgId} badges={{ leads: 3 }} />
         </div>
       </aside>
-      <header className={`sticky z-30 border-b border-line bg-surface/85 backdrop-blur-lg md:hidden ${top ? "top-11" : "top-0"}`}>
-        <div className="flex h-14 items-center gap-2 px-3">
-          <Logo markOnly />
+      <header className={`sticky z-30 border-b border-line/60 bg-canvas/70 backdrop-blur-xl md:hidden ${top ? "top-11" : "top-0"}`}>
+        <div className="flex h-14 items-center gap-2 px-2">
+          <NavDrawer orgId={orgId} badges={{ leads: 3 }} demo />
           <span className="text-sm font-semibold">Koster Tiling</span>
           <Icon name="chevronsUpDown" className="h-4 w-4 text-ink-faint" />
           <span className="ml-auto flex items-center">
@@ -53,7 +54,7 @@ export function DemoShell({ orgId, top = 0, children }: { orgId: string; top?: 0
           </span>
         </div>
       </header>
-      <main className="px-4 pt-6 pb-28 md:ml-64 md:px-10 md:pt-10 md:pb-12">
+      <main className="animate-page px-4 pt-6 pb-32 md:ml-[17rem] md:px-10 md:pt-10 md:pb-12">
         <div className="mx-auto max-w-4xl">{children}</div>
       </main>
       <BottomNav orgId={orgId} badges={{ leads: 3 }} />

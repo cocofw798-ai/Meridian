@@ -5,7 +5,7 @@ import { Logo } from "@/components/logo";
 import { AppRuntime } from "@/components/app-runtime";
 import { FeedbackButton } from "@/components/feedback-button";
 import { LangProvider } from "@/components/i18n/lang-provider";
-import { BottomNav, SideNav } from "@/components/org/org-nav";
+import { BottomNav, NavDrawer, SideNav } from "@/components/org/org-nav";
 import { CommandPalette } from "@/components/org/command-palette";
 import { SignOutButton, UnreadCount } from "@/components/top-bar";
 import { PageSkeleton } from "@/components/ui/skeleton";
@@ -92,12 +92,13 @@ async function SearchLink({ params }: { params: Params }) {
   );
 }
 
-async function Navigation({ params, variant }: { params: Params; variant: "side" | "bottom" }) {
+async function Navigation({ params, variant }: { params: Params; variant: "side" | "bottom" | "drawer" }) {
   const { orgId } = await params;
   // notFound() for anyone who is not a member of this organization.
   await getOrganizationContext(orgId);
   const [leads, bookings] = await Promise.all([countNewLeads(orgId), countOpenBookings(orgId)]);
   const badges = { leads, bookings };
+  if (variant === "drawer") return <NavDrawer orgId={orgId} badges={badges} />;
   return variant === "side" ? <SideNav orgId={orgId} badges={badges} /> : <BottomNav orgId={orgId} badges={badges} />;
 }
 
@@ -130,8 +131,9 @@ async function Frame({ children, params }: LayoutProps<"/o/[orgId]">) {
       <Suspense fallback={null}>
         <AppRuntime />
       </Suspense>
-      {/* Desktop sidebar */}
-      <aside className="fixed inset-y-0 left-0 z-30 hidden w-64 flex-col border-r border-line bg-canvas px-3 py-4 md:flex">
+      <div aria-hidden className="app-backdrop" />
+      {/* Desktop sidebar: a floating pane of glass */}
+      <aside className="glass fixed top-3 bottom-3 left-3 z-30 hidden w-64 flex-col overflow-y-auto rounded-3xl px-3 py-4 md:flex">
         <Link href="/organizations" className="mb-5 px-2">
           <Logo />
         </Link>
@@ -166,11 +168,11 @@ async function Frame({ children, params }: LayoutProps<"/o/[orgId]">) {
       </aside>
 
       {/* Phone top bar */}
-      <header className="sticky top-0 z-30 border-b border-line bg-surface/85 backdrop-blur-lg md:hidden">
-        <div className="flex h-14 items-center gap-1 px-3">
-          <Link href="/organizations" aria-label="Meridian home" className="shrink-0 pr-1">
-            <Logo markOnly />
-          </Link>
+      <header className="sticky top-0 z-30 border-b border-line/60 bg-canvas/70 backdrop-blur-xl md:hidden">
+        <div className="flex h-14 items-center gap-1 px-2">
+          <Suspense fallback={<span className="h-11 w-11 shrink-0" />}>
+            <Navigation params={params} variant="drawer" />
+          </Suspense>
           <Suspense>
             <OrgSwitcher params={params} variant="top" />
           </Suspense>
@@ -190,7 +192,7 @@ async function Frame({ children, params }: LayoutProps<"/o/[orgId]">) {
         </div>
       </header>
 
-      <main className="px-4 pt-6 pb-28 md:ml-64 md:px-10 md:pt-10 md:pb-12">
+      <main className="px-4 pt-6 pb-32 md:ml-[17rem] md:px-10 md:pt-10 md:pb-12">
         <div className="mx-auto max-w-4xl">
           <Suspense fallback={<PageSkeleton />}>{children}</Suspense>
         </div>

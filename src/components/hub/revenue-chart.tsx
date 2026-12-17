@@ -143,7 +143,7 @@ export function RevenueChart({ months, currency }: { months: MonthTotal[]; curre
                   setRange(r);
                   setHover(null);
                 }}
-                className={cn("relative z-10 min-w-12 rounded-full px-3 py-1.5 transition-colors", range === r ? "text-ink" : "text-chrome-soft hover:text-chrome-ink")}
+                className={cn("relative z-10 min-w-12 rounded-full px-3 py-1.5 transition-colors", range === r ? "text-zinc-950" : "text-chrome-soft hover:text-chrome-ink")}
               >
                 {r}M
               </button>
@@ -225,7 +225,7 @@ export function RevenueChart({ months, currency }: { months: MonthTotal[]; curre
 
         {shown ? (
           <div
-            className="pointer-events-none absolute rounded-full bg-white px-2.5 py-1 text-xs whitespace-nowrap text-ink shadow-raised"
+            className="pointer-events-none absolute rounded-full bg-white px-2.5 py-1 text-xs whitespace-nowrap text-zinc-950 shadow-raised"
             style={{ top: SUN - 12, left: cx, transform: cx > width - 150 ? "translateX(calc(-100% - 16px))" : "translateX(16px)" }}
           >
             <span className="text-ink-faint">{shown.label}</span> <span className="font-semibold tabular-nums">{formatMoney(shown.totalMinor, currency)}</span>

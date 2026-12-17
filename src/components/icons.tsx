@@ -19,6 +19,7 @@ const PATHS = {
   check: "M5 12l5 5L20 7",
   eye: "M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6",
   board: "M4 5h4v14H4zM10 5h4v9h-4zM16 5h4v6h-4z",
+  menu: "M4 7h16M4 12h16M4 17h10",
   list: "M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01",
   note: "M5 4h14v12l-4 4H5zM15 20v-4h4M9 9h6M9 13h4",
   arrowRight: "M5 12h14M13 6l6 6-6 6",
@@ -80,7 +81,7 @@ export function Icon({ name, className = "h-5 w-5", ...props }: { name: IconName
           <path d={PATHS.community} />
           <circle cx="5.07" cy="16.5" r="2" fill="currentColor" stroke="none" />
           <circle cx="18.93" cy="16.5" r="2" fill="currentColor" stroke="none" />
-          <circle cx="12" cy="4.5" r="2.5" fill="#10b981" stroke="none" />
+          <circle cx="12" cy="4.5" r="2.5" fill="var(--color-signal-deep, #10b981)" stroke="none" />
         </>
       ) : (
         <path d={PATHS[name]} />

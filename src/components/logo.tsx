@@ -17,7 +17,7 @@ export function LogoMark({ className }: { className?: string }) {
     <svg viewBox="0 0 24 24" aria-hidden className={className} fill="none">
       <circle cx="12" cy="12.5" r="8" stroke="#ffffff" strokeOpacity=".4" strokeWidth="1.5" />
       <path d="M12 4.5v16" stroke="#ffffff" strokeWidth="1.5" strokeLinecap="round" />
-      <circle cx="12" cy="4.5" r="2.6" fill="#34d399" />
+      <circle cx="12" cy="4.5" r="2.6" fill="var(--color-signal, #34d399)" />
     </svg>
   );
 }
@@ -35,8 +35,8 @@ export function CommunityMark({ className, animated }: { className?: string; ani
       <path className="cm-link cm-link-2" d="M12 4.5l6.93 12" pathLength={1} stroke="#ffffff" strokeWidth="1.5" strokeLinecap="round" />
       <circle className="cm-node" cx="5.07" cy="16.5" r="2" fill="#ffffff" />
       <circle className="cm-node cm-node-2" cx="18.93" cy="16.5" r="2" fill="#ffffff" />
-      {animated ? <circle className="cm-ping" cx="12" cy="4.5" r="2.6" fill="#34d399" /> : null}
-      <circle className="cm-sun" cx="12" cy="4.5" r="2.6" fill="#34d399" />
+      {animated ? <circle className="cm-ping" cx="12" cy="4.5" r="2.6" fill="var(--color-signal, #34d399)" /> : null}
+      <circle className="cm-sun" cx="12" cy="4.5" r="2.6" fill="var(--color-signal, #34d399)" />
     </svg>
   );
 }

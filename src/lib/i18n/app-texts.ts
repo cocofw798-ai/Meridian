@@ -961,6 +961,7 @@ export const APP_TEXTS: readonly Row[] = [
   ["No quotes yet", "Nog geen offertes", "Noch keine Angebote", "Pas encore de devis", "Aún no hay presupuestos"],
   ["No invoices yet", "Nog geen facturen", "Noch keine Rechnungen", "Pas encore de factures", "Aún no hay facturas"],
   ["Nothing here", "Niets hier", "Hier ist nichts", "Rien ici", "Nada por aquí"],
+  ["Menu", "Menu", "Menü", "Menu", "Menú"],
   // Pipeline board
   ["Open", "Openen", "Öffnen", "Ouvrir", "Abrir"],
   ["Undo", "Ongedaan maken", "Rückgängig", "Annuler", "Deshacer"],
