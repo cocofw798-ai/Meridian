@@ -33,11 +33,11 @@ async function Hub() {
   })
     .format(now)
     .replace(",", "");
-  const months = Array.from({ length: 6 }, (_, i) =>
+  const months = Array.from({ length: 12 }, (_, i) =>
     new Intl.DateTimeFormat("en-US", {
       month: "short",
       timeZone: "UTC",
-    }).format(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - 5 + i, 15)),
+    }).format(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - 11 + i, 15)),
   );
   return (
     <HubView

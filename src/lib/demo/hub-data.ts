@@ -7,12 +7,13 @@ import type { HubData } from "@/components/hub/hub-view";
  */
 export const DEMO_ORG = "00000000-0000-4000-8000-000000000000";
 const ago = (h: number) => new Date(Date.now() - h * 3_600_000).toISOString();
+const inDays = (d: number) => new Date(Date.now() + d * 86_400_000).toISOString().slice(0, 10);
 
 export function demoHubData(
   part: DayPart,
   empty: boolean,
   today = "Wednesday 9 December",
-  monthLabels = ["Jul", "Aug", "Sep", "Oct", "Nov", "Dec"],
+  monthLabels = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"],
 ): HubData {
   const z = {
     draftCount: 0,
@@ -287,7 +288,16 @@ export function demoHubData(
       label,
       totalMinor: empty
         ? 0
-        : [212_000, 348_000, 296_000, 451_000, 503_000, 615_000][i],
+        : [184_000, 236_000, 198_000, 312_000, 268_000, 341_000, 212_000, 348_000, 296_000, 451_000, 503_000, 615_000].slice(-monthLabels.length)[i],
     })),
+    hotQuotes: empty
+      ? []
+      : [
+          { id: "q2", number: 41, title: "Bathroom renovation", customerName: "Lisa de Vries", totalMinor: 485_000, currencyCode: "EUR", validUntil: inDays(9), sentAt: ago(72), viewCount: 3 },
+          { id: "q5", number: 39, title: "Three rental flats", customerName: "Eva Jansen", totalMinor: 412_000, currencyCode: "EUR", validUntil: inDays(16), sentAt: ago(50), viewCount: 1 },
+          { id: "q6", number: 37, title: "Hallway and toilet", customerName: "Ahmed Yilmaz", totalMinor: 236_000, currencyCode: "EUR", validUntil: inDays(4), sentAt: ago(150), viewCount: 2 },
+          { id: "q7", number: 36, title: "Office kitchen splashback", customerName: "Tom Bakker", totalMinor: 151_000, currencyCode: "EUR", validUntil: null, sentAt: ago(30), viewCount: 0 },
+        ],
+    winRate: empty ? { won: 0, decided: 0 } : { won: 18, decided: 27 },
   };
 }

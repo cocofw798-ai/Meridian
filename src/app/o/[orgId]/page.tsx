@@ -11,6 +11,7 @@ import { countLeadsByStatus, listLeads } from "@/modules/leads/queries";
 import { listMembers } from "@/modules/members/queries";
 import { getBusinessDetails, getMonthlyGoal, getOrganizationContext, getPaymentSettings, hasLogo } from "@/modules/organizations/queries";
 import { getQuoteSummary, listQuotes, wonByMonth } from "@/modules/quotes/queries";
+import { getOverviewExtras } from "@/modules/quotes/overview";
 import { hasSampleData } from "@/modules/sample-data/queries";
 import { runInvoiceSchedules } from "@/modules/invoices/queries";
 
@@ -22,7 +23,7 @@ export default async function HomePage({ params }: PageProps<"/o/[orgId]">) {
   const [{ organization, role, userId }, locale] = await Promise.all([getOrganizationContext(orgId), getAppLocale()]);
   // Pro: repeat invoices that are due become drafts now.
   await runInvoiceSchedules(orgId);
-  const [contactCount, members, leadCounts, openLeads, form, quotes, recentQuotes, invoices, payment, sample, followUps, business, goalMinor, months, logo] =
+  const [contactCount, members, leadCounts, openLeads, form, quotes, recentQuotes, invoices, payment, sample, followUps, business, goalMinor, months, logo, extras] =
     await Promise.all([
       countContacts(orgId),
       listMembers(orgId),
@@ -37,8 +38,9 @@ export default async function HomePage({ params }: PageProps<"/o/[orgId]">) {
       listFollowUps(orgId),
       getBusinessDetails(orgId),
       getMonthlyGoal(orgId),
-      wonByMonth(orgId),
+      wonByMonth(orgId, 12),
       hasLogo(orgId),
+      getOverviewExtras(orgId),
     ]);
 
   const tz = organization.timezone;
@@ -94,6 +96,8 @@ export default async function HomePage({ params }: PageProps<"/o/[orgId]">) {
         contactCount,
         memberCount: members.length,
         months,
+        hotQuotes: extras.hotQuotes,
+        winRate: extras.winRate,
       }}
     />
   );

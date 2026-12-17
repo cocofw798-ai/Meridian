@@ -23,7 +23,9 @@ import { STATUS_META } from "@/modules/leads/status";
 import { setMonthlyGoal } from "@/modules/organizations/actions";
 import type { MonthTotal, QuoteListItem, QuoteSummary } from "@/modules/quotes/queries";
 import { quoteNumber } from "@/modules/quotes/status";
-import { MonthBars } from "./month-bars";
+import { RevenueChart } from "./revenue-chart";
+import { Tilt } from "@/components/ui/tilt";
+import type { HotQuote } from "@/modules/quotes/overview";
 import type { DayPart } from "./day-part";
 
 export type HubStep = { done: boolean; href: string; label: string; icon: IconName };
@@ -52,18 +54,15 @@ export type HubData = {
   sample: "offer" | "loaded" | null;
   contactCount: number;
   memberCount: number;
+  /** Up to 12 months, oldest first. */
   months: MonthTotal[];
+  hotQuotes: HotQuote[];
+  winRate: { won: number; decided: number };
 };
 
 const GREETING: Record<DayPart, string> = { morning: "Good morning", afternoon: "Good afternoon", evening: "Good evening" };
 
 
-const FUNNEL: Array<{ key: LeadStatus; bar: string }> = [
-  { key: "new", bar: "bg-brand-500/30" },
-  { key: "contacted", bar: "bg-brand-500/50" },
-  { key: "quoted", bar: "bg-brand-500/75" },
-  { key: "won", bar: "bg-brand-500" },
-];
 
 /** "3 quotes out", in the app's language. */
 function Count({ n, one, many }: { n: number; one: string; many: string }) {
@@ -113,7 +112,6 @@ function followUpReason(f: FollowUp, tz: string): ReactNode {
 
 export function HubView({ data: d }: { data: HubData }) {
   const cur = d.currency;
-  const funnelMax = Math.max(1, ...FUNNEL.map((f) => d.leadCounts[f.key]));
   const doneCount = d.setup.filter((s) => s.done).length;
   const agendaCount = d.newLeads.length + d.followUps.length;
 
@@ -122,36 +120,87 @@ export function HubView({ data: d }: { data: HubData }) {
       {d.justBuilt ? <JustBuilt name={d.justBuilt} /> : null}
       {d.sample ? <SampleDataCard organizationId={d.orgId} mode={d.sample} /> : null}
 
-      {/* Greeting */}
-      <header className="animate-enter" style={stagger(0)}>
-        <p className="text-xs font-medium tracking-[0.12em] text-ink-faint uppercase">{d.today}</p>
-        <h1 className="mt-1.5 text-[32px] leading-tight sm:text-[40px]">
-          <T>{GREETING[d.dayPart]}</T>
-          {d.firstName ? `, ${d.firstName}` : ""}
-        </h1>
-        <p className="mt-1.5 max-w-xl text-[15px] text-ink-soft"><TodayLine d={d} /></p>
+      {/* Greeting, with the three numbers that matter */}
+      <header className="flex flex-col gap-4">
+        <div className="animate-enter min-w-0" style={stagger(0)}>
+          <p className="text-xs font-medium tracking-[0.12em] text-ink-faint uppercase">{d.today}</p>
+          <h1 className="mt-1.5 text-[32px] leading-tight sm:text-[40px]">
+            <T>{GREETING[d.dayPart]}</T>
+            {d.firstName ? `, ${d.firstName}` : ""}
+          </h1>
+          <p className="mt-1.5 max-w-xl text-[15px] text-ink-soft"><TodayLine d={d} /></p>
+        </div>
+        <ul className="-mx-4 flex snap-x gap-2.5 overflow-x-auto px-4 pb-1 sm:mx-0 sm:grid sm:grid-cols-3 sm:overflow-visible sm:px-0 sm:pb-0">
+          <StatChip i={1} icon="trendingUp" label="Won this month" value={<CountUp value={d.quotes.wonMonthTotalMinor} currency={cur} compact />} note={d.months.length > 1 ? <MonthChange months={d.months} light /> : null} />
+          <StatChip i={2} icon="clock" label="Waiting on customers" value={<CountUp value={d.quotes.openTotalMinor} currency={cur} compact />} note={<Count n={d.quotes.openCount} one="quote out" many="quotes out" />} />
+          <StatChip
+            i={3}
+            icon="chart"
+            label="Win rate"
+            value={d.winRate.decided ? `${Math.round((d.winRate.won / d.winRate.decided) * 100)}%` : "–"}
+            note={d.winRate.decided ? <T vars={{ n: d.winRate.won, total: d.winRate.decided }}>{"{n} of {total} answered quotes"}</T> : <T>No answers yet</T>}
+          />
+        </ul>
       </header>
 
-      {/* This month, against the goal */}
-      <section className="hero-panel animate-enter relative mt-5 overflow-hidden rounded-2xl bg-chrome p-5 text-chrome-ink shadow-glow sm:p-6" style={stagger(1)}>
-        <div className="flex items-start justify-between gap-4">
-          <div className="min-w-0">
-            <p className="text-xs font-medium tracking-[0.12em] text-chrome-soft uppercase"><T>Won this month</T></p>
-            <p className="mt-1.5 font-display text-[40px] leading-none tabular-nums sm:text-5xl">
-              <CountUp value={d.quotes.wonMonthTotalMinor} currency={cur} compact />
-            </p>
-            <p className="mt-2 text-sm text-chrome-soft">
-              <Count n={d.quotes.wonMonthCount} one="accepted quote" many="accepted quotes" />
-              {d.months.length > 1 ? <MonthChange months={d.months} /> : null}
-            </p>
+      <div className="mt-5 grid gap-4 lg:grid-cols-[minmax(0,1.55fr)_minmax(0,1fr)]">
+        <div className="min-w-0 space-y-4">
+          {/* Revenue, on a dark panel */}
+          <section className="hero-panel animate-enter relative overflow-hidden rounded-2xl bg-chrome p-5 text-chrome-ink shadow-glow sm:p-6" style={stagger(2)}>
+            <div aria-hidden className="aurora -right-32 -top-40 h-72 w-[520px] opacity-35" />
+            <RevenueChart months={d.months} currency={cur} />
+          </section>
+
+          <div className="grid gap-4 sm:grid-cols-2">
+            <GoalCard d={d} />
+            <StageMix d={d} />
           </div>
-          {d.canSetGoal ? <GoalForm orgId={d.orgId} goalMinor={d.goalMinor} currency={cur} label={d.goalMinor ? "Edit goal" : "Set a goal"} /> : null}
         </div>
-        {d.goalMinor ? <GoalBar valueMinor={d.quotes.wonMonthTotalMinor} goalMinor={d.goalMinor} currency={cur} /> : null}
-      </section>
+
+        {/* The biggest quotes still out */}
+        <Card className="animate-enter flex flex-col" style={stagger(3)}>
+          <CardHeader
+            title="Biggest open quotes"
+            description="Sent, not answered yet"
+            action={<Link href={`/o/${d.orgId}/quotes?status=sent`} className="text-sm font-medium text-brand-700 hover:underline"><T>View all</T></Link>}
+          />
+          {d.hotQuotes.length === 0 ? (
+            <CardBody className="flex flex-1 flex-col items-start justify-center gap-3">
+              <p className="text-sm text-ink-soft"><T>Quotes you send show up here until the customer answers.</T></p>
+              <Link href={`/o/${d.orgId}/quotes/new`} className="text-sm font-semibold text-brand-700"><T>New quote →</T></Link>
+            </CardBody>
+          ) : (
+            <ul className="grid grid-cols-2 content-start gap-3 p-3 sm:p-4">
+              {d.hotQuotes.map((q, i) => (
+                <li key={q.id} className="animate-enter-scale min-w-0" style={stagger(i + 3)}>
+                  <Tilt className="h-full rounded-2xl">
+                    <Link
+                      href={`/o/${d.orgId}/quotes/${q.id}`}
+                      className="flex h-full min-h-36 flex-col rounded-2xl border border-line bg-surface p-3.5 shadow-card transition-shadow hover:shadow-raised"
+                    >
+                      <HotWhen q={q} tz={d.timeZone} />
+                      <span className="mt-2 line-clamp-2 text-sm leading-snug font-semibold">{q.title}</span>
+                      <span className="mt-0.5 truncate text-xs text-ink-soft">{q.customerName}</span>
+                      <span className="mt-auto flex items-end justify-between gap-2 pt-3">
+                        <span className="font-display text-xl leading-none tabular-nums">{formatMoney(q.totalMinor, q.currencyCode, { compact: true })}</span>
+                        {q.viewCount > 0 ? (
+                          <span className="flex items-center gap-1 text-[11px] font-medium text-brand-700" title={`${q.viewCount}×`}>
+                            <Icon name="eye" className="h-3.5 w-3.5" />
+                            {q.viewCount}
+                          </span>
+                        ) : null}
+                      </span>
+                    </Link>
+                  </Tilt>
+                </li>
+              ))}
+            </ul>
+          )}
+        </Card>
+      </div>
 
       {/* Quick actions */}
-      <nav className="mt-4">
+      <nav className="mt-5">
         <ul className="grid auto-cols-fr grid-flow-col gap-2 sm:flex sm:flex-wrap">
           {d.actions.map((a, i) => (
             <li key={a.label} className="animate-enter min-w-0" style={stagger(i + 2)}>
@@ -214,131 +263,93 @@ export function HubView({ data: d }: { data: HubData }) {
         />
       </section>
 
-      {/* Your day */}
-      <Card className="animate-enter mt-5 overflow-hidden" style={stagger(3)}>
-        <CardHeader
-          title="Your day"
-          description={agendaCount ? <Count n={agendaCount} one="thing that turns into money" many="things that turn into money" /> : undefined}
-        />
-        {agendaCount === 0 ? (
-          <CardBody className="flex items-center gap-4">
-            <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-brand-50 text-brand-700">
-              <Icon name="check" className="h-5 w-5" strokeWidth={2.25} />
-            </span>
-            <p className="text-sm text-ink-soft">
-              <span className="block font-medium text-ink"><T>All caught up.</T></span>
-              <T>New inquiries and customers to nudge will appear here.</T>
-            </p>
-          </CardBody>
-        ) : (
-          <ul className="divide-y divide-line/70">
-            {d.newLeads.slice(0, 4).map((l, i) => (
-              <li key={l.id} className="animate-enter" style={stagger(i + 4)}>
-                <Link href={`/o/${d.orgId}/leads/${l.id}`} className="flex items-center gap-3 px-4 py-3.5 transition-colors hover:bg-muted/60 sm:px-5">
-                  <span className="relative">
-                    <Avatar name={l.name} />
-                    <span className="absolute -top-0.5 -right-0.5 h-2.5 w-2.5 rounded-full bg-clay-500 ring-2 ring-surface" />
-                  </span>
-                  <span className="min-w-0 flex-1">
-                    <span className="block truncate font-medium">{l.name}</span>
-                    <span className="block truncate text-sm text-ink-soft">{l.message ? `“${l.message}”` : <T>New inquiry</T>} · {relativeTime(l.createdAt, d.timeZone)}</span>
-                  </span>
-                  <span className="text-xs font-semibold text-brand-700"><T>Reply →</T></span>
-                </Link>
-              </li>
-            ))}
-            {d.followUps.slice(0, 5).map((f, i) => {
-              const hot = f.kind === "quote" && f.viewCount > 0;
-              const asked = f.question !== null;
-              const href = `/o/${d.orgId}/${f.kind === "quote" ? "quotes" : "invoices"}/${f.id}${asked ? "#messages" : f.toInvoice ? "#invoice" : ""}`;
-              // The name links the whole row (after:inset-0); the Remind button sits above it.
-              return (
-                <li
-                  key={`${f.kind}-${f.id}`}
-                  className="animate-enter relative flex items-center gap-3 px-4 py-3.5 transition-colors hover:bg-muted/60 sm:px-5"
-                  style={stagger(i + 5)}
-                >
-                  <span
-                    className={cn(
-                      "grid h-10 w-10 shrink-0 place-items-center rounded-xl",
-                      asked
-                        ? "bg-plum-100 text-plum-700"
-                        : f.toInvoice
-                          ? "bg-brand-100 text-brand-700"
-                          : f.kind === "invoice"
-                          ? "bg-brick-100 text-brick-700"
-                          : hot
-                            ? "bg-brand-100 text-brand-700"
-                            : "bg-saffron-100 text-saffron-800",
-                    )}
-                  >
-                    <Icon name={asked ? "message" : f.toInvoice ? "check" : f.kind === "invoice" ? "receipt" : hot ? "eye" : "clock"} className="h-[18px] w-[18px]" />
-                  </span>
-                  <span className="min-w-0 flex-1">
-                    <Link href={href} className="block truncate font-medium after:absolute after:inset-0">
-                      {f.customerName}{" "}
-                      <span className="font-normal text-ink-faint">· {f.kind === "quote" ? quoteNumber(f.number ?? 0) : invoiceNumber(f.number)}</span>
-                    </Link>
-                    <span className={cn("block truncate text-sm", (f.kind === "invoice" && !asked) || f.expiry ? "text-brick-700" : "text-ink-soft")}>
-                      {followUpReason(f, d.timeZone)}
-                    </span>
-                  </span>
-                  <span className="relative flex shrink-0 flex-col items-end gap-1">
-                    <span className="font-semibold tabular-nums">{formatMoney(f.totalMinor, f.currencyCode, { compact: true })}</span>
-                    {asked ? (
-                      <span className="text-xs font-semibold text-brand-700"><T>Reply →</T></span>
-                    ) : f.toInvoice ? (
-                      <span className="text-xs font-semibold text-brand-700"><T>Invoice →</T></span>
-                    ) : !f.reminder ? (
-                      <span className="text-xs font-semibold text-brand-700"><T>Open →</T></span>
-                    ) : (
-                      <RemindLink orgId={d.orgId} kind={f.kind} id={f.id} phone={f.phone} message={f.reminder} />
-                    )}
-                  </span>
-                </li>
-              );
-            })}
-          </ul>
-        )}
-      </Card>
-
-      {d.months.some((m) => m.totalMinor > 0) ? (
-        <Card className="animate-enter mt-5" style={stagger(4)}>
-          <CardHeader title="Last six months" description="Value of accepted quotes per month" />
-          <CardBody>
-            <MonthBars months={d.months} currency={cur} />
-          </CardBody>
-        </Card>
-      ) : null}
-
-      <div className="mt-5 grid gap-5 lg:grid-cols-2">
-        {/* Pipeline */}
-        <Card className="animate-enter" style={stagger(4)}>
+      <div className="mt-5 grid items-start gap-5 lg:grid-cols-2">
+        {/* Your day */}
+        <Card className="animate-enter overflow-hidden" style={stagger(3)}>
           <CardHeader
-            title="Pipeline"
-            description={<Count n={d.leadCounts.new + d.leadCounts.contacted + d.leadCounts.quoted} one="open lead" many="open leads" />}
-            action={<Link href={`/o/${d.orgId}/leads`} className="text-sm font-medium text-brand-700 hover:underline"><T>Leads</T></Link>}
+            title="Your day"
+            description={agendaCount ? <Count n={agendaCount} one="thing that turns into money" many="things that turn into money" /> : undefined}
           />
-          <CardBody>
-            <ul className="space-y-3.5">
-              {FUNNEL.map((f, i) => (
-                <li key={f.key}>
-                  <Link href={`/o/${d.orgId}/leads?status=${f.key}`} className="group block">
-                    <span className="mb-1.5 flex items-center justify-between text-sm">
-                      <span className="text-ink-soft group-hover:text-ink"><T>{STATUS_META[f.key].label}</T></span>
-                      <span className="font-semibold tabular-nums">{d.leadCounts[f.key]}</span>
+          {agendaCount === 0 ? (
+            <CardBody className="flex items-center gap-4">
+              <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-brand-50 text-brand-700">
+                <Icon name="check" className="h-5 w-5" strokeWidth={2.25} />
+              </span>
+              <p className="text-sm text-ink-soft">
+                <span className="block font-medium text-ink"><T>All caught up.</T></span>
+                <T>New inquiries and customers to nudge will appear here.</T>
+              </p>
+            </CardBody>
+          ) : (
+            <ul className="divide-y divide-line/70">
+              {d.newLeads.slice(0, 4).map((l, i) => (
+                <li key={l.id} className="animate-enter" style={stagger(i + 4)}>
+                  <Link href={`/o/${d.orgId}/leads/${l.id}`} className="flex items-center gap-3 px-4 py-3.5 transition-colors hover:bg-muted/60 sm:px-5">
+                    <span className="relative">
+                      <Avatar name={l.name} />
+                      <span className="absolute -top-0.5 -right-0.5 h-2.5 w-2.5 rounded-full bg-clay-500 ring-2 ring-surface" />
                     </span>
-                    <span className="block h-3 overflow-hidden rounded-full bg-muted">
-                      <span
-                        className={cn("animate-grow-x block h-full rounded-full", f.bar)}
-                        style={{ ...stagger(i), width: `${Math.max(d.leadCounts[f.key] ? 8 : 0, (d.leadCounts[f.key] / funnelMax) * 100)}%` }}
-                      />
+                    <span className="min-w-0 flex-1">
+                      <span className="block truncate font-medium">{l.name}</span>
+                      <span className="block truncate text-sm text-ink-soft">{l.message ? `“${l.message}”` : <T>New inquiry</T>} · {relativeTime(l.createdAt, d.timeZone)}</span>
                     </span>
+                    <span className="text-xs font-semibold text-brand-700"><T>Reply →</T></span>
                   </Link>
                 </li>
               ))}
+              {d.followUps.slice(0, 5).map((f, i) => {
+                const hot = f.kind === "quote" && f.viewCount > 0;
+                const asked = f.question !== null;
+                const href = `/o/${d.orgId}/${f.kind === "quote" ? "quotes" : "invoices"}/${f.id}${asked ? "#messages" : f.toInvoice ? "#invoice" : ""}`;
+                // The name links the whole row (after:inset-0); the Remind button sits above it.
+                return (
+                  <li
+                    key={`${f.kind}-${f.id}`}
+                    className="animate-enter relative flex items-center gap-3 px-4 py-3.5 transition-colors hover:bg-muted/60 sm:px-5"
+                    style={stagger(i + 5)}
+                  >
+                    <span
+                      className={cn(
+                        "grid h-10 w-10 shrink-0 place-items-center rounded-xl",
+                        asked
+                          ? "bg-plum-100 text-plum-700"
+                          : f.toInvoice
+                            ? "bg-brand-100 text-brand-700"
+                            : f.kind === "invoice"
+                            ? "bg-brick-100 text-brick-700"
+                            : hot
+                              ? "bg-brand-100 text-brand-700"
+                              : "bg-saffron-100 text-saffron-800",
+                      )}
+                    >
+                      <Icon name={asked ? "message" : f.toInvoice ? "check" : f.kind === "invoice" ? "receipt" : hot ? "eye" : "clock"} className="h-[18px] w-[18px]" />
+                    </span>
+                    <span className="min-w-0 flex-1">
+                      <Link href={href} className="block truncate font-medium after:absolute after:inset-0">
+                        {f.customerName}{" "}
+                        <span className="font-normal text-ink-faint">· {f.kind === "quote" ? quoteNumber(f.number ?? 0) : invoiceNumber(f.number)}</span>
+                      </Link>
+                      <span className={cn("block truncate text-sm", (f.kind === "invoice" && !asked) || f.expiry ? "text-brick-700" : "text-ink-soft")}>
+                        {followUpReason(f, d.timeZone)}
+                      </span>
+                    </span>
+                    <span className="relative flex shrink-0 flex-col items-end gap-1">
+                      <span className="font-semibold tabular-nums">{formatMoney(f.totalMinor, f.currencyCode, { compact: true })}</span>
+                      {asked ? (
+                        <span className="text-xs font-semibold text-brand-700"><T>Reply →</T></span>
+                      ) : f.toInvoice ? (
+                        <span className="text-xs font-semibold text-brand-700"><T>Invoice →</T></span>
+                      ) : !f.reminder ? (
+                        <span className="text-xs font-semibold text-brand-700"><T>Open →</T></span>
+                      ) : (
+                        <RemindLink orgId={d.orgId} kind={f.kind} id={f.id} phone={f.phone} message={f.reminder} />
+                      )}
+                    </span>
+                  </li>
+                );
+              })}
             </ul>
-          </CardBody>
+          )}
         </Card>
 
         {/* Setup, or the business at a glance */}
@@ -497,10 +508,15 @@ function MoneyTile({
   );
 }
 
-function GoalForm({ orgId, goalMinor, currency, label }: { orgId: string; goalMinor: number | null; currency: string; label: string }) {
+function GoalForm({ orgId, goalMinor, currency, label, light }: { orgId: string; goalMinor: number | null; currency: string; label: string; light?: boolean }) {
   return (
     <details className="group relative shrink-0">
-      <summary className="inline-flex min-h-9 min-w-9 cursor-pointer list-none items-center justify-center gap-1.5 rounded-lg border border-white/15 px-2.5 sm:px-3 text-sm font-medium text-chrome-ink hover:bg-white/10 [&::-webkit-details-marker]:hidden">
+      <summary
+        className={cn(
+          "inline-flex min-h-9 min-w-9 cursor-pointer list-none items-center justify-center gap-1.5 rounded-lg border px-2.5 text-sm font-medium sm:px-3 [&::-webkit-details-marker]:hidden",
+          light ? "border-line text-ink hover:bg-muted" : "border-white/15 text-chrome-ink hover:bg-white/10",
+        )}
+      >
         <Icon name="pencil" className="h-3.5 w-3.5" /> <span className="sr-only sm:not-sr-only"><T>{label}</T></span>
       </summary>
       <div className="absolute top-full right-0 z-10 mt-2 w-64 rounded-xl border border-line bg-surface p-4 text-ink shadow-raised">
@@ -523,29 +539,144 @@ function GoalForm({ orgId, goalMinor, currency, label }: { orgId: string; goalMi
   );
 }
 
-function GoalBar({ valueMinor, goalMinor, currency }: { valueMinor: number; goalMinor: number; currency: string }) {
-  const pct = Math.min(100, Math.round((valueMinor / goalMinor) * 100));
+function StatChip({ i, icon, label, value, note }: { i: number; icon: IconName; label: string; value: ReactNode; note: ReactNode }) {
   return (
-    <div className="mt-5">
-      <div className="flex items-baseline justify-between text-sm">
-        <span className="text-chrome-soft"><T vars={{ amount: formatMoney(goalMinor, currency, { compact: true }) }}>{"Monthly goal {amount}"}</T></span>
-        <span className="font-medium tabular-nums">{pct}%</span>
-      </div>
-      <span className="mt-2 block h-1.5 overflow-hidden rounded-full bg-white/10">
-        <span className="animate-grow-x block h-full rounded-full bg-brand-400" style={{ width: `${Math.max(pct, 1)}%` }} />
+    <li className="animate-enter flex min-w-52 shrink-0 snap-start sm:min-w-0 items-center gap-3 rounded-2xl border border-line bg-surface px-3.5 py-3 shadow-card" style={stagger(i)}>
+      <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-muted text-ink-soft">
+        <Icon name={icon} className="h-[18px] w-[18px]" />
       </span>
-    </div>
+      <span className="min-w-0">
+        <span className="block font-display text-xl leading-tight tabular-nums">{value}</span>
+        <span className="block truncate text-xs text-ink-faint">
+          <T>{label}</T>
+          {note ? <> · {tx(note)}</> : null}
+        </span>
+      </span>
+    </li>
   );
 }
 
-function MonthChange({ months }: { months: MonthTotal[] }) {
+/** The month's sales against the goal, as a ring that fills up. */
+function GoalCard({ d }: { d: HubData }) {
+  const won = d.quotes.wonMonthTotalMinor;
+  const pct = d.goalMinor ? Math.min(100, Math.round((won / d.goalMinor) * 100)) : 0;
+  const R = 42;
+  const C = 2 * Math.PI * R;
+  return (
+    <Card className="animate-enter" style={stagger(4)}>
+      <CardHeader
+        title="Monthly goal"
+        action={d.canSetGoal ? <GoalForm orgId={d.orgId} goalMinor={d.goalMinor} currency={d.currency} label={d.goalMinor ? "Edit goal" : "Set a goal"} light /> : undefined}
+      />
+      <CardBody className="flex items-center gap-4">
+        <span className="relative grid h-28 w-28 shrink-0 place-items-center">
+          <svg viewBox="0 0 100 100" className="absolute inset-0 -rotate-90" aria-hidden>
+            <circle cx="50" cy="50" r={R} fill="none" strokeWidth="9" className="stroke-muted" />
+            <circle
+              cx="50"
+              cy="50"
+              r={R}
+              fill="none"
+              strokeWidth="9"
+              strokeLinecap="round"
+              className="ring-fill stroke-brand-500"
+              strokeDasharray={C}
+              style={{ "--ring-from": C, strokeDashoffset: C * (1 - pct / 100) } as CSSProperties}
+            />
+          </svg>
+          <span className="font-display text-2xl tabular-nums">{d.goalMinor ? `${pct}%` : "–"}</span>
+        </span>
+        <p className="min-w-0 text-sm text-ink-soft">
+          {d.goalMinor ? (
+            <>
+              <span className="block font-medium text-ink tabular-nums">{formatMoney(won, d.currency, { compact: true })}</span>
+              <T vars={{ amount: formatMoney(d.goalMinor, d.currency, { compact: true }) }}>{"of {amount} this month"}</T>
+            </>
+          ) : (
+            <T>Set a sales goal and watch this ring fill up as quotes are accepted.</T>
+          )}
+        </p>
+      </CardBody>
+    </Card>
+  );
+}
+
+const STAGES: Array<{ key: LeadStatus; dot: string }> = [
+  { key: "new", dot: "bg-sky-500" },
+  { key: "contacted", dot: "bg-violet-500" },
+  { key: "quoted", dot: "bg-amber-500" },
+];
+
+/** Open leads split by stage, as one bar. */
+function StageMix({ d }: { d: HubData }) {
+  const open = STAGES.reduce((s, x) => s + d.leadCounts[x.key], 0);
+  return (
+    <Card className="animate-enter" style={stagger(5)}>
+      <CardHeader
+        title="Pipeline"
+        action={<Link href={`/o/${d.orgId}/leads`} className="text-sm font-medium text-brand-700 hover:underline"><T>Board</T></Link>}
+      />
+      <CardBody>
+        <p className="flex items-baseline gap-2">
+          <span className="font-display text-3xl leading-none tabular-nums"><CountUp value={open} /></span>
+          <span className="text-sm text-ink-soft"><T>open leads</T></span>
+        </p>
+        <span className="mt-4 flex h-3 gap-[2px] overflow-hidden rounded-full bg-muted">
+          {open > 0
+            ? STAGES.filter((x) => d.leadCounts[x.key] > 0).map((x, i) => (
+                <span key={x.key} className={cn("animate-grow-x h-full first:rounded-l-full last:rounded-r-full", x.dot)} style={{ ...stagger(i), width: `${(d.leadCounts[x.key] / open) * 100}%` }} />
+              ))
+            : null}
+        </span>
+        <ul className="mt-3 space-y-1.5 text-sm">
+          {STAGES.map((x) => (
+            <li key={x.key}>
+              <Link href={`/o/${d.orgId}/leads?status=${x.key}&view=list`} className="flex items-center gap-2 text-ink-soft hover:text-ink">
+                <span className={cn("h-2 w-2 rounded-full", x.dot)} />
+                <span className="flex-1"><T>{STATUS_META[x.key].label}</T></span>
+                <span className="font-semibold text-ink tabular-nums">{d.leadCounts[x.key]}</span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </CardBody>
+    </Card>
+  );
+}
+
+function isPast(date: Date): boolean {
+  return date.getTime() < Date.now() - 12 * 3_600_000;
+}
+
+/** "Expires 21 Dec", or when it was sent. */
+function HotWhen({ q, tz }: { q: HotQuote; tz: string }) {
+  if (q.validUntil) {
+    const date = new Date(`${q.validUntil}T12:00:00Z`);
+    const label = date.toLocaleDateString("en-GB", { day: "numeric", month: "short", timeZone: "UTC" });
+    const past = isPast(date);
+    return (
+      <span className={cn("flex items-center gap-1.5 text-[11px]", past ? "text-brick-700" : "text-ink-faint")}>
+        <span className={cn("h-1.5 w-1.5 rounded-full", past ? "bg-brick-500" : "bg-amber-500")} />
+        <T vars={{ date: label }}>{past ? "Expired {date}" : "Expires {date}"}</T>
+      </span>
+    );
+  }
+  return (
+    <span className="flex items-center gap-1.5 text-[11px] text-ink-faint">
+      <span className="h-1.5 w-1.5 rounded-full bg-sky-500" />
+      <T vars={{ when: relativeTime(q.sentAt, tz) }}>{"Sent {when}"}</T>
+    </span>
+  );
+}
+
+function MonthChange({ months, light }: { months: MonthTotal[]; light?: boolean }) {
   const last = months.at(-1)?.totalMinor ?? 0;
   const prev = months.at(-2)?.totalMinor ?? 0;
   if (prev <= 0) return null;
   const change = Math.round(((last - prev) / prev) * 100);
   return (
-    <span className={change >= 0 ? "text-chrome-good" : "text-chrome-bad"}>
-      {" · "}
+    <span className={light ? (change >= 0 ? "font-medium text-brand-700" : "font-medium text-clay-700") : change >= 0 ? "text-chrome-good" : "text-chrome-bad"}>
+      {light ? null : " · "}
       <T vars={{ change: `${change >= 0 ? "+" : "−"}${Math.abs(change)}%` }}>{"{change} on last month"}</T>
     </span>
   );
