@@ -173,8 +173,8 @@ export function RevenueChart({ months, currency }: { months: MonthTotal[]; curre
         <svg width="100%" height={H} viewBox={`0 0 ${width} ${H}`} role="img" aria-label={t("Accepted quotes per month")} className="block overflow-visible">
           <defs>
             <linearGradient id={`${id}-fill`} x1="0" x2="0" y1="0" y2="1">
-              <stop offset="0%" stopColor="#34d399" stopOpacity="0.32" />
-              <stop offset="100%" stopColor="#34d399" stopOpacity="0" />
+              <stop offset="0%" stopColor="var(--color-brand-400)" stopOpacity="0.32" />
+              <stop offset="100%" stopColor="var(--color-brand-400)" stopOpacity="0" />
             </linearGradient>
             <clipPath id={`${id}-clip`}>
               <rect x={INSET - 6} y={0} width={width - INSET * 2 + 12} height={H} />
@@ -195,14 +195,14 @@ export function RevenueChart({ months, currency }: { months: MonthTotal[]; curre
           <g clipPath={`url(#${id}-clip)`}>
             <path d={area} fill={`url(#${id}-fill)`} className="chart-fade" />
             <line x1={INSET} x2={width - INSET} y1={y(avgS)} y2={y(avgS)} stroke="#a1a1aa" strokeOpacity="0.7" strokeDasharray="4 5" />
-            <path d={line} fill="none" stroke="#34d399" strokeWidth={2.25} strokeLinecap="round" pathLength={1} className="chart-draw" />
+            <path d={line} fill="none" stroke="var(--color-brand-400)" strokeWidth={2.25} strokeLinecap="round" pathLength={1} className="chart-draw" />
           </g>
 
           {/* The meridian: a line through the chosen month with the sun at its top, like the logo. */}
           <line x1={cx} x2={cx} y1={SUN} y2={TOP + plotH} stroke="white" strokeOpacity="0.22" strokeWidth={1.5} strokeLinecap="round" />
-          <circle cx={cx} cy={SUN} r={10} fill="#34d399" fillOpacity="0.16" className={hover === null ? "sun-pulse" : undefined} style={{ transformOrigin: `${cx}px ${SUN}px` }} />
-          <circle cx={cx} cy={SUN} r={5} fill="#34d399" />
-          <circle cx={cx} cy={cy} r={3.5} fill="#09090b" stroke="#34d399" strokeWidth={2} />
+          <circle cx={cx} cy={SUN} r={10} fill="var(--color-brand-400)" fillOpacity="0.16" className={hover === null ? "sun-pulse" : undefined} style={{ transformOrigin: `${cx}px ${SUN}px` }} />
+          <circle cx={cx} cy={SUN} r={5} fill="var(--color-brand-400)" />
+          <circle cx={cx} cy={cy} r={3.5} fill="var(--color-chrome)" stroke="var(--color-brand-400)" strokeWidth={2} />
 
           {months.map((m, i) => {
             const o = Math.max(0, Math.min(1, i - w + 1));
