@@ -641,3 +641,10 @@ html.dark:has([data-app]) .grid-lines {
 .forecast-range::-moz-range-thumb { width: 18px; height: 18px; border-radius: 999px; background: var(--color-surface); border: 2px solid var(--color-brand-500); }
 .forecast-range:active::-webkit-slider-thumb { transform: scale(1.15); }
 .forecast-range:disabled { opacity: .5; cursor: default; }
+
+/* Schedule: month cells ripple in, week blocks settle into place. */
+.cal-cell { animation: cal-cell .5s cubic-bezier(.2,.8,.2,1) both; animation-delay: calc(var(--i, 0) * 12ms); }
+.cal-block { animation: cal-block .55s cubic-bezier(.34,1.4,.64,1) both; animation-delay: calc(120ms + var(--i, 0) * 35ms); transform-origin: top; }
+@keyframes cal-cell { from { opacity: 0; transform: translateY(6px); } }
+@keyframes cal-block { from { opacity: 0; transform: scaleY(.6) translateY(-6px); } }
+@media (prefers-reduced-motion: reduce) { .cal-cell, .cal-block { animation: none; } }

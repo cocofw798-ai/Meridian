@@ -908,6 +908,18 @@ export const APP_TEXTS: readonly Row[] = [
   ["No answered quotes yet, so this starts at 50%.", "Nog geen beantwoorde offertes, dus dit begint op 50%.", "Noch keine beantworteten Angebote, daher startet es bei 50%.", "Pas encore de devis répondus, on part donc de 50%.", "Aún no hay presupuestos respondidos, así que empieza en 50%."],
   ["Starts at your real win rate, {n}%.", "Begint bij je echte slagingspercentage, {n}%.", "Startet bei deiner echten Erfolgsquote, {n}%.", "Part de votre vrai taux de réussite, {n}%.", "Empieza en tu tasa de éxito real, {n}%."],
   ["Opened {n}×", "{n}× geopend", "{n}× geöffnet", "Ouvert {n}×", "Abierto {n}×"],
+  // Schedule
+  ["Planned", "Gepland", "Geplant", "Prévu", "Planificado"],
+  ["Busy", "Bezig", "In Arbeit", "En cours", "En curso"],
+  ["Done", "Klaar", "Erledigt", "Terminé", "Hecho"],
+  ["Everyone", "Iedereen", "Alle", "Tout le monde", "Todos"],
+  ["All", "Alles", "Alle", "Tout", "Todo"],
+  ["Week", "Week", "Woche", "Semaine", "Semana"],
+  ["This week", "Deze week", "Diese Woche", "Cette semaine", "Esta semana"],
+  ["Nothing planned today.", "Vandaag niets gepland.", "Heute nichts geplant.", "Rien de prévu aujourd'hui.", "Nada previsto hoy."],
+  ["+{n} more", "+{n} meer", "+{n} weitere", "+{n} de plus", "+{n} más"],
+  ["Free", "Vrij", "Frei", "Libre", "Libre"],
+  ["Your jobs and bookings, by month or week.", "Je klussen en afspraken, per maand of week.", "Deine Aufträge und Buchungen, nach Monat oder Woche.", "Vos chantiers et réservations, par mois ou semaine.", "Tus trabajos y reservas, por mes o semana."],
   // Pipeline board
   ["Open", "Openen", "Öffnen", "Ouvrir", "Abrir"],
   ["Undo", "Ongedaan maken", "Rückgängig", "Annuler", "Deshacer"],

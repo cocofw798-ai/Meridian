@@ -20,6 +20,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     ["/start", 0.7],
     ["/demo", 0.6],
     ["/demo/pipeline", 0.5],
+    ["/demo/schedule", 0.5],
     ["/demo/quote", 0.4],
     ["/demo/invoice", 0.4],
     ["/register", 0.5],
