@@ -1,6 +1,8 @@
 import type { InvoiceListItem, InvoiceSummary } from "@/modules/invoices/queries";
 import type { QuoteListItem, QuoteSummary } from "@/modules/quotes/queries";
 import type { QuoteStatus } from "@/lib/types";
+import { buildCustomerList, type CustomerFilter, type MoneyInvoice, type MoneyQuote } from "@/modules/contacts/money";
+import type { Contact } from "@/modules/contacts/queries";
 
 /** Made-up quotes and invoices for the public demo lists. Nothing is saved. */
 const ago = (h: number) => new Date(Date.now() - h * 3_600_000).toISOString();
@@ -103,4 +105,62 @@ export function demoInvoices(filter: string, today: string): { invoices: Invoice
       currencyCode: "EUR",
     },
   };
+}
+
+/** Older paid work, so the customer list has repeat customers and history. */
+const PAST_PAID: Array<[string, number, number]> = [
+  // customer, total, days ago
+  ["Noor Hendriks", 412_000, 140],
+  ["Noor Hendriks", 96_500, 260],
+  ["Jan Bakker", 128_000, 90],
+  ["Emma Visser", 61_000, 75],
+  ["Mark Peters", 233_000, 180],
+  ["Lisa de Vries", 158_000, 300],
+  ["Femke Jansen", 74_000, 50],
+];
+
+const CONTACT_INFO: Record<string, [string | null, string | null, number]> = {
+  // email, phone, added (days ago)
+  "Sarah Koster": ["sarah.koster@example.com", "+31 6 1234 5678", 6],
+  "Lisa de Vries": ["lisa@example.com", "+31 6 2345 6789", 320],
+  "Jan Bakker": ["jan.bakker@example.com", null, 120],
+  "Noor Hendriks": ["noor@example.com", "+31 6 3456 7890", 280],
+  "Mark Peters": [null, "+31 6 4567 8901", 200],
+  "Emma Visser": ["emma.visser@example.com", "+31 6 5678 9012", 95],
+  "Daan Smit": ["daan@example.com", null, 14],
+  "Femke Jansen": ["femke.jansen@example.com", "+31 6 6789 0123", 70],
+  "Tom de Groot": ["tom@example.com", "+31 6 7890 1234", 22],
+  "Ahmed Yilmaz": ["ahmed.yilmaz@example.com", "+31 6 8901 2345", 3],
+};
+
+export function demoCustomers(filter: CustomerFilter, today: string, search: string) {
+  const id = (name: string) => `c-${name.toLowerCase().replace(/\s+/g, "-")}`;
+  const contacts: Contact[] = Object.entries(CONTACT_INFO)
+    .map(([name, [email, phone, added]]) => ({ id: id(name), name, email, phone, createdAt: ago(added * 24), updatedAt: ago(added * 24) }))
+    .filter((c) => !search || `${c.name} ${c.email ?? ""} ${c.phone ?? ""}`.toLowerCase().includes(search.toLowerCase()))
+    .sort((a, b) => a.name.localeCompare(b.name));
+  const invoices: MoneyInvoice[] = [
+    ...INVOICES.map(([, , customer, status, totalMinor, h, due, paidMinor]) => ({
+      contactId: id(customer),
+      status,
+      totalMinor,
+      paidMinor,
+      creditedMinor: 0,
+      creditFor: null,
+      dueDate: due === null ? null : day(due),
+      createdAt: ago(h),
+    })),
+    ...PAST_PAID.map(([customer, totalMinor, d]) => ({
+      contactId: id(customer),
+      status: "paid" as const,
+      totalMinor,
+      paidMinor: totalMinor,
+      creditedMinor: 0,
+      creditFor: null,
+      dueDate: null,
+      createdAt: ago(d * 24),
+    })),
+  ];
+  const quotes: MoneyQuote[] = QUOTES.map(([, , customer, status, totalMinor, h]) => ({ contactId: id(customer), status, totalMinor, createdAt: ago(h) }));
+  return buildCustomerList(contacts, invoices, quotes, today, filter);
 }
