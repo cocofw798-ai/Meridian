@@ -18,6 +18,8 @@ export type QuoteListItem = {
   createdAt: string;
   statusChangedAt: string;
   viewCount: number;
+  /** Last day the price holds (null: no end date). */
+  validUntil: string | null;
 };
 
 export type QuoteItem = {
@@ -72,7 +74,7 @@ export type Quote = QuoteListItem & {
   options: QuoteOptions;
 };
 
-const LIST_COLUMNS = "id, number, title, customer_name, status, total_minor, currency_code, created_at, status_changed_at, view_count";
+const LIST_COLUMNS = "id, number, title, customer_name, status, total_minor, currency_code, created_at, status_changed_at, view_count, valid_until";
 
 type ListRow = {
   id: string;
@@ -85,6 +87,7 @@ type ListRow = {
   created_at: string;
   status_changed_at: string;
   view_count: number;
+  valid_until: string | null;
 };
 
 function toListItem(r: ListRow): QuoteListItem {
@@ -99,6 +102,7 @@ function toListItem(r: ListRow): QuoteListItem {
     createdAt: r.created_at,
     statusChangedAt: r.status_changed_at,
     viewCount: r.view_count,
+    validUntil: r.valid_until,
   };
 }
 

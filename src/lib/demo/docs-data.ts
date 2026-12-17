@@ -1,0 +1,106 @@
+import type { InvoiceListItem, InvoiceSummary } from "@/modules/invoices/queries";
+import type { QuoteListItem, QuoteSummary } from "@/modules/quotes/queries";
+import type { QuoteStatus } from "@/lib/types";
+
+/** Made-up quotes and invoices for the public demo lists. Nothing is saved. */
+const ago = (h: number) => new Date(Date.now() - h * 3_600_000).toISOString();
+const day = (d: number) => new Date(Date.now() + d * 86_400_000).toISOString().slice(0, 10);
+
+type Q = [number, string, string, QuoteStatus, number, number, number, number | null];
+const QUOTES: Q[] = [
+  // number, title, customer, status, total (cents), hours ago, views, valid for (days)
+  [48, "Kitchen tiles", "Sarah Koster", "draft", 214_000, 1, 0, null],
+  [47, "Bathroom renovation", "Lisa de Vries", "sent", 485_000, 30, 3, 9],
+  [46, "Garden fence, 24 m", "Jan Bakker", "sent", 162_500, 70, 0, 2],
+  [45, "Attic insulation", "Noor Hendriks", "sent", 391_000, 120, 5, 16],
+  [44, "Roof repair", "Mark Peters", "accepted", 310_000, 150, 2, null],
+  [43, "Paint living room", "Emma Visser", "sent", 245_500, 200, 1, -2],
+  [42, "New front door", "Daan Smit", "accepted", 189_000, 260, 4, null],
+  [41, "Shed foundation", "Femke Jansen", "declined", 96_000, 330, 2, null],
+  [40, "Window frames", "Tom de Groot", "accepted", 116_000, 420, 3, null],
+  [39, "Hallway flooring", "Sarah Koster", "draft", 138_000, 480, 0, null],
+];
+
+export function demoQuotes(filter: QuoteStatus | "all"): { quotes: QuoteListItem[]; counts: Record<QuoteStatus, number>; summary: QuoteSummary } {
+  const all: QuoteListItem[] = QUOTES.map(([number, title, customerName, status, totalMinor, h, viewCount, valid]) => ({
+    id: `q${number}`,
+    number,
+    title,
+    customerName,
+    status,
+    totalMinor,
+    currencyCode: "EUR",
+    createdAt: ago(h),
+    statusChangedAt: ago(h),
+    viewCount,
+    validUntil: valid === null ? null : day(valid),
+  }));
+  const counts = { draft: 0, sent: 0, accepted: 0, declined: 0 } as Record<QuoteStatus, number>;
+  for (const q of all) counts[q.status]++;
+  const open = all.filter((q) => q.status === "sent");
+  return {
+    quotes: filter === "all" ? all : all.filter((q) => q.status === filter),
+    counts,
+    summary: {
+      draftCount: counts.draft,
+      openCount: open.length,
+      openTotalMinor: open.reduce((a, q) => a + q.totalMinor, 0),
+      wonMonthCount: 3,
+      wonMonthTotalMinor: 615_000,
+      currencyCode: "EUR",
+    },
+  };
+}
+
+type I = [number | null, string, string, InvoiceListItem["status"], number, number, number | null, number];
+const INVOICES: I[] = [
+  // number, title, customer, status, total, hours ago, due in (days), paid
+  [null, "Hallway flooring", "Sarah Koster", "draft", 138_000, 3, null, 0],
+  [21, "Roof repair", "Mark Peters", "sent", 310_000, 40, 12, 0],
+  [20, "New front door", "Daan Smit", "sent", 189_000, 100, 2, 60_000],
+  [19, "Gutter cleaning", "Tom de Groot", "sent", 98_000, 400, -9, 0],
+  [18, "Window frames", "Tom de Groot", "sent", 116_000, 300, 0, 0],
+  [17, "Tap replacement", "Emma Visser", "paid", 42_500, 200, null, 42_500],
+  [16, "Kitchen cabinets", "Noor Hendriks", "paid", 268_000, 330, null, 268_000],
+  [15, "Deck oiling", "Jan Bakker", "paid", 54_000, 600, null, 54_000],
+  [14, "Boiler service", "Femke Jansen", "void", 18_500, 700, null, 0],
+];
+
+export function demoInvoices(filter: string, today: string): { invoices: InvoiceListItem[]; summary: InvoiceSummary } {
+  const all: InvoiceListItem[] = INVOICES.map(([number, title, customerName, status, totalMinor, h, due, paidMinor], i) => ({
+    id: `i${i}`,
+    number,
+    title,
+    customerName,
+    status,
+    totalMinor,
+    currencyCode: "EUR",
+    dueDate: due === null ? null : day(due),
+    createdAt: ago(h),
+    paidMinor,
+    creditedMinor: 0,
+    creditFor: null,
+  }));
+  const unpaid = all.filter((x) => x.status === "sent");
+  const overdue = unpaid.filter((x) => x.dueDate !== null && x.dueDate < today);
+  const left = (x: InvoiceListItem) => x.totalMinor - x.paidMinor;
+  const shown =
+    filter === "all"
+      ? all
+      : filter === "overdue"
+        ? overdue
+        : all.filter((x) => x.status === filter);
+  return {
+    invoices: shown,
+    summary: {
+      draftCount: all.filter((x) => x.status === "draft").length,
+      unpaidCount: unpaid.length,
+      unpaidTotalMinor: unpaid.reduce((a, x) => a + left(x), 0),
+      overdueCount: overdue.length,
+      overdueTotalMinor: overdue.reduce((a, x) => a + left(x), 0),
+      paidMonthCount: 2,
+      paidMonthTotalMinor: 310_500,
+      currencyCode: "EUR",
+    },
+  };
+}

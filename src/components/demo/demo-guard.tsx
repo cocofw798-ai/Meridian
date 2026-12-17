@@ -10,6 +10,8 @@ export function exampleFor(href: string | null): string | null {
   const path = href?.split(/[?#]/)[0] ?? "";
   if (/^\/o\/[^/]+\/quotes\/[^/]+$/.test(path)) return "/demo/quote";
   if (/^\/o\/[^/]+\/invoices\/[^/]+$/.test(path)) return "/demo/invoice";
+  if (/^\/o\/[^/]+\/quotes$/.test(path)) return "/demo/quotes";
+  if (/^\/o\/[^/]+\/invoices$/.test(path)) return "/demo/invoices";
   if (/^\/o\/[^/]+\/leads$/.test(path)) return "/demo/pipeline";
   if (/^\/o\/[^/]+\/schedule$/.test(path)) return "/demo/schedule";
   if (/^\/o\/[^/]+$/.test(path)) return "/demo";

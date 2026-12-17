@@ -212,6 +212,7 @@ export function demoHubData(
             createdAt: ago(1),
             statusChangedAt: ago(1),
             viewCount: 0,
+            validUntil: null,
           },
           {
             id: "q2",
@@ -224,6 +225,7 @@ export function demoHubData(
             createdAt: ago(80),
             statusChangedAt: ago(72),
             viewCount: 3,
+            validUntil: inDays(9),
           },
           {
             id: "q3",
@@ -236,6 +238,7 @@ export function demoHubData(
             createdAt: ago(140),
             statusChangedAt: ago(100),
             viewCount: 2,
+            validUntil: null,
           },
           {
             id: "q4",
@@ -248,6 +251,7 @@ export function demoHubData(
             createdAt: ago(300),
             statusChangedAt: ago(200),
             viewCount: 1,
+            validUntil: null,
           },
         ],
     setup: [
