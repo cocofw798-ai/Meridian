@@ -45,11 +45,11 @@ export type ScheduleData = {
 };
 
 export const TONE: Record<CalTone, { label: string; dot: string; chip: string; block: string }> = {
-  planned: { label: "Planned", dot: "bg-sky-500", chip: "bg-sky-50 text-sky-950", block: "bg-sky-50 border-sky-500 text-sky-950" },
-  busy: { label: "Busy", dot: "bg-amber-500", chip: "bg-amber-50 text-amber-950", block: "bg-amber-50 border-amber-500 text-amber-950" },
-  done: { label: "Done", dot: "bg-brand-500", chip: "bg-brand-50 text-brand-950", block: "bg-brand-50 border-brand-500 text-brand-950" },
+  planned: { label: "Planned", dot: "bg-sky-500", chip: "bg-sky-50 text-sky-900", block: "bg-sky-50 border-sky-500 text-sky-900" },
+  busy: { label: "Busy", dot: "bg-amber-500", chip: "bg-amber-50 text-amber-900", block: "bg-amber-50 border-amber-500 text-amber-900" },
+  done: { label: "Done", dot: "bg-brand-500", chip: "bg-brand-50 text-brand-900", block: "bg-brand-50 border-brand-500 text-brand-900" },
   invoiced: { label: "Invoiced", dot: "bg-zinc-400", chip: "bg-muted text-ink-soft", block: "bg-muted border-zinc-400 text-ink-soft" },
-  booking: { label: "Booking", dot: "bg-violet-500", chip: "bg-violet-50 text-violet-950", block: "bg-violet-50 border-violet-500 text-violet-950" },
+  booking: { label: "Booking", dot: "bg-violet-500", chip: "bg-violet-50 text-violet-900", block: "bg-violet-50 border-violet-500 text-violet-900" },
 };
 
 const HOUR = 52;
