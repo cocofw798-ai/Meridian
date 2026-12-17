@@ -3,6 +3,8 @@ import type { QuoteListItem, QuoteSummary } from "@/modules/quotes/queries";
 import type { QuoteStatus } from "@/lib/types";
 import { buildCustomerList, type CustomerFilter, type MoneyInvoice, type MoneyQuote } from "@/modules/contacts/money";
 import type { Contact } from "@/modules/contacts/queries";
+import { buildJobList, type JobFilter } from "@/modules/jobs/list";
+import type { JobListItem } from "@/modules/jobs/queries";
 
 /** Made-up quotes and invoices for the public demo lists. Nothing is saved. */
 const ago = (h: number) => new Date(Date.now() - h * 3_600_000).toISOString();
@@ -163,4 +165,38 @@ export function demoCustomers(filter: CustomerFilter, today: string, search: str
   ];
   const quotes: MoneyQuote[] = QUOTES.map(([, , customer, status, totalMinor, h]) => ({ contactId: id(customer), status, totalMinor, createdAt: ago(h) }));
   return buildCustomerList(contacts, invoices, quotes, today, filter);
+}
+
+type J = [string, string, JobListItem["status"], number | null, number, number | null, string | null];
+const JOBS: J[] = [
+  // title, customer, status, starts in (hours), length (hours), value, address
+  ["Roof repair", "Mark Peters", "busy", -26, 40, 310_000, "Dorpsstraat 14, Utrecht"],
+  ["New front door", "Daan Smit", "busy", -3, 8, 189_000, "Kanaalweg 3, Utrecht"],
+  ["Window frames", "Tom de Groot", "planned", 20, 16, 116_000, "Lindelaan 8, Zeist"],
+  ["Bathroom tiles, phase 1", "Lisa de Vries", "planned", 70, 24, 242_500, "Oudegracht 201, Utrecht"],
+  ["Garden fence, 24 m", "Jan Bakker", "planned", 140, 10, 162_500, "Beukenlaan 22, Bunnik"],
+  ["Check leaking gutter", "Femke Jansen", "planned", null, 2, null, "Molenweg 5, Houten"],
+  ["Tap replacement", "Emma Visser", "done", -50, 3, 42_500, "Vinkenstraat 9, Utrecht"],
+  ["Deck oiling", "Jan Bakker", "done", -120, 6, 54_000, "Beukenlaan 22, Bunnik"],
+  ["Kitchen cabinets", "Noor Hendriks", "invoiced", -400, 30, 268_000, "Parkweg 40, De Bilt"],
+  ["Boiler service", "Femke Jansen", "cancelled", -300, 2, 18_500, null],
+];
+
+export function demoJobs(filter: JobFilter, now: number) {
+  const hour = (h: number) => new Date(Math.round((now + h * 3_600_000) / 1_800_000) * 1_800_000).toISOString();
+  const all: JobListItem[] = JOBS.map(([title, customerName, status, starts, length, valueMinor, address], i) => ({
+    id: `j${i}`,
+    title,
+    status,
+    startsAt: starts === null ? null : hour(starts),
+    endsAt: starts === null ? null : hour(starts + length),
+    address,
+    contactId: null,
+    customerName,
+    assignedTo: null,
+    statusChangedAt: starts === null ? hour(-48) : hour(Math.min(starts + length, -2)),
+    createdAt: hour(-500 + i),
+    valueMinor,
+  }));
+  return buildJobList(all, filter, now);
 }

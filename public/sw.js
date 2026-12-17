@@ -4,14 +4,14 @@
  *   connection; anything else shows /offline. Customer pages are never kept.
  * - Notifications: shows pushes from the server and opens the right page.
  */
-const VERSION = "v1";
+const VERSION = "v2";
 const PAGES = "meridian-pages";
 const ASSETS = "meridian-assets-" + VERSION;
 const APP_PAGES = /^\/(o\/|organizations|community|messages|markets)/;
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
-    caches.open(ASSETS).then((c) => c.addAll(["/offline", "/icon-192.png"])).then(() => self.skipWaiting()),
+    caches.open(ASSETS).then((c) => c.addAll(["/offline", "/icon-192-v2.png"])).then(() => self.skipWaiting()),
   );
 });
 
@@ -111,8 +111,8 @@ self.addEventListener("push", (event) => {
   event.waitUntil(
     self.registration.showNotification(data.title || "Meridian", {
       body: data.body || "",
-      icon: "/icon-192.png",
-      badge: "/icon-192.png",
+      icon: "/icon-192-v2.png",
+      badge: "/badge-mono-96.png",
       tag: data.tag,
       data: { url: typeof data.url === "string" && data.url.startsWith("/") ? data.url : "/organizations" },
     }),

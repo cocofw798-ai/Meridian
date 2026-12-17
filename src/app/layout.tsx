@@ -56,7 +56,7 @@ const STRUCTURED_DATA = JSON.stringify({
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  themeColor: "#fafafa",
+  themeColor: "#0e0c1f",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

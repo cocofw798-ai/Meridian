@@ -85,6 +85,26 @@ export async function listJobs(orgId: string, opts: { contactId?: string; limit?
   return { ready: true, jobs: (data as unknown as SummaryRow[]).map(toSummary) };
 }
 
+/** A job with the value of the quote it came from, when there is one. */
+export type JobListItem = JobSummary & { valueMinor: number | null };
+
+/**
+ * Jobs for the jobs page, with each one's quote total. If the quote can't be
+ * joined (older database), the jobs still load, just without values.
+ */
+export async function listJobsWithValue(orgId: string): Promise<{ ready: boolean; jobs: JobListItem[] }> {
+  const supabase = await createClient();
+  const run = (columns: string) =>
+    supabase.from("jobs").select(columns).eq("organization_id", orgId).order("created_at", { ascending: false }).limit(300);
+  const withValue = await run(`${SUMMARY}, quotes(total_minor)`);
+  if (!withValue.error) {
+    const rows = withValue.data as unknown as Array<SummaryRow & { quotes: { total_minor: number } | null }>;
+    return { ready: true, jobs: rows.map((r) => ({ ...toSummary(r), valueMinor: r.quotes?.total_minor ?? null })) };
+  }
+  const { ready, jobs } = await listJobs(orgId);
+  return { ready, jobs: jobs.map((j) => ({ ...j, valueMinor: null })) };
+}
+
 /** Scheduled jobs that overlap [from, to). */
 export async function listScheduledJobs(orgId: string, from: string, to: string): Promise<{ ready: boolean; jobs: JobSummary[] }> {
   const supabase = await createClient();
