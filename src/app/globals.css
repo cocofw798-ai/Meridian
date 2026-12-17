@@ -629,3 +629,15 @@ html.dark:has([data-app]) .grid-lines {
 @media (prefers-reduced-motion: reduce) {
   .chart-draw, .chart-fade, .ring-fill { animation: none; }
 }
+.sun-pulse { animation: sun-pulse 2.6s ease-in-out infinite; }
+@keyframes sun-pulse { 0%, 100% { transform: scale(1); opacity: 1; } 50% { transform: scale(1.6); opacity: .35; } }
+@media (prefers-reduced-motion: reduce) { .sun-pulse { animation: none; } }
+
+/* The forecast slider: a green track up to the thumb. */
+.forecast-range { -webkit-appearance: none; appearance: none; height: 22px; background: transparent; cursor: pointer; touch-action: pan-y; }
+.forecast-range::-webkit-slider-runnable-track { height: 6px; border-radius: 999px; background: linear-gradient(to right, var(--color-brand-500) var(--p), var(--color-muted) var(--p)); }
+.forecast-range::-moz-range-track { height: 6px; border-radius: 999px; background: linear-gradient(to right, var(--color-brand-500) var(--p), var(--color-muted) var(--p)); }
+.forecast-range::-webkit-slider-thumb { -webkit-appearance: none; width: 22px; height: 22px; margin-top: -8px; border-radius: 999px; background: var(--color-surface); border: 2px solid var(--color-brand-500); box-shadow: 0 2px 8px rgb(16 185 129 / .35); transition: transform .15s; }
+.forecast-range::-moz-range-thumb { width: 18px; height: 18px; border-radius: 999px; background: var(--color-surface); border: 2px solid var(--color-brand-500); }
+.forecast-range:active::-webkit-slider-thumb { transform: scale(1.15); }
+.forecast-range:disabled { opacity: .5; cursor: default; }

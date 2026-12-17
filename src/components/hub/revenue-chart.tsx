@@ -8,7 +8,8 @@ import { useSprings } from "@/lib/use-springs";
 import type { MonthTotal } from "@/modules/quotes/queries";
 
 const H = 210;
-const TOP = 18;
+const TOP = 34;
+const SUN = 12;
 const BOTTOM = 30;
 const INSET = 14;
 
@@ -197,9 +198,11 @@ export function RevenueChart({ months, currency }: { months: MonthTotal[]; curre
             <path d={line} fill="none" stroke="#34d399" strokeWidth={2.25} strokeLinecap="round" pathLength={1} className="chart-draw" />
           </g>
 
-          <line x1={cx} x2={cx} y1={TOP} y2={TOP + plotH} stroke="white" strokeOpacity="0.18" />
-          <circle cx={cx} cy={cy} r={9} fill="#34d399" fillOpacity="0.18" />
-          <circle cx={cx} cy={cy} r={4.5} fill="#34d399" stroke="#09090b" strokeWidth={2} />
+          {/* The meridian: a line through the chosen month with the sun at its top, like the logo. */}
+          <line x1={cx} x2={cx} y1={SUN} y2={TOP + plotH} stroke="white" strokeOpacity="0.22" strokeWidth={1.5} strokeLinecap="round" />
+          <circle cx={cx} cy={SUN} r={10} fill="#34d399" fillOpacity="0.16" className={hover === null ? "sun-pulse" : undefined} style={{ transformOrigin: `${cx}px ${SUN}px` }} />
+          <circle cx={cx} cy={SUN} r={5} fill="#34d399" />
+          <circle cx={cx} cy={cy} r={3.5} fill="#09090b" stroke="#34d399" strokeWidth={2} />
 
           {months.map((m, i) => {
             const o = Math.max(0, Math.min(1, i - w + 1));
@@ -222,11 +225,10 @@ export function RevenueChart({ months, currency }: { months: MonthTotal[]; curre
 
         {shown ? (
           <div
-            className="pointer-events-none absolute top-0 rounded-lg bg-white px-2.5 py-1.5 text-xs whitespace-nowrap text-ink shadow-raised"
-            style={{ left: Math.max(0, Math.min(width - 120, cx - 60)), transform: `translateY(${Math.max(0, cy - 58)}px)` }}
+            className="pointer-events-none absolute rounded-full bg-white px-2.5 py-1 text-xs whitespace-nowrap text-ink shadow-raised"
+            style={{ top: SUN - 12, left: cx, transform: cx > width - 150 ? "translateX(calc(-100% - 16px))" : "translateX(16px)" }}
           >
-            <span className="block text-ink-faint">{shown.label}</span>
-            <span className="font-semibold tabular-nums">{formatMoney(shown.totalMinor, currency)}</span>
+            <span className="text-ink-faint">{shown.label}</span> <span className="font-semibold tabular-nums">{formatMoney(shown.totalMinor, currency)}</span>
           </div>
         ) : null}
       </div>

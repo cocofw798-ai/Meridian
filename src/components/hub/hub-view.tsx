@@ -24,6 +24,7 @@ import { setMonthlyGoal } from "@/modules/organizations/actions";
 import type { MonthTotal, QuoteListItem, QuoteSummary } from "@/modules/quotes/queries";
 import { quoteNumber } from "@/modules/quotes/status";
 import { RevenueChart } from "./revenue-chart";
+import { MonthForecast } from "./month-forecast";
 import { Tilt } from "@/components/ui/tilt";
 import type { HotQuote } from "@/modules/quotes/overview";
 import type { DayPart } from "./day-part";
@@ -37,6 +38,8 @@ export type HubData = {
   /** The business's name while it is brand new (its first minutes), for the "it's live" moment. */
   justBuilt?: string | null;
   dayPart: DayPart;
+  /** The hour (0–23) in the business's time zone, for the sun's place on its arc. */
+  hour?: number;
   today: string;
   timeZone: string;
   currency: string;
@@ -123,7 +126,10 @@ export function HubView({ data: d }: { data: HubData }) {
       {/* Greeting, with the three numbers that matter */}
       <header className="flex flex-col gap-4">
         <div className="animate-enter min-w-0" style={stagger(0)}>
-          <p className="text-xs font-medium tracking-[0.12em] text-ink-faint uppercase">{d.today}</p>
+          <p className="flex items-center gap-2.5 text-xs font-medium tracking-[0.12em] text-ink-faint uppercase">
+            {d.hour !== undefined ? <SunArc hour={d.hour} /> : null}
+            {d.today}
+          </p>
           <h1 className="mt-1.5 text-[32px] leading-tight sm:text-[40px]">
             <T>{GREETING[d.dayPart]}</T>
             {d.firstName ? `, ${d.firstName}` : ""}
@@ -131,7 +137,7 @@ export function HubView({ data: d }: { data: HubData }) {
           <p className="mt-1.5 max-w-xl text-[15px] text-ink-soft"><TodayLine d={d} /></p>
         </div>
         <ul className="-mx-4 flex snap-x gap-2.5 overflow-x-auto px-4 pb-1 sm:mx-0 sm:grid sm:grid-cols-3 sm:overflow-visible sm:px-0 sm:pb-0">
-          <StatChip i={1} icon="trendingUp" label="Won this month" value={<CountUp value={d.quotes.wonMonthTotalMinor} currency={cur} compact />} note={d.months.length > 1 ? <MonthChange months={d.months} light /> : null} />
+          <StatChip i={1} icon="trendingUp" spark={d.months.slice(-6).map((m) => m.totalMinor)} label="Won this month" value={<CountUp value={d.quotes.wonMonthTotalMinor} currency={cur} compact />} note={d.months.length > 1 ? <MonthChange months={d.months} light /> : null} />
           <StatChip i={2} icon="clock" label="Waiting on customers" value={<CountUp value={d.quotes.openTotalMinor} currency={cur} compact />} note={<Count n={d.quotes.openCount} one="quote out" many="quotes out" />} />
           <StatChip
             i={3}
@@ -151,12 +157,20 @@ export function HubView({ data: d }: { data: HubData }) {
             <RevenueChart months={d.months} currency={cur} />
           </section>
 
-          <div className="grid gap-4 sm:grid-cols-2">
-            <GoalCard d={d} />
-            <StageMix d={d} />
-          </div>
+          <Card className="animate-enter" style={stagger(4)}>
+            <MonthForecast
+              wonMinor={d.quotes.wonMonthTotalMinor}
+              openMinor={d.quotes.openTotalMinor}
+              winRate={d.winRate.decided ? d.winRate.won / d.winRate.decided : null}
+              goalMinor={d.goalMinor}
+              bestMinor={Math.max(0, ...d.months.map((m) => m.totalMinor))}
+              currency={cur}
+              action={d.canSetGoal ? <GoalForm orgId={d.orgId} goalMinor={d.goalMinor} currency={cur} label={d.goalMinor ? "Edit goal" : "Set a goal"} light /> : undefined}
+            />
+          </Card>
         </div>
 
+        <div className="min-w-0 space-y-4">
         {/* The biggest quotes still out */}
         <Card className="animate-enter flex flex-col" style={stagger(3)}>
           <CardHeader
@@ -179,16 +193,12 @@ export function HubView({ data: d }: { data: HubData }) {
                       className="flex h-full min-h-36 flex-col rounded-2xl border border-line bg-surface p-3.5 shadow-card transition-shadow hover:shadow-raised"
                     >
                       <HotWhen q={q} tz={d.timeZone} />
+                      <TimeLeft q={q} />
                       <span className="mt-2 line-clamp-2 text-sm leading-snug font-semibold">{q.title}</span>
                       <span className="mt-0.5 truncate text-xs text-ink-soft">{q.customerName}</span>
                       <span className="mt-auto flex items-end justify-between gap-2 pt-3">
                         <span className="font-display text-xl leading-none tabular-nums">{formatMoney(q.totalMinor, q.currencyCode, { compact: true })}</span>
-                        {q.viewCount > 0 ? (
-                          <span className="flex items-center gap-1 text-[11px] font-medium text-brand-700" title={`${q.viewCount}×`}>
-                            <Icon name="eye" className="h-3.5 w-3.5" />
-                            {q.viewCount}
-                          </span>
-                        ) : null}
+                        <Views n={q.viewCount} />
                       </span>
                     </Link>
                   </Tilt>
@@ -197,6 +207,8 @@ export function HubView({ data: d }: { data: HubData }) {
             </ul>
           )}
         </Card>
+        <StageMix d={d} />
+        </div>
       </div>
 
       {/* Quick actions */}
@@ -220,26 +232,7 @@ export function HubView({ data: d }: { data: HubData }) {
       </nav>
 
       {/* Money, from promise to paid */}
-      <section className="mt-5 grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <MoneyTile
-          i={1}
-          href={`/o/${d.orgId}/quotes?status=sent`}
-          label="Waiting on customers"
-          value={d.quotes.openTotalMinor}
-          currency={cur}
-          note={<Count n={d.quotes.openCount} one="quote out" many="quotes out" />}
-          tone="saffron"
-          icon="clock"
-        />
-        <MoneyTile
-          i={2}
-          href={`/o/${d.orgId}/leads`}
-          label="Open leads"
-          value={d.leadCounts.new + d.leadCounts.contacted + d.leadCounts.quoted}
-          note={d.leadCounts.new ? <T vars={{ n: d.leadCounts.new }}>{"{n} new"}</T> : "None waiting"}
-          tone="brand"
-          icon="leads"
-        />
+      <section className="mt-5 grid grid-cols-2 gap-3 ">
         <MoneyTile
           i={3}
           href={`/o/${d.orgId}/invoices?status=${d.invoices.overdueCount ? "overdue" : "sent"}`}
@@ -539,12 +532,16 @@ function GoalForm({ orgId, goalMinor, currency, label, light }: { orgId: string;
   );
 }
 
-function StatChip({ i, icon, label, value, note }: { i: number; icon: IconName; label: string; value: ReactNode; note: ReactNode }) {
+function StatChip({ i, icon, label, value, note, spark }: { i: number; icon: IconName; label: string; value: ReactNode; note: ReactNode; spark?: number[] }) {
   return (
     <li className="animate-enter flex min-w-52 shrink-0 snap-start sm:min-w-0 items-center gap-3 rounded-2xl border border-line bg-surface px-3.5 py-3 shadow-card" style={stagger(i)}>
-      <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-muted text-ink-soft">
-        <Icon name={icon} className="h-[18px] w-[18px]" />
-      </span>
+      {spark && spark.some((v) => v > 0) ? (
+        <Spark values={spark} />
+      ) : (
+        <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-muted text-ink-soft">
+          <Icon name={icon} className="h-[18px] w-[18px]" />
+        </span>
+      )}
       <span className="min-w-0">
         <span className="block font-display text-xl leading-tight tabular-nums">{value}</span>
         <span className="block truncate text-xs text-ink-faint">
@@ -556,48 +553,35 @@ function StatChip({ i, icon, label, value, note }: { i: number; icon: IconName; 
   );
 }
 
-/** The month's sales against the goal, as a ring that fills up. */
-function GoalCard({ d }: { d: HubData }) {
-  const won = d.quotes.wonMonthTotalMinor;
-  const pct = d.goalMinor ? Math.min(100, Math.round((won / d.goalMinor) * 100)) : 0;
-  const R = 42;
-  const C = 2 * Math.PI * R;
+/** The sun on its day arc, the meridian at noon: where today stands, like the logo. */
+function SunArc({ hour }: { hour: number }) {
+  const f = Math.max(0, Math.min(1, (hour - 6) / 14));
+  const up = hour >= 6 && hour <= 20;
+  const a = Math.PI * f;
+  const x = 22 - 18 * Math.cos(a);
+  const y = 17 - 14 * Math.sin(a);
   return (
-    <Card className="animate-enter" style={stagger(4)}>
-      <CardHeader
-        title="Monthly goal"
-        action={d.canSetGoal ? <GoalForm orgId={d.orgId} goalMinor={d.goalMinor} currency={d.currency} label={d.goalMinor ? "Edit goal" : "Set a goal"} light /> : undefined}
-      />
-      <CardBody className="flex items-center gap-4">
-        <span className="relative grid h-28 w-28 shrink-0 place-items-center">
-          <svg viewBox="0 0 100 100" className="absolute inset-0 -rotate-90" aria-hidden>
-            <circle cx="50" cy="50" r={R} fill="none" strokeWidth="9" className="stroke-muted" />
-            <circle
-              cx="50"
-              cy="50"
-              r={R}
-              fill="none"
-              strokeWidth="9"
-              strokeLinecap="round"
-              className="ring-fill stroke-brand-500"
-              strokeDasharray={C}
-              style={{ "--ring-from": C, strokeDashoffset: C * (1 - pct / 100) } as CSSProperties}
-            />
-          </svg>
-          <span className="font-display text-2xl tabular-nums">{d.goalMinor ? `${pct}%` : "–"}</span>
-        </span>
-        <p className="min-w-0 text-sm text-ink-soft">
-          {d.goalMinor ? (
-            <>
-              <span className="block font-medium text-ink tabular-nums">{formatMoney(won, d.currency, { compact: true })}</span>
-              <T vars={{ amount: formatMoney(d.goalMinor, d.currency, { compact: true }) }}>{"of {amount} this month"}</T>
-            </>
-          ) : (
-            <T>Set a sales goal and watch this ring fill up as quotes are accepted.</T>
-          )}
-        </p>
-      </CardBody>
-    </Card>
+    <svg viewBox="0 0 44 20" className="h-5 w-11 shrink-0 overflow-visible" aria-hidden>
+      <path d="M4 17 A18 14 0 0 1 40 17" fill="none" className="stroke-line" strokeWidth="1.25" strokeDasharray="2 2.5" />
+      <line x1="22" y1="2" x2="22" y2="19" className="stroke-ink-faint" strokeWidth="1" strokeOpacity=".5" />
+      <line x1="1" y1="17" x2="43" y2="17" className="stroke-line" strokeWidth="1" />
+      <circle cx={x} cy={y} r="3.2" className={up ? "fill-brand-500" : "fill-surface stroke-ink-faint"} strokeWidth="1" />
+    </svg>
+  );
+}
+
+/** A tiny line of the last months, the newest month as a dot. */
+function Spark({ values }: { values: number[] }) {
+  const max = Math.max(1, ...values);
+  const pts = values.map((v, i) => [2 + (i / Math.max(1, values.length - 1)) * 32, 30 - (v / max) * 22] as const);
+  const last = pts[pts.length - 1];
+  return (
+    <span className="grid h-9 w-11 shrink-0 place-items-center rounded-xl bg-brand-50">
+      <svg viewBox="0 0 36 34" className="h-7 w-9 overflow-visible" aria-hidden>
+        <polyline points={pts.map((p) => p.join(",")).join(" ")} fill="none" className="stroke-brand-500" strokeWidth="1.75" strokeLinejoin="round" strokeLinecap="round" />
+        <circle cx={last[0]} cy={last[1]} r="2.6" className="fill-brand-600" />
+      </svg>
+    </span>
   );
 }
 
@@ -641,6 +625,41 @@ function StageMix({ d }: { d: HubData }) {
         </ul>
       </CardBody>
     </Card>
+  );
+}
+
+/** How much of the quote's validity is left, 0–1, or null without an expiry date. */
+function timeLeft(q: HotQuote): number | null {
+  if (!q.validUntil) return null;
+  const end = Date.parse(`${q.validUntil}T23:59:59Z`);
+  const start = Date.parse(q.sentAt);
+  if (!(end > start)) return 0;
+  return Math.max(0, Math.min(1, (end - Date.now()) / (end - start)));
+}
+
+/** A thin bar that drains as the quote nears its expiry date. */
+function TimeLeft({ q }: { q: HotQuote }) {
+  const left = timeLeft(q);
+  if (left === null) return null;
+  return (
+    <span className="mt-1.5 block h-1 overflow-hidden rounded-full bg-muted" title={`${Math.round(left * 100)}%`}>
+      <span
+        className={cn("animate-grow-x block h-full rounded-full", left < 0.25 ? "bg-clay-500" : left < 0.5 ? "bg-amber-400" : "bg-brand-400")}
+        style={{ width: `${Math.max(3, left * 100)}%` }}
+      />
+    </span>
+  );
+}
+
+/** How often the customer opened it, as up to five dots. */
+function Views({ n }: { n: number }) {
+  return (
+    <span className="flex items-center gap-1" title={`${n}×`}>
+      <span className="sr-only"><T vars={{ n }}>{"Opened {n}×"}</T></span>
+      {Array.from({ length: 5 }, (_, i) => (
+        <span key={i} aria-hidden className={cn("h-1.5 w-1.5 rounded-full", i < n ? "bg-brand-500" : "bg-line")} />
+      ))}
+    </span>
   );
 }
 

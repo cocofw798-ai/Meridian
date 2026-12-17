@@ -78,6 +78,7 @@ export default async function HomePage({ params }: PageProps<"/o/[orgId]">) {
         firstName: me?.displayName?.split(" ")[0] ?? null,
         justBuilt: now.getTime() - Date.parse(organization.createdAt) < JUST_BUILT_MS ? organization.name : null,
         dayPart: dayPartFor(hour),
+        hour,
         today: now.toLocaleDateString(intlLocale(locale), { weekday: "long", day: "numeric", month: "long", timeZone: tz }),
         timeZone: tz,
         currency: quotes.currencyCode,

@@ -44,6 +44,7 @@ async function Hub() {
       data={{
         ...demoHubData(dayPartFor(hour), false, today, months),
         firstName: "Sam",
+        hour,
         canSetGoal: false,
       }}
     />
