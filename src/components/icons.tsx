@@ -18,6 +18,7 @@ const PATHS = {
   building: "M4 21V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v16M16 9h2a2 2 0 0 1 2 2v10M8 7h4M8 11h4M8 15h4M3 21h18",
   check: "M5 12l5 5L20 7",
   eye: "M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6",
+  board: "M4 5h4v14H4zM10 5h4v9h-4zM16 5h4v6h-4z",
   list: "M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01",
   note: "M5 4h14v12l-4 4H5zM15 20v-4h4M9 9h6M9 13h4",
   arrowRight: "M5 12h14M13 6l6 6-6 6",

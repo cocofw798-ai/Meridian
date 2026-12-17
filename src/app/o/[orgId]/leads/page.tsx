@@ -2,6 +2,7 @@ import { T } from "@/components/i18n/lang-provider";
 import Link from "next/link";
 import { Icon } from "@/components/icons";
 import { InquiryFormCard } from "@/components/leads/inquiry-form-card";
+import { LeadBoard } from "@/components/leads/lead-board";
 import { Avatar } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { ButtonLink } from "@/components/ui/button";
@@ -13,6 +14,7 @@ import { cn } from "@/lib/cn";
 import { relativeTime } from "@/lib/format";
 import { can } from "@/lib/permissions";
 import { getInquiryForm } from "@/modules/inquiry-forms/queries";
+import { getLeadBoard } from "@/modules/leads/board";
 import { countLeadsByStatus, listAssignedLeadIds, listLeads, parseStatusFilter } from "@/modules/leads/queries";
 import { getPlanInfo } from "@/modules/billing/queries";
 import { LEAD_STATUSES } from "@/modules/leads/schema";
@@ -21,15 +23,17 @@ import { getOrganizationContext } from "@/modules/organizations/queries";
 
 export default async function LeadsPage({ params, searchParams }: PageProps<"/o/[orgId]/leads">) {
   const { orgId } = await params;
-  const { status } = await searchParams;
+  const { status, view } = await searchParams;
+  const board = view !== "list" && status === undefined;
   const mineAsked = status === "mine";
   const filter = mineAsked ? "all" : parseStatusFilter(status);
   const { role, organization, userId } = await getOrganizationContext(orgId);
-  const [allLeads, counts, form, plan] = await Promise.all([
-    listLeads(orgId, filter),
+  const [allLeads, counts, form, plan, boardData] = await Promise.all([
+    board ? Promise.resolve([]) : listLeads(orgId, filter),
     countLeadsByStatus(orgId),
     getInquiryForm(orgId),
     getPlanInfo(orgId),
+    board ? getLeadBoard(orgId) : Promise.resolve(null),
   ]);
   // Team: "Mine" shows the leads given to you.
   const myIds = plan.plan === "team" ? await listAssignedLeadIds(orgId, userId) : null;
@@ -62,6 +66,30 @@ export default async function LeadsPage({ params, searchParams }: PageProps<"/o/
       <div className="space-y-5">
         <InquiryFormCard organizationId={orgId} form={form} siteUrl={env.siteUrl} canManage={can.manageInquiryForm(role)} />
 
+        <div role="tablist" aria-label="View" className="inline-flex rounded-xl bg-muted p-1 text-sm font-medium">
+          {[
+            { key: "board", label: "Board", icon: "board" as const, href: `/o/${orgId}/leads` },
+            { key: "list", label: "List", icon: "list" as const, href: `/o/${orgId}/leads?view=list` },
+          ].map((v) => {
+            const on = (v.key === "board") === board;
+            return (
+              <Link
+                key={v.key}
+                role="tab"
+                aria-selected={on}
+                href={v.href}
+                className={cn("inline-flex min-h-9 items-center gap-1.5 rounded-lg px-3.5 transition", on ? "bg-surface text-ink shadow-soft-sm" : "text-ink-soft hover:text-ink")}
+              >
+                <Icon name={v.icon} className="h-4 w-4" /> <T>{v.label}</T>
+              </Link>
+            );
+          })}
+        </div>
+
+        {boardData ? (
+          <LeadBoard orgId={orgId} data={boardData} canWrite={canWrite} timezone={organization.timezone} />
+        ) : (
+        <>
         <nav aria-label="Filter by status" className="-mx-4 overflow-x-auto px-4 md:mx-0 md:px-0">
           <ul className="flex gap-1.5">
             {tabs.map((t) => {
@@ -69,7 +97,7 @@ export default async function LeadsPage({ params, searchParams }: PageProps<"/o/
               return (
                 <li key={t.key}>
                   <Link
-                    href={`/o/${orgId}/leads${t.key === "open" ? "" : `?status=${t.key}`}`}
+                    href={`/o/${orgId}/leads${t.key === "open" ? "?view=list" : `?status=${t.key}`}`}
                     aria-current={active ? "page" : undefined}
                     className={cn(
                       "inline-flex min-h-9 items-center gap-1.5 rounded-full px-3.5 text-sm font-medium whitespace-nowrap transition",
@@ -128,6 +156,8 @@ export default async function LeadsPage({ params, searchParams }: PageProps<"/o/
             </ul>
           )}
         </Card>
+        </>
+        )}
       </div>
     </>
   );

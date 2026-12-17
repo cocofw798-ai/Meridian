@@ -23,7 +23,7 @@ export function formatMoney(minor: number, currency: string, opts: { compact?: b
       currency,
       // Compact (summaries): "€12.8K", or whole amounts like "€6,150" below that.
       ...(opts.compact && Math.abs(major) >= 10000
-        ? { notation: "compact", maximumFractionDigits: 1 }
+        ? { notation: "compact", minimumFractionDigits: 0, maximumFractionDigits: 1 }
         : opts.compact
           ? { minimumFractionDigits: 0, maximumFractionDigits: 0 }
           : { minimumFractionDigits: digits, maximumFractionDigits: digits }),

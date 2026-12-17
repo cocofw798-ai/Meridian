@@ -599,3 +599,22 @@ html.dark:has([data-app]) .grid-lines {
   .film-in, .film-grow, .film-scene { opacity: 1; transform: none; animation: none; }
   .film-out, .film-tap { display: none; }
 }
+
+/* Pipeline board: the drop slot opens, cards settle in, a win sparkles. */
+.board-slot { animation: board-slot 0.2s cubic-bezier(0.22, 1, 0.36, 1) both; }
+@keyframes board-slot { from { height: 0; opacity: 0; } }
+.board-card-in { animation: board-card-in 0.26s cubic-bezier(0.22, 1, 0.36, 1) both; }
+@keyframes board-card-in { from { opacity: 0; transform: translateY(6px) scale(0.98); filter: blur(2px); } }
+.board-burst i {
+  position: absolute; left: 50%; top: 40%; width: 6px; height: 6px; margin: -3px; border-radius: 9999px;
+  background: var(--color-brand-400);
+  animation: board-spark 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+.board-burst i:nth-child(odd) { background: var(--color-brand-600); width: 4px; height: 4px; }
+@keyframes board-spark {
+  from { transform: rotate(var(--a)) translateY(0) scale(1); opacity: 1; }
+  to { transform: rotate(var(--a)) translateY(-46px) scale(0.3); opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .board-slot, .board-card-in, .board-burst i { animation: none; }
+}
