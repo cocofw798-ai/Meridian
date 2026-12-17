@@ -12,6 +12,7 @@ Claude Code loads these automatically. Type `/<name>` to call one directly.
 | security-and-hardening | Auth, RLS, public links, invites | addyosmani/agent-skills |
 | design-taste-frontend | UI that doesn't look generic (asset library left out) | Leonxlnx/taste-skill |
 | caveman | Short replies to save tokens: `/caveman`, "stop caveman" | JuliusBrussee/caveman |
+| logo-design | Logos, app icons, favicons: a gallery of 5+ simple SVG ideas to pick from, then the final SVG. Its "house style" notes are the author's; Meridian's colours are midnight and indigo | GKjohns/logo-design-skill |
 
 ## Video (ads, promos, launch films)
 
