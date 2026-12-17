@@ -1,6 +1,7 @@
+import { useId } from "react";
 import { cn } from "@/lib/cn";
 
-/** Wordmark: a meridian through a globe, the sun at its highest point. `tone` adapts it to dark chrome. */
+/** Wordmark: the growing globe mark and the name. `tone` adapts it to dark chrome. */
 export function Logo({ className, tone = "dark", markOnly }: { className?: string; tone?: "dark" | "light"; markOnly?: boolean }) {
   return (
     <span className={cn("inline-flex items-center gap-2 font-display text-[18px] font-semibold", tone === "light" ? "text-chrome-ink" : "text-ink", className)}>
@@ -12,12 +13,26 @@ export function Logo({ className, tone = "dark", markOnly }: { className?: strin
   );
 }
 
-export function LogoMark({ className }: { className?: string }) {
+/** The cuts of the mark: three meridians that widen left to right, and a rising line. */
+const MARK_CUTS = (
+  <>
+    <path d="M32 4a14 28 0 0 0 0 56" stroke="black" strokeWidth="1.6" />
+    <path d="M32 4v56" stroke="black" strokeWidth="2.6" />
+    <path d="M32 4a14 28 0 0 1 0 56" stroke="black" strokeWidth="3.8" />
+    <path d="M4 54 62 26v7Z" fill="black" />
+  </>
+);
+
+/** A globe cut by meridians that grow like a rising chart, with the trend line beneath. */
+export function LogoMark({ className, color = "#818cf8" }: { className?: string; color?: string }) {
+  const id = `mm${useId().replace(/[^a-zA-Z0-9]/g, "")}`;
   return (
-    <svg viewBox="0 0 24 24" aria-hidden className={className} fill="none">
-      <circle cx="12" cy="12.5" r="8" stroke="#ffffff" strokeOpacity=".4" strokeWidth="1.5" />
-      <path d="M12 4.5v16" stroke="#ffffff" strokeWidth="1.5" strokeLinecap="round" />
-      <circle cx="12" cy="4.5" r="2.6" fill="var(--color-signal, #34d399)" />
+    <svg viewBox="8 8 48 48" aria-hidden className={className} fill="none">
+      <mask id={id} maskUnits="userSpaceOnUse" x="0" y="0" width="64" height="64">
+        <rect width="64" height="64" fill="white" />
+        {MARK_CUTS}
+      </mask>
+      <circle cx="32" cy="32" r="24" fill={color} mask={`url(#${id})`} />
     </svg>
   );
 }
