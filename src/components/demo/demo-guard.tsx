@@ -106,7 +106,17 @@ export function DemoBar({ current }: { current: "app" | "quote" | "invoice" }) {
           Example data. Tap around, nothing is saved.
         </span>
         <span className="ml-auto flex items-center gap-1">
-          {current === "app" ? null : (
+          {current === "app" ? (
+            <span className="hidden items-center gap-1 lg:flex">
+              <Link href="/demo" className="rounded-lg px-2.5 py-1.5 font-medium hover:bg-primary-ink/10">Home</Link>
+              <Link href="/demo/pipeline" className="rounded-lg px-2.5 py-1.5 font-medium hover:bg-primary-ink/10">Board</Link>
+              <Link href="/demo/schedule" className="rounded-lg px-2.5 py-1.5 font-medium hover:bg-primary-ink/10">Schedule</Link>
+              <button type="button" data-open-search className="flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 font-medium hover:bg-primary-ink/10">
+                <Icon name="search" className="h-3.5 w-3.5" /> Search <kbd className="rounded border border-primary-ink/25 px-1 font-mono text-[10px]">Ctrl K</kbd>
+              </button>
+              <span aria-hidden className="mx-1 h-4 w-px bg-primary-ink/20" />
+            </span>
+          ) : (
             <Link
               href={current === "quote" ? "/demo/invoice" : "/demo/quote"}
               className="hidden rounded-lg px-2.5 py-1.5 font-medium hover:bg-primary-ink/10 min-[400px]:inline-block"

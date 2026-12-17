@@ -15,6 +15,9 @@ import { stagger } from "@/lib/motion";
 import appDesktop from "../../public/landing/app-desktop.jpg";
 import appPhone from "../../public/landing/app-phone.jpg";
 import quotePhone from "../../public/landing/quote-phone.jpg";
+import insidePipeline from "../../public/landing/inside-pipeline.jpg";
+import insideSchedule from "../../public/landing/inside-schedule.jpg";
+import insideSearch from "../../public/landing/inside-search.jpg";
 
 async function RedirectIfSignedIn() {
   if (await getCurrentUser()) redirect("/organizations");
@@ -283,6 +286,33 @@ const NOT_ANYMORE = ["No spreadsheets.", "No Word templates.", "No chasing in fi
 
 const delay = (ms: number) => ({ "--d": ms }) as CSSProperties;
 
+const INSIDE = [
+  {
+    title: "Drag leads to won",
+    body: "Your inquiries as cards: New, Contacted, Quoted. Drag one onto Won, on your phone too.",
+    cta: "Try the board",
+    href: "/demo/pipeline",
+    img: insidePipeline,
+    alt: "The pipeline board with leads in New, Contacted and Quoted, and Won and Lost on the side",
+  },
+  {
+    title: "Your week, planned",
+    body: "Jobs and bookings by month or week, filtered by person, with today's list on the side.",
+    cta: "Open the schedule",
+    href: "/demo/schedule?view=week",
+    img: insideSchedule,
+    alt: "The schedule's week view with jobs as coloured blocks",
+  },
+  {
+    title: "Find anything in a second",
+    body: "Press Ctrl K or tap search: any customer, quote or invoice, or straight to a new quote.",
+    cta: "Try quick search",
+    href: "/demo",
+    img: insideSearch,
+    alt: "Quick search showing a quote and an invoice for “bath”",
+  },
+];
+
 export default function HomePage() {
   let word = 0;
   return (
@@ -378,7 +408,7 @@ export default function HomePage() {
                     <span className="h-2.5 w-2.5 rounded-full bg-ink/15" />
                     <span className="mx-auto rounded-md bg-surface px-10 py-0.5 text-[11px] text-ink-faint ring-1 ring-line">meridian · Home</span>
                   </div>
-                  <Image src={appDesktop} alt="The Meridian home screen: this month's sales against the goal, money waiting and today's follow-ups" priority sizes="(min-width: 1152px) 1112px, 100vw" className="block h-auto w-full" />
+                  <Image src={appDesktop} alt="The Meridian home screen: sales per month as a line, win rate, the biggest open quotes and money waiting" priority sizes="(min-width: 1152px) 1112px, 100vw" className="block h-auto w-full" />
                 </div>
               </div>
               <div className="absolute -right-2 -bottom-16 w-[230px] lg:-right-8">
@@ -461,6 +491,34 @@ export default function HomePage() {
               </span>
               <h3 className="mt-3.5 text-[15px] font-semibold">{x.title}</h3>
               <p className="mt-1 text-sm leading-relaxed text-ink-soft">{x.body}</p>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      {/* Inside the app: three screens to try */}
+      <section aria-labelledby="inside" className="mx-auto max-w-6xl px-5 pt-24 md:pt-32">
+        <Reveal className="max-w-3xl">
+          <Eyebrow>Take a look inside</Eyebrow>
+          <SectionTitle>
+            <span id="inside">Calm screens for busy days.</span>
+          </SectionTitle>
+        </Reveal>
+        <ul className="mt-12 grid gap-4 md:grid-cols-3 md:gap-5">
+          {INSIDE.map((x) => (
+            <li key={x.title}>
+              <Link href={x.href} className="spotlight lift group block h-full overflow-hidden rounded-2xl border border-line bg-surface shadow-card">
+                <span className="block aspect-[16/10] overflow-hidden border-b border-line bg-muted">
+                  <Image src={x.img} alt={x.alt} sizes="(min-width: 768px) 360px, 100vw" className="h-full w-full object-cover object-[60%_0%] transition-transform duration-700 group-hover:scale-[1.03]" />
+                </span>
+                <span className="block p-5">
+                  <span className="block text-[15px] font-semibold">{x.title}</span>
+                  <span className="mt-1 block text-sm leading-relaxed text-ink-soft">{x.body}</span>
+                  <span className="mt-3 inline-flex items-center gap-1 text-sm font-semibold text-brand-700">
+                    {x.cta} <Icon name="arrowRight" className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
+                  </span>
+                </span>
+              </Link>
             </li>
           ))}
         </ul>
