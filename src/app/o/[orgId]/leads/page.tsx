@@ -19,6 +19,14 @@ import { countLeadsByStatus, listAssignedLeadIds, listLeads, parseStatusFilter }
 import { getPlanInfo } from "@/modules/billing/queries";
 import { LEAD_STATUSES } from "@/modules/leads/schema";
 import { STATUS_META } from "@/modules/leads/status";
+import { summarizeLeads, waitingDays } from "@/modules/leads/summary";
+import { nowMs } from "@/modules/jobs/list";
+import { StatusTabs } from "@/components/docs/status-tabs";
+import { LeadsSummaryPanel } from "@/components/leads/leads-summary";
+import { formatMoney } from "@/lib/money";
+import { stagger } from "@/lib/motion";
+
+const DOTS = { new: "bg-sky-500", contacted: "bg-violet-500", quoted: "bg-amber-500", won: "bg-brand-500", lost: "bg-zinc-400" };
 import { getOrganizationContext } from "@/modules/organizations/queries";
 
 export default async function LeadsPage({ params, searchParams }: PageProps<"/o/[orgId]/leads">) {
@@ -33,8 +41,12 @@ export default async function LeadsPage({ params, searchParams }: PageProps<"/o/
     countLeadsByStatus(orgId),
     getInquiryForm(orgId),
     getPlanInfo(orgId),
-    board ? getLeadBoard(orgId) : Promise.resolve(null),
+    getLeadBoard(orgId),
   ]);
+  const now = nowMs();
+  const summary = summarizeLeads(boardData.leads, now);
+  const values = new Map(boardData.leads.map((l) => [l.id, l.valueMinor]));
+  const cur = boardData.currency;
   // Team: "Mine" shows the leads given to you.
   const myIds = plan.plan === "team" ? await listAssignedLeadIds(orgId, userId) : null;
   const mine = mineAsked && myIds !== null;
@@ -63,6 +75,8 @@ export default async function LeadsPage({ params, searchParams }: PageProps<"/o/
         }
       />
 
+      <LeadsSummaryPanel s={summary} won={boardData.won} currency={cur} listHref={(st) => `/o/${orgId}/leads?status=${st}&view=list`} />
+
       <div className="space-y-5">
         <InquiryFormCard organizationId={orgId} form={form} siteUrl={env.siteUrl} canManage={can.manageInquiryForm(role)} />
 
@@ -86,36 +100,22 @@ export default async function LeadsPage({ params, searchParams }: PageProps<"/o/
           })}
         </div>
 
-        {boardData ? (
+        {board ? (
           <LeadBoard orgId={orgId} data={boardData} canWrite={canWrite} timezone={organization.timezone} />
         ) : (
         <>
-        <nav aria-label="Filter by status" className="-mx-4 overflow-x-auto px-4 md:mx-0 md:px-0">
-          <ul className="flex gap-1.5">
-            {tabs.map((t) => {
-              const active = t.key === (mine ? "mine" : filter);
-              return (
-                <li key={t.key}>
-                  <Link
-                    href={`/o/${orgId}/leads${t.key === "open" ? "?view=list" : `?status=${t.key}`}`}
-                    aria-current={active ? "page" : undefined}
-                    className={cn(
-                      "inline-flex min-h-9 items-center gap-1.5 rounded-full px-3.5 text-sm font-medium whitespace-nowrap transition",
-                      active ? "bg-chrome text-white" : "bg-surface text-ink-soft shadow-soft-sm ring-1 ring-line hover:text-ink",
-                    )}
-                  >
-                    {t.label}
-                    {t.count !== undefined ? (
-                      <span className={cn("rounded-full px-1.5 text-xs tabular-nums", active ? "bg-white/15" : "bg-muted")}>{t.count}</span>
-                    ) : null}
-                  </Link>
-                </li>
-              );
-            })}
-          </ul>
-        </nav>
+        <StatusTabs
+          active={mine ? "mine" : filter}
+          tabs={tabs.map((t) => ({
+            key: t.key,
+            label: t.label,
+            count: t.count,
+            dot: t.key in DOTS ? DOTS[t.key as keyof typeof DOTS] : undefined,
+            href: `/o/${orgId}/leads${t.key === "open" ? "?view=list" : `?status=${t.key}&view=list`}`,
+          }))}
+        />
 
-        <Card>
+        <Card className="overflow-hidden">
           {leads.length === 0 ? (
             <EmptyState
               icon="leads"
@@ -128,31 +128,42 @@ export default async function LeadsPage({ params, searchParams }: PageProps<"/o/
               action={canWrite && filter === "open" ? <ButtonLink href={`/o/${orgId}/leads/new`} variant="secondary"><T>Add a lead</T></ButtonLink> : undefined}
             />
           ) : (
-            <ul className="divide-y divide-line/70">
-              {leads.map((l) => (
-                <li key={l.id}>
-                  <Link href={`/o/${orgId}/leads/${l.id}`} className="flex items-center gap-3 px-4 py-3.5 transition-colors hover:bg-muted/60 sm:px-5">
-                    <Avatar name={l.name} />
-                    <span className="min-w-0 flex-1">
-                      <span className="flex items-center gap-2">
-                        <span className="truncate font-medium">{l.name}</span>
-                        {l.source !== "manual" ? (
-                          <span className="shrink-0 rounded-md bg-muted px-1.5 py-0.5 text-[10px] font-semibold tracking-wide text-ink-soft uppercase">
-                            {l.source === "booking" ? "Booking" : "Form"}
+            <ul key={filter} className="divide-y divide-line/70">
+              {leads.map((l, i) => {
+                const wait = waitingDays(l.status, l.createdAt, now);
+                const value = values.get(l.id) ?? null;
+                return (
+                  <li key={l.id} className="animate-enter" style={stagger(Math.min(i, 10))}>
+                    <Link href={`/o/${orgId}/leads/${l.id}`} className="group flex items-center gap-3 px-4 py-3.5 transition-colors hover:bg-muted/60 sm:px-5">
+                      <Avatar name={l.name} />
+                      <span className="min-w-0 flex-1">
+                        <span className="flex items-center gap-2">
+                          <span className="truncate font-medium">{l.name}</span>
+                          {l.source !== "manual" ? (
+                            <span className="shrink-0 rounded-md bg-muted px-1.5 py-0.5 text-[10px] font-semibold tracking-wide text-ink-soft uppercase">
+                              <T>{l.source === "booking" ? "Booking" : "Form"}</T>
+                            </span>
+                          ) : null}
+                        </span>
+                        <span className="block truncate text-sm text-ink-soft">
+                          {l.message ?? l.company ?? l.email ?? l.phone ?? <T>No details</T>}
+                        </span>
+                        {wait !== null ? (
+                          <span className="mt-1.5 inline-flex items-center gap-1.5 rounded-full bg-brick-50 px-2 py-0.5 text-xs font-medium text-brick-700 ring-1 ring-brick-200">
+                            <span aria-hidden className="h-1.5 w-1.5 rounded-full bg-brick-500" />
+                            <T vars={{ n: wait }}>{wait === 1 ? "Waiting 1 day for you" : "Waiting {n} days for you"}</T>
                           </span>
                         ) : null}
                       </span>
-                      <span className="block truncate text-sm text-ink-soft">
-                        {l.message ?? l.company ?? l.email ?? l.phone ?? "No details"}
+                      <span className="flex shrink-0 flex-col items-end gap-1">
+                        {value ? <span className="text-sm font-semibold tabular-nums">{formatMoney(value, cur)}</span> : null}
+                        <Badge tone={STATUS_META[l.status].tone} dot>{STATUS_META[l.status].label}</Badge>
+                        <span className="text-xs text-ink-faint">{relativeTime(l.createdAt, organization.timezone)}</span>
                       </span>
-                    </span>
-                    <span className="flex shrink-0 flex-col items-end gap-1">
-                      <Badge tone={STATUS_META[l.status].tone} dot>{STATUS_META[l.status].label}</Badge>
-                      <span className="text-xs text-ink-faint">{relativeTime(l.createdAt, organization.timezone)}</span>
-                    </span>
-                  </Link>
-                </li>
-              ))}
+                    </Link>
+                  </li>
+                );
+              })}
             </ul>
           )}
         </Card>

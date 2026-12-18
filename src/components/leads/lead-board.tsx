@@ -331,18 +331,10 @@ export function LeadBoard({
 
   const byColumn = (c: Column) => leads.filter((l) => l.status === c);
   const total = (ls: BoardLead[]) => ls.reduce((s, l) => s + (l.valueMinor ?? 0), 0);
-  const openValue = total(leads);
 
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-baseline gap-x-6 gap-y-1 text-sm">
-        <p>
-          <span className="font-display text-2xl tracking-tight tabular-nums">{money(openValue)}</span>{" "}
-          <span className="text-ink-soft">{t("open in quotes")}</span>
-        </p>
-        <p className="text-ink-soft">
-          <span className="font-semibold text-ink tabular-nums">{leads.length}</span> {t("open leads")}
-        </p>
         {canWrite ? <p className="hidden text-ink-faint sm:block">{t("Drag a card to change its stage.")}</p> : null}
         {canWrite ? <p className="text-ink-faint sm:hidden">{t("Hold a card, then drag it.")}</p> : null}
       </div>
