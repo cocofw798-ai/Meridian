@@ -5,6 +5,7 @@ import { buildCustomerList, type CustomerFilter, type MoneyInvoice, type MoneyQu
 import type { Contact } from "@/modules/contacts/queries";
 import { buildJobList, type JobFilter } from "@/modules/jobs/list";
 import type { JobListItem } from "@/modules/jobs/queries";
+import type { Booking } from "@/modules/business-page/queries";
 import { buildCustomerProfile, type ProfileInvoice, type ProfileJob, type ProfileQuote } from "@/modules/contacts/profile";
 
 /** Made-up quotes and invoices for the public demo lists. Nothing is saved. */
@@ -240,4 +241,34 @@ export function demoCustomerProfile(customerId: string, today: string, now: numb
     since: ago(added * 24),
     profile: buildCustomerProfile(invoices, quotes, jobs, today, now),
   };
+}
+
+/** Example bookings around now: two to answer, a few confirmed, some done. */
+export function demoBookings(now: number): Booking[] {
+  const at = (h: number) => new Date(Math.round((now + h * 3_600_000) / 1_800_000) * 1_800_000).toISOString();
+  const rows: Array<[string, number, number, Booking["status"], string | null, string | null]> = [
+    // name, starts in (hours), length (hours), status, phone, message
+    ["Ahmed Yilmaz", 26, 1, "requested", "+31 6 8901 2345", "Can you look at a leaking shower drain?"],
+    ["Sarah Koster", 50, 1, "requested", "+31 6 1234 5678", "Measure the kitchen for new tiles."],
+    ["Mark Peters", 2, 1, "confirmed", "+31 6 4567 8901", "Check the roof after the repair."],
+    ["Emma Visser", 5, 0.5, "confirmed", "+31 6 5678 9012", null],
+    ["Tom de Groot", 28, 1, "confirmed", "+31 6 7890 1234", "Window frames, final check."],
+    ["Noor Hendriks", 75, 2, "confirmed", "+31 6 3456 7890", "Attic insulation: first visit."],
+    ["Femke Jansen", -30, 1, "confirmed", "+31 6 6789 0123", null],
+    ["Daan Smit", -54, 1, "cancelled", null, null],
+  ];
+  return rows
+    .map(([name, h, len, status, phone, message], i) => ({
+      id: `b${i}`,
+      leadId: null,
+      startsAt: at(h),
+      endsAt: at(h + len),
+      name,
+      email: null,
+      phone,
+      message,
+      status,
+      createdAt: at(-48),
+    }))
+    .sort((a, b) => a.startsAt.localeCompare(b.startsAt));
 }
