@@ -6,6 +6,7 @@ import { shortDate } from "@/components/invoices/invoice-row";
 import { LineItemsCard } from "@/components/documents/line-items-card";
 import { ViewedStatus } from "@/components/documents/viewed-status";
 import { SharePanel } from "@/components/documents/share-panel";
+import { ChaseDetails } from "@/components/documents/chase-panel";
 import { SendToCustomer } from "@/components/documents/send-to-customer";
 import { StatusButton } from "@/components/documents/status-button";
 import { ActionForm, InlineFormMessage, SubmitButton } from "@/components/ui/action-form";
@@ -314,6 +315,25 @@ export default async function InvoicePage({ params }: PageProps<"/o/[orgId]/invo
                   email={invoice.customerEmail}
                   phone={contact?.phone ?? null}
                 />
+                {status === "overdue" && canWrite ? (
+                  <ChaseDetails
+                    open
+                    c={{
+                      orgId,
+                      kind: "invoice",
+                      id: invoice.id,
+                      label,
+                      title: invoice.title,
+                      overdueSince: invoice.dueDate,
+                      url: publicUrl,
+                      business: organization.name,
+                      customerName: invoice.customerName,
+                      email: invoice.customerEmail,
+                      phone: contact?.phone ?? null,
+                      timeZone: tz,
+                    }}
+                  />
+                ) : null}
                 <SendToCustomer
                   orgId={orgId}
                   kind="invoice"

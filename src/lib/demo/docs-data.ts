@@ -5,6 +5,7 @@ import { buildCustomerList, type CustomerFilter, type MoneyInvoice, type MoneyQu
 import type { Contact } from "@/modules/contacts/queries";
 import { buildJobList, type JobFilter } from "@/modules/jobs/list";
 import type { JobListItem } from "@/modules/jobs/queries";
+import { buildCustomerProfile, type ProfileInvoice, type ProfileJob, type ProfileQuote } from "@/modules/contacts/profile";
 
 /** Made-up quotes and invoices for the public demo lists. Nothing is saved. */
 const ago = (h: number) => new Date(Date.now() - h * 3_600_000).toISOString();
@@ -199,4 +200,44 @@ export function demoJobs(filter: JobFilter, now: number) {
     valueMinor,
   }));
   return buildJobList(all, filter, now);
+}
+
+/** One example customer's page: their quotes, invoices and jobs, added up. */
+export function demoCustomerProfile(customerId: string, today: string, now: number) {
+  const id = (name: string) => `c-${name.toLowerCase().replace(/\s+/g, "-")}`;
+  const name = Object.keys(CONTACT_INFO).find((n) => id(n) === customerId) ?? "Tom de Groot";
+  const [email, phone, added] = CONTACT_INFO[name];
+  const invoices: ProfileInvoice[] = [
+    ...INVOICES.flatMap(([number, title, customer, status, totalMinor, h, due, paidMinor], i) =>
+      customer === name
+        ? [{ id: `i${i}`, number, title, status, totalMinor, paidMinor, creditedMinor: 0, creditFor: null, dueDate: due === null ? null : day(due), createdAt: ago(h) }]
+        : [],
+    ),
+    ...PAST_PAID.flatMap(([customer, totalMinor, d], i) =>
+      customer === name
+        ? [{ id: `p${i}`, number: 9 - i, title: "Earlier work", status: "paid" as const, totalMinor, paidMinor: totalMinor, creditedMinor: 0, creditFor: null, dueDate: null, createdAt: ago(d * 24) }]
+        : [],
+    ),
+  ];
+  const quotes: ProfileQuote[] = QUOTES.filter((q) => q[2] === name).map(([number, title, , status, totalMinor, h, viewCount]) => ({
+    id: `q${number}`,
+    number,
+    title,
+    status,
+    totalMinor,
+    createdAt: ago(h),
+    statusChangedAt: ago(h),
+    viewCount,
+  }));
+  const jobs: ProfileJob[] = JOBS.flatMap(([title, customer, status, starts], i) =>
+    customer === name ? [{ id: `j${i}`, title, status, startsAt: starts === null ? null : new Date(now + starts * 3_600_000).toISOString(), createdAt: ago(500 - i) }] : [],
+  );
+  return {
+    id: id(name),
+    name,
+    email,
+    phone,
+    since: ago(added * 24),
+    profile: buildCustomerProfile(invoices, quotes, jobs, today, now),
+  };
 }

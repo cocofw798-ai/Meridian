@@ -8,6 +8,12 @@ import { MessageThread } from "@/components/quotes/conversation";
 import { ReplyForm } from "@/components/quotes/conversation-forms";
 import { QuoteFields } from "@/components/quotes/quote-fields";
 import { SharePanel } from "@/components/documents/share-panel";
+import { ChaseDetails } from "@/components/documents/chase-panel";
+import { nowMs } from "@/modules/jobs/list";
+
+function waitedDays(iso: string): number {
+  return (nowMs() - Date.parse(iso)) / 86_400_000;
+}
 import { SendToCustomer } from "@/components/documents/send-to-customer";
 import { ActionForm, InlineFormMessage, SubmitButton, TextField } from "@/components/ui/action-form";
 import { Badge } from "@/components/ui/badge";
@@ -241,6 +247,24 @@ export default async function QuotePage({ params }: PageProps<"/o/[orgId]/quotes
                   timeZone={tz}
                   canSend={canWrite}
                 />
+                {canWrite && quote.sentAt && waitedDays(quote.sentAt) >= 2 ? (
+                  <ChaseDetails
+                    c={{
+                      orgId,
+                      kind: "quote",
+                      id: quote.id,
+                      label: "",
+                      title: quote.title,
+                      overdueSince: null,
+                      url: publicUrl,
+                      business: organization.name,
+                      customerName: quote.customerName,
+                      email: quote.customerEmail,
+                      phone: contact?.phone || lead?.phone || null,
+                      timeZone: tz,
+                    }}
+                  />
+                ) : null}
                 <a href={publicUrl} target="_blank" rel="noopener noreferrer" className="mt-3 inline-flex min-h-10 items-center gap-1.5 text-sm text-brand-400 hover:underline">
                   See what the customer sees <Icon name="arrowRight" className="h-4 w-4" />
                 </a>
