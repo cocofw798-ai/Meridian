@@ -113,6 +113,50 @@ function followUpReason(f: FollowUp, tz: string): ReactNode {
   return `Sent ${relativeTime(f.since, tz)}, not opened yet`;
 }
 
+/** First days: the next three setup steps as big cards, the very first one lit up. */
+function StartHere({ steps }: { steps: HubStep[] }) {
+  const next = steps.filter((s) => !s.done).slice(0, 3);
+  const done = steps.length - steps.filter((s) => !s.done).length;
+  return (
+    <section className="animate-enter-scale relative mb-6 overflow-hidden rounded-3xl hero-panel bg-chrome p-5 text-white shadow-glow sm:p-6">
+      <div aria-hidden className="aurora -top-32 -right-24 h-64 w-[420px] opacity-40" />
+      <div className="relative flex flex-wrap items-end justify-between gap-2">
+        <div>
+          <p className="text-xs font-medium tracking-wide text-chrome-soft uppercase"><T>Start here</T></p>
+          <h2 className="mt-1 font-display text-2xl tracking-tight sm:text-3xl"><T>Three steps to your first paid job</T></h2>
+        </div>
+        <p className="text-sm text-chrome-soft tabular-nums">
+          <T vars={{ done, total: steps.length }}>{"{done} of {total} done"}</T>
+        </p>
+      </div>
+      <ol className="relative mt-5 grid gap-3 sm:grid-cols-3">
+        {next.map((s, i) => (
+          <li key={s.label} className="animate-enter" style={stagger(i + 1)}>
+            <Link
+              href={s.href}
+              className={cn(
+                "group flex h-full items-center gap-3 rounded-2xl p-4 ring-1 transition sm:flex-col sm:items-start",
+                i === 0 ? "bg-white text-zinc-950 ring-white hover:-translate-y-0.5" : "bg-white/5 ring-white/10 hover:bg-white/10",
+              )}
+            >
+              <span className={cn("grid h-10 w-10 shrink-0 place-items-center rounded-xl", i === 0 ? "bg-brand-500 text-white" : "bg-white/10 text-brand-300")}>
+                <Icon name={s.icon} className="h-5 w-5" />
+              </span>
+              <span className="min-w-0 flex-1">
+                <span className={cn("block text-xs font-semibold", i === 0 ? "text-brand-600" : "text-chrome-soft")}>
+                  <T vars={{ n: done + i + 1 }}>{"Step {n}"}</T>
+                </span>
+                <span className="block font-semibold"><T>{s.label}</T></span>
+              </span>
+              <Icon name="arrowRight" className={cn("h-4 w-4 shrink-0 transition-transform group-hover:translate-x-0.5 sm:hidden", i === 0 ? "text-zinc-950" : "text-chrome-soft")} />
+            </Link>
+          </li>
+        ))}
+      </ol>
+    </section>
+  );
+}
+
 export function HubView({ data: d }: { data: HubData }) {
   const cur = d.currency;
   const doneCount = d.setup.filter((s) => s.done).length;
@@ -122,6 +166,8 @@ export function HubView({ data: d }: { data: HubData }) {
     <>
       {d.justBuilt ? <JustBuilt name={d.justBuilt} /> : null}
       {d.sample ? <SampleDataCard organizationId={d.orgId} mode={d.sample} /> : null}
+
+      {doneCount <= 2 && d.setup.length > 2 ? <StartHere steps={d.setup} /> : null}
 
       {/* Greeting, with the three numbers that matter */}
       <header className="flex flex-col gap-4">

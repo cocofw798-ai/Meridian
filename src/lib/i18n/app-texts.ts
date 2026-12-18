@@ -1078,6 +1078,10 @@ export const APP_TEXTS: readonly Row[] = [
   ["Every receipt is in", "Alle bonnen zijn er", "Alle Belege sind da", "Tous les justificatifs sont là", "Todos los recibos están"],
   ["No receipt", "Geen bon", "Kein Beleg", "Pas de justificatif", "Sin recibo"],
   ["Where it went in {year}", "Waar het heen ging in {year}", "Wohin es {year} ging", "Où c’est parti en {year}", "A dónde fue en {year}"],
+  // Start here
+  ["Start here", "Begin hier", "Hier starten", "Commencez ici", "Empieza aquí"],
+  ["Three steps to your first paid job", "Drie stappen naar je eerste betaalde klus", "Drei Schritte zu deinem ersten bezahlten Auftrag", "Trois étapes vers votre premier chantier payé", "Tres pasos para tu primer trabajo pagado"],
+  ["Step {n}", "Stap {n}", "Schritt {n}", "Étape {n}", "Paso {n}"],
   // Pipeline board
   ["Open", "Openen", "Öffnen", "Ouvrir", "Abrir"],
   ["Undo", "Ongedaan maken", "Rückgängig", "Annuler", "Deshacer"],

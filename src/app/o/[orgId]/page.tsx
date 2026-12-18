@@ -54,11 +54,11 @@ export default async function HomePage({ params }: PageProps<"/o/[orgId]">) {
   const me = members.find((m) => m.userId === userId);
 
   const setup: Array<HubStep & { show: boolean }> = [
-    { done: Boolean(form?.enabled), href: `/o/${orgId}/leads`, label: "Turn on your inquiry form", icon: "link", show: can.manageInquiryForm(role) },
-    { done: recentQuotes.some((q) => q.status !== "draft"), href: `/o/${orgId}/quotes/first`, label: "Send your first quote", icon: "send", show: can.writeQuotes(role) },
     { done: Boolean(business.address), href: `/o/${orgId}/settings#business`, label: "Add your business details", icon: "shield", show: can.editSettings(role) },
-    { done: logo, href: `/o/${orgId}/settings#logo`, label: "Add your logo", icon: "sparkles", show: can.editSettings(role) },
+    { done: recentQuotes.some((q) => q.status !== "draft"), href: `/o/${orgId}/quotes/first`, label: "Send your first quote", icon: "send", show: can.writeQuotes(role) },
     { done: Boolean(payment.details), href: `/o/${orgId}/settings#payments`, label: "Add your payment details", icon: "receipt", show: can.editSettings(role) },
+    { done: Boolean(form?.enabled), href: `/o/${orgId}/leads`, label: "Turn on your inquiry form", icon: "link", show: can.manageInquiryForm(role) },
+    { done: logo, href: `/o/${orgId}/settings#logo`, label: "Add your logo", icon: "sparkles", show: can.editSettings(role) },
     { done: contactCount > 0, href: `/o/${orgId}/customers/new`, label: "Add a customer", icon: "customers", show: can.writeContacts(role) },
     { done: members.length > 1, href: `/o/${orgId}/members`, label: "Invite a teammate", icon: "team", show: can.manageMembers(role) },
   ];
