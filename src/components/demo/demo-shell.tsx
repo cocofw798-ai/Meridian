@@ -46,7 +46,7 @@ export function DemoShell({ orgId, top = 0, children }: { orgId: string; top?: 0
           <SideRail orgId={orgId} />
         </div>
       </aside>
-      <header className={`sticky z-30 border-b border-line/60 bg-canvas/70 backdrop-blur-xl md:hidden ${top ? "top-11" : "top-0"}`}>
+      <header className={`gloss-top sticky z-30 backdrop-blur-xl md:hidden ${top ? "top-11" : "top-0"}`}>
         <div className="flex h-14 items-center gap-2 px-2">
           <NavDrawer orgId={orgId} badges={{ leads: 3 }} demo />
           <span className="text-sm font-semibold">Koster Tiling</span>

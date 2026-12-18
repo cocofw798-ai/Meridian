@@ -208,13 +208,13 @@ export function BottomNav({ orgId, badges = {} }: { orgId: string; badges?: Reco
   return (
     <nav
       aria-label={t("Main")}
-      className="glass glass-strong fixed inset-x-3 bottom-[calc(0.75rem+env(safe-area-inset-bottom))] z-30 rounded-2xl md:hidden"
+      className="gloss-side gloss-solid fixed inset-x-3 bottom-[calc(0.75rem+env(safe-area-inset-bottom))] z-30 rounded-[24px] md:hidden"
     >
       <ul className="relative grid grid-cols-5 p-1">
         {at >= 0 ? (
           <span
             aria-hidden
-            className="absolute top-1 bottom-1 left-1 w-[calc((100%-0.5rem)/5)] rounded-xl bg-ink/[.07] transition-transform duration-500 ease-[cubic-bezier(.34,1.4,.64,1)]"
+            className="absolute top-1 bottom-1 left-1 w-[calc((100%-0.5rem)/5)] rounded-[20px] bg-[var(--rail)] shadow-[0_8px_24px_-10px_rgb(99_102_241/.7)] transition-transform duration-500 ease-[cubic-bezier(.34,1.4,.64,1)]"
             style={{ transform: `translateX(${at * 100}%)` }}
           />
         ) : null}
@@ -227,11 +227,11 @@ export function BottomNav({ orgId, badges = {} }: { orgId: string; badges?: Reco
                 aria-current={on ? "page" : undefined}
                 className={cn(
                   "flex min-h-14 flex-col items-center justify-center gap-1 text-[11px] font-medium transition-colors duration-300 active:scale-95",
-                  on ? "text-ink" : "text-ink-faint",
+                  on ? "font-semibold text-[var(--rail-ink)]" : "text-ink-faint",
                 )}
               >
                 <span className="relative">
-                  <Icon name={item.icon} className={cn("h-5 w-5 transition-transform duration-300", on && "-translate-y-0.5 text-brand-400")} />
+                  <Icon name={item.icon} className={cn("h-5 w-5 transition-transform duration-300", on && "-translate-y-0.5 text-brand-500")} />
                   {badges[item.key] ? (
                     <span className="animate-pop absolute -top-1.5 -right-2.5 grid h-[18px] min-w-[18px] place-items-center rounded-full bg-clay-500 px-1 text-[10px] font-bold text-white ring-2 ring-surface tabular-nums">
                       {badges[item.key] > 9 ? "9+" : badges[item.key]}
@@ -275,7 +275,7 @@ export function NavDrawer({ orgId, badges = {}, demo }: { orgId: string; badges?
   }, [open]);
 
   const panel = (
-    <div className={cn("fixed inset-0 z-50", !open && "pointer-events-none")} aria-hidden={!open} inert={!open}>
+    <div data-app className={cn("fixed inset-0 z-50", !open && "pointer-events-none")} aria-hidden={!open} inert={!open}>
       <div
         className={cn("absolute inset-0 bg-black/55 backdrop-blur-sm transition-opacity duration-300", open ? "opacity-100" : "opacity-0")}
         onClick={close}
@@ -286,10 +286,12 @@ export function NavDrawer({ orgId, badges = {}, demo }: { orgId: string; badges?
         aria-modal="true"
         aria-label={t("Menu")}
         className={cn(
-          "glass glass-strong absolute top-2 bottom-2 left-2 flex w-[min(19rem,84vw)] flex-col overflow-y-auto rounded-3xl p-3 transition-[transform,opacity] duration-500 ease-[cubic-bezier(.22,1,.36,1)]",
+          "gloss-side gloss-solid absolute top-2 bottom-2 left-2 w-[min(21rem,88vw)] overflow-y-auto rounded-[28px] [--rail-h:calc(100dvh-2.5rem-2px)] transition-[transform,opacity] duration-500 ease-[cubic-bezier(.22,1,.36,1)]",
           open ? "translate-x-0 opacity-100" : "-translate-x-[110%] opacity-0",
         )}
       >
+        <div className="flex min-h-full">
+        <div className="min-w-0 flex-1 py-3 pl-3 pr-3">
         <div className="mb-3 flex items-center justify-between px-2 pt-1">
           <Logo />
           <button
@@ -302,7 +304,7 @@ export function NavDrawer({ orgId, badges = {}, demo }: { orgId: string; badges?
             <Icon name="x" className="h-5 w-5" />
           </button>
         </div>
-        <ul className="space-y-0.5">
+        <ul className="space-y-1.5">
           {NAV_ITEMS.map((item, i) => {
             const on = item.key === active;
             return (
@@ -316,11 +318,11 @@ export function NavDrawer({ orgId, badges = {}, demo }: { orgId: string; badges?
                   onClick={() => item.key === active && close()}
                   aria-current={on ? "page" : undefined}
                   className={cn(
-                    "flex min-h-11 items-center gap-3 rounded-xl px-3 text-[15px] font-medium transition-colors active:scale-[.98]",
-                    on ? "bg-surface text-ink shadow-soft-sm ring-1 ring-line" : "text-ink-soft hover:bg-ink/[.04] hover:text-ink",
+                    "relative flex min-h-11 items-center gap-3 rounded-xl px-3 text-[15px] font-medium transition-colors active:scale-[.98]",
+                    on ? "gloss-tab -mr-3 rounded-r-none pr-6 font-semibold text-[var(--rail-ink)]" : "gloss-row text-ink-soft hover:text-ink",
                   )}
                 >
-                  <Icon name={item.icon} className={cn("h-5 w-5", on ? "text-brand-400" : "text-ink-faint")} />
+                  <Icon name={item.icon} className={cn("h-5 w-5", on ? "text-brand-500" : "text-ink-faint")} />
                   <span className="flex-1">{t(item.label)}</span>
                   <Count n={badges[item.key]} />
                 </Link>
@@ -328,20 +330,25 @@ export function NavDrawer({ orgId, badges = {}, demo }: { orgId: string; badges?
             );
           })}
         </ul>
-        <ul className="mt-3 space-y-0.5 border-t border-line pt-3">
+        <ul className="mt-3 space-y-1.5 border-t border-[var(--gloss-edge)] pt-3">
           {EXTRA.map((item, i) => (
             <li
               key={item.href}
               className={cn("transition-[transform,opacity] duration-500 ease-[cubic-bezier(.22,1,.36,1)]", open ? "translate-x-0 opacity-100" : "-translate-x-4 opacity-0")}
               style={{ transitionDelay: open ? `${80 + (NAV_ITEMS.length + i) * 22}ms` : "0ms" }}
             >
-              <Link href={item.href} className="flex min-h-11 items-center gap-3 rounded-xl px-3 text-[15px] font-medium text-ink-soft transition-colors hover:bg-ink/[.04] hover:text-ink">
+              <Link href={item.href} className="gloss-row flex min-h-11 items-center gap-3 rounded-xl px-3 text-[15px] font-medium text-ink-soft transition-colors hover:text-ink">
                 <Icon name={item.icon} className="h-5 w-5 text-ink-faint" />
                 {t(item.label)}
               </Link>
             </li>
           ))}
         </ul>
+        </div>
+        <div onClickCapture={close} className="contents">
+          <SideRail orgId={orgId} />
+        </div>
+        </div>
       </aside>
     </div>
   );

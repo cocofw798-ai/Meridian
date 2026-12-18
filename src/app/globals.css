@@ -897,3 +897,20 @@ html.dark [data-app] .app-backdrop > i + i {
   .gloss-side::after, .gloss-rail-label, [data-app] main h1, html.dark [data-app] .app-backdrop > i { animation: none; }
   :where(.animate-page > * > *) { animation: none; }
 }
+
+/* Gloss on phones: the menu and tab bar sit over busy pages, so they are
+ * less see-through and skip the opening light sweep. */
+.gloss-solid::after { display: none; }
+html.dark [data-app] .gloss-solid {
+  background:
+    radial-gradient(130% 55% at 20% 0%, rgb(129 140 248 / 0.3), transparent 70%),
+    linear-gradient(180deg, rgb(34 30 80 / 0.94), rgb(16 13 36 / 0.96));
+}
+.gloss-top {
+  background: color-mix(in oklab, var(--color-canvas) 72%, transparent);
+  border-bottom: 1px solid var(--gloss-edge);
+}
+html.dark [data-app] .gloss-top {
+  background: linear-gradient(180deg, rgb(38 34 89 / 0.72), rgb(18 15 40 / 0.6));
+  box-shadow: inset 0 -1px 0 rgb(255 255 255 / 0.04), 0 10px 30px -18px rgb(99 102 241 / 0.6);
+}

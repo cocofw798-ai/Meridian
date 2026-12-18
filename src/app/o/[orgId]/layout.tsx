@@ -180,7 +180,7 @@ async function Frame({ children, params }: LayoutProps<"/o/[orgId]">) {
       </aside>
 
       {/* Phone top bar */}
-      <header className="sticky top-0 z-30 border-b border-line/60 bg-canvas/70 backdrop-blur-xl md:hidden">
+      <header className="gloss-top sticky top-0 z-30 backdrop-blur-xl md:hidden">
         <div className="flex h-14 items-center gap-1 px-2">
           <Suspense fallback={<span className="h-11 w-11 shrink-0" />}>
             <Navigation params={params} variant="drawer" />
