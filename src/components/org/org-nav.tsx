@@ -50,8 +50,27 @@ function useActiveKey(base: string): string | null {
       len = path.length;
     }
   }
+  if (!best && pathname.startsWith("/demo")) {
+    const page = pathname.split("/")[2] ?? "";
+    best = DEMO_KEYS[page] ?? (page ? null : "overview");
+  }
   return best;
 }
+
+/** The example app's pages, so its sidebar shows where you are too. */
+const DEMO_KEYS: Record<string, string> = {
+  pipeline: "leads",
+  bookings: "bookings",
+  quotes: "quotes",
+  quote: "quotes",
+  invoices: "invoices",
+  invoice: "invoices",
+  jobs: "jobs",
+  schedule: "schedule",
+  customers: "customers",
+  customer: "customers",
+  expenses: "expenses",
+};
 
 const noop = () => () => {};
 function useMounted() {
@@ -75,20 +94,20 @@ export function SideNav({ orgId, badges = {} }: { orgId: string; badges?: Record
   useLayoutEffect(() => {
     const el = active ? rows.current.get(active) : undefined;
     if (!el) return setPill(null);
-    setPill({ top: el.offsetTop, height: el.offsetHeight });
+    // Measure the row (li), which sits in the list; the link sits in the row.
+    const row = el.parentElement ?? el;
+    setPill({ top: row.offsetTop, height: el.offsetHeight });
   }, [active]);
 
   return (
     <nav aria-label={t("Main")}>
-      <ul className="relative space-y-0.5">
+      <ul className="relative space-y-1.5">
         {pill ? (
           <span
             aria-hidden
-            className="nav-pill absolute inset-x-0 top-0 rounded-xl bg-surface shadow-soft-sm ring-1 ring-line transition-[transform,height] duration-500 ease-[cubic-bezier(.34,1.4,.64,1)]"
+            className="nav-pill gloss-tab absolute top-0 left-0 -right-3 rounded-l-xl transition-[transform,height] duration-500 ease-[cubic-bezier(.34,1.4,.64,1)]"
             style={{ transform: `translateY(${pill.top}px)`, height: pill.height }}
-          >
-            <span className="absolute top-1/2 left-0 h-4 w-[3px] -translate-y-1/2 rounded-full bg-brand-400 shadow-[0_0_12px_var(--color-brand-400)]" />
-          </span>
+          />
         ) : null}
         {NAV_ITEMS.map((item, i) => {
           const on = item.key === active;
@@ -102,15 +121,15 @@ export function SideNav({ orgId, badges = {} }: { orgId: string; badges?: Record
                 href={base + item.href}
                 aria-current={on ? "page" : undefined}
                 className={cn(
-                  "group flex min-h-10 items-center gap-3 rounded-xl px-3 text-sm font-medium transition-colors duration-300",
-                  on ? "text-ink" : "text-ink-soft hover:bg-ink/[.04] hover:text-ink",
+                  "group relative flex min-h-[38px] items-center gap-3 rounded-xl px-3 text-sm font-medium transition-colors duration-300",
+                  on ? "font-semibold text-[var(--rail-ink)]" : "gloss-row text-ink-soft hover:text-ink",
                 )}
               >
                 <Icon
                   name={item.icon}
                   className={cn(
                     "h-[18px] w-[18px] transition-[color,transform] duration-300 group-hover:scale-110",
-                    on ? "text-brand-400" : "text-ink-faint group-hover:text-ink-soft",
+                    on ? "text-brand-500" : "text-ink-faint group-hover:text-ink-soft",
                   )}
                 />
                 <span className="flex-1 transition-transform duration-300 group-hover:translate-x-0.5">{t(item.label)}</span>
@@ -121,6 +140,61 @@ export function SideNav({ orgId, badges = {} }: { orgId: string; badges?: Record
         })}
       </ul>
     </nav>
+  );
+}
+
+/**
+ * The white rail down the sidebar's right edge: a new-quote button, quick
+ * links, and the open page's name written up the side.
+ */
+export function SideRail({ orgId }: { orgId: string }) {
+  const base = `/o/${orgId}`;
+  const active = useActiveKey(base);
+  const t = useT();
+  const label = NAV_ITEMS.find((i) => i.key === active)?.label;
+  const quick: Array<{ href: string; label: string; icon: IconName }> = [
+    { href: `${base}/invoices/new`, label: "New invoice", icon: "receipt" },
+    { href: `${base}/schedule`, label: "Schedule", icon: "calendar" },
+    { href: "/messages", label: "Messages", icon: "message" },
+  ];
+  return (
+    <div className="gloss-rail sticky top-3 my-3 mr-3 flex h-[var(--rail-h)] w-11 shrink-0 flex-col items-center rounded-[22px] py-1.5">
+      <Link
+        href={`${base}/quotes/new`}
+        aria-label={t("New quote")}
+        title={t("New quote")}
+        className="gloss-cta grid h-8 w-8 place-items-center rounded-xl text-white transition-transform hover:scale-105 active:scale-95"
+      >
+        <Icon name="plus" className="h-4 w-4" />
+      </Link>
+      <button
+        type="button"
+        data-open-search
+        data-demo-allow
+        aria-label={t("Search")}
+        title={t("Search")}
+        className="mt-3 grid h-8 w-8 place-items-center rounded-xl opacity-55 transition hover:bg-black/5 hover:opacity-100"
+      >
+        <Icon name="search" className="h-4 w-4" />
+      </button>
+      {quick.map((q) => (
+        <Link
+          key={q.href}
+          href={q.href}
+          aria-label={t(q.label)}
+          title={t(q.label)}
+          className="mt-1 grid h-8 w-8 place-items-center rounded-xl opacity-55 transition hover:bg-black/5 hover:opacity-100"
+        >
+          <Icon name={q.icon} className="h-4 w-4" />
+        </Link>
+      ))}
+      <span className="flex-1" />
+      {label ? (
+        <span key={label} aria-hidden className="gloss-rail-label mb-3 text-[10px] font-semibold tracking-[0.32em] uppercase opacity-45">
+          {t(label)}
+        </span>
+      ) : null}
+    </div>
   );
 }
 

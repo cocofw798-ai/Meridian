@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import { Geist, Geist_Mono, Instrument_Serif } from "next/font/google";
 import { Intro } from "@/components/intro";
 import { Spotlight } from "@/components/spotlight";
 import { INTRO_BOOT_SCRIPT } from "@/lib/intro";
@@ -9,6 +9,7 @@ import { OPERATOR, CONTACT_EMAIL } from "@/components/site-footer";
 import "./globals.css";
 
 const sans = Geist({ subsets: ["latin"], variable: "--font-geist", display: "swap" });
+const serif = Instrument_Serif({ subsets: ["latin"], weight: "400", variable: "--font-serif", display: "swap", preload: false });
 const mono = Geist_Mono({ subsets: ["latin"], variable: "--font-geist-mono", display: "swap", preload: false });
 
 const SITE_URL = (
@@ -64,7 +65,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html
       lang="en"
       suppressHydrationWarning
-      className={`h-full antialiased ${sans.variable} ${mono.variable}`}
+      className={`h-full antialiased ${sans.variable} ${serif.variable} ${mono.variable}`}
     >
       <head>
         <script dangerouslySetInnerHTML={{ __html: INTRO_BOOT_SCRIPT + THEME_BOOT_SCRIPT }} />

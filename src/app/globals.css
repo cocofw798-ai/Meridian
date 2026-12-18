@@ -737,3 +737,163 @@ html.dark:has([data-app]) .grid-lines {
 .palette-panel { animation: palette-in .32s cubic-bezier(.3,1.3,.5,1) both; transform-origin: top center; }
 @keyframes palette-in { from { opacity: 0; transform: translateY(-10px) scale(.97); filter: blur(4px); } }
 @media (prefers-reduced-motion: reduce) { .palette-panel, .palette-backdrop { animation: none; } }
+
+/* ------------------------------------------------------------------------
+ * Gloss: the business app's look. A lit glass sidebar with a white rail the
+ * open page's tab joins into, glossy rows and cards, a starry backdrop, and
+ * pages that build in piece by piece.
+ * --------------------------------------------------------------------- */
+[data-app] {
+  --rail: #0e0c1f;
+  --rail-ink: #f1f0fa;
+  --gloss-row: color-mix(in oklab, var(--color-ink) 4%, transparent);
+  --gloss-row-hi: color-mix(in oklab, var(--color-ink) 7%, transparent);
+  --gloss-edge: color-mix(in oklab, var(--color-ink) 8%, transparent);
+}
+html.dark [data-app] {
+  --rail: #ffffff;
+  --rail-ink: #0e0c1f;
+  --gloss-row: rgb(255 255 255 / 0.035);
+  --gloss-row-hi: rgb(255 255 255 / 0.075);
+  --gloss-edge: rgb(255 255 255 / 0.07);
+}
+
+.gloss-side {
+  isolation: isolate;
+  background:
+    radial-gradient(120% 60% at 30% 0%, color-mix(in oklab, var(--color-brand-500) 16%, transparent), transparent 70%),
+    color-mix(in oklab, var(--color-surface) 70%, transparent);
+  border: 1px solid var(--gloss-edge);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.12), inset 0 0 0 1px rgb(255 255 255 / 0.02), var(--shadow-raised);
+  backdrop-filter: blur(24px) saturate(1.5);
+  -webkit-backdrop-filter: blur(24px) saturate(1.5);
+  scrollbar-width: none;
+}
+html.dark [data-app] .gloss-side {
+  background:
+    radial-gradient(130% 55% at 20% 0%, rgb(129 140 248 / 0.32), transparent 70%),
+    radial-gradient(90% 40% at 100% 100%, rgb(99 102 241 / 0.14), transparent 70%),
+    linear-gradient(180deg, rgb(38 34 89 / 0.78), rgb(18 15 40 / 0.86));
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.14), 0 30px 80px -30px rgb(0 0 0 / 0.9), 0 0 60px -20px rgb(99 102 241 / 0.35);
+}
+/* A light sweeps down the sidebar as the app opens. */
+.gloss-side::after {
+  content: "";
+  pointer-events: none;
+  position: absolute;
+  left: 8%;
+  right: 30%;
+  top: 0;
+  height: 3px;
+  border-radius: 9999px;
+  background: linear-gradient(90deg, transparent, rgb(199 210 254 / 0.9), transparent);
+  box-shadow: 0 0 24px 6px rgb(129 140 248 / 0.45);
+  opacity: 0;
+  animation: gloss-scan 1.3s 0.1s cubic-bezier(0.5, 0, 0.3, 1) both;
+}
+@keyframes gloss-scan {
+  0% { opacity: 0; transform: translateY(0); }
+  15% { opacity: 1; }
+  85% { opacity: 1; }
+  100% { opacity: 0; transform: translateY(calc(100dvh - 2rem)); }
+}
+
+/* Every link in the sidebar is its own glossy capsule. */
+.gloss-row {
+  background: linear-gradient(180deg, var(--gloss-row-hi), var(--gloss-row));
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.05), inset 0 0 0 1px var(--gloss-edge);
+}
+.gloss-row:hover { background: linear-gradient(180deg, color-mix(in oklab, var(--gloss-row-hi) 100%, rgb(255 255 255 / 0.05)), var(--gloss-row-hi)); }
+
+/* The open page: a white tab that runs into the rail, with curved joins. */
+.gloss-tab {
+  background: var(--rail);
+  box-shadow: 0 8px 24px -10px rgb(99 102 241 / 0.6);
+}
+.gloss-tab::before, .gloss-tab::after {
+  content: "";
+  position: absolute;
+  right: 0;
+  width: 14px;
+  height: 14px;
+}
+.gloss-tab::before { top: -14px; background: radial-gradient(circle at 0 0, transparent 13.5px, var(--rail) 14px); }
+.gloss-tab::after { bottom: -14px; background: radial-gradient(circle at 0 100%, transparent 13.5px, var(--rail) 14px); }
+
+.gloss-rail {
+  background: var(--rail);
+  color: var(--rail-ink);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.6), 0 10px 40px -12px rgb(99 102 241 / 0.55);
+}
+.gloss-rail-label { writing-mode: vertical-rl; transform: rotate(180deg); animation: gloss-label 0.6s cubic-bezier(0.22, 1, 0.36, 1) both; }
+@keyframes gloss-label { from { opacity: 0; transform: rotate(180deg) translateY(-14px); } }
+.gloss-cta {
+  background: linear-gradient(160deg, #a5b4fc, #6366f1 55%, #4338ca);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.45), 0 6px 16px -6px rgb(99 102 241 / 0.9);
+}
+
+/* The night sky behind the app: a lit horizon and a field of faint stars. */
+html.dark [data-app] .app-backdrop {
+  background:
+    radial-gradient(70% 45% at 55% -8%, rgb(99 102 241 / 0.28), transparent 70%),
+    radial-gradient(40% 30% at 95% 85%, rgb(236 72 153 / 0.07), transparent 70%);
+}
+html.dark [data-app] .app-backdrop > i {
+  position: absolute;
+  inset: -50% 0 0;
+  background-image:
+    radial-gradient(1px 1px at 12% 18%, rgb(255 255 255 / 0.55), transparent 60%),
+    radial-gradient(1px 1px at 72% 9%, rgb(255 255 255 / 0.45), transparent 60%),
+    radial-gradient(1.5px 1.5px at 38% 62%, rgb(199 210 254 / 0.6), transparent 60%),
+    radial-gradient(1px 1px at 88% 44%, rgb(255 255 255 / 0.4), transparent 60%),
+    radial-gradient(1px 1px at 54% 31%, rgb(255 255 255 / 0.35), transparent 60%),
+    radial-gradient(1.5px 1.5px at 22% 83%, rgb(255 255 255 / 0.45), transparent 60%),
+    radial-gradient(1px 1px at 64% 77%, rgb(199 210 254 / 0.5), transparent 60%),
+    radial-gradient(1px 1px at 94% 92%, rgb(255 255 255 / 0.35), transparent 60%);
+  background-size: 620px 520px;
+  animation: gloss-stars 160s linear infinite, gloss-twinkle 5s ease-in-out infinite alternate;
+}
+html.dark [data-app] .app-backdrop > i + i {
+  background-size: 410px 390px;
+  animation-duration: 240s, 7s;
+  animation-delay: 0s, -3s;
+  opacity: 0.6;
+}
+@keyframes gloss-stars { to { transform: translateY(50%); } }
+@keyframes gloss-twinkle { from { opacity: 0.45; } to { opacity: 1; } }
+
+/* Cards catch the light on their top edge. */
+:where(html.dark [data-app] main .shadow-card) {
+  background-image:
+    linear-gradient(90deg, transparent, rgb(255 255 255 / 0.1) 30%, rgb(255 255 255 / 0.1) 70%, transparent),
+    linear-gradient(180deg, rgb(255 255 255 / 0.045), transparent 42%);
+  background-size: 100% 1px, 100% 100%;
+  background-repeat: no-repeat;
+}
+
+/* Page titles in a display serif that rises out of a mask. */
+[data-app] main h1:not(.doc *) {
+  font-family: var(--font-serif), Georgia, serif;
+  font-weight: 400;
+  letter-spacing: -0.01em;
+  animation: gloss-title 0.9s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+@keyframes gloss-title {
+  from { opacity: 0; transform: translateY(0.45em); clip-path: inset(0 0 100% 0); }
+  to { opacity: 1; transform: none; clip-path: inset(-30% -5% -30% -5%); }
+}
+
+/* Then the page's blocks arrive one after another. */
+:where(.animate-page > * > *) { animation: gloss-block 0.7s cubic-bezier(0.22, 1, 0.36, 1) both; }
+:where(.animate-page > * > :nth-child(2)) { animation-delay: 70ms; }
+:where(.animate-page > * > :nth-child(3)) { animation-delay: 140ms; }
+:where(.animate-page > * > :nth-child(4)) { animation-delay: 210ms; }
+:where(.animate-page > * > :nth-child(5)) { animation-delay: 280ms; }
+:where(.animate-page > * > :nth-child(6)) { animation-delay: 350ms; }
+:where(.animate-page > * > :nth-child(n + 7)) { animation-delay: 420ms; }
+@keyframes gloss-block { from { opacity: 0; transform: translateY(16px); filter: blur(4px); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .gloss-side::after, .gloss-rail-label, [data-app] main h1, html.dark [data-app] .app-backdrop > i { animation: none; }
+  :where(.animate-page > * > *) { animation: none; }
+}
