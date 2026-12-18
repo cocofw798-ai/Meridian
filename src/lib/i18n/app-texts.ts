@@ -1082,6 +1082,15 @@ export const APP_TEXTS: readonly Row[] = [
   ["Start here", "Begin hier", "Hier starten", "Commencez ici", "Empieza aquí"],
   ["Three steps to your first paid job", "Drie stappen naar je eerste betaalde klus", "Drei Schritte zu deinem ersten bezahlten Auftrag", "Trois étapes vers votre premier chantier payé", "Tres pasos para tu primer trabajo pagado"],
   ["Step {n}", "Stap {n}", "Schritt {n}", "Étape {n}", "Paso {n}"],
+  // Settings sections
+  ["Business", "Bedrijf", "Unternehmen", "Entreprise", "Empresa"],
+  ["What customers see on your quotes and invoices.", "Wat klanten zien op je offertes en facturen.", "Was Kunden auf deinen Angeboten und Rechnungen sehen.", "Ce que vos clients voient sur vos devis et factures.", "Lo que ven los clientes en tus presupuestos y facturas."],
+  ["Look", "Uiterlijk", "Aussehen", "Apparence", "Aspecto"],
+  ["Your colour, and how the app looks for you.", "Je kleur, en hoe de app er voor jou uitziet.", "Deine Farbe und wie die App für dich aussieht.", "Votre couleur, et l’apparence de l’app pour vous.", "Tu color y cómo se ve la app para ti."],
+  ["How customers pay you, reminders and your plan.", "Hoe klanten je betalen, herinneringen en je abonnement.", "Wie Kunden dich bezahlen, Erinnerungen und dein Tarif.", "Comment vos clients vous paient, rappels et votre formule.", "Cómo te pagan los clientes, recordatorios y tu plan."],
+  ["You and your team", "Jij en je team", "Du und dein Team", "Vous et votre équipe", "Tú y tu equipo"],
+  ["Your login, your name and who else works with you.", "Je login, je naam en wie er nog met je werkt.", "Dein Login, dein Name und wer sonst mit dir arbeitet.", "Votre connexion, votre nom et qui travaille avec vous.", "Tu acceso, tu nombre y quién más trabaja contigo."],
+  ["Other parts of Meridian.", "Andere delen van Meridian.", "Weitere Bereiche von Meridian.", "Les autres parties de Meridian.", "Otras partes de Meridian."],
   // Pipeline board
   ["Open", "Openen", "Öffnen", "Ouvrir", "Abrir"],
   ["Undo", "Ongedaan maken", "Rückgängig", "Annuler", "Deshacer"],

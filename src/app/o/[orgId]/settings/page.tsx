@@ -55,121 +55,10 @@ export default async function SettingsPage({ params }: PageProps<"/o/[orgId]/set
   return (
     <>
       <PageHeader title="Settings" />
-      <div className="max-w-lg space-y-4">
-        <Link href={`/o/${orgId}/billing`} className="lift flex items-center gap-3 rounded-2xl border border-line bg-surface p-4 shadow-card">
-          <span className="grid h-10 w-10 place-items-center rounded-xl bg-ink text-surface"><Icon name="sparkles" /></span>
-          <span className="flex-1">
-            <span className="block font-medium">Plan: {getPlan(plan.plan).name}</span>
-            <span className="block text-sm text-ink-soft">
-              {paid ? "Manage your plan and billing" : plan.documentLimit !== null ? `${plan.quotesThisMonth} of ${plan.documentLimit} quotes used this month` : "See what Pro and Team add"}
-            </span>
-          </span>
-          <Icon name="chevronRight" className="h-4 w-4 text-ink-faint" />
-        </Link>
-
-        <FeedbackButton organizationId={orgId} variant="card" />
-
-        <Link href={`/o/${orgId}/jobs`} className="lift flex items-center gap-3 rounded-2xl border border-line bg-surface p-4 shadow-card">
-          <span className="grid h-10 w-10 place-items-center rounded-xl bg-brand-50 text-brand-700"><Icon name="briefcase" /></span>
-          <span className="flex-1">
-            <span className="block font-medium"><T>Jobs</T></span>
-            <span className="block text-sm text-ink-soft"><T>Plan the work, checklists, photos and hours</T></span>
-          </span>
-          <Icon name="chevronRight" className="h-4 w-4 text-ink-faint" />
-        </Link>
-
-        <Link href={`/o/${orgId}/schedule`} className="lift flex items-center gap-3 rounded-2xl border border-line bg-surface p-4 shadow-card">
-          <span className="grid h-10 w-10 place-items-center rounded-xl bg-brand-50 text-brand-700"><Icon name="calendar" /></span>
-          <span className="flex-1">
-            <span className="block font-medium"><T>Schedule</T></span>
-            <span className="block text-sm text-ink-soft"><T>Jobs and bookings, day by day</T></span>
-          </span>
-          <Icon name="chevronRight" className="h-4 w-4 text-ink-faint" />
-        </Link>
-
-        <Link href={`/o/${orgId}/website`} className="lift flex items-center gap-3 rounded-2xl border border-line bg-surface p-4 shadow-card">
-          <span className="grid h-10 w-10 place-items-center rounded-xl bg-brand-50 text-brand-700"><Icon name="globe" /></span>
-          <span className="flex-1">
-            <span className="block font-medium"><T>Your page</T></span>
-            <span className="block text-sm text-ink-soft"><T>A free web page, online booking and reviews</T></span>
-          </span>
-          <Icon name="chevronRight" className="h-4 w-4 text-ink-faint" />
-        </Link>
-
-        <Link href={`/o/${orgId}/bookings`} className="lift flex items-center gap-3 rounded-2xl border border-line bg-surface p-4 shadow-card">
-          <span className="grid h-10 w-10 place-items-center rounded-xl bg-brand-50 text-brand-700"><Icon name="clock" /></span>
-          <span className="flex-1">
-            <span className="block font-medium"><T>Bookings</T></span>
-            <span className="block text-sm text-ink-soft"><T>Times customers booked on your page</T></span>
-          </span>
-          <Icon name="chevronRight" className="h-4 w-4 text-ink-faint" />
-        </Link>
-
-        <Link href={`/o/${orgId}/expenses`} className="lift flex items-center gap-3 rounded-2xl border border-line bg-surface p-4 shadow-card">
-          <span className="grid h-10 w-10 place-items-center rounded-xl bg-brand-50 text-brand-700"><Icon name="card" /></span>
-          <span className="flex-1">
-            <span className="block font-medium"><T>Expenses</T></span>
-            <span className="block text-sm text-ink-soft"><T>What you spend, with receipt photos</T></span>
-          </span>
-          <Icon name="chevronRight" className="h-4 w-4 text-ink-faint" />
-        </Link>
-
-        <Link href={`/o/${orgId}/insights`} className="lift flex items-center gap-3 rounded-2xl border border-line bg-surface p-4 shadow-card">
-          <span className="grid h-10 w-10 place-items-center rounded-xl bg-brand-50 text-brand-700"><Icon name="chart" /></span>
-          <span className="flex-1">
-            <span className="block font-medium"><T>Insights</T></span>
-            <span className="block text-sm text-ink-soft"><T>Money in, win rate and your best customers</T></span>
-          </span>
-          <Icon name="chevronRight" className="h-4 w-4 text-ink-faint" />
-        </Link>
-
-        <Link href={`/o/${orgId}/tax`} className="lift flex items-center gap-3 rounded-2xl border border-line bg-surface p-4 shadow-card">
-          <span className="grid h-10 w-10 place-items-center rounded-xl bg-brand-50 text-brand-700"><Icon name="note" /></span>
-          <span className="flex-1">
-            <span className="block font-medium"><T>Tax summary</T></span>
-            <span className="block text-sm text-ink-soft"><T>VAT and results per quarter</T></span>
-          </span>
-          <Icon name="chevronRight" className="h-4 w-4 text-ink-faint" />
-        </Link>
-
-        <Link href={`/o/${orgId}/members`} className="lift flex items-center gap-3 rounded-2xl border border-line bg-surface p-4 shadow-card">
-          <span className="grid h-10 w-10 place-items-center rounded-xl bg-brand-50 text-brand-700"><Icon name="team" /></span>
-          <span className="flex-1">
-            <span className="block font-medium"><T>Team</T></span>
-            <span className="block text-sm text-ink-soft"><T>Invite people and manage roles</T></span>
-          </span>
-          <Icon name="chevronRight" className="h-4 w-4 text-ink-faint" />
-        </Link>
-
-        <Link href={`/o/${orgId}/invite`} className="lift flex items-center gap-3 rounded-2xl border border-line bg-surface p-4 shadow-card">
-          <span className="grid h-10 w-10 place-items-center rounded-xl bg-brand-50 text-brand-700"><Icon name="share" /></span>
-          <span className="flex-1">
-            <span className="block font-medium"><T>Invite a business</T></span>
-            <span className="block text-sm text-ink-soft"><T>Share your link and see who joined</T></span>
-          </span>
-          <Icon name="chevronRight" className="h-4 w-4 text-ink-faint" />
-        </Link>
-
-        {can.viewActivity(role) ? (
-          <Link href={`/o/${orgId}/activity`} className="lift flex items-center gap-3 rounded-2xl border border-line bg-surface p-4 shadow-card">
-            <span className="grid h-10 w-10 place-items-center rounded-xl bg-muted text-ink-soft"><Icon name="list" /></span>
-            <span className="flex-1">
-              <span className="block font-medium"><T>Activity</T></span>
-              <span className="block text-sm text-ink-soft"><T>Who did what, and when</T></span>
-            </span>
-            <Icon name="chevronRight" className="h-4 w-4 text-ink-faint" />
-          </Link>
-        ) : null}
-
-        <Link href="/markets" className="lift flex items-center gap-3 rounded-2xl border border-line bg-surface p-4 shadow-card">
-          <span className="grid h-10 w-10 place-items-center rounded-xl bg-gradient-to-br from-brand-50 to-plum-50 text-brand-700 ring-1 ring-ink/5"><Icon name="trendingUp" /></span>
-          <span className="flex-1">
-            <span className="block font-medium"><T>Markets</T></span>
-            <span className="block text-sm text-ink-soft"><T>Your watchlist of real share prices</T></span>
-          </span>
-          <Icon name="chevronRight" className="h-4 w-4 text-ink-faint" />
-        </Link>
-
+      <SettingsNav />
+      <div className="max-w-2xl space-y-10">
+        <section id="s-business" className="scroll-mt-24 space-y-4">
+          <SectionTitle title="Business" description="What customers see on your quotes and invoices." />
         <Card id="logo">
           <CardHeader title="Logo" description="Shown at the top of your quotes, invoices and inquiry form. A square or wide image works best." />
           <CardBody>
@@ -282,7 +171,9 @@ export default async function SettingsPage({ params }: PageProps<"/o/[orgId]/set
             </CardBody>
           ) : null}
         </Card>
-
+        </section>
+        <section id="s-look" className="scroll-mt-24 space-y-4">
+          <SectionTitle title="Look" description="Your colour, and how the app looks for you." />
         {branding.available ? (
           <Card id="brand">
             <CardHeader
@@ -319,6 +210,22 @@ export default async function SettingsPage({ params }: PageProps<"/o/[orgId]/set
           </Card>
         ) : null}
 
+        <Card>
+          <CardHeader title="Appearance" description="Dark mode is easier on the eyes at night. Saved on this phone or computer." />
+          <CardBody>
+            <ThemePicker />
+          </CardBody>
+        </Card>
+
+        <Card>
+          <CardHeader title="Language" description="The language of the app on this phone or computer. Customers always see quotes and invoices in their own language." />
+          <CardBody>
+            <LanguagePicker />
+          </CardBody>
+        </Card>
+        </section>
+        <section id="s-payments" className="scroll-mt-24 space-y-4">
+          <SectionTitle title="Payments" description="How customers pay you, reminders and your plan." />
         <Card id="payments">
           <CardHeader
             title="Payments"
@@ -351,6 +258,40 @@ export default async function SettingsPage({ params }: PageProps<"/o/[orgId]/set
           </CardBody>
         </Card>
 
+        {reminders ? (
+          <Card>
+            <CardHeader
+              title="Automatic reminders"
+              description="Meridian reminds your customers for you, once a day: about overdue invoices (up to 3 times, a week apart), quotes with no answer after 3 days (once), and bookings the day before."
+            />
+            <CardBody>
+              <ActionForm action={setAutoReminders} className="space-y-3">
+                <input type="hidden" name="organizationId" value={orgId} />
+                {channels.email ? (
+                  <CheckboxField name="remindByEmail" label="Send reminders by email" hint="To the customer's email address. Replies come to you." defaultChecked={reminders.byEmail} />
+                ) : null}
+                {channels.sms ? (
+                  <CheckboxField name="remindBySms" label="Send reminders by text message" hint="To the customer's phone number, when you have one." defaultChecked={reminders.bySms} />
+                ) : null}
+                <SubmitButton><T>Save reminders</T></SubmitButton>
+              </ActionForm>
+            </CardBody>
+          </Card>
+        ) : null}
+
+        <Link href={`/o/${orgId}/billing`} className="lift flex items-center gap-3 rounded-2xl border border-line bg-surface p-4 shadow-card">
+          <span className="grid h-10 w-10 place-items-center rounded-xl bg-ink text-surface"><Icon name="sparkles" /></span>
+          <span className="flex-1">
+            <span className="block font-medium">Plan: {getPlan(plan.plan).name}</span>
+            <span className="block text-sm text-ink-soft">
+              {paid ? "Manage your plan and billing" : plan.documentLimit !== null ? `${plan.quotesThisMonth} of ${plan.documentLimit} quotes used this month` : "See what Pro and Team add"}
+            </span>
+          </span>
+          <Icon name="chevronRight" className="h-4 w-4 text-ink-faint" />
+        </Link>
+        </section>
+        <section id="s-team" className="scroll-mt-24 space-y-4">
+          <SectionTitle title="You and your team" description="Your login, your name and who else works with you." />
         <Card>
           <CardHeader
             title="Organization"
@@ -375,6 +316,16 @@ export default async function SettingsPage({ params }: PageProps<"/o/[orgId]/set
           </CardBody>
         </Card>
 
+        <Card>
+          <CardHeader
+            title="2-step login"
+            description="After your password, Meridian also asks for a code from an app on your phone. Someone who learns your password still can't get in."
+          />
+          <CardBody>
+            <TwoStepCard enabled={twoStepOn} />
+          </CardBody>
+        </Card>
+
         {pushKey ? (
           <Card>
             <CardHeader
@@ -387,51 +338,150 @@ export default async function SettingsPage({ params }: PageProps<"/o/[orgId]/set
           </Card>
         ) : null}
 
-        {reminders ? (
-          <Card>
-            <CardHeader
-              title="Automatic reminders"
-              description="Meridian reminds your customers for you, once a day: about overdue invoices (up to 3 times, a week apart), quotes with no answer after 3 days (once), and bookings the day before."
-            />
-            <CardBody>
-              <ActionForm action={setAutoReminders} className="space-y-3">
-                <input type="hidden" name="organizationId" value={orgId} />
-                {channels.email ? (
-                  <CheckboxField name="remindByEmail" label="Send reminders by email" hint="To the customer's email address. Replies come to you." defaultChecked={reminders.byEmail} />
-                ) : null}
-                {channels.sms ? (
-                  <CheckboxField name="remindBySms" label="Send reminders by text message" hint="To the customer's phone number, when you have one." defaultChecked={reminders.bySms} />
-                ) : null}
-                <SubmitButton><T>Save reminders</T></SubmitButton>
-              </ActionForm>
-            </CardBody>
-          </Card>
+        <Link href={`/o/${orgId}/members`} className="lift flex items-center gap-3 rounded-2xl border border-line bg-surface p-4 shadow-card">
+          <span className="grid h-10 w-10 place-items-center rounded-xl bg-brand-50 text-brand-700"><Icon name="team" /></span>
+          <span className="flex-1">
+            <span className="block font-medium"><T>Team</T></span>
+            <span className="block text-sm text-ink-soft"><T>Invite people and manage roles</T></span>
+          </span>
+          <Icon name="chevronRight" className="h-4 w-4 text-ink-faint" />
+        </Link>
+
+        <Link href={`/o/${orgId}/invite`} className="lift flex items-center gap-3 rounded-2xl border border-line bg-surface p-4 shadow-card">
+          <span className="grid h-10 w-10 place-items-center rounded-xl bg-brand-50 text-brand-700"><Icon name="share" /></span>
+          <span className="flex-1">
+            <span className="block font-medium"><T>Invite a business</T></span>
+            <span className="block text-sm text-ink-soft"><T>Share your link and see who joined</T></span>
+          </span>
+          <Icon name="chevronRight" className="h-4 w-4 text-ink-faint" />
+        </Link>
+
+        {can.viewActivity(role) ? (
+          <Link href={`/o/${orgId}/activity`} className="lift flex items-center gap-3 rounded-2xl border border-line bg-surface p-4 shadow-card">
+            <span className="grid h-10 w-10 place-items-center rounded-xl bg-muted text-ink-soft"><Icon name="list" /></span>
+            <span className="flex-1">
+              <span className="block font-medium"><T>Activity</T></span>
+              <span className="block text-sm text-ink-soft"><T>Who did what, and when</T></span>
+            </span>
+            <Icon name="chevronRight" className="h-4 w-4 text-ink-faint" />
+          </Link>
         ) : null}
+        </section>
+        <section id="s-more" className="scroll-mt-24 space-y-4">
+          <SectionTitle title="More" description="Other parts of Meridian." />
+          <div className="grid gap-3 sm:grid-cols-2">
+        <Link href={`/o/${orgId}/jobs`} className="lift flex items-center gap-3 rounded-2xl border border-line bg-surface p-4 shadow-card">
+          <span className="grid h-10 w-10 place-items-center rounded-xl bg-brand-50 text-brand-700"><Icon name="briefcase" /></span>
+          <span className="flex-1">
+            <span className="block font-medium"><T>Jobs</T></span>
+            <span className="block text-sm text-ink-soft"><T>Plan the work, checklists, photos and hours</T></span>
+          </span>
+          <Icon name="chevronRight" className="h-4 w-4 text-ink-faint" />
+        </Link>
 
-        <Card>
-          <CardHeader
-            title="2-step login"
-            description="After your password, Meridian also asks for a code from an app on your phone. Someone who learns your password still can't get in."
-          />
-          <CardBody>
-            <TwoStepCard enabled={twoStepOn} />
-          </CardBody>
-        </Card>
+        <Link href={`/o/${orgId}/schedule`} className="lift flex items-center gap-3 rounded-2xl border border-line bg-surface p-4 shadow-card">
+          <span className="grid h-10 w-10 place-items-center rounded-xl bg-brand-50 text-brand-700"><Icon name="calendar" /></span>
+          <span className="flex-1">
+            <span className="block font-medium"><T>Schedule</T></span>
+            <span className="block text-sm text-ink-soft"><T>Jobs and bookings, day by day</T></span>
+          </span>
+          <Icon name="chevronRight" className="h-4 w-4 text-ink-faint" />
+        </Link>
 
-        <Card>
-          <CardHeader title="Appearance" description="Dark mode is easier on the eyes at night. Saved on this phone or computer." />
-          <CardBody>
-            <ThemePicker />
-          </CardBody>
-        </Card>
+        <Link href={`/o/${orgId}/website`} className="lift flex items-center gap-3 rounded-2xl border border-line bg-surface p-4 shadow-card">
+          <span className="grid h-10 w-10 place-items-center rounded-xl bg-brand-50 text-brand-700"><Icon name="globe" /></span>
+          <span className="flex-1">
+            <span className="block font-medium"><T>Your page</T></span>
+            <span className="block text-sm text-ink-soft"><T>A free web page, online booking and reviews</T></span>
+          </span>
+          <Icon name="chevronRight" className="h-4 w-4 text-ink-faint" />
+        </Link>
 
-        <Card>
-          <CardHeader title="Language" description="The language of the app on this phone or computer. Customers always see quotes and invoices in their own language." />
-          <CardBody>
-            <LanguagePicker />
-          </CardBody>
-        </Card>
+        <Link href={`/o/${orgId}/bookings`} className="lift flex items-center gap-3 rounded-2xl border border-line bg-surface p-4 shadow-card">
+          <span className="grid h-10 w-10 place-items-center rounded-xl bg-brand-50 text-brand-700"><Icon name="clock" /></span>
+          <span className="flex-1">
+            <span className="block font-medium"><T>Bookings</T></span>
+            <span className="block text-sm text-ink-soft"><T>Times customers booked on your page</T></span>
+          </span>
+          <Icon name="chevronRight" className="h-4 w-4 text-ink-faint" />
+        </Link>
+
+        <Link href={`/o/${orgId}/expenses`} className="lift flex items-center gap-3 rounded-2xl border border-line bg-surface p-4 shadow-card">
+          <span className="grid h-10 w-10 place-items-center rounded-xl bg-brand-50 text-brand-700"><Icon name="card" /></span>
+          <span className="flex-1">
+            <span className="block font-medium"><T>Expenses</T></span>
+            <span className="block text-sm text-ink-soft"><T>What you spend, with receipt photos</T></span>
+          </span>
+          <Icon name="chevronRight" className="h-4 w-4 text-ink-faint" />
+        </Link>
+
+        <Link href={`/o/${orgId}/insights`} className="lift flex items-center gap-3 rounded-2xl border border-line bg-surface p-4 shadow-card">
+          <span className="grid h-10 w-10 place-items-center rounded-xl bg-brand-50 text-brand-700"><Icon name="chart" /></span>
+          <span className="flex-1">
+            <span className="block font-medium"><T>Insights</T></span>
+            <span className="block text-sm text-ink-soft"><T>Money in, win rate and your best customers</T></span>
+          </span>
+          <Icon name="chevronRight" className="h-4 w-4 text-ink-faint" />
+        </Link>
+
+        <Link href={`/o/${orgId}/tax`} className="lift flex items-center gap-3 rounded-2xl border border-line bg-surface p-4 shadow-card">
+          <span className="grid h-10 w-10 place-items-center rounded-xl bg-brand-50 text-brand-700"><Icon name="note" /></span>
+          <span className="flex-1">
+            <span className="block font-medium"><T>Tax summary</T></span>
+            <span className="block text-sm text-ink-soft"><T>VAT and results per quarter</T></span>
+          </span>
+          <Icon name="chevronRight" className="h-4 w-4 text-ink-faint" />
+        </Link>
+
+        <Link href="/markets" className="lift flex items-center gap-3 rounded-2xl border border-line bg-surface p-4 shadow-card">
+          <span className="grid h-10 w-10 place-items-center rounded-xl bg-gradient-to-br from-brand-50 to-plum-50 text-brand-700 ring-1 ring-ink/5"><Icon name="trendingUp" /></span>
+          <span className="flex-1">
+            <span className="block font-medium"><T>Markets</T></span>
+            <span className="block text-sm text-ink-soft"><T>Your watchlist of real share prices</T></span>
+          </span>
+          <Icon name="chevronRight" className="h-4 w-4 text-ink-faint" />
+        </Link>
+          </div>
+        <FeedbackButton organizationId={orgId} variant="card" />
+        </section>
       </div>
     </>
+  );
+}
+
+function SectionTitle({ title, description }: { title: string; description: string }) {
+  return (
+    <div className="px-1">
+      <h2 className="font-display text-xl tracking-tight"><T>{title}</T></h2>
+      <p className="mt-0.5 text-sm text-ink-soft"><T>{description}</T></p>
+    </div>
+  );
+}
+
+const SECTIONS = [
+  { id: "s-business", label: "Business", icon: "building" },
+  { id: "s-look", label: "Look", icon: "sparkles" },
+  { id: "s-payments", label: "Payments", icon: "card" },
+  { id: "s-team", label: "You and your team", icon: "team" },
+  { id: "s-more", label: "More", icon: "menu" },
+] as const;
+
+/** Jump links to each section, stuck under the top bar while scrolling. */
+function SettingsNav() {
+  return (
+    <nav aria-label="Settings sections" className="sticky top-14 z-20 -mx-4 mb-6 overflow-x-auto bg-canvas/80 px-4 py-2 backdrop-blur [scrollbar-width:none] md:top-2 md:mx-0 md:max-w-2xl md:rounded-full md:px-1.5">
+      <ul className="flex w-max gap-1.5">
+        {SECTIONS.map((s) => (
+          <li key={s.id}>
+            <a
+              href={`#${s.id}`}
+              className="inline-flex min-h-9 items-center gap-1.5 rounded-full bg-surface px-3.5 text-sm font-medium whitespace-nowrap text-ink-soft shadow-soft-sm ring-1 ring-line transition-colors hover:text-ink"
+            >
+              <Icon name={s.icon} className="h-4 w-4" /> <T>{s.label}</T>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </nav>
   );
 }
