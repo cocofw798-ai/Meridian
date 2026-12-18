@@ -1091,6 +1091,9 @@ export const APP_TEXTS: readonly Row[] = [
   ["You and your team", "Jij en je team", "Du und dein Team", "Vous et votre équipe", "Tú y tu equipo"],
   ["Your login, your name and who else works with you.", "Je login, je naam en wie er nog met je werkt.", "Dein Login, dein Name und wer sonst mit dir arbeitet.", "Votre connexion, votre nom et qui travaille avec vous.", "Tu acceso, tu nombre y quién más trabaja contigo."],
   ["Other parts of Meridian.", "Andere delen van Meridian.", "Weitere Bereiche von Meridian.", "Les autres parties de Meridian.", "Otras partes de Meridian."],
+  // Top strip
+  ["Where you are", "Waar je bent", "Wo du bist", "Où vous êtes", "Dónde estás"],
+  ["Search customers, quotes, invoices", "Zoek klanten, offertes, facturen", "Kunden, Angebote, Rechnungen suchen", "Chercher clients, devis, factures", "Buscar clientes, presupuestos, facturas"],
   // Pipeline board
   ["Open", "Openen", "Öffnen", "Ouvrir", "Abrir"],
   ["Undo", "Ongedaan maken", "Rückgängig", "Annuler", "Deshacer"],

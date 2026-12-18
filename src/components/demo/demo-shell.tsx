@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import { Icon } from "@/components/icons";
 import { Logo } from "@/components/logo";
 import { CommandPalette } from "@/components/org/command-palette";
-import { BottomNav, NavDrawer, SideNav, SideRail } from "@/components/org/org-nav";
+import { BottomNav, NavDrawer, SideNav, SideRail, TopStrip } from "@/components/org/org-nav";
 
 /** The app's frame (sidebar, phone top bar, tab bar) for the demo and design previews. */
 export function DemoShell({ orgId, top = 0, children }: { orgId: string; top?: 0 | 11; children: ReactNode }) {
@@ -61,8 +61,9 @@ export function DemoShell({ orgId, top = 0, children }: { orgId: string; top?: 0
           </span>
         </div>
       </header>
-      <main className="px-4 pt-6 pb-32 md:ml-[19.75rem] md:px-10 md:pt-10 md:pb-12">
+      <main className="px-4 pt-6 pb-32 md:ml-[19.75rem] md:px-10 md:pt-6 md:pb-12">
         <div className="mx-auto max-w-4xl">
+          <TopStrip orgId={orgId} orgName="Koster Tiling" />
           <div className="animate-page">{children}</div>
         </div>
       </main>

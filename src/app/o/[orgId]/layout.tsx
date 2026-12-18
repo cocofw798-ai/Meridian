@@ -5,7 +5,7 @@ import { Logo } from "@/components/logo";
 import { AppRuntime } from "@/components/app-runtime";
 import { FeedbackButton } from "@/components/feedback-button";
 import { LangProvider } from "@/components/i18n/lang-provider";
-import { BottomNav, NavDrawer, SideNav, SideRail } from "@/components/org/org-nav";
+import { BottomNav, NavDrawer, SideNav, SideRail, TopStrip } from "@/components/org/org-nav";
 import { CommandPalette } from "@/components/org/command-palette";
 import { SignOutButton, UnreadCount } from "@/components/top-bar";
 import { PageSkeleton } from "@/components/ui/skeleton";
@@ -100,6 +100,12 @@ async function Navigation({ params, variant }: { params: Params; variant: "side"
   const badges = { leads, bookings };
   if (variant === "drawer") return <NavDrawer orgId={orgId} badges={badges} />;
   return variant === "side" ? <SideNav orgId={orgId} badges={badges} /> : <BottomNav orgId={orgId} badges={badges} />;
+}
+
+async function Strip({ params }: { params: Params }) {
+  const { orgId } = await params;
+  const { organization } = await getOrganizationContext(orgId);
+  return <TopStrip orgId={orgId} orgName={organization.name} />;
 }
 
 async function Rail({ params }: { params: Params }) {
@@ -204,8 +210,11 @@ async function Frame({ children, params }: LayoutProps<"/o/[orgId]">) {
         </div>
       </header>
 
-      <main className="px-4 pt-6 pb-32 md:ml-[19.75rem] md:px-10 md:pt-10 md:pb-12">
+      <main className="px-4 pt-6 pb-32 md:ml-[19.75rem] md:px-10 md:pt-6 md:pb-12">
         <div className="mx-auto max-w-4xl">
+          <Suspense fallback={<div className="mb-6 hidden h-9 md:block" />}>
+            <Strip params={params} />
+          </Suspense>
           <Suspense fallback={<PageSkeleton />}>{children}</Suspense>
         </div>
       </main>

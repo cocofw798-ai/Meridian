@@ -8,6 +8,7 @@ import { Icon, type IconName } from "@/components/icons";
 import { useT } from "@/components/i18n/lang-provider";
 import { Logo } from "@/components/logo";
 import { cn } from "@/lib/cn";
+import { LiquidTab } from "./liquid-tab";
 
 export const NAV_ITEMS: Array<{ key: string; label: string; href: string; icon: IconName }> = [
   { key: "overview", label: "Home", href: "", icon: "home" },
@@ -83,7 +84,7 @@ function Count({ n }: { n?: number }) {
   ) : null;
 }
 
-/** The sidebar's links. A glass highlight glides to the page you are on. */
+/** The sidebar's links. A drop of the rail flows to the page you are on. */
 export function SideNav({ orgId, badges = {} }: { orgId: string; badges?: Record<string, number> }) {
   const base = `/o/${orgId}`;
   const active = useActiveKey(base);
@@ -102,13 +103,7 @@ export function SideNav({ orgId, badges = {} }: { orgId: string; badges?: Record
   return (
     <nav aria-label={t("Main")}>
       <ul className="relative space-y-1.5">
-        {pill ? (
-          <span
-            aria-hidden
-            className="nav-pill gloss-tab absolute top-0 left-0 -right-3 rounded-l-xl transition-[transform,height] duration-500 ease-[cubic-bezier(.34,1.4,.64,1)]"
-            style={{ transform: `translateY(${pill.top}px)`, height: pill.height }}
-          />
-        ) : null}
+        <LiquidTab box={pill} />
         {NAV_ITEMS.map((item, i) => {
           const on = item.key === active;
           return (
@@ -260,6 +255,14 @@ export function NavDrawer({ orgId, badges = {}, demo }: { orgId: string; badges?
   const mounted = useMounted();
   const [openAt, setOpenAt] = useState<string | null>(null);
   const open = openAt === pathname;
+  const rows = useRef(new Map<string, HTMLAnchorElement>());
+  const [tab, setTab] = useState<{ top: number; height: number } | null>(null);
+  useLayoutEffect(() => {
+    if (!open) return;
+    const el = active ? rows.current.get(active) : undefined;
+    const row = el?.parentElement;
+    setTab(el && row ? { top: row.offsetTop, height: el.offsetHeight } : null);
+  }, [active, open]);
   const close = () => setOpenAt(null);
 
   useEffect(() => {
@@ -304,7 +307,8 @@ export function NavDrawer({ orgId, badges = {}, demo }: { orgId: string; badges?
             <Icon name="x" className="h-5 w-5" />
           </button>
         </div>
-        <ul className="space-y-1.5">
+        <ul className="relative space-y-1.5">
+          <LiquidTab box={tab} />
           {NAV_ITEMS.map((item, i) => {
             const on = item.key === active;
             return (
@@ -314,12 +318,16 @@ export function NavDrawer({ orgId, badges = {}, demo }: { orgId: string; badges?
                 style={{ transitionDelay: open ? `${80 + i * 22}ms` : "0ms" }}
               >
                 <Link
+                  ref={(el) => {
+                    if (el) rows.current.set(item.key, el);
+                    else rows.current.delete(item.key);
+                  }}
                   href={base + item.href}
                   onClick={() => item.key === active && close()}
                   aria-current={on ? "page" : undefined}
                   className={cn(
                     "relative flex min-h-11 items-center gap-3 rounded-xl px-3 text-[15px] font-medium transition-colors active:scale-[.98]",
-                    on ? "gloss-tab -mr-3 rounded-r-none pr-6 font-semibold text-[var(--rail-ink)]" : "gloss-row text-ink-soft hover:text-ink",
+                    on ? "font-semibold text-[var(--rail-ink)]" : "gloss-row text-ink-soft hover:text-ink",
                   )}
                 >
                   <Icon name={item.icon} className={cn("h-5 w-5", on ? "text-brand-500" : "text-ink-faint")} />
@@ -367,5 +375,65 @@ export function NavDrawer({ orgId, badges = {}, demo }: { orgId: string; badges?
       </button>
       {mounted ? createPortal(panel, document.body) : null}
     </>
+  );
+}
+
+/**
+ * Above each page on computers: where you are (business / page), the date
+ * and time, and quick search.
+ */
+export function TopStrip({ orgId, orgName }: { orgId: string; orgName: string }) {
+  const base = `/o/${orgId}`;
+  const active = useActiveKey(base);
+  const t = useT();
+  const label = NAV_ITEMS.find((i) => i.key === active)?.label;
+  const [now, setNow] = useState<string | null>(null);
+  const strip = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const lang = strip.current?.closest("[lang]")?.getAttribute("lang") || undefined;
+    const tick = () =>
+      setNow(
+        new Intl.DateTimeFormat(lang, { weekday: "long", day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" }).format(new Date()),
+      );
+    tick();
+    const id = setInterval(tick, 20_000);
+    return () => clearInterval(id);
+  }, []);
+
+  return (
+    <div ref={strip} className="mb-6 hidden items-center gap-3 md:flex">
+      <nav aria-label={t("Where you are")} className="flex min-w-0 items-center gap-2 text-xs text-ink-faint">
+        <Link href={base} className="truncate transition-colors hover:text-ink">
+          {orgName}
+        </Link>
+        {label && active !== "overview" ? (
+          <>
+            <span aria-hidden>/</span>
+            <span key={label} className="animate-enter truncate font-medium text-ink">
+              {t(label)}
+            </span>
+          </>
+        ) : null}
+      </nav>
+      <span className="flex-1" />
+      <button
+        type="button"
+        data-open-search
+        data-demo-allow
+        className="gloss-row flex h-9 w-60 items-center gap-2 rounded-full px-3 text-xs whitespace-nowrap text-ink-faint transition-colors hover:text-ink lg:w-80"
+      >
+        <Icon name="search" className="h-3.5 w-3.5" />
+        <span className="flex-1 truncate text-left">{t("Search customers, quotes, invoices")}</span>
+        <kbd className="rounded border border-[var(--gloss-edge)] px-1.5 font-mono text-[10px]">Ctrl K</kbd>
+      </button>
+      <span className="gloss-row flex h-9 items-center gap-2 rounded-full px-3 text-xs text-ink-soft tabular-nums" suppressHydrationWarning>
+        <span className="relative flex h-1.5 w-1.5">
+          <span className="absolute inset-0 animate-ping rounded-full bg-emerald-400 opacity-60" />
+          <span className="relative h-1.5 w-1.5 rounded-full bg-emerald-400" />
+        </span>
+        <span className="min-w-[9rem] first-letter:uppercase">{now ?? "\u00a0"}</span>
+      </span>
+    </div>
   );
 }
