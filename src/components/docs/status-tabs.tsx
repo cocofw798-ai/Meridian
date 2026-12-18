@@ -16,7 +16,9 @@ export function StatusTabs({ tabs, active }: { tabs: StatusTab[]; active: string
   useLayoutEffect(() => {
     const el = refs.current.get(active);
     if (!el) return setPill(null);
-    setPill({ left: el.offsetLeft, width: el.offsetWidth });
+    // Measure the list item: the link's own offsetLeft is relative to it, so always 0.
+    const item = el.parentElement ?? el;
+    setPill({ left: item.offsetLeft - 4, width: item.offsetWidth });
     el.scrollIntoView({ block: "nearest", inline: "nearest" });
   }, [active, tabs.length]);
 

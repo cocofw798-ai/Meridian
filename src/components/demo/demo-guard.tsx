@@ -19,6 +19,7 @@ export function exampleFor(href: string | null): string | null {
   if (/^\/o\/[^/]+\/leads$/.test(path)) return "/demo/pipeline";
   if (/^\/o\/[^/]+\/schedule$/.test(path)) return "/demo/schedule";
   if (/^\/o\/[^/]+\/bookings$/.test(path)) return "/demo/bookings";
+  if (/^\/o\/[^/]+\/expenses$/.test(path)) return "/demo/expenses";
   if (/^\/o\/[^/]+$/.test(path)) return "/demo";
   return null;
 }

@@ -26,6 +26,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     ["/demo/customers", 0.4],
     ["/demo/customer", 0.4],
     ["/demo/bookings", 0.4],
+    ["/demo/expenses", 0.4],
     ["/demo/jobs", 0.4],
     ["/demo/quote", 0.4],
     ["/demo/invoice", 0.4],

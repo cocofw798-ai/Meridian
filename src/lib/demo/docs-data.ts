@@ -6,6 +6,7 @@ import type { Contact } from "@/modules/contacts/queries";
 import { buildJobList, type JobFilter } from "@/modules/jobs/list";
 import type { JobListItem } from "@/modules/jobs/queries";
 import type { Booking } from "@/modules/business-page/queries";
+import type { ExpenseListItem } from "@/modules/expenses/queries";
 import { buildCustomerProfile, type ProfileInvoice, type ProfileJob, type ProfileQuote } from "@/modules/contacts/profile";
 
 /** Made-up quotes and invoices for the public demo lists. Nothing is saved. */
@@ -271,4 +272,37 @@ export function demoBookings(now: number): Booking[] {
       createdAt: at(-48),
     }))
     .sort((a, b) => a.startsAt.localeCompare(b.startsAt));
+}
+
+/** Example costs for the demo expenses page, this year. */
+export function demoExpenses(today: string): ExpenseListItem[] {
+  const d = (daysAgo: number) => new Date(Date.parse(`${today}T12:00:00Z`) - daysAgo * 86_400_000).toISOString().slice(0, 10);
+  const rows: Array<[number, string, string, string, number, boolean]> = [
+    // days ago, supplier, what, category, amount (cents, with VAT), receipt
+    [1, "Tegelhuis Utrecht", "Wall tiles, 14 m²", "materials", 68_420, true],
+    [2, "Shell", "Diesel", "vehicle", 9_150, true],
+    [4, "Gamma", "Tile adhesive and grout", "materials", 12_380, false],
+    [6, "KPN", "Phone and internet", "phone", 5_500, true],
+    [9, "Hilti", "Diamond blade", "tools", 18_900, false],
+    [12, "Q-Park", "Parking, Oudegracht", "travel", 1_840, true],
+    [14, "Shell", "Diesel", "vehicle", 8_760, true],
+    [21, "Tegelhuis Utrecht", "Floor tiles", "materials", 91_200, true],
+    [33, "Adobe", "Software", "software", 2_419, true],
+    [40, "Gamma", "Silicone, tape", "materials", 3_460, false],
+    [48, "Allianz", "Business insurance", "insurance", 34_500, true],
+    [62, "Shell", "Diesel", "vehicle", 9_420, true],
+  ];
+  return rows
+    .filter(([ago]) => d(ago).slice(0, 4) === today.slice(0, 4))
+    .map(([ago, supplier, description, category, amountMinor, hasReceipt], i) => ({
+      id: `e${i}`,
+      spentOn: d(ago),
+      supplier,
+      description,
+      category,
+      amountMinor,
+      taxMinor: Math.round(amountMinor - amountMinor / 1.21),
+      currencyCode: "EUR",
+      hasReceipt,
+    }));
 }

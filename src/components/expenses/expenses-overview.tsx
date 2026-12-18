@@ -4,7 +4,8 @@ import { Icon } from "@/components/icons";
 import { Alert } from "@/components/ui/alert";
 import { ButtonLink, buttonClasses } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import { CountUp } from "@/components/ui/count-up";
+import { MoneySummary } from "@/components/docs/money-summary";
+import { StatusTabs } from "@/components/docs/status-tabs";
 import { EmptyState } from "@/components/ui/empty-state";
 import { PageHeader } from "@/components/ui/page-header";
 import { cn } from "@/lib/cn";
@@ -12,6 +13,8 @@ import { formatMoney } from "@/lib/money";
 import { stagger } from "@/lib/motion";
 import { categoryMeta } from "@/modules/expenses/categories";
 import type { ExpenseListItem } from "@/modules/expenses/queries";
+
+const CAT_BARS = ["bg-brand-400", "bg-sky-400", "bg-violet-400", "bg-amber-400", "bg-emerald-400"];
 
 function monthLabel(month: string) {
   return new Date(`${month}-01T12:00:00Z`).toLocaleDateString("en", { month: "long", year: "numeric", timeZone: "UTC" });
@@ -42,6 +45,8 @@ export function ExpensesOverview({
   expenses,
   canWrite,
   added,
+  moneyIn = null,
+  basePath,
 }: {
   orgId: string;
   currency: string;
@@ -51,7 +56,12 @@ export function ExpensesOverview({
   expenses: ExpenseListItem[];
   canWrite: boolean;
   added: boolean;
+  /** Money received on invoices this month; null when unknown. */
+  moneyIn?: number | null;
+  /** The page's own path, for the year tabs. */
+  basePath?: string;
 }) {
+  basePath ??= `/o/${orgId}/expenses`;
   const thisYear = Number(today.slice(0, 4));
   // Totals in the business's currency (expenses take it when they are added).
   const own = expenses.filter((e) => e.currencyCode === cur);
@@ -64,6 +74,13 @@ export function ExpensesOverview({
     .map(([category, list]) => ({ category, total: sum(list, "amountMinor") }))
     .sort((a, b) => b.total - a.total);
   const top = byCategory[0]?.total ?? 0;
+  const shownList = year === thisYear ? thisMonth : own;
+  const cats = groupBy(shownList, (e) => e.category)
+    .map(([category, list]) => ({ category, total: sum(list, "amountMinor") }))
+    .sort((a, b) => b.total - a.total);
+  const rest = cats.slice(3).reduce((a, c) => a + c.total, 0);
+  const shownCats = [...cats.slice(0, 3), ...(rest > 0 ? [{ category: "rest", total: rest }] : [])];
+  const missing = expenses.filter((e) => !e.hasReceipt).length;
 
   const byMonth = groupBy(expenses, (e) => e.spentOn.slice(0, 7));
   const addButton = canWrite ? (
@@ -97,49 +114,58 @@ export function ExpensesOverview({
             </div>
           ) : null}
 
-          <div className="mb-5 grid grid-cols-2 gap-3">
-            <div className="animate-enter relative overflow-hidden rounded-2xl hero-panel bg-chrome p-4 text-white shadow-glow" style={stagger(0)}>
-              <p className="relative text-xs font-medium tracking-wide text-chrome-soft uppercase">
-                {year === thisYear ? "This month" : `In ${year}`}
-              </p>
-              <p className="relative mt-1.5 text-2xl font-semibold tracking-tight tabular-nums sm:text-3xl">
-                <CountUp value={year === thisYear ? sum(thisMonth, "amountMinor") : yearTotal} currency={cur} compact />
-              </p>
-              <p className="relative mt-0.5 text-xs text-chrome-soft">
-                {year === thisYear
-                  ? `${thisMonth.length} ${thisMonth.length === 1 ? "expense" : "expenses"}`
-                  : `${own.length} ${own.length === 1 ? "expense" : "expenses"}`}
-              </p>
-            </div>
-            <div className="animate-enter relative overflow-hidden rounded-2xl hero-panel bg-chrome p-4 text-white shadow-glow" style={stagger(1)}>
-              <p className="relative text-xs font-medium tracking-wide text-chrome-soft uppercase">VAT paid in {year}</p>
-              <p className="relative mt-1.5 text-2xl font-semibold tracking-tight tabular-nums sm:text-3xl">
-                <CountUp value={sum(own, "taxMinor")} currency={cur} compact />
-              </p>
-              <p className="relative mt-0.5 text-xs text-chrome-soft">
-                {year === thisYear ? `${formatMoney(yearTotal, cur, { compact: true })} spent this year` : "Ask your accountant what you can claim"}
-              </p>
-            </div>
-          </div>
+          <MoneySummary
+            label={year === thisYear ? "Spent this month" : `Spent in ${year}`}
+            totalMinor={year === thisYear ? sum(thisMonth, "amountMinor") : yearTotal}
+            currency={cur}
+            note={
+              <T vars={{ n: shownList.length, vat: formatMoney(sum(shownList, "taxMinor"), cur, { compact: true }) }}>
+                {shownList.length === 1 ? "{n} expense · {vat} VAT" : "{n} expenses · {vat} VAT"}
+              </T>
+            }
+            barLabel={shownCats.length ? "Where it went" : "Your costs by category show up here"}
+            segments={shownCats.map((c, i) => ({
+              key: c.category,
+              label: c.category === "rest" ? "Everything else" : categoryMeta(c.category).label,
+              value: c.total,
+              shown: formatMoney(c.total, cur, { compact: true }),
+              bar: CAT_BARS[i] ?? "bg-white/35",
+              href: "#months",
+            }))}
+            side={[
+              moneyIn !== null && year === thisYear
+                ? {
+                    icon: "trendingUp",
+                    label: "Paid to you this month",
+                    value: formatMoney(moneyIn, cur, { compact: true }),
+                    note: (
+                      <T vars={{ kept: formatMoney(moneyIn - sum(thisMonth, "amountMinor"), cur, { compact: true }) }}>{"{kept} left after costs"}</T>
+                    ),
+                  }
+                : {
+                    icon: "receipt",
+                    label: `VAT paid in ${year}`,
+                    value: formatMoney(sum(own, "taxMinor"), cur, { compact: true }),
+                    note: "Ask your accountant what you can claim",
+                  },
+              {
+                icon: "image",
+                label: "Without receipt",
+                value: String(missing),
+                note: missing ? <T vars={{ year }}>{"in {year}, add the photo"}</T> : "Every receipt is in",
+                tone: missing ? "warn" : undefined,
+              },
+            ]}
+          />
 
-          <nav aria-label="Year" className="mb-4">
-            <ul className="flex gap-1.5">
-              {[thisYear - 2, thisYear - 1, thisYear].map((y) => (
-                <li key={y}>
-                  <Link
-                    href={`/o/${orgId}/expenses${y === thisYear ? "" : `?year=${y}`}`}
-                    aria-current={y === year ? "page" : undefined}
-                    className={cn(
-                      "inline-flex min-h-9 items-center rounded-full px-3.5 text-sm font-medium tabular-nums transition",
-                      y === year ? "bg-chrome text-white" : "bg-surface text-ink-soft shadow-soft-sm ring-1 ring-line hover:text-ink",
-                    )}
-                  >
-                    {y}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </nav>
+          <StatusTabs
+            active={String(year)}
+            tabs={[thisYear - 2, thisYear - 1, thisYear].map((y) => ({
+              key: String(y),
+              label: String(y),
+              href: `${basePath}${y === thisYear ? "" : `?year=${y}`}`,
+            }))}
+          />
 
           {expenses.length === 0 ? (
             <Card>
@@ -154,9 +180,9 @@ export function ExpensesOverview({
             <>
               {byCategory.length > 1 ? (
                 <Card className="mb-4 p-4 sm:p-5">
-                  <h2 className="text-sm font-semibold">Where it went in {year}</h2>
+                  <h2 className="text-sm font-semibold"><T vars={{ year }}>{"Where it went in {year}"}</T></h2>
                   <ul className="mt-3 space-y-2.5">
-                    {byCategory.slice(0, 5).map((c) => {
+                    {byCategory.slice(0, 5).map((c, i) => {
                       const meta = categoryMeta(c.category);
                       return (
                         <li key={c.category}>
@@ -165,7 +191,7 @@ export function ExpensesOverview({
                             <span className="font-medium tabular-nums">{formatMoney(c.total, cur)}</span>
                           </div>
                           <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-muted">
-                            <div className="h-full rounded-full bg-brand-500" style={{ width: `${Math.max(2, Math.round((c.total / top) * 100))}%` }} />
+                            <div className={cn("animate-grow-x h-full rounded-full", CAT_BARS[i] ?? "bg-ink-faint")} style={{ width: `${Math.max(2, Math.round((c.total / top) * 100))}%` }} />
                           </div>
                         </li>
                       );
@@ -174,7 +200,7 @@ export function ExpensesOverview({
                 </Card>
               ) : null}
 
-              <div className="space-y-4">
+              <div id="months" className="space-y-4">
                 {byMonth.map(([m, list]) => (
                   <section key={m}>
                     <h2 className="mb-2 flex items-baseline justify-between px-1 text-sm">
@@ -203,7 +229,11 @@ export function ExpensesOverview({
                                       <Icon name="image" className="h-4 w-4 text-ink-faint" />
                                       <span className="sr-only">With receipt photo,</span>
                                     </>
-                                  ) : null}
+                                  ) : (
+                                    <span className="rounded-full bg-saffron-50 px-2 py-0.5 text-[11px] font-medium text-saffron-800 ring-1 ring-saffron-200 max-sm:hidden">
+                                      <T>No receipt</T>
+                                    </span>
+                                  )}
                                   <span className="font-semibold tabular-nums">{formatMoney(e.amountMinor, e.currencyCode)}</span>
                                 </span>
                               </Link>
