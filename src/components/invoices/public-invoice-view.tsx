@@ -83,7 +83,7 @@ export function PublicInvoiceView({
       </header>
 
       <div className="animate-enter-scale mt-8 overflow-hidden rounded-2xl bg-surface shadow-paper print:mt-5 print:overflow-visible print:shadow-none" style={stagger(1)}>
-        {brandColor ? <div aria-hidden className="h-1.5 print:h-1" style={{ backgroundColor: brandColor }} /> : null}
+        <div aria-hidden className="h-1.5 print:h-1" style={{ backgroundColor: brandColor ?? "#6366f1" }} />
         {creditedInFull ? (
           <div className="bg-muted px-5 py-4 text-sm text-ink-soft sm:px-7">{tr("Credited in full. Nothing is due.")}</div>
         ) : inv.status === "paid" ? (

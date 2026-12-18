@@ -81,7 +81,7 @@ export function Icon({ name, className = "h-5 w-5", ...props }: { name: IconName
           <path d={PATHS.community} />
           <circle cx="5.07" cy="16.5" r="2" fill="currentColor" stroke="none" />
           <circle cx="18.93" cy="16.5" r="2" fill="currentColor" stroke="none" />
-          <circle cx="12" cy="4.5" r="2.5" fill="var(--color-signal-deep, #10b981)" stroke="none" />
+          <circle cx="12" cy="4.5" r="2.5" fill="var(--color-signal-deep, #6366f1)" stroke="none" />
         </>
       ) : (
         <path d={PATHS[name]} />

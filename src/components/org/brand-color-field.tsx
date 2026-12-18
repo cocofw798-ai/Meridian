@@ -5,7 +5,7 @@ import { useState } from "react";
 import { useFormResult } from "@/components/ui/action-form";
 import { cn } from "@/lib/cn";
 
-const PRESETS = ["#10b981", "#0ea5e9", "#4f46e5", "#7c3aed", "#e11d48", "#ea580c", "#d97706", "#334155", "#18181b"];
+const PRESETS = ["#4f46e5", "#10b981", "#0ea5e9", "#7c3aed", "#e11d48", "#ea580c", "#d97706", "#334155", "#18181b"];
 
 /** Pick the colour quotes and invoices are accented with. Empty means Meridian's own. */
 export function BrandColorField({ defaultValue, disabled }: { defaultValue: string | null; disabled?: boolean }) {
@@ -47,7 +47,7 @@ export function BrandColorField({ defaultValue, disabled }: { defaultValue: stri
           <span className="sr-only"><T>Pick any colour</T></span>
           <input
             type="color"
-            value={/^#[0-9a-f]{6}$/i.test(value) ? value : "#10b981"}
+            value={/^#[0-9a-f]{6}$/i.test(value) ? value : "#4f46e5"}
             onChange={(e) => setValue(e.target.value.toLowerCase())}
             className="absolute inset-0 h-full w-full cursor-pointer opacity-0"
           />
