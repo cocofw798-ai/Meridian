@@ -10,7 +10,6 @@ import { EmptyState } from "@/components/ui/empty-state";
 import { PageHeader } from "@/components/ui/page-header";
 import { cn } from "@/lib/cn";
 import { formatMoney } from "@/lib/money";
-import { stagger } from "@/lib/motion";
 import { categoryMeta } from "@/modules/expenses/categories";
 import type { ExpenseListItem } from "@/modules/expenses/queries";
 
